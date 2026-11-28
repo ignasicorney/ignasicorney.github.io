@@ -98,7 +98,11 @@ h3.bt{margin:0 0 8px;font-size:1rem;text-transform:uppercase}
 .al-extra .mail-al:first-child{margin-left:0}
 .orig-al{color:#a8a6a0;font-weight:400;font-size:.8em;margin-right:2px;white-space:nowrap}
 .capinst-esq{display:flex;align-items:center;justify-content:flex-start}
-.org-boto{font-size:.85rem;padding:4px 10px}
+.org-boto,#copBoto{font-size:.85rem;padding:4px 10px;white-space:nowrap}
+.capinst>*{min-width:0}
+.estat-sinc{white-space:nowrap}
+/* 28.11.2026: al mòbil, «CURS 2026-2027» a dalt i, a sota, Organigrama a l'esquerra i Còpies + estat a la dreta */
+@media (max-width:600px){.capinst{grid-template-columns:auto 1fr;align-items:start}.curs-inst{grid-column:1 / -1;grid-row:1}.capinst-esq,.capinst-dreta{grid-row:2}.capinst-dreta{gap:8px}}
 dialog#dlgOrg{width:min(860px,calc(100vw - 24px))}
 .foto-mini{display:inline-block;width:24px;height:24px;border-radius:50%;overflow:hidden;vertical-align:middle;margin-right:6px;flex:none;cursor:zoom-in;background:var(--linia);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .foto-mini img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
@@ -471,6 +475,8 @@ a.cons-b{text-decoration:none;color:inherit;font-size:.86rem;line-height:1.3}
 .vistes{display:inline-flex;border:1px solid var(--linia);border-radius:8px;overflow:hidden}
 .vistes button{background:var(--targeta);border:0;padding:5px 12px;color:var(--text)}
 .vistes button[aria-pressed=true]{background:var(--accent);color:#fff}
+/* 28.11.2026: al mòbil, les vistes del calendari ocupen tota l'amplada i no desborden */
+@media (max-width:600px){.eines .esq{margin-left:0;width:100%}.eines .esq .vistes{display:flex;flex:1 1 100%}.eines .esq .vistes button{flex:1 1 auto;padding:6px 4px;font-size:.85rem}.eines .titol{min-width:0}}
 .nav-b{background:var(--targeta);border:1px solid var(--linia);border-radius:8px;padding:5px 10px;color:var(--text)}
 .mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--linia);border-left:1px solid var(--linia)}
 .mes .cap{font-size:.75rem;color:var(--suau);text-align:center;padding:4px 0;border-right:1px solid var(--linia);border-bottom:1px solid var(--linia);text-transform:uppercase}
@@ -603,6 +609,29 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
 .feina-logo{height:1.9rem;width:auto;flex:none;display:block}
 .cop-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linia)}
 .cop-fila .cop-info{flex:1 1 200px;font-size:.9rem}.cop-fila small{color:var(--suau)}
+
+/* ===== 28.11.2026: presentació al mòbil ===== */
+.ag-blocs thead tr:first-child>*:first-child{width:3.4em}
+@media (max-width:600px){
+  header,main,footer{padding-left:10px;padding-right:10px}
+  main{gap:12px}
+  section{padding:12px}
+  .bloc{padding:10px}
+  input,select,textarea{min-width:0;max-width:100%}
+  ul.tasques li{flex-wrap:wrap;row-gap:0}
+  ul.tasques li label{flex:1 1 100%}
+  ul.tasques .tq{margin-left:26px}
+  .as-grup .vistes button{text-align:left}
+  .ag-blocs table{min-width:430px}
+  .ag-blocs thead tr:first-child>*:first-child{width:3.3em}
+  .ag-blocs th.hora{padding:4px 2px;font-size:.75rem}
+  .taula th:first-child,.taula td:first-child{max-width:44vw}
+  .ag-afegir{flex-wrap:wrap}
+  #cbCos{overflow-x:auto}
+  #asCos label{max-width:100%}
+  #asCos input[style*="min-width"]{min-width:0 !important;width:100%}
+  #asCos label>input:not([type=checkbox]):not([type=radio]){width:100%}
+}
 </style>
 </head>
 <body>
