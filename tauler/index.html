@@ -601,6 +601,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
 .feina-obre[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .feina-obre:disabled{opacity:.6;cursor:wait}
 .feina-logo{height:1.9rem;width:auto;flex:none;display:block}
+.cop-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linia)}
+.cop-fila .cop-info{flex:1 1 200px;font-size:.9rem}.cop-fila small{color:var(--suau)}
 </style>
 </head>
 <body>
@@ -629,13 +631,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <a class="tdg-acces" target="_blank" rel="noopener" href="https://latdg.github.io/tauler/"><span class="tdg-ico">➕</span><span>Ampliada</span></a>
       <a class="tdg-acces" target="_blank" rel="noopener" href="https://latdg.github.io/redaccio/dades/"><span class="tdg-ico">📊</span><span>Dades</span></a>
       <a class="tdg-acces" target="_blank" rel="noopener" href="https://latdg.github.io/redaccio/tdt/"><span class="tdg-ico">📺</span><span>Sala de control audiovisual</span></a>
+      <a class="tdg-acces" target="_blank" rel="noopener" href="https://latdg.github.io/tauler/fonoteca/"><span class="tdg-ico">🎙️</span><span>Fonoteca</span></a>
       <a class="tdg-acces" target="_blank" rel="noopener" href="/"><span class="tdg-ico">🌐</span><span>Pàgina web</span></a>
     </div>
     <div class="tdg-accessos feina-peu">
       <a class="tdg-acces" target="_blank" rel="noopener" href="/editor/" title="Edita les seccions, el blog i les imatges del web"><span class="tdg-ico">✏️</span><span>Gestió de la web</span></a>
       <button type="button" class="tdg-acces feina-obre" id="genBoto" aria-expanded="false" aria-controls="genealogia" title="Obre la genealogia"><span class="tdg-ico">🌳</span><span>Genealogia</span></button>
       <button type="button" class="tdg-acces feina-obre" id="saBoto" aria-expanded="false" aria-controls="sardanes" title="Obre les sardanes"><span class="tdg-ico">🎶</span><span>Sardanes</span></button>
-      <button type="button" class="tdg-acces feina-obre" id="f1Boto" aria-expanded="false" aria-controls="f1" title="Obre la Fórmula 1"><span class="tdg-ico">🏎️</span><span>Fórmula 1</span></button>
       <button type="button" class="tdg-acces feina-obre" id="instBoto" aria-expanded="false" aria-controls="institut" title="Obre l'Institut"><img src="logo-ins.png" alt="" class="feina-logo"><span>Institut</span></button>
     </div>
   </section>
@@ -644,6 +646,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <div class="capinst-esq"><button type="button" class="boto clar org-boto" id="orgBoto" title="Organigrama del centre, curs 2026-27">👥 Organigrama</button></div>
       <h2 class="curs-inst">CURS 2026-2027</h2>
       <div class="capinst-dreta">
+        <button type="button" class="boto clar" id="copBoto" title="Còpies de seguretat de les dades de l'Institut">💾 Còpies</button>
         <span class="estat-sinc" id="estatSinc"><i></i><span>Tancat</span></span>
       </div>
     </div>
@@ -749,61 +752,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div id="genCos"><p class="buit">Carregant l'arbre…</p></div>
   </section>
 
-  <section id="f1" class="ample" hidden>
-    <div class="f1-cap">
-      <h2 style="text-transform:none">🏎️ Fórmula 1</h2>
-      <div class="f1-enll">
-        <a href="https://www.formuletry.com" target="_blank" rel="noopener">⏱️ Formuletry (temps en directe i telemetria)</a>
-        <a href="https://formula-timer.com/livetiming" target="_blank" rel="noopener">⏱️ Formula-Timer (temps en directe)</a>
-        <a href="https://www.formula1.com/en/timing/f1-live" target="_blank" rel="noopener">F1 Live Timing</a>
-        <a href="https://www.formula1.com/en/latest" target="_blank" rel="noopener">Notícies F1</a>
-      </div>
-    </div>
-    <div class="f1-proper" id="f1Proper"><p class="buit">Carregant…</p></div>
-    <div class="f1-graella">
-      <details class="f1-caixa">
-        <summary><h3>Pilots, equips i darrer GP</h3></summary>
-        <div class="f1-pest" id="f1Pest"><button type="button" data-t="pilots" class="actiu">Pilots</button><button type="button" data-t="equips">Equips</button><button type="button" data-t="darrer">Darrer GP</button></div>
-        <div id="f1Taula"></div>
-      </details>
-      <details class="f1-caixa" id="f1CalCaixa">
-        <summary><h3>Calendari de la temporada</h3></summary>
-        <ol class="f1-cal" id="f1Cal"></ol>
-      </details>
-    </div>
-    <div class="f1-directe">
-      <div class="f1-dir-cap"><h3>📡 Directe</h3><span id="f1Candau" title="Amb la clau de La TdG">🔒</span></div>
-      <p class="buit" id="f1DirTancat">El directe va amb la clau de La TdG. Obre primer l'Institut amb el logo de l'INS i escriu-la; després ja s'obrirà sol.</p>
-      <div id="f1DirObert" hidden>
-        <div class="f1-monitor">
-          <div class="f1-mon-barra">
-            <span class="f1-led" id="f1Led"></span><span class="nom" id="f1MonNom">Sense senyal</span>
-            <button type="button" id="f1Grava" disabled>⏺ Grava</button>
-            <button type="button" id="f1Pip" disabled title="Imatge sobre imatge">⧉</button>
-            <button type="button" id="f1Full" title="Pantalla completa">⛶</button>
-            <a id="f1Fora" href="#" target="_blank" rel="noopener" hidden>↗ Obre a part</a>
-            <button type="button" id="f1Atura">■ Atura</button>
-          </div>
-          <div class="f1-pantalla" id="f1Pantalla">
-            <div class="f1-nosenyal" id="f1NoSenyal"><b>SENSE SENYAL</b><span>Enganxa l'enllaç del directe a sota</span></div>
-            <video id="f1Video" controls playsinline hidden></video>
-            <iframe id="f1Frame" hidden allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          </div>
-        </div>
-        <form class="f1-form" id="f1Form">
-          <input type="text" id="f1Nom" placeholder="Nom del senyal" maxlength="60">
-          <input type="url" id="f1Url" placeholder="Enllaç: .m3u8, .mp4, YouTube, Twitch o pàgina d'inserció">
-          <button type="submit" class="boto">▶ Reprodueix</button>
-          <button type="button" class="boto clar" id="f1Desa">⭐ Desa'l</button>
-        </form>
-        <ul class="f1-fonts" id="f1Fonts"></ul>
-        <div class="f1-auto" id="f1Auto"></div>
-        <p class="avis" id="f1Avis" hidden></p>
-        <p class="font">Un sol senyal alhora. Es grava en aquest aparell el vídeo directe (.m3u8 o .mp4) mentre la pàgina és oberta; les pàgines inserides (YouTube, Twitch…) només es miren. «Grava sola» fa servir el darrer senyal posat: comença 5 minuts abans de la sessió i s'atura 15 minuts després del final, amb la Bitàcola i la F1 obertes.</p>
-      </div>
-    </div>
-    <p class="font">Dades: Jolpica (API d'Ergast) · temps al circuit: Open-Meteo · hores en hora local.</p>
-  </section>
+
   <section id="sardanes" class="ample" hidden>
     <div class="sa-cap">
       <h2 style="text-transform:none">🎶 Sardanes i autors</h2>
@@ -862,6 +811,15 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div class="fila" style="align-items:center"><input type="search" id="orgCerca" placeholder="Cerca un nom, un grup o un càrrec…" style="flex:1 1 220px"><button type="button" class="boto clar" id="orgOrla" title="Les fotos del professorat i del PAS, per departaments">🖼️ Orla del claustre</button><button type="button" class="boto clar" id="orgDir" title="Busca el correu de cada persona al directori del compte d'ieslabisbal.cat">🔎 Correus del directori</button></div>
     <div id="orgDirRes" class="font"></div>
     <div id="orgCos"></div>
+  </form>
+</dialog>
+<!-- Còpies de seguretat (28.11.2026) -->
+<dialog id="dlgCop">
+  <form method="dialog">
+    <div class="fila" style="align-items:center;justify-content:space-between"><h2>Còpies de seguretat</h2><button type="submit" class="boto clar">Tanca</button></div>
+    <p class="font" style="margin:0">Cada dia es guarda sola una còpia en aquest aparell (les dels darrers 30 dies). A més, cada versió desada queda a l'historial del repo privat latdg/noticies.</p>
+    <div class="fila"><button type="button" class="boto" id="copBaixaAra">⬇️ Baixa la còpia d'ara</button><button type="button" class="boto clar" id="copFitxer">📂 Restaura des d'un fitxer</button><input type="file" id="copInput" accept=".json,application/json" hidden></div>
+    <div id="copLlista"></div>
   </form>
 </dialog>
 <!-- Diàleg de reunió -->
@@ -1296,6 +1254,63 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }
   // 21.11.2026: fitxers adjunts a les notes (mateix token i magatzem que Notícies del guió)
   Fitxers.configura({ crida: crida });
+  // ================= Blindatge entre aparells (28.11.2026) =================
+  // «base» és l'empremta de cada apartat tal com era a GitHub l'últim cop que aquest aparell s'hi va sincronitzar.
+  // Si hi ha canvis dels dos aparells, es combinen apartat per apartat: el que només ha canviat l'altre aparell
+  // es pren de GitHub i el que només ha canviat aquest, d'aquí. Si tots dos han tocat el mateix apartat,
+  // guanya aquest aparell i la versió de l'altre es guarda a «Còpies» per no perdre-la.
+  const empremta = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+  const empremtes = d => { const r = {}; Object.keys(d || {}).forEach(k => { r[k] = empremta(String(JSON.stringify(d[k]))); }); return r; };
+  let base = null;
+  try { base = JSON.parse(lsLlegeix("tauler.base") || "null"); } catch (e) { base = null; }
+  function fixaBase(s, d) { base = { sha: s || null, e: empremtes(d) }; lsEscriu("tauler.base", JSON.stringify(base)); }
+  const hiHaPendent = () => lsLlegeix("tauler.pendent") === "1";
+  function fusiona(local, remot) {
+    const r = {}, xocs = [], dRemot = [];
+    const claus = new Set([...Object.keys(local || {}), ...Object.keys(remot || {})]);
+    claus.forEach(k => {
+      const hl = empremta(String(JSON.stringify(local[k]))), hr = empremta(String(JSON.stringify(remot[k])));
+      const hb = base && base.e ? base.e[k] : undefined;
+      let v;
+      if (hl === hr) v = local[k];
+      else if (hb !== undefined && hl === hb) { v = remot[k]; dRemot.push(k); }   // només ha canviat l'altre aparell
+      else if (hb !== undefined && hr === hb) v = local[k];                       // només ha canviat aquest
+      else { v = local[k]; xocs.push(k); }                                         // tots dos: guanya aquest i es guarda l'altre
+      if (v !== undefined) r[k] = v;
+    });
+    return { dades: normalitza(r), xocs: xocs, dRemot: dRemot };
+  }
+  const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis" };
+  const nomsXoc = ks => [...new Set(ks.map(k => NOMS_APARTATS[k] || k))].join(", ");
+  // ================= Còpies de seguretat (28.11.2026) =================
+  // A cada aparell: una còpia automàtica per dia (les dels darrers 30 dies) i les versions apartades en un xoc.
+  // A més, totes les versions desades queden a l'historial del repo privat latdg/noticies.
+  const Copies = (() => {
+    const MAX_DIES = 30;
+    let bd = null;
+    const obre = () => bd || (bd = new Promise((ok, ko) => {
+      const q = indexedDB.open("bitacola-copies", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("copies", { keyPath: "id" });
+      q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error);
+    }));
+    const tx = async (mode, fn) => { const db = await obre(); return new Promise((ok, ko) => { const t = db.transaction("copies", mode); const st = t.objectStore("copies"); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); };
+    async function llista() { try { const v = await tx("readonly", st => st.getAll()); return (v || []).sort((a, b) => b.quan - a.quan); } catch (e) { return []; } }
+    async function desa(tipus, d, nota) {
+      try {
+        const ara = new Date(), text = JSON.stringify(d);
+        const id = tipus === "diaria" ? "dia-" + ara.toISOString().slice(0, 10) : tipus + "-" + ara.getTime();
+        await tx("readwrite", st => st.put({ id: id, tipus: tipus, quan: ara.getTime(), mida: text.length, nota: nota || "", text: text }));
+        const totes = await llista(), limit = ara.getTime() - MAX_DIES * 864e5;
+        const velles = totes.filter(c => c.quan < limit);
+        if (velles.length) await tx("readwrite", st => { velles.forEach(c => st.delete(c.id)); });
+        return true;
+      } catch (e) { return false; }
+    }
+    async function diaria(d) { const id = "dia-" + new Date().toISOString().slice(0, 10); if (lsLlegeix("tauler.copiaDia") === id) return; if (await desa("diaria", d)) lsEscriu("tauler.copiaDia", id); }
+    async function llegeix(id) { try { return await tx("readonly", st => st.get(id)); } catch (e) { return null; } }
+    return { llista, desa, diaria, llegeix };
+  })();
+
   // Retorna "ok", "clau" (clau incorrecta) o "xarxa"
   async function baixa() {
     if (!clau) return "clau";
@@ -1303,11 +1318,23 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     try {
       const d = await crida({ accio: "institut-llegeix" });
       sha = d.sha || null;
-      dades = normalitza(d.dades);
+      const remot = normalitza(d.dades);
+      let local = null;
+      if (hiHaPendent()) { try { local = JSON.parse(lsLlegeix("tauler.dades") || "null"); } catch (x) { local = null; } }
+      let combinat = false;
+      if (local) {
+        // Hi ha canvis d'aquest aparell que no van arribar a GitHub (p. ex. fets sense connexió): no es perden
+        const f = fusiona(normalitza(local), remot);
+        if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
+        dades = f.dades; combinat = true;
+      } else dades = remot;
+      fixaBase(sha, remot);
       religaOberts();
       lsEscriu("tauler.dades", JSON.stringify(dades));
       llegit = true;
       estatSinc("ok", "Sincronitzat");
+      Copies.diaria(remot);
+      if (combinat) desa();
       if (dades.sembrat !== "ins-2026-2027") {
         SEMBRA_INS.forEach(x => {
           if (!dades.activitats.some(a => a.data === x.d && a.titol === x.t))
@@ -1355,6 +1382,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     } catch (e) {
       if (e.estat === 401) { estatSinc("err", "Clau incorrecta"); return "clau"; }
       try { dades = normalitza(JSON.parse(lsLlegeix("tauler.dades") || "null")); } catch (x) { dades = BUIDES(); }
+      sha = base && base.sha ? base.sha : null;   // la versió de GitHub de què parteix la còpia d'aquest aparell
       estatSinc("err", "Sense connexió: còpia d'aquest aparell");
       return "xarxa";
     }
@@ -1366,14 +1394,25 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     desant = true; pendent = false;
     estatSinc("desant", "Desant…");
     try {
-      for (let intent = 0; intent < 2; intent++) {
+      for (let intent = 0; intent < 3; intent++) {
+        const enviat = JSON.stringify(dades);
         try {
-          sha = (await crida({ accio: "institut-desa", dades: dades, sha: sha })).sha;
+          sha = (await crida({ accio: "institut-desa", dades: JSON.parse(enviat), sha: sha })).sha;
+          fixaBase(sha, JSON.parse(enviat));
+          if (JSON.stringify(dades) === enviat) lsEscriu("tauler.pendent", null);
           estatSinc("ok", "Sincronitzat");
           break;
         } catch (e) {
-          if (!e.conflicte || intent > 0) throw e;
-          sha = (await crida({ accio: "institut-llegeix" })).sha || null;
+          if (!e.conflicte || intent > 1) throw e;
+          // L'altre aparell ha desat mentrestant: es combinen els canvis en lloc de xafar-los
+          const d = await crida({ accio: "institut-llegeix" });
+          const remot = normalitza(d.dades);
+          const f = fusiona(dades, remot);
+          if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
+          dades = f.dades; sha = d.sha || null;
+          fixaBase(sha, remot);
+          lsEscriu("tauler.dades", JSON.stringify(dades));
+          if (f.dRemot.length) { religaOberts(); if (obert) pintaTot(); }
         }
       }
     } catch (e) { estatSinc("err", "No desat a internet (queda en aquest aparell)"); }
@@ -1382,6 +1421,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }
   function desa() {
     lsEscriu("tauler.dades", JSON.stringify(dades));
+    lsEscriu("tauler.pendent", "1");
     clearTimeout(temporitzador);
     temporitzador = setTimeout(desaRemot, 1200);
   }
@@ -1408,6 +1448,37 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       try { return { estat: "ok", token: atob(s.slice(3)).split("").reverse().join("") }; } catch (x) { return { estat: "sense" }; }
     }
   };
+  // ---- Diàleg de còpies
+  const dataHora = ms => { const d = new Date(ms), z = n => String(n).padStart(2, "0"); return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear() + " · " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+  const nomFitxer = ms => { const d = new Date(ms), z = n => String(n).padStart(2, "0"); return "bitacola-institut-" + z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear() + "-" + z(d.getHours()) + "h" + z(d.getMinutes()) + ".json"; };
+  function baixaText(text, nom) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  const mida = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
+  async function pintaCopies() {
+    const v = await Copies.llista();
+    $("copLlista").innerHTML = v.length ? v.map(c => '<div class="cop-fila"><div class="cop-info"><b>' + dataHora(c.quan) + "</b> " + (c.tipus === "xoc" ? "⚠️ " : "") + "<small>" + (c.tipus === "diaria" ? "còpia del dia" : c.tipus === "abans" ? "abans de restaurar" : esc(c.nota || "versió apartada")) + " · " + mida(c.mida) + '</small></div><button type="button" class="boto clar" data-cop="baixa" data-id="' + esc(c.id) + '">⬇️ Baixa</button><button type="button" class="boto clar" data-cop="restaura" data-id="' + esc(c.id) + '">↩️ Restaura</button></div>').join("")
+      : '<p class="font">Encara no hi ha cap còpia en aquest aparell. La primera es fa sola en obrir l\'Institut amb connexió.</p>';
+  }
+  async function restaura(text, desc) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { alert("Aquest fitxer no és una còpia de la Bitàcola."); return; }
+    if (!d || typeof d !== "object" || !d.qualificacions) { alert("Aquest fitxer no és una còpia de la Bitàcola."); return; }
+    if (!llegit) { alert("Per restaurar una còpia cal tenir connexió i l'Institut obert i sincronitzat."); return; }
+    if (!confirm("Vols restaurar la còpia " + desc + "? Les dades actuals es guardaran abans a «Còpies» per si de cas.")) return;
+    await Copies.desa("abans", dades, "Abans de restaurar");
+    dades = normalitza(d); religaOberts(); desa(); if (obert) pintaTot();
+    $("dlgCop").close();
+  }
+  $("copBoto").addEventListener("click", () => { pintaCopies(); $("dlgCop").showModal(); });
+  $("copBaixaAra").addEventListener("click", () => baixaText(JSON.stringify(dades, null, 1), nomFitxer(Date.now())));
+  $("copFitxer").addEventListener("click", () => $("copInput").click());
+  $("copInput").addEventListener("change", async ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f) restaura(await f.text(), "del fitxer «" + f.name + "»"); });
+  $("copLlista").addEventListener("click", async ev => {
+    const b = ev.target.closest("[data-cop]"); if (!b) return;
+    const c = await Copies.llegeix(b.dataset.id); if (!c) return;
+    if (b.dataset.cop === "baixa") baixaText(c.text, nomFitxer(c.quan));
+    else restaura(c.text, "del " + dataHora(c.quan));
+  });
+
   function mostraInstitut(si) {
     obert = si;
     $("institutCos").hidden = !si;
@@ -7878,14 +7949,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }, 30000);
   setInterval(carregaTemps, 30 * 60 * 1000);
   // Quan es torna a la pestanya, es recarreguen les dades de GitHub (per si s'han canviat des d'un altre aparell)
-  document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && obert && clau && !desant && !temporitzador && !document.querySelector("dialog[open]")) { if (await baixa() !== "clau") pintaTot(); } });
+  document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && (obert || llegit) && clau && !desant && !temporitzador && !document.querySelector("dialog[open]")) { if (await baixa() !== "clau" && obert) pintaTot(); } });
 
   pintaAra(); estatSinc("", "Tancat");
   carregaTemps();
   if (clau && lsLlegeix("tauler.obert") === "1") obre();
 })();
 </script>
-<script src="f1.js?v=3" defer></script>
 <script src="sardanes.js?v=10" defer></script>
 <script src="dates-ca.js?v=4"></script>
 <script>
