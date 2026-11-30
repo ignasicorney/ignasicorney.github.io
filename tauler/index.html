@@ -1132,9 +1132,12 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   $("orgOrla").addEventListener("click", () => { orgVista = orgVista === "orla" ? "llista" : "orla"; pintaOrg(); });
   $("orgCos").addEventListener("click", ev => {
     if (!ev.target.closest("#orlaClauDesa")) return;
-    const v = ($("orlaClau").value || "").trim().replace(/^.*orles=/, "");
+    const t = ($("orlaClau").value || "").trim(), esAl = /orles=/.test(t);
+    const v = t.replace(/^.*(orles|claustre)=/, "");
     if (!/^[A-Za-z0-9_-]{40,}$/.test(v)) { alert("Aquesta clau no sembla la de les fotos."); return; }
-    lsEscriu("tauler.orlesClau", v); if (llegit) { dades.orlesClau = v; desa(); }
+    // 30.11.2026: per defecte, la clau que s'hi posa és la de l'orla nova del claustre (la de l'alumnat només si ve amb «orles=»)
+    if (esAl) { lsEscriu("tauler.orlesClau", v); if (llegit) { dades.orlesClau = v; desa(); } }
+    else { lsEscriu("tauler.orlaClaustreClau", v); if (llegit) { dades.orlaClaustreClau = v; desa(); } }
     orles = null; orlesErr = ""; carregaOrles(true); pintaOrg();
   });
   // Correus de l'organigrama (16.11.2026): del directori del compte d'ieslabisbal.cat, o a mà amb ✏️
@@ -1227,6 +1230,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (typeof d.notes === "string") r.notes = d.notes;
       if (typeof d.notesHtml === "string") r.notesHtml = d.notesHtml;   // 21.11.2026: notes de feina amb format i fitxers
       if (typeof d.orlesClau === "string") r.orlesClau = d.orlesClau;   // 21.11.2026: clau de les fotos de les orles
+      if (typeof d.orlaClaustreClau === "string") r.orlaClaustreClau = d.orlaClaustreClau;   // 30.11.2026: clau de l'orla nova del claustre (curs 26-27)
       if (typeof d.sembrat === "string") r.sembrat = d.sembrat;
       if (typeof d.sembratHorari === "string") r.sembratHorari = d.sembratHorari;
       if (typeof d.sembratActes === "string") r.sembratActes = d.sembratActes;
@@ -1545,31 +1549,46 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   $("sincClau").addEventListener("keydown", e => { if (e.key === "Enter") $("sincConnecta").click(); });
   $("sincDesconnecta").addEventListener("click", () => {
     clau = ""; sha = null; dades = BUIDES(); correuCarregat = false; if (gestorCorreu) { $("correuCos").replaceWith(Object.assign(document.createElement("div"), { id: "correuCos" })); gestorCorreu = null; } if ($("correuNum")) { $("correuNum").hidden = true; $("correuNum").textContent = ""; }
-    lsEscriu("tauler.clau", null); lsEscriu("tauler.dades", null); lsEscriu("tauler.orlesClau", null); orles = null; orlesErr = "";
+    lsEscriu("tauler.clau", null); lsEscriu("tauler.dades", null); lsEscriu("tauler.orlesClau", null); lsEscriu("tauler.orlaClaustreClau", null); orles = null; orlesErr = "";
     mostraInstitut(false);
   });
 
   // ================= Orles (21.11.2026): fotos de l'alumnat i del claustre =================
   // Les fotos són a orles.bin, xifrades (AES-GCM). La clau de les fotos no és al repo: es desa amb les dades privades
   // de l'Institut (dades.orlesClau) i, per tant, només es pot llegir després d'obrir l'Institut amb la clau de La TdG.
-  (() => { const m = /[#&]orles=([A-Za-z0-9_-]{40,})/.exec(location.hash); if (m) { lsEscriu("tauler.orlesClau", m[1]); history.replaceState(null, "", location.pathname + location.search); } })();
+  // 30.11.2026: l'orla nova del claustre (curs 26-27) és a orla-claustre.bin, amb una clau pròpia (dades.orlaClaustreClau);
+  // substitueix les fotos del claustre d'orles.bin, que ara només dona les de l'alumnat.
+  (() => {
+    let canvi = false;
+    const m = /[#&]orles=([A-Za-z0-9_-]{40,})/.exec(location.hash); if (m) { lsEscriu("tauler.orlesClau", m[1]); canvi = true; }
+    const c = /[#&]claustre=([A-Za-z0-9_-]{40,})/.exec(location.hash); if (c) { lsEscriu("tauler.orlaClaustreClau", c[1]); canvi = true; }
+    if (canvi) history.replaceState(null, "", location.pathname + location.search);
+  })();
   let orles = null, orlesPromesa = null, orlesErr = "", orgVista = "llista";
   const orlesClau = () => (typeof dades !== "undefined" && dades && dades.orlesClau) || lsLlegeix("tauler.orlesClau") || "";
+  const orlaClaustreClau = () => (typeof dades !== "undefined" && dades && dades.orlaClaustreClau) || lsLlegeix("tauler.orlaClaustreClau") || "";
+  async function desxifraOrla(k, fitxer) {
+    const b64 = k.replace(/-/g, "+").replace(/_/g, "/");
+    const kb = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+    const r = await fetch(fitxer); if (!r.ok) throw new Error("HTTP " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12))));
+  }
   const toksNom = t => senseAccents(String(t || "").replace(/\s+DIS$/i, "")).replace(/[·.,'’()]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
   function carregaOrles(forca) {
     if (orles) return Promise.resolve(orles);
     if (orlesPromesa) return orlesPromesa;
     if (orlesErr && !forca) return null;
-    const k = orlesClau(); if (!k || !llegit) return null;
-    if (!dades.orlesClau) { dades.orlesClau = k; desa(); }   // així també la té l'altre ordinador
+    const k = orlesClau(), kc = orlaClaustreClau(); if ((!k && !kc) || !llegit) return null;
+    { let nou = false;   // així també les té l'altre ordinador
+      if (k && !dades.orlesClau) { dades.orlesClau = k; nou = true; }
+      if (kc && !dades.orlaClaustreClau) { dades.orlaClaustreClau = kc; nou = true; }
+      if (nou) desa(); }
     orlesPromesa = (async () => {
       try {
-        const b64 = k.replace(/-/g, "+").replace(/_/g, "/");
-        const kb = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
-        const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
-        const r = await fetch("orles.bin?v=1"); if (!r.ok) throw new Error("HTTP " + r.status);
-        const buf = new Uint8Array(await r.arrayBuffer());
-        const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12))));
+        const d = k ? await desxifraOrla(k, "orles.bin?v=1") : {};
+        if (kc) d.claustre = (await desxifraOrla(kc, "orla-claustre.bin?v=2627")).claustre;   // l'orla del curs 26-27 substitueix l'antiga
         const blob = b => b ? URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "image/webp" })) : "";
         const o = { al: {}, prof: [], claustre: d.claustre || [], cache: new Map() };
         for (const [g, l] of Object.entries(d.alumnes || {})) o.al[g] = l.map(x => ({ nom: x.nom, t: toksNom(x.nom), src: blob(x.img) }));
@@ -1647,7 +1666,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return r;
   }
   function htmlOrla(q) {
-    if (!orlesClau()) return '<div class="orla-clau"><p>Per veure les fotos cal posar una sola vegada la clau de les fotos (la tens al xat on es van preparar les orles). Després ja queda desada a l\'Institut, també per a l\'altre ordinador.</p><div class="fila"><input type="password" id="orlaClau" placeholder="Clau de les fotos" style="flex:1 1 240px"><button type="button" class="boto" id="orlaClauDesa">Desa</button></div></div>';
+    if (!orlaClaustreClau()) return '<div class="orla-clau"><p>Per veure les fotos cal posar una sola vegada la clau de les fotos (la tens al xat on es van preparar les orles). Després ja queda desada a l\'Institut, també per a l\'altre ordinador.</p><div class="fila"><input type="password" id="orlaClau" placeholder="Clau de les fotos" style="flex:1 1 240px"><button type="button" class="boto" id="orlaClauDesa">Desa</button></div></div>';
     if (orlesErr) return '<div class="orla-clau"><p class="avis">' + esc(orlesErr) + '</p><div class="fila"><input type="password" id="orlaClau" placeholder="Clau de les fotos" style="flex:1 1 240px"><button type="button" class="boto" id="orlaClauDesa">Torna-ho a provar</button></div></div>';
     if (!orles) { carregaOrles(); return '<p class="buit">Carregant les fotos…</p>'; }
     const h = orles.claustre.map(s => {
