@@ -3317,10 +3317,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }
   const mcVes = () => { const o = mc && mc.obert && document.querySelector(".mc-corr"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); };
   function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && mc.mat.corr[clauAl(g, nom)]; mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
-  // Descompte per faltes d'ortografia (criteri del departament): −0,1 per falta, fins a 2 punts
-  function mcAmbFaltes(mat, nota, fal) {
-    const n = mat && mat.faltes ? Math.max(0, nombre(fal) || 0) : 0, resta = Math.min(2, Math.round(n * 10) / 100);
-    return { nota: Math.max(0, Math.round((nota - resta) * 100) / 100), resta: resta };
+  // Descompte per faltes d'ortografia: el mateix càlcul que la graella (paràmetres de les faltes del Q i alumnat DIS),
+  // perquè la nota de la correcció i la de la taula quadrin
+  function mcAmbFaltes(mat, nota, fal, nom) {
+    const n = mat && mat.faltes ? Math.max(0, parseInt(fal, 10) || 0) : 0, pf = paramFaltes();
+    let d = Math.min(n * pf.pes, pf.max); if (/\sDIS$/i.test(nom || "")) d = d / pf.dis;
+    const resta = Math.round(d * 100) / 100;
+    return { nota: Math.max(0, Math.round((nota - resta) * 100) / 100), resta: resta, n: n };
   }
   function mcHTML(origen) {
     const c = mc; if (!c || !c.obert || c.mat.origen !== origen) return "";
@@ -3354,9 +3357,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const pista = p.tipus === "completa" ? "Ha de posar: " + (p.respostes || []).join(" / ") : p.tipus === "oberta" ? "Resposta model: " + p.resposta : p.tipus === "multiple" ? "(més d'una de correcta)" : "";
       return '<div class="cb-it ' + cl + '"><span>' + esc(p.num || String(i + 1)) + '</span><span class="cb-ops">' + ops + "</span>" + (pt !== 1 ? '<small class="font">' + coma(pt) + " p.</small>" : "") + (pista ? '<small class="vd-pista">' + esc(pista) + "</small>" : "") + "</div>";
     }).join("") + "</div>";
-    const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(mat, r.nota, c.fal);
+    const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(mat, r.nota, c.fal, c.al);
     return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
-      '<div class="xifra" style="min-width:140px"><b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) + (rf.resta ? " · " + coma(r.nota) + " − " + coma(rf.resta) + " per faltes" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span></div></div>" +
+      '<div class="xifra" style="min-width:140px"><b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) + (mat.faltes && rf.n ? " · nota inicial " + coma(r.nota) + " − " + coma(rf.resta) + " (" + rf.n + (rf.n === 1 ? " falta" : " faltes") + (/\sDIS$/i.test(c.al) ? ", DIS" : "") + ")" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span></div></div>" +
       '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button></div></div>';
   }
   function mcAccio(a, b) {
@@ -3376,7 +3379,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const q = Q(), g = q.grups[c.g], f = g && g.fulls[c.f], fila = f && f.files.find(r => r.nom === c.al);
       if (!fila) { alert("Tria el grup, el full i l'alumne."); return; }
       const CN = MC_NOM(c.col); if (!CN) { alert("Escriu la columna on va la nota (p. ex. CL1)."); return; }
-      const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(c.mat, r.nota, c.fal); r.nota = rf.nota;
+      const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(c.mat, r.nota, c.fal, c.al);
       if (r.pend && !confirm("Hi ha " + r.pend + (r.pend > 1 ? " preguntes" : " pregunta") + " per puntuar (compten com a 0). Vols desar la nota igualment?")) return;
       let col = f.columnes.find(x => MC_NOM(x.nom) === CN);
       if (col && col.tipus !== "nota") { alert("La columna " + col.nom + " del full «" + f.nom + "» no és de notes."); return; }
@@ -3384,15 +3387,19 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       fila.v = fila.v || {};
       const k = clauAl(g, fila.nom), ja = fila.v[col.nom], abans = c.mat.corr[k];
       // si ja hi ha una nota que no és d'aquesta correcció (p. ex. la del qüestionari en línia), es pregunta quina es queda
-      if (ja != null && ja !== "" && Number(ja) !== r.nota && !(abans && abans.col === col.nom && abans.nota === ja) &&
+      if (ja != null && ja !== "" && Number(ja) !== r.nota && !(abans && abans.col === col.nom && (abans.ini != null ? abans.ini : abans.nota) === ja) &&
         !confirm(nomAl(fila.nom) + " ja té " + coma(ja) + " a " + col.nom + ". Vols substituir-la per " + coma(r.nota) + "?")) return;
       fila.v[col.nom] = r.nota; oblidaExcel(fila);
-      c.mat.corr[k] = { niv: c.niv, r: c.r.slice(), nota: r.nota, col: col.nom, data: avuiISO() };
-      if (c.mat.faltes) c.mat.corr[k].fal = nombre(c.fal) || 0;
+      if (c.mat.faltes) {   // com a la graella: la nota inicial a la cel·la i les faltes a part (la columna resta el descompte)
+        if (!ambFaltes(col)) col.faltes = true;
+        if (rf.n) { fila.f = fila.f || {}; fila.f[col.nom] = rf.n; } else if (fila.f) delete fila.f[col.nom];
+      }
+      c.mat.corr[k] = { niv: c.niv, r: c.r.slice(), nota: rf.nota, ini: r.nota, col: col.nom, data: avuiISO() };
+      if (c.mat.faltes) c.mat.corr[k].fal = rf.n;
       c.mat.g = c.g; c.mat.col = col.nom; c.col = col.nom;
       if (c.mat.tipus) { dades.colAct = dades.colAct || {}; dades.colAct[c.mat.tipus] = col.nom; }
       mcDesaMat(c.mat); pintaAlumnes();
-      c.msg = "✓ " + esc(nomAl(fila.nom)) + ": " + coma(r.nota) + " a " + esc(col.nom) + " (" + esc(nomGrup(g.nom)) + ").";
+      c.msg = "✓ " + esc(nomAl(fila.nom)) + ": " + coma(rf.nota) + (rf.n ? " (" + coma(r.nota) + " − " + coma(rf.resta) + " per faltes)" : "") + " a " + esc(col.nom) + " (" + esc(nomGrup(g.nom)) + ").";
       const l = alumnesOrdenats(f), i = l.findIndex(x => x.nom === c.al);
       mcCarregaAl(g, i >= 0 && i < l.length - 1 ? l[i + 1].nom : "");
       return pintaAssistent();
