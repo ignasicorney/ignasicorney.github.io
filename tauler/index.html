@@ -1055,7 +1055,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const $ = id => document.getElementById(id);
   // Blocs plegables de l'Institut: cada apartat s'obre i es tanca tocant-ne el títol
   (function () {
-    const PLEGATS = { correu: 1, reunions: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
+    const PLEGATS = { reunions: 1, notes: 1, tasques: 1, correu: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
     document.querySelectorAll("#institutCos > .bloc").forEach(b => {
       const h = b.querySelector(":scope > h3.bt"); if (!h) return;
       const cos = document.createElement("div"); cos.className = "bloc-cos"; cos.id = "plec-" + b.id;
