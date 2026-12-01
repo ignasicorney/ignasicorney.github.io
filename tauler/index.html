@@ -687,6 +687,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <p class="font">Les dades de l'Institut es desen a la carpeta institut/ del repo privat latdg/noticies.</p>
     </div>
     <div id="institutCos" hidden>
+  <div class="bloc" id="reunions">
+    <h3 class="bt">🗣️ Reunions</h3>
+    <div class="eines">
+      <input type="search" id="reuCerca" placeholder="Cerca en les reunions…" style="flex:1 1 200px">
+      <button type="button" class="boto" id="reuNova">+ Reunió</button>
+    </div>
+    <div id="reuLlista"></div>
+  </div>
   <div class="bloc" id="notes">
     <h3 class="bt">📝 Notes de feina</h3>
     <div class="rt-eines" id="notesEines">
@@ -739,14 +747,6 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div id="calCos"></div>
     <div class="llegenda" id="calLlegenda"></div>
     <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027. Els dies de lliure disposició i la festa local es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius.</p>
-  </div>
-  <div class="bloc" id="reunions">
-    <h3 class="bt">🗣️ Reunions</h3>
-    <div class="eines">
-      <input type="search" id="reuCerca" placeholder="Cerca en les reunions…" style="flex:1 1 200px">
-      <button type="button" class="boto" id="reuNova">+ Reunió</button>
-    </div>
-    <div id="reuLlista"></div>
   </div>
     <div class="bloc" id="alumnes">
       <h3 class="bt">🎓 Alumnes i qualificacions</h3>
@@ -1055,7 +1055,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const $ = id => document.getElementById(id);
   // Blocs plegables de l'Institut: cada apartat s'obre i es tanca tocant-ne el títol
   (function () {
-    const PLEGATS = { correu: 1, reunions: 1, alumnes: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou)
+    const PLEGATS = { correu: 1, reunions: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
     document.querySelectorAll("#institutCos > .bloc").forEach(b => {
       const h = b.querySelector(":scope > h3.bt"); if (!h) return;
       const cos = document.createElement("div"); cos.className = "bloc-cos"; cos.id = "plec-" + b.id;
