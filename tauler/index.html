@@ -3730,8 +3730,15 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     e.exaIni = 1; desa();
   }
   const exaGrupDef = () => (Q().grups.find(g => cursDeGrup(g) === cursCtl()) || { nom: "" }).nom;
+  // Si les dades s'han tornat a carregar (sincronització entre aparells), l'examen obert passa a ser el de les dades noves
+  function exaLliga() {
+    if (!exa) return;
+    const s2 = EI().exa.find(y => y.id === exa.id);
+    if (s2 && s2 !== exa) { if (exa.matId && !s2.matId) s2.matId = exa.matId; exa = s2; }
+  }
+  const exaDesat = x => !!x && EI().exa.some(y => y.id === x.id);
   function pintaExa() {
-    exaSeed();
+    exaSeed(); exaLliga();
     const e = EI();
     let h = '<div class="vistes" role="group" aria-label="Exàmens" style="margin:0 0 8px">' +
       '<button type="button" data-asb="ei-xamode" data-v="nou" aria-pressed="' + (fv("xmode", "nou") === "nou") + '">📝 Examen nou</button>' +
@@ -3769,12 +3776,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       return h + (eiRes[asEina] || "") + notaModel();
     }
     // Revisió i sortides
-    const x = exa, nm = x.nm || 1, tx = exaTx(x), desat = e.exa.includes(x);
+    const x = exa, nm = x.nm || 1, tx = exaTx(x), desat = exaDesat(x);
     h += "<h4>" + esc(x.titol) + ' <span class="font">· ' + esc(x.curs) + " · " + nm + (nm > 1 ? " models" : " model") + " · " + exaTest(x, 0).length + " de test · " + exaRefl(x, 0).length + " de reflexió" + (x.ort ? " · ortografia" : "") + " · " + coma(exaTotal(x, 0)) + " punts</span></h4>" +
       (x.avis ? '<p class="font">' + x.avis + "</p>" : "") +
       '<div class="alum-eines">' + eBoto("xadesa", desat ? "💾 Desa els canvis" : "💾 Desa l'examen") + eBoto("xaword", "⬇️ Models en Word", true) + eBoto("xasolword", "⬇️ Solucionari en Word", true) + eBoto("xaimp", "🖨️ Imprimeix els models", true) + eBoto("xasol", "🖨️ Solucionari", true) +
       (desat ? '<button type="button" class="boto clar" data-asb="mcexa">' + (mc && mc.obert && mc.mat.origen === "exa" && x.matId === mc.mat.id ? "✕ Tanca la correcció" : "✍️ Corregeix (nota a la graella)") + "</button>" : "") + eBoto("xatanca", "✕ Tanca", true) + "</div>" +
       (desat ? "" : '<p class="font">Desa l\'examen per poder-lo corregir.</p>') + mcHTML("exa") +
+      (desat ? '<p class="font">Els blocs ✏️ de sota són per revisar i editar l\'examen (hi surten les respostes correctes); per corregir no cal obrir-los.</p>' : "") +
       '<p class="font">📄 Aprox. ' + exaPagines(x).total + " pàgines per model (màxim " + (x.maxPag || 6) + ")" + (exaPagines(x).total > (x.maxPag || 6) ? " ⚠️ en passa: treu alguna pregunta o redueix-ne el nombre" : "") + ".</p>";
     for (let v = 0; v < (x.modeM === "diferents" ? nm : 1); v++) {
       const qs = x.test.map((q, i) => [q, i]).filter(([q]) => x.modeM !== "diferents" || (q.m || 0) === v);
@@ -3923,8 +3931,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
     if (!exa && a !== "xagen") return;
     if (a === "xatanca") { exa = null; return pintaAssistent(); }
-    if (a === "xadesa") { if (!e.exa.includes(exa)) e.exa.push(exa); desa(); eiMsg[asEina] = "✓ Examen desat."; return pintaAssistent(); }
-    if (a === "xadel") { exa.test.splice(Number(b.dataset.i), 1); if (e.exa.includes(exa)) desa(); return pintaAssistent(); }
+    exaLliga();
+    if (a === "xadesa") { if (!exaDesat(exa)) e.exa.push(exa); desa(); eiMsg[asEina] = "✓ Examen desat."; return pintaAssistent(); }
+    if (a === "xadel") { exa.test.splice(Number(b.dataset.i), 1); if (exaDesat(exa)) desa(); return pintaAssistent(); }
     const nm = exa && (exa.nm || 1), nomF = s => s + " · " + exa.titol + " · " + exa.curs;
     if (a === "xaword") return baixaDocx(nomF("Examen"), Array.from({ length: nm }, (z, v) => exaWordModel(exa, v)));
     if (a === "xasolword") return baixaDocx(nomF(exaTx(exa).sol), Array.from({ length: nm }, (z, v) => exaWordSol(exa, v)));
@@ -4057,7 +4066,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     else if (el.dataset.exr != null) { const [v, j] = el.dataset.exr.split("-").map(Number), r = exa.refl[v] && exa.refl[v][j]; if (!r) return true; if (c === "crit") r.crit = el.value.split("\n").map(s => s.trim()).filter(Boolean); else r[c] = el.value; }
     else if (el.dataset.exo != null) { const o = exa.ort && exa.ort.ex[Number(el.dataset.exo)]; if (!o) return true; o[c] = el.value; }
     else return false;
-    if (canvi && EI().exa.includes(exa)) desa();
+    if (canvi && exaDesat(exa)) desa();
     return true;
   }
 
