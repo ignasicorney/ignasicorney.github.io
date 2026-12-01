@@ -3317,6 +3317,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }
   const mcVes = () => { const o = mc && mc.obert && document.querySelector(".mc-corr"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); };
   function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && mc.mat.corr[clauAl(g, nom)]; mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
+  const mcXifra = (mat, r, rf, al) => '<b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) +
+    (mat.faltes && rf.n ? " · nota inicial " + coma(r.nota) + " − " + coma(rf.resta) + " (" + rf.n + (rf.n === 1 ? " falta" : " faltes") + (/\sDIS$/i.test(al || "") ? ", DIS" : "") + ")" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span>";
+  // 01.12.2026: les faltes s'actualitzen mentre s'escriuen, sense redibuixar (si es redibuixava en sortir de la casella, el clic a «Desa» es perdia)
+  function mcRefrescaNota() {
+    const c = mc, o = $("mcXifra"); if (!c || !o) return;
+    const nv = c.mat.clau.nivells[Math.min(c.niv, c.mat.clau.nivells.length - 1)], r = mcPuntua(nv, c.r);
+    o.innerHTML = mcXifra(c.mat, r, mcAmbFaltes(c.mat, r.nota, c.fal, c.al), c.al);
+  }
   // Descompte per faltes d'ortografia: el mateix càlcul que la graella (paràmetres de les faltes del Q i alumnat DIS),
   // perquè la nota de la correcció i la de la taula quadrin
   function mcAmbFaltes(mat, nota, fal, nom) {
@@ -3359,7 +3367,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }).join("") + "</div>";
     const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(mat, r.nota, c.fal, c.al);
     return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
-      '<div class="xifra" style="min-width:140px"><b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) + (mat.faltes && rf.n ? " · nota inicial " + coma(r.nota) + " − " + coma(rf.resta) + " (" + rf.n + (rf.n === 1 ? " falta" : " faltes") + (/\sDIS$/i.test(c.al) ? ", DIS" : "") + ")" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span></div></div>" +
+      '<div class="xifra" id="mcXifra" style="min-width:140px">' + mcXifra(mat, r, rf, c.al) + "</div></div>" +
       '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button></div></div>';
   }
   function mcAccio(a, b) {
@@ -3380,6 +3388,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (!fila) { alert("Tria el grup, el full i l'alumne."); return; }
       const CN = MC_NOM(c.col); if (!CN) { alert("Escriu la columna on va la nota (p. ex. CL1)."); return; }
       const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(c.mat, r.nota, c.fal, c.al);
+      const buides = nv.preguntes.filter((p, i) => p.opcions && (c.r[i] == null || (Array.isArray(c.r[i]) && !c.r[i].length))).length;
+      if (buides && !confirm("Hi ha " + buides + (buides > 1 ? " preguntes" : " pregunta") + " de test sense marcar (compten com a errònies). Vols desar la nota igualment?")) return;
       if (r.pend && !confirm("Hi ha " + r.pend + (r.pend > 1 ? " preguntes" : " pregunta") + " per puntuar (compten com a 0). Vols desar la nota igualment?")) return;
       let col = f.columnes.find(x => MC_NOM(x.nom) === CN);
       if (col && col.tipus !== "nota") { alert("La columna " + col.nom + " del full «" + f.nom + "» no és de notes."); return; }
@@ -3409,7 +3419,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const c = mc; if (!c) return;
     const q = Q(), k = el.dataset.mcc;
     if (k === "col") { c.col = MC_NOM(el.value); return; }
-    if (k === "fal") { c.fal = el.value; pintaAssistent(); return; }
+    if (k === "fal") { c.fal = el.value; mcRefrescaNota(); return; }
     if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g]) : 0; mcCarregaAl(null, ""); c.msg = ""; }
     else if (k === "f") { c.f = Number(el.value); mcCarregaAl(null, ""); }
     else if (k === "al") mcCarregaAl(q.grups[c.g], el.value);
@@ -4723,6 +4733,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     // L'alumne o la columna dels selectors comuns: les eines noves es tornen a dibuixar (la correcció en depèn)
     if (canvi && (el.dataset.as === "a" || el.dataset.as === "c") && EINES[asEina]) { pintaAssistent(); return; }
     if ((el.dataset.exq != null || el.dataset.exr != null || el.dataset.exo != null) && exaCanvi(el, canvi)) return;
+    if (el.dataset.mcc === "fal" && mc) { mc.fal = el.value; mcRefrescaNota(); return; }
     if (!el.dataset.ei) return;
     const v = el.type === "checkbox" ? el.checked : el.value;
     if (asEina === "flu" && el.dataset.ei === "obj") { const n = nombre(v); if (n > 0) { EI().obj[fluCurs()] = n; if (canvi) desa(); } }
