@@ -756,7 +756,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <h3 class="bt">🤖 Assistent</h3>
     <div id="asEines" class="as-grups">
       <div class="as-grup"><span class="as-grup-t">✍️ Corregir i avaluar</span><div class="vistes" role="group" aria-label="Corregir i avaluar"><button type="button" data-as="corregir">✍️ Corregir</button><button type="button" data-as="cb">🧪 Competències bàsiques</button><button type="button" data-as="fal">🔤 Faltes d'ortografia</button><button type="button" data-as="rubrica">📋 Rúbrica</button></div></div>
-      <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="var">🔀 Variants d'examen</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
+      <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="exa">📝 Exàmens</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🗂️ Documents del curs</span><div class="vistes" role="group" aria-label="Documents del curs"><button type="button" data-as="prog">🗓️ Programacions</button><button type="button" data-as="crit">📋 Criteris del departament</button><button type="button" data-as="cur">📘 Currículum</button><button type="button" data-as="mat">🗂️ Material 4t ESO</button><button type="button" data-as="pau">🧩 Sintaxi i selectivitat</button></div></div>
     </div>
@@ -2077,7 +2077,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     "const H=244*mm;" +   // 261 mm útils de l'A4 − peu − marge de seguretat
     "ms.forEach(m=>{m.style.width='178mm';const bl=[];[].slice.call(m.children).forEach(c=>{if(/^(OL|UL)$/.test(c.tagName)&&c.children.length>1){const ini=c.start||1;[].slice.call(c.children).forEach((li,i)=>{const o=c.cloneNode(false);o.style.margin='0';if(c.tagName==='OL')o.start=ini+i;o.appendChild(li);bl.push(o);});}else bl.push(c);});" +
     "m.innerHTML='';bl.forEach(b=>m.appendChild(b));const pags=[];let cur=[],h=0;" +
-    "bl.forEach(b=>{const cs=getComputedStyle(b),bh=b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);if(cur.length&&h+bh>H){pags.push(cur);cur=[];h=0;}cur.push(b);h+=bh;});" +
+    "bl.forEach(b=>{const cs=getComputedStyle(b),bh=b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);if(cur.length&&(h+bh>H||(b.classList&&b.classList.contains('salt')))){pags.push(cur);cur=[];h=0;}cur.push(b);h+=bh;});" +
     "if(cur.length)pags.push(cur);m.innerHTML='';m.style.width='';" +
     "pags.forEach((p,i)=>{const d=document.createElement('div');d.className='pag';p.forEach(b=>d.appendChild(b));const f=document.createElement('div');f.className='peu';f.textContent=(i+1)+'/'+pags.length;d.appendChild(f);m.appendChild(d);});});}";
   function imprimeix(titol, html, dis, informe, senseCap) {   // senseCap: sense la capçalera del centre (p. ex. el full de respostes en blanc)
@@ -2398,7 +2398,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const EI = () => {
     if (!dades.eines || typeof dades.eines !== "object") dades.eines = {};
     const e = dades.eines;
-    ["flu", "ftx", "dic", "ctl", "exp", "llibres", "pau", "fal"].forEach(k => { if (!Array.isArray(e[k])) e[k] = []; });
+    ["flu", "ftx", "dic", "ctl", "exp", "llibres", "pau", "fal", "exa"].forEach(k => { if (!Array.isArray(e[k])) e[k] = []; });
     ["err", "obj"].forEach(k => { if (!e[k] || typeof e[k] !== "object" || Array.isArray(e[k])) e[k] = {}; });
     return e;
   };
@@ -2829,13 +2829,16 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     });
   }
   function pintaCtl() {
+    exaSeed();
     const e = EI(), ll = llibresEi();
     let h = '<p class="font">Controls tipus test (a, b, c, d) de les lectures de cada curs (les dels criteris del departament), amb models A, B, C i D (mateixes preguntes, en un altre ordre) i el solucionari. Per corregir, toca la lletra que ha marcat cada alumne i la nota va sola a la columna.</p>';
     if (!ctl) {
       if (fv("llibre", "0") !== "nou" && !ll[Number(fv("llibre", "0"))]) fput("llibre", "0");
       const llT = ll[Number(fv("llibre", "0"))];
       h += '<div class="fila-as">' + eSel("curs", "Curs", CURSOS_EI, cursCtl(), true) + eSel("llibre", "Llibre", ll.map((x, i) => [String(i), x.t + " (" + x.a + ")"]).concat([["nou", "➕ Un altre llibre…"]]), "0", true) + "</div>" +
-        (llT && llT.q && fv("llibre", "0") !== "nou" ? '<p class="font">📅 ' + esc(llT.q) + "</p>" : "");
+        (llT && llT.q && fv("llibre", "0") !== "nou" ? '<p class="font">📅 ' + esc(llT.q) + "</p>" : "") +
+        // 01.12.2026: per a «Tristes armas», l'examen bo és el dels models A i B (a Exàmens), amb la correcció per grups
+        (llT && /tristes armas/i.test(llT.t) && fv("llibre", "0") !== "nou" ? '<p class="font" style="border:1px solid #2e7d32;border-radius:8px;padding:6px 10px">📝 L\'examen d\'aquest llibre és el dels <b>models A i B</b> (31 preguntes de test i 3 de reflexió, 40 punts), amb el solucionari: ' + eBoto("xaobreid", "Obre'l per corregir-lo", false, ' data-id="exa-tristes-armas-20261201"') + "</p>" : "");
       if (fv("llibre", "0") === "nou") h += '<div class="fila-as">' + eInp("lt", "Títol", "", "min-width:14em") + eInp("la", "Autor/a", "", "min-width:12em") + '<span style="align-self:end">' + eBoto("ctlll", "Afegeix el llibre", true) + "</span></div>";
       h += '<div class="fila-as">' + eInp("caps", "Capítols (buit = tot el llibre)", "", "width:12em") + eSel("lleng", "Llengua", ["castellà", "català"], "castellà") +
         eInp("n", "Preguntes", "10", "width:4em") + eSel("k", "Opcions", [["4", "a, b, c, d"], ["3", "a, b, c"]], "4") + eSel("vars", "Models", [["1", "Només A"], ["2", "A i B"], ["3", "A, B i C"], ["4", "A, B, C i D"]], "2") + "</div>" +
@@ -2882,7 +2885,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const xmlEsc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   function wRun(t, o) {
     o = o || {};
-    return "<w:r><w:rPr>" + (o.b ? "<w:b/>" : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : "") + "</w:rPr>" +
+    return "<w:r><w:rPr>" + (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : "") + "</w:rPr>" +
       String(t).split("\t").map(x => '<w:t xml:space="preserve">' + xmlEsc(x) + "</w:t>").join("<w:tab/>") + "</w:r>";
   }
   function wPar(runs, o) {
@@ -3277,7 +3280,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   }
   // Obre la correcció del material que hi ha a l'Assistent (activitat) o de les variants d'examen
   async function mcObre(origen, b) {
-    if (mc && mc.mat.origen === origen && (origen === "var" ? !!vari && vari.matId === mc.mat.id : mc.mat.id === (asDades && asDades.matId))) {
+    if (mc && mc.mat.origen === origen && (origen === "var" ? !!vari && vari.matId === mc.mat.id : origen === "exa" ? !!exa && exa.matId === mc.mat.id : mc.mat.id === (asDades && asDades.matId))) {
       mc.obert = !mc.obert; mc.msg = ""; pintaAssistent(); mcVes(); return;
     }
     let mat = null;
@@ -3290,6 +3293,12 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         catch (e) { if (b) { b.disabled = false; b.textContent = t0; } alert(e.message); return; }
         asDades.matId = mat.id; mat.dades = Object.assign({}, asDades); mcDesaMat(mat);
       }
+    } else if (origen === "exa") {
+      // 01.12.2026: la clau surt de l'examen mateix (sense IA): test, ortografia i reflexió de cada model; amb descompte per faltes
+      if (!exa) return;
+      mat = exa.matId && (dades.materials || []).find(x => x.id === exa.matId);
+      if (!mat) { mat = { id: nouId(), origen: "exa", titol: exa.titol + " · " + exa.curs, tipus: "Examen", curs: exa.curs, data: avuiISO(), exaId: exa.id, clau: exaClau(exa), faltes: true, corr: {} }; exa.matId = mat.id; mcDesaMat(mat); desa(); }
+      else mat.clau = exaClau(exa);   // si s'ha editat l'examen, la clau es refà
     } else {
       if (!vari) return;
       mat = vari.matId && (dades.materials || []).find(x => x.id === vari.matId);
@@ -3303,15 +3312,21 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       }
     }
     const q = Q(), g = mcGrupDef(mat);
-    mc = { mat: mat, obert: true, niv: mat.clau.nivells.length >= 3 ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g]) : 0, col: mat.col || mcColDef(mat.tipus), al: "", r: [], msg: "" };
+    mc = { mat: mat, obert: true, niv: mat.clau.nivells.length >= 3 && origen !== "exa" ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g]) : 0, col: mat.col || mcColDef(mat.tipus), al: "", r: [], fal: "", msg: "" };
     pintaAssistent(); mcVes();
   }
   const mcVes = () => { const o = mc && mc.obert && document.querySelector(".mc-corr"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && mc.mat.corr[clauAl(g, nom)]; mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; }
+  function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && mc.mat.corr[clauAl(g, nom)]; mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
+  // Descompte per faltes d'ortografia (criteri del departament): −0,1 per falta, fins a 2 punts
+  function mcAmbFaltes(mat, nota, fal) {
+    const n = mat && mat.faltes ? Math.max(0, nombre(fal) || 0) : 0, resta = Math.min(2, Math.round(n * 10) / 100);
+    return { nota: Math.max(0, Math.round((nota - resta) * 100) / 100), resta: resta };
+  }
   function mcHTML(origen) {
     const c = mc; if (!c || !c.obert || c.mat.origen !== origen) return "";
     if (origen === "act" && (!asDades || asDades.matId !== c.mat.id)) return "";
     if (origen === "var" && !(vari && vari.matId === c.mat.id)) return "";
+    if (origen === "exa" && !(exa && exa.matId === c.mat.id)) return "";
     const mat = c.mat, q = Q();
     if (!q.grups.length) return '<div class="vd-corr mc-corr"><h4>✍️ Correcció</h4><p class="font">Primer cal tenir algun grup a «Alumnes i qualificacions».</p></div>';
     c.g = Math.min(c.g, q.grups.length - 1);
@@ -3339,12 +3354,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const pista = p.tipus === "completa" ? "Ha de posar: " + (p.respostes || []).join(" / ") : p.tipus === "oberta" ? "Resposta model: " + p.resposta : p.tipus === "multiple" ? "(més d'una de correcta)" : "";
       return '<div class="cb-it ' + cl + '"><span>' + esc(p.num || String(i + 1)) + '</span><span class="cb-ops">' + ops + "</span>" + (pt !== 1 ? '<small class="font">' + coma(pt) + " p.</small>" : "") + (pista ? '<small class="vd-pista">' + esc(pista) + "</small>" : "") + "</div>";
     }).join("") + "</div>";
-    const r = mcPuntua(nv, c.r);
-    return h + '<div class="fila-as"><div class="xifra" style="min-width:140px"><b style="font-size:1.8rem">' + coma(r.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span></div></div>" +
+    const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(mat, r.nota, c.fal);
+    return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
+      '<div class="xifra" style="min-width:140px"><b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) + (rf.resta ? " · " + coma(r.nota) + " − " + coma(rf.resta) + " per faltes" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span></div></div>" +
       '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button></div></div>';
   }
   function mcAccio(a, b) {
-    if (a === "mcact" || a === "mcvar") return mcObre(a === "mcact" ? "act" : "var", b);
+    if (a === "mcact" || a === "mcvar" || a === "mcexa") return mcObre(a === "mcact" ? "act" : a === "mcexa" ? "exa" : "var", b);
     if (a === "mcobre" || a === "mcesb") { mcDesat(a, b.dataset.id); return; }
     const c = mc; if (!c) return;
     const nv = c.mat.clau.nivells[Math.min(c.niv, c.mat.clau.nivells.length - 1)];
@@ -3360,7 +3376,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const q = Q(), g = q.grups[c.g], f = g && g.fulls[c.f], fila = f && f.files.find(r => r.nom === c.al);
       if (!fila) { alert("Tria el grup, el full i l'alumne."); return; }
       const CN = MC_NOM(c.col); if (!CN) { alert("Escriu la columna on va la nota (p. ex. CL1)."); return; }
-      const r = mcPuntua(nv, c.r);
+      const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(c.mat, r.nota, c.fal); r.nota = rf.nota;
       if (r.pend && !confirm("Hi ha " + r.pend + (r.pend > 1 ? " preguntes" : " pregunta") + " per puntuar (compten com a 0). Vols desar la nota igualment?")) return;
       let col = f.columnes.find(x => MC_NOM(x.nom) === CN);
       if (col && col.tipus !== "nota") { alert("La columna " + col.nom + " del full «" + f.nom + "» no és de notes."); return; }
@@ -3372,6 +3388,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         !confirm(nomAl(fila.nom) + " ja té " + coma(ja) + " a " + col.nom + ". Vols substituir-la per " + coma(r.nota) + "?")) return;
       fila.v[col.nom] = r.nota; oblidaExcel(fila);
       c.mat.corr[k] = { niv: c.niv, r: c.r.slice(), nota: r.nota, col: col.nom, data: avuiISO() };
+      if (c.mat.faltes) c.mat.corr[k].fal = nombre(c.fal) || 0;
       c.mat.g = c.g; c.mat.col = col.nom; c.col = col.nom;
       if (c.mat.tipus) { dades.colAct = dades.colAct || {}; dades.colAct[c.mat.tipus] = col.nom; }
       mcDesaMat(c.mat); pintaAlumnes();
@@ -3385,6 +3402,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const c = mc; if (!c) return;
     const q = Q(), k = el.dataset.mcc;
     if (k === "col") { c.col = MC_NOM(el.value); return; }
+    if (k === "fal") { c.fal = el.value; pintaAssistent(); return; }
     if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g]) : 0; mcCarregaAl(null, ""); c.msg = ""; }
     else if (k === "f") { c.f = Number(el.value); mcCarregaAl(null, ""); }
     else if (k === "al") mcCarregaAl(q.grups[c.g], el.value);
@@ -3394,7 +3412,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   function llistaMaterials(origen) {
     const l = (dades.materials || []).filter(x => x.origen === origen);
     if (!l.length) return "";
-    const obert = x => (origen === "act" ? asDades && asDades.matId === x.id : vari && vari.matId === x.id);
+    const obert = x => (origen === "act" ? asDades && asDades.matId === x.id : origen === "exa" ? exa && exa.matId === x.id : vari && vari.matId === x.id);
     return '<details class="vd-desats" style="margin:8px 0"><summary><b>📂 Materials en correcció</b> <span class="font">(' + l.length + ')</span></summary><ul style="margin:6px 0 0;padding-left:1.2em">' +
       l.map(x => { const n = Object.keys(x.corr || {}).length; return '<li style="margin:4px 0">' + esc(x.titol) + ' <span class="font">· ' + dma(x.data) + " · " + n + (n === 1 ? " alumne corregit" : " alumnes corregits") + (x.col ? " · " + esc(x.col) : "") + "</span> " +
         (obert(x) ? '<b class="font" style="color:#2e7d32">✓ és el que tens obert</b>' : '<button type="button" class="boto clar" data-asb="mcobre" data-id="' + esc(x.id) + '">Obre</button>') +
@@ -3407,6 +3425,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       dades.materials = l.filter(y => y !== x); if (mc && mc.mat === x) mc = null; desa(); pintaAssistent(); return;
     }
     if (x.origen === "act") { asDades = Object.assign({}, x.dades || { titol: x.titol, text: x.text }, { matId: x.id }); asResultat = x.html || ""; }
+    else if (x.origen === "exa") { exaSeed(); const t = EI().exa.find(y => y.id === x.exaId); if (!t) { alert("L'examen d'aquesta correcció ja no hi és (s'ha esborrat)."); return; } exa = t; exa.matId = x.id; x.clau = exaClau(exa); }
     else vari = { titol: x.varDades.titol, models: x.varDades.models, matId: x.id };
     const q = Q(), g = mcGrupDef(x);
     mc = { mat: x, obert: true, niv: x.clau.nivells.length >= 3 ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g]) : 0, col: x.col || mcColDef(x.tipus), al: "", r: [], msg: "" };
@@ -3610,7 +3629,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         '<button type="button" class="boto clar" data-asb="mcvar">' + (mc && mc.obert && vari.matId === mc.mat.id ? "✕ Tanca la correcció" : "✍️ Corregeix (nota a la graella)") + "</button></div>" + mcHTML("var") +
         vari.models.map((m, i) => '<details class="rub-bloc"' + (i === 1 ? " open" : "") + '><summary><b>Model ' + LLETRES[i] + "</b>" + (i ? "" : " (original)") + '</summary><div class="as-doc">' + textExamen(m.text) + (m.sol ? '<hr><div class="font"><b>Solucionari</b>' + md(m.sol) + "</div>" : "") + "</div></details>").join("");
     }
-    return h + (eiRes.var || "") + notaModel();
+    return h + (eiRes[asEina] || "") + notaModel();
   }
   async function varAccio(a) {
     if (a === "varagafa") { fput("ex", asDades.text); return pintaAssistent(); }
@@ -3637,6 +3656,409 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         vari = { titol: String(r.titol || "Examen"), models: models.slice(0, n + 1) }; eiRes.var = "";
       });
     }
+  }
+
+  // ---------- 📝 Exàmens (01.12.2026) ----------
+  // El professor escriu com vol l'examen (instruccions lliures) i hi afegeix el que vulgui: el PDF del llibre o d'un text,
+  // exàmens d'altres anys, una llista de preguntes pròpies, els temes de reflexió… La IA fa el test (amb la cita del llibre,
+  // que el tauler comprova), les preguntes de reflexió amb les orientacions de correcció i, si es demana, una part d'ortografia
+  // amb les faltes dels alumnes del grup en el període triat (fitxes de faltes i errors dels dictats). Surt en Word i imprès,
+  // amb la capçalera dels exàmens, un solucionari per model i la correcció amb la nota a la graella (amb el descompte per faltes).
+  // Inclou també «Variants d'un examen» (l'eina d'abans).
+  let exa = null, exaLlibre = null, exaDocs = [], exaGrupsOrt = [];
+  const EXA_ORT = {
+    "castellà": ["Acentuación: agudas, llanas y esdrújulas", "Hiatos", "Tilde diacrítica", "b / v", "g / j", "h", "ll / y", "c / z / s / x", "r / rr", "Mayúsculas", "Signos de puntuación", "porque / por qué / porqué / por que", "haber / a ver · hay / ahí / ay"],
+    "català": ["Accentuació: agudes, planes i esdrúixoles", "Dièresi", "Accent diacrític", "b / v", "g / j", "h", "l·l / l", "s / ss / c / ç / z", "r / rr", "Majúscules", "Signes de puntuació", "Apòstrof i contraccions", "Els pronoms febles"]
+  };
+  const EXA_TIPUS = [["dic", "Dictat"], ["txt", "Text amb faltes per corregir"], ["perq", "«Per què?»: la regla de cada paraula"], ["comp", "Completar paraules"], ["tria", "Triar la forma correcta"]];
+  const EXA_TX = {
+    "castellà": { refl: "Preguntas de reflexión", cada: "puntos cada una", resp: "Responde de forma razonada, con buena presentación y cuidando la ortografía.", ort: "Ortografía", sol: "Solucionario", mod: "Modelo", pts: "puntos", num: "Núm.", res: "Resp.", corr: "Respuesta correcta", ori: "Preguntas de reflexión: orientaciones para la corrección", falt: "Ortografía: −0,1 por falta, hasta un máximo de 2 puntos (criterio del departamento).", enc: "(En caso de error, ensombrezca el recuadro y marque otra vez)." },
+    "català": { refl: "Preguntes de reflexió", cada: "punts cadascuna", resp: "Respon de manera raonada, amb bona presentació i tenint cura de l'ortografia.", ort: "Ortografia", sol: "Solucionari", mod: "Model", pts: "punts", num: "Núm.", res: "Resp.", corr: "Resposta correcta", ori: "Preguntes de reflexió: orientacions per a la correcció", falt: "Ortografia: −0,1 per falta, fins a un màxim de 2 punts (criteri del departament).", enc: "(En cas d'error, ombreja el requadre i torna a marcar)." }
+  };
+  const exaTx = x => EXA_TX[x && x.lleng === "català" ? "català" : "castellà"];
+  const exaNorm = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ]+/g, " ").trim();
+  // Preguntes de test d'un model: «diferents» = cada model té les seves; «barreja» = les mateixes en un altre ordre
+  function exaTest(x, v) {
+    if (x.modeM === "diferents") return x.test.filter(q => (q.m || 0) === v);
+    if (!v) return x.test.slice();
+    return barreja(x.test.map((q, i) => i), x.id + "-" + v).map(i => {
+      const q = x.test[i], ord = barreja(q.o.map((o, j) => j), x.id + "-" + v + "-" + i);
+      return Object.assign({}, q, { o: ord.map(j => q.o[j]), c: ord.indexOf(q.c) });
+    });
+  }
+  const exaRefl = (x, v) => (x.refl[x.modeM === "diferents" ? v : 0] || x.refl[0] || []);
+  const exaPtsTest = x => (nombre(x.ptsTest) > 0 ? nombre(x.ptsTest) : 1);
+  const exaPtsRefl = x => (nombre(x.ptsRefl) > 0 ? nombre(x.ptsRefl) : 3);
+  const exaPtsOrt = x => (x.ort && x.ort.ex ? x.ort.ex.reduce((s, e) => s + (nombre(e.punts) > 0 ? nombre(e.punts) : 0), 0) : 0);
+  const exaTotal = (x, v) => Math.round((exaTest(x, v).length * exaPtsTest(x) + exaRefl(x, v).length * exaPtsRefl(x) + exaPtsOrt(x)) * 100) / 100;
+  // La correcta repartida entre a, b, c i d (si les opcions són xifres o dates, en ordre creixent)
+  function exaEquilibra(qs, llavor) {
+    const pos = barreja(qs.map((q, i) => i % Math.max(2, q.o.length)), llavor);
+    qs.forEach((q, i) => {
+      if (q.o.every(o => /^\s*\d/.test(o))) { const bo = q.o[q.c]; q.o = q.o.slice().sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)); q.c = q.o.indexOf(bo); return; }
+      const t = Math.min(pos[i], q.o.length - 1); if (q.c === t) return;
+      const o = q.o.slice(), bo = o.splice(q.c, 1)[0]; o.splice(t, 0, bo); q.o = o; q.c = t;
+    });
+  }
+  // Faltes dels alumnes d'un grup en un període: fitxes de faltes (pissarra) i errors dels dictats (sense noms)
+  function exaFaltes(gNom, per) {
+    const e = EI(); falSeed();
+    const tr = trimDe(avuiISO()), dins = d => !d || per === "curs" || (d >= tr.de && d <= tr.fins);
+    const fitxes = e.fal.filter(x => (!gNom || falMateixGrup(x.grup, gNom)) && dins(x.d));
+    const paraules = [];
+    fitxes.forEach(x => String(x.faltes || "").split("\n").map(l => l.trim()).filter(Boolean).forEach(l => { if (!paraules.includes(l)) paraules.push(l); }));
+    const cats = {};
+    Q().grups.filter(g => !gNom || g.nom === gNom).forEach(g => g.fulls.forEach(f => f.files.forEach(r => (e.err[clauAl(g, r.nom)] || []).filter(z => dins(z.d)).forEach(z => {
+      const c = cats[z.cat || "altres"] = cats[z.cat || "altres"] || []; if (z.p && !c.includes(z.p)) c.push(z.p);
+    }))));
+    let t = "";
+    if (paraules.length) t += "Faltes anotades als exàmens (fitxes de " + fitxes.map(x => x.grup + " del " + dma(x.d)).join(", ") + "; «*incorrecta > correcta» o la forma correcta):\n" + paraules.join("\n");
+    const cl = Object.keys(cats);
+    if (cl.length) t += (t ? "\n\n" : "") + "Errors dels dictats per categories:\n" + cl.map(c => "- " + c + ": " + cats[c].slice(0, 40).join(", ")).join("\n");
+    return { text: t, n: paraules.length + cl.reduce((s, c) => s + cats[c].length, 0) };
+  }
+
+  // 01.12.2026: els dos models de l'examen de «Tristes armas» (4t d'ESO) fets amb Claude el 30.11.2026 (31 preguntes de test
+  // i 3 de reflexió, 40 punts) entren una sola vegada com a examen desat, per corregir-los aquí. Substitueixen el control de
+  // lectura de «Tristes armas» que hi havia: si no tenia cap correcció, passa a l'arxiu (dades.eines.ctlArxiu), no s'esborra.
+  const EXA_INI = {"id": "exa-tristes-armas-20261201", "d": "2026-12-01", "titol": "Tristes armas", "curs": "4t d'ESO", "lleng": "castellà", "instr": "Models A i B preparats amb Claude (30.11.2026): 31 preguntes de test i 3 de reflexió de 3 punts (40 punts).", "nm": 2, "modeM": "diferents", "test": [{"p": "*Nuestra Señora del Cristal* es el nombre con el que conocemos durante la lectura:", "o": ["el colegio donde están las protagonistas en Rusia.", "el orfanato donde pasan un año nuestras protagonistas.", "el nombre del barco que las lleva en el largo viaje.", "el hospital en el que curan a León."], "c": 1, "m": 0}, {"p": "Al mariscal Pardo de Cela, sus enemigos lo condujeron a la muerte. Esto ocurrió:", "o": ["en la época de los Reyes Católicos.", "en la época de la Guerra Civil española.", "en la época de la Revolución Rusa.", "en la época de la Revolución Industrial."], "c": 0, "m": 0}, {"p": "La ciudad rusa a la que van las dos hermanas se había llamado *San Petersburgo* pero en esa época le han cambiado el nombre y ahora se llama:", "o": ["Petersgrado.", "Stalingrado.", "Friburgrado.", "Leningrado."], "c": 3, "m": 0}, {"p": "Rosa tenía una gran habilidad para…", "o": ["imitar los sonidos de los patos y reproducir sus movimientos.", "imitar los movimientos de la gente y los animales.", "jugar al ajedrez.", "dibujar los juguetes que les habían regalado en el colegio."], "c": 1, "m": 0}, {"p": "La carta de Harmonía se detiene en la frontera entre Francia y España porque la ciudad a la que tenía que llegar estaba en poder de los que se llamaban a sí mismos:", "o": ["rusos.", "rojos.", "nacionales.", "nacis."], "c": 2, "m": 0}, {"p": "Enrique estaba detenido seguramente por…", "o": ["pertenecer a la Falange.", "ser hijo de uno de los generales sublevados.", "haber estudiado Magisterio.", "su ideología nacional."], "c": 1, "m": 0}, {"p": "El nombre de «Pizca» que aparece en algunos momentos de la historia se refiere a:", "o": ["Enrique, y lo usa en la carta que le da a Miguel para ser entregada a su padre.", "Miguel, era el nombre en clave con que lo llamaban en el ejército.", "Carmiña y la firma secreta que utiliza al escapar a Francia.", "la madre de Enrique se lo pone a sí misma."], "c": 0, "m": 0}, {"p": "Alfredo aparece en la historia representando a un personaje que es:", "o": ["un censor muy convencido de su trabajo en Madrid.", "un cartero al que no le gusta su trabajo por su ideología.", "un representante del poder de los vencedores en la frontera.", "un cartero de pueblo que conoce a los destinatarios de las cartas."], "c": 3, "m": 0}, {"p": "Míster Butwin perdió un sobre con dinero que encontró Carmiña en la empresa en la que ella trabajaba como limpiadora. ¿Qué cantidad era y en qué lugar estaba?", "o": ["20.000 dólares y un escritorio.", "20.000 dólares y una papelera.", "2.000 dólares y una papelera.", "2.000 dólares y un escritorio."], "c": 2, "m": 0}, {"p": "La compañía de ballet en la que entra Rosa tiene un nombre propio, que es:", "o": ["Bolshoi.", "Boslhoi.", "Holsboi.", "Hoslboi."], "c": 0, "m": 0}, {"p": "El nombre propio Kirov hace referencia a:", "o": ["la profesora del ballet que selecciona a Rosa y de la cual es su apellido.", "la profesora de la escuela donde viven las niñas y de la cual es su apellido.", "la primera ciudad donde viven nuestros protagonistas durante su estancia en Rusia.", "la segunda ciudad donde viven nuestros protagonistas en su estancia en Rusia."], "c": 3, "m": 0}, {"p": "Según la directora del ballet le explica a Rosa:", "o": ["una bailarina deja de serlo cuando se jubila.", "una bailarina deja de serlo cuando llegan otras más jóvenes que la sustituyen.", "una bailarina deja de serlo cuando sus piernas ya no responden con la misma energía.", "una bailarina deja de serlo cuando muere."], "c": 3, "m": 0}, {"p": "La historia se desarrolla desde la marcha de las niñas aproximadamente entre:", "o": ["1936-1970.", "1940-1985.", "1936-1990.", "1940-1995."], "c": 2, "m": 0}, {"p": "En la historia que Harmonía le recuerda a Rosa se habla de talentos y de sirvientes. La conclusión o moraleja que se desprende de la narración es que:", "o": ["hay que intentar ahorrar el máximo posible.", "hay que dedicar el dinero a gastos necesarios.", "hay que esforzarse para intentar conseguir beneficios.", "hay que conservar los beneficios de cualquier actividad empresarial."], "c": 2, "m": 0}, {"p": "Carmiña vive en EEUU y no consigue volver a ver a sus dos hijas. Contacta:", "o": ["con Rosa en sus desplazamientos con el ballet ruso por medio de Cruz Roja.", "con Harmonía, con la que coincidió en varias ocasiones en diferentes lugares.", "con ambas hermanas gracias a Alfredo.", "con ambas hermanas gracias a la invención del móvil, creado en aquella época."], "c": 0, "m": 0}, {"p": "León tomó la decisión de dejar Rusia porque Harmonía sentía tristeza. El desencadenante o causa que hizo animarse a León a proponer la vuelta a España fue:", "o": ["las ganas de ver a sus familiares más íntimos.", "la ayuda política de su suegra desde Estados Unidos.", "las noticias llegadas de España de grandes avances en investigación aeroespacial.", "la caída reciente del muro de Berlín."], "c": 3, "m": 0}, {"p": "De Nuestra Señora del Cristal las niñas cogen un autocar que las lleva al puerto de:", "o": ["Santiago de Compostela.", "Bilbao.", "Gijón.", "Santander."], "c": 2, "m": 0}, {"p": "Kirov es un nombre que aparece en varios momentos de la historia. Su significado hace alusión concretamente a:", "o": ["el colegio donde vivía León durante su estancia alejado de las dos niñas.", "la segunda ciudad en la que viven los niños después de la invasión alemana.", "la universidad en la que debía graduarse León.", "la ciudad en la que había crecido María del Mar."], "c": 1, "m": 0}, {"p": "Míster Butwin perdió un sobre con dinero. Carmiña se lo devolvió pero le cuenta que los hombres se toman ciertas libertades con ella y le pide:", "o": ["200 dólares y un ascenso.", "que despida a todo aquel que quiera propasarse con ella.", "que castigue a los culpables que han intentado seducirla.", "que no la despidan a ella en caso de que vuelva a ocurrir."], "c": 3, "m": 0}, {"p": "Harmonía cree que la carta que les envía a sus padres tardará el mismo tiempo en llegar a España que lo que ellas tardaron en llegar en barco hasta Rusia:", "o": ["quince semanas.", "quince días.", "quince meses.", "un tiempo inconcreto."], "c": 1, "m": 0}, {"p": "El marido de Irene había fallecido hacía un tiempo en circunstancias penosas. Ella se quejaba de que él había sido un:", "o": ["leninista y había combatido por sus ideales.", "pacifista con una vida de reflexión.", "brigadista internacional.", "constitucionalista y nacionalista."], "c": 2, "m": 0}, {"p": "Al final, Carmiña tuvo con su nuevo marido americano un total de…", "o": ["dos hijos y una hija.", "dos hijos.", "ningún hijo.", "una hija."], "c": 1, "m": 0}, {"p": "El jefe de correos, después de su conversación con Nieves sobre la carta de las niñas, piensa que esta no es como su hermana y la cataloga de…", "o": ["decidida, emprendedora y atractiva.", "pacifista, intelectual y reflexiva.", "apocada, indecisa y fea.", "apocada, tímida y poco agraciada."], "c": 2, "m": 0}, {"p": "El recorrido de vuelta de nuestros protagonistas a España, muchos años después de su marcha, pasa por…", "o": ["Madrid y Santiago de Compostela.", "Barcelona y Gijón.", "Barcelona y Santander.", "Madrid y Sevilla."], "c": 0, "m": 0}, {"p": "Rosa y Harmonía reciben la carta de manos del nieto del antiguo jefe de correos después de muchos años. Lo que deciden hacer con ella es…", "o": ["destruirla porque les traía malos recuerdos.", "destruirla sin ni siquiera abrirla.", "conservarla enmarcada sobre una repisa a la vista.", "conservarla en un cajón del cuarto de lectura de la casa."], "c": 2, "m": 0}, {"p": "Cuando la madre llamó a Harmonía desde el muelle, ¿por qué las niñas no pudieron salir del barco?", "o": ["Rosa se había escondido entre los niños y Harmonía no la encontró a tiempo.", "Un marinero y una encargada les cortaron el paso porque el barco iba a zarpar.", "Harmonía prefirió quedarse porque su padre le había ordenado no salir.", "No oyeron la llamada por el ruido de las máquinas del barco."], "c": 1, "m": 0}, {"p": "¿En qué batalla murió Miguel, el padre de las niñas?", "o": ["En la batalla de Teruel.", "En la batalla del Jarama.", "En la batalla del Ebro.", "En la batalla de Brunete."], "c": 2, "m": 0}, {"p": "¿Cuál era el oficio de Miguel antes de alistarse voluntario?", "o": ["Era maestro.", "Era cartero.", "Era médico.", "Era abogado."], "c": 0, "m": 0}, {"p": "Irene le explica a Carmiña el significado de su nombre. ¿Qué quiere decir y por qué se lo pusieron?", "o": ["«Luz», porque su padre era un astrónomo famoso.", "«Esperanza», porque nació al acabar una guerra.", "«Fuerza», porque su madre luchó por el voto de las mujeres.", "«Paz», porque su padre era un pacifista convencido."], "c": 3, "m": 0}, {"p": "¿Dónde creía míster Butwin que había perdido el sobre con el dinero?", "o": ["En un taxi, al volver del aeropuerto.", "En el club, adonde había ido a jugar al tenis.", "En un restaurante, durante una cena de negocios.", "En el banco, mientras esperaba su turno."], "c": 1, "m": 0}, {"p": "¿Qué hizo Rosa cuando dejó la escena?", "o": ["Volvió a Galicia para abrir una academia de baile.", "Se casó con un bailarín del Bolshoi y tuvo tres hijos.", "Pasó a ser maestra de baile y adoptó dos hijos.", "Dejó el baile para siempre y se dedicó a la política."], "c": 2, "m": 0}, {"p": "En el puerto de Gijón, el padre esperaba a las niñas. ¿Qué aspecto tenía?", "o": ["Vestido de civil, con una maleta de cuero y acompañado por los tíos de las niñas.", "Con una herida en el brazo y apoyado en una muleta mientras saludaba a los barcos.", "Muy moreno y muy delgado, con barba, un capote que nunca le habían visto y un fusil.", "Afeitado, con traje elegante y sentado en un banco junto a la Cruz Roja."], "c": 2, "m": 1}, {"p": "¿Cómo era el barco y en qué lugar metieron a los niños tras subir por la pasarela?", "o": ["Era un barco hospital y los llevaron a unas salas llenas de camas blancas.", "Era un carguero francés sin camarotes y los metieron en la bodega.", "Era un transatlántico y a cada niño le dieron un camarote individual.", "Era un velero pequeño y los niños viajaban en la cubierta superior."], "c": 1, "m": 1}, {"p": "¿Qué le ocurrió al niño llamado León en el momento en que le entregaron sus juguetes en Rusia?", "o": ["Se le resbaló el carrusel de las manos, se destrozó al caer y se echó a llorar.", "Se puso muy contento y enseñó su carrusel de colores a todos sus compañeros.", "Rompió el coche de juguete a propósito porque prefería un libro de cuentos.", "Regaló sus juguetes a Rosa porque no le gustaba jugar solo en la residencia."], "c": 0, "m": 1}, {"p": "¿Qué dibujó Rosa para sus padres en la carta que mandaron desde la escuela?", "o": ["Un barco carguero navegando hacia Rusia.", "Un oso grande sobre la nieve.", "Un árbol parecido a un pino o a un sauce.", "Una gallina roja con dos pollitos muy arrimados."], "c": 3, "m": 1}, {"p": "¿Qué le explicó la maestra a Harmonía cuando esta le preguntó por León tras su paso por el hospital?", "o": ["Que se había marchado en tren a otra ciudad lejana con unos parientes.", "Que había regresado a España con su familia.", "Que ya estaba curado y a punto de ser enviado a un hogar de refugiados.", "Que se había quedado a vivir en el hospital como ayudante."], "c": 2, "m": 1}, {"p": "¿Qué hizo Harmonía con su pelo la mañana en que iba a reencontrarse con León en la escuela?", "o": ["Se lo tiñó de rubio con un tinte que encontró en el orfanato.", "Se lo dejó suelto sin importarle el frío de la mañana.", "Se lo cortó muy corto para no tener que peinarse.", "Se lo mojó en la frente y las sienes para que, al secarse, se formasen rizos."], "c": 3, "m": 1}, {"p": "¿Cómo reaccionó León cuando Harmonía se acercó a saludarlo en el aula junto a la maestra?", "o": ["Se dio la vuelta y se negó a mirarla.", "Dijo que no la conocía de nada.", "Le alargó la mano y dijo «Hola, Harmonía».", "Se puso a llorar sin decir una sola palabra."], "c": 2, "m": 1}, {"p": "¿En qué circunstancias se reencontró Miguel con su amigo Enrique en la ciudad recién tomada?", "o": ["Lo vio escondido debajo de una cama en una casa abandonada.", "Lo encontró trabajando como médico en el hospital principal.", "Se lo cruzó por casualidad mientras compraba comida en el mercado.", "Lo vio rodeado de soldados que lo llevaban para ser juzgado."], "c": 3, "m": 1}, {"p": "Enrique le propuso a Miguel que dejase el uniforme y se fuese con él. ¿Qué le contestó Miguel?", "o": ["Aceptó enseguida y se marchó con él a esconderse.", "Le contestó que antes tenía que buscar a Carmiña.", "Le dijo que no podía irse porque tenía que cuidar de sus hijas.", "Le dijo que creía en lo que hacía y que no era un desertor."], "c": 3, "m": 1}, {"p": "¿Cómo se enteró Carmiña de la muerte de su marido Miguel?", "o": ["Lo leyó en un periódico republicano que llegó al puesto de socorro.", "Un compañero del frente se lo contó en persona durante un permiso.", "Recibió una concisa comunicación oficial y un paquetillo con sus cosas.", "Se lo anunció un general franquista durante un interrogatorio."], "c": 2, "m": 1}, {"p": "¿Qué tragedia les ocurrió a Enrique y a su hija según le relató el general a Carmiña?", "o": ["Fueron fusilados en la plaza del pueblo junto a otros prisioneros.", "Murieron al lanzarles una granada al coche cuando intentaban salir de la ciudad.", "Murieron ahogados al intentar cruzar un río hacia Francia.", "Murieron de hambre y frío en un refugio de la montaña."], "c": 1, "m": 1}, {"p": "¿En qué trabajaba Irene, la mujer que ayudó a Carmiña en la frontera?", "o": ["Era voluntaria de las Brigadas Internacionales.", "Era enfermera en el puesto de socorro.", "Era maestra de escuela primaria.", "Trabajaba en Correos."], "c": 3, "m": 1}, {"p": "¿Qué le entregó Irene a Carmiña antes de despedirse?", "o": ["Un pasaje de barco hacia la Argentina y un poco de dinero.", "Una carta escrita por sus hijas desde Rusia.", "Un salvoconducto para cruzar la frontera de vuelta a España.", "Una dirección de contacto en la ciudad de Marsella."], "c": 0, "m": 1}, {"p": "¿Por qué el censor Bonifacio decidió abrir la carta de Harmonía?", "o": ["Porque quería quedarse con el dinero que había dentro del sobre.", "Más por curiosidad que por desconfianza: intuía que era de una niña infeliz.", "Porque estaba convencido de que la niña era una espía comunista.", "Porque el jefe de Correos le obligó a revisar todo el correo sospechoso."], "c": 1, "m": 1}, {"p": "Cuando el cartero les llevó la carta de las niñas a Nieves y a su marido, ¿qué ocurrió?", "o": ["No se quedaron con ella porque el marido no quería complicaciones.", "Nieves la aceptó enseguida para escribir a sus sobrinas.", "Le pidieron al cartero que la destruyera para proteger a la familia.", "La denunciaron a las autoridades por ser una carta de comunistas."], "c": 0, "m": 1}, {"p": "¿Por qué Nieves fue a la oficina de Correos a escondidas de su marido?", "o": ["Para denunciar a su marido por sus ideas políticas.", "Para pedirle al jefe de Correos la carta de sus sobrinas.", "Para preguntar si había llegado dinero de la Argentina.", "Para pedir trabajo como empleada en la oficina."], "c": 1, "m": 1}, {"p": "¿Qué hizo Nieves con el trozo de papel donde apuntó la dirección de sus sobrinas?", "o": ["Lo tiró a la basura al salir de la oficina de Correos.", "Lo guardó dentro de su devocionario como si fuera una estampa.", "Lo quemó en la chimenea para no dejar rastro alguno.", "Se lo entregó a su marido para que él decidiera qué hacer."], "c": 1, "m": 1}, {"p": "¿Qué contenía el sobre que Carmiña encontró en la papelera de la oficina?", "o": ["Un pasaje de barco para regresar a España.", "Una carta de amor dirigida a una secretaria.", "Unos veinte billetes de cien dólares.", "Documentos confidenciales de la empresa."], "c": 2, "m": 1}, {"p": "¿Qué le dijo Dick (míster Butwin) a Carmiña sobre la medalla y la alianza que ella llevaba al cuello?", "o": ["Que eran objetos de poco valor y que él le compraría joyas mejores.", "Que no le importaban, porque él solo tenía celos de los vivos.", "Que le recordaban su anterior matrimonio y no quería verlas más.", "Que le molestaba verlas y que se las quitara inmediatamente."], "c": 1, "m": 1}, {"p": "¿Qué le ocurrió a Rosa tras asistir a la función del Bolshoi?", "o": ["Decidió que quería ser actriz de teatro.", "Se negó a volver a salir de casa.", "Se enfadó con su hermana Harmonía.", "Se quedó callada y triste, y por la noche tenía fiebre."], "c": 3, "m": 1}, {"p": "¿Por qué Harmonía consideraba que las posibilidades de Rosa de entrar en el Bolshoi eran nulas?", "o": ["Porque Rosa no tenía ninguna gracia natural para el baile.", "Porque ya tenía nueve años, no era rusa y la carrera exigía renunciar a todo.", "Porque el Bolshoi solo aceptaba a niños huérfanos rusos.", "Porque Rosa no quería dejar de estudiar otras materias."], "c": 1, "m": 1}, {"p": "¿Qué hizo María del Mar para ayudar a Rosa con su vocación de bailarina?", "o": ["La inscribió en una escuela de música local.", "Le compró un traje de bailarina profesional.", "Escribió a la maestra de baile del Bolshoi.", "Le pidió permiso al gobierno para viajar."], "c": 2, "m": 1}, {"p": "En el jardín del Bolshoi, la directora imita con los brazos el vuelo de las golondrinas. ¿Qué ocurre con la prueba de Rosa?", "o": ["Rosa repite los movimientos igual que la gran bailarina, y la directora decide que no hace falta examinarla.", "Rosa se asusta de los pájaros y no consigue moverse, y la directora la manda hacer el examen ante el comité.", "Rosa baila la pieza que había ensayado con la seño, y la directora la admite en el cuerpo de baile.", "Rosa no sabe imitar a los pájaros, y la directora le dice que es demasiado mayor y que vuelva a Kirov."], "c": 0, "m": 1}, {"p": "La directora le dice a Rosa que las golondrinas «van para tu tierra». ¿Qué significado tienen en la novela?", "o": ["Son pequeñas pero fuertes, como las bailarinas, y van y vuelven: anuncian el regreso final de la familia.", "Son frágiles y mueren con el frío, como los niños refugiados: anuncian que nunca podrán volver.", "Son aves que no salen de Rusia, como los bailarines del Bolshoi: anuncian el exilio definitivo.", "Son pájaros de mal agüero en Galicia: anuncian la muerte de Carmiña en América."], "c": 0, "m": 1}, {"p": "¿Qué plazo le dio la directora del Bolshoi a Rosa para decidir si quería quedarse como interna?", "o": ["Una semana.", "Tres días.", "Diez días.", "Un mes."], "c": 2, "m": 1}, {"p": "¿Qué historia recordó Harmonía para ayudar a Rosa a tomar una decisión sobre su futuro?", "o": ["La de las golondrinas que vuelan lejos.", "La de un padre que leía la Biblia.", "La de una niña que quería ser reina.", "La del hombre que repartió los talentos."], "c": 3, "m": 1}, {"p": "¿Quién acompañó a Rosa en su viaje de Kirov a Moscú para entrar en el Bolshoi?", "o": ["León, como representante del grupo.", "Un comisario político enviado desde la capital.", "Su hermana Harmonía.", "La seño, la maestra de baile."], "c": 3, "m": 1}, {"p": "¿Qué hizo León cuando el tren de Rosa se perdió de vista?", "o": ["Abrazó a Harmonía, la besó en la sien y le dijo que nunca la dejaría.", "Se marchó corriendo a la biblioteca a estudiar sin decir nada.", "Discutió acaloradamente con Pablo porque sentía celos de él.", "Se despidió de todos y se fue solo a su habitación a llorar."], "c": 0, "m": 1}, {"p": "¿En qué trabajaba León en Rusia tras finalizar sus estudios?", "o": ["Era profesor de literatura en la Universidad de Moscú.", "Era físico y participaba en los programas espaciales.", "Era director de la escuela de ingenieros de Leningrado.", "Era comisario político en el Ministerio de Defensa."], "c": 1, "m": 1}, {"p": "¿Por qué Carmiña nunca pudo reunirse con Harmonía en Rusia?", "o": ["Porque los servicios de inteligencia temían que contactara con León.", "Porque murió de una grave enfermedad poco después de llegar a América.", "Porque perdió todo su dinero y no podía pagar el viaje.", "Porque Harmonía se negó a volver a ver a su madre."], "c": 0, "m": 1}, {"p": "¿Qué motivó que toda la familia decidiera regresar a España cincuenta años después?", "o": ["La prohibición de seguir bailando ballet en los teatros rusos.", "El deseo de los nietos de aprender bien el castellano.", "La muerte de Carmiña en Estados Unidos y su herencia.", "La caída del muro de Berlín: León preveía malos tiempos en Rusia."], "c": 3, "m": 1}], "refl": [[{"tit": "Reescribe el final de la novela.", "txt": "Imagina que la carta de Harmonía no se hubiera quedado detenida en la frontera y hubiera llegado a sus padres en 1937. ¿Qué habría cambiado en la vida de las dos hermanas y de su familia? Escribe un nuevo final coherente con los personajes y con la época.", "crit": ["Contenido (2): el nuevo final parte de que la carta llega en 1937 y es coherente con los personajes (Carmiña, Miguel, Harmonía, Rosa, León) y con la época (la guerra, la derrota republicana, el exilio).", "Se valora que tenga en cuenta lo que se sabe de la novela: Miguel muere en el Ebro, Carmiña tiene que huir a Francia, las niñas están en Leningrado.", "Expresión (1): narración ordenada, con principio y final claros, y buena puntuación."]}, {"tit": "La guerra y la posguerra en España.", "txt": "Mientras Rosa y Harmonía crecían en Rusia, ¿cómo era la vida de quienes se habían quedado en España? Elige dos temas y explica en qué consistían: pueden ser de los que hemos comentado en clase (los bombardeos, los maquis, el racionamiento y el estraperlo, la pobreza de la posguerra) o algún otro que recuerdes y sepas explicar bien.", "crit": ["Contenido (2): un punto por cada tema bien explicado. También vale cualquier otro tema que el alumno o la alumna explique bien.", "Bombardeos: ataques aéreos sobre la población civil (Gernika, Madrid, Barcelona…); fue uno de los motivos para enviar a los niños fuera de España.", "Maquis: guerrilleros antifranquistas que siguieron luchando escondidos en los montes después de la guerra.", "Racionamiento y estraperlo: cartillas que limitaban los alimentos básicos; el estraperlo era el mercado negro, con precios muy altos.", "Pobreza de la posguerra: hambre (los «años del hambre»), enfermedades, falta de medicinas y de trabajo.", "Expresión (1)."]}, {"tit": "La censura.", "txt": "La carta de las niñas pasa por las manos de quienes controlan el correo. Explica qué era la censura durante la guerra y el franquismo.", "crit": ["Contenido (2): control previo de lo que se publicaba y se decía (prensa, libros, cine, radio, cartas) por parte de los censores; prohibición de lo que iba contra el régimen, la Iglesia o la moral oficial.", "Relación con la novela: el censor Bonifacio abre la carta al vapor, y el jefe de Correos y el cartero la vuelven a abrir en el pueblo.", "Expresión (1)."]}], [{"tit": "Los niños de la guerra.", "txt": "Rosa, Harmonía y León fueron algunos de los niños que durante la Guerra Civil se enviaron a Rusia. Explica por qué se mandó a estos niños fuera de España, cómo vivieron allí y qué dificultades tuvieron para volver.", "crit": ["Contenido (2): durante la Guerra Civil se envió a miles de niños al extranjero (unos 3.000 a la Unión Soviética, sobre todo desde los puertos del norte) para protegerlos de los bombardeos y del hambre; se pensaba que la separación sería corta.", "En la URSS vivían en «casas de niños», estudiaban y tenían maestros españoles; con la Segunda Guerra Mundial los evacuaron lejos del frente (en la novela, de Leningrado a Kirov).", "No pudieron volver porque en España ganó Franco y empezó la Guerra Fría; muchos se quedaron para siempre, y algunos regresaron muchos años después, como la familia de la novela.", "Expresión (1)."]}, {"tit": "El exilio.", "txt": "Carmiña cruza la frontera y empieza un largo camino lejos de su país. Explica qué fue el exilio republicano al acabar la Guerra Civil: quiénes se fueron, a qué países y qué se encontraron allí (puedes servirte de lo que le pasa a Carmiña).", "crit": ["Contenido (2): al acabar la guerra, cientos de miles de republicanos (soldados, familias, maestros, intelectuales) cruzaron la frontera hacia Francia; muchos acabaron en campos de refugiados en condiciones muy duras.", "Desde Francia, una parte fue a América (México, Argentina, Chile…) o a la URSS; muchos no pudieron volver hasta la muerte de Franco, y otros no volvieron nunca.", "Relación con la novela: Carmiña cruza a Francia, se escapa del campo con la ayuda de Irene, viaja a la Argentina y acaba en Estados Unidos.", "Expresión (1)."]}, {"tit": "La guerra y la posguerra en España.", "txt": "Mientras Rosa y Harmonía crecían en Rusia, ¿cómo era la vida de quienes se habían quedado en España? Elige dos temas y explica en qué consistían: pueden ser de los que hemos comentado en clase (los bombardeos, los maquis, el racionamiento y el estraperlo, la pobreza de la posguerra, la censura) o algún otro que recuerdes y sepas explicar bien.", "crit": ["Contenido (2): un punto por cada tema bien explicado. También vale cualquier otro tema que el alumno o la alumna explique bien.", "Bombardeos: ataques aéreos sobre la población civil (Gernika, Madrid, Barcelona…).", "Maquis: guerrilleros antifranquistas escondidos en los montes después de la guerra.", "Racionamiento y estraperlo: cartillas de racionamiento y mercado negro.", "Pobreza de la posguerra: hambre, enfermedades, falta de medicinas y de trabajo.", "Censura: control de la prensa, los libros, el cine y el correo (en la novela, el censor Bonifacio).", "Expresión (1)."]}]], "ort": null, "ptsTest": "1", "ptsRefl": "3", "maxPag": 6, "enc": ""};
+  function exaSeed() {
+    const e = EI(); if (e.exaIni) return;
+    if (!e.exa.some(x => x.id === EXA_INI.id)) e.exa.push(JSON.parse(JSON.stringify(EXA_INI)));
+    const vells = e.ctl.filter(x => /tristes armas/i.test(x.llibre || "") && !Object.keys(x.resp || {}).length);
+    if (vells.length) { e.ctlArxiu = (e.ctlArxiu || []).concat(vells); e.ctl = e.ctl.filter(x => !vells.includes(x)); if (ctl && vells.includes(ctl)) ctl = null; }
+    e.exaIni = 1; desa();
+  }
+  const exaGrupDef = () => (Q().grups.find(g => cursDeGrup(g) === cursCtl()) || { nom: "" }).nom;
+  function pintaExa() {
+    exaSeed();
+    const e = EI();
+    let h = '<div class="vistes" role="group" aria-label="Exàmens" style="margin:0 0 8px">' +
+      '<button type="button" data-asb="ei-xamode" data-v="nou" aria-pressed="' + (fv("xmode", "nou") === "nou") + '">📝 Examen nou</button>' +
+      '<button type="button" data-asb="ei-xamode" data-v="var" aria-pressed="' + (fv("xmode", "nou") === "var") + '">🔀 Variants d\'un examen</button></div>';
+    if (fv("xmode", "nou") === "var") return h + pintaVar();
+    h += llistaMaterials("exa");
+    if (e.exa.length) {
+      const l = e.exa.slice().reverse();
+      h += '<div class="fila-as"><label>Exàmens desats<select data-ei="xd">' + eOpts(l.map(x => [x.id, dma(x.d) + " · " + x.titol + " · " + x.curs]), fv("xd", l[0].id)) + "</select></label>" +
+        '<span style="align-self:end">' + eBoto("xaobre", "Obre", true) + " " + eBoto("xaesb", "Esborra", true) + "</span></div>";
+    }
+    if (!exa) {
+      const ll = llibresEi(), lleng = fv("xlleng", "castellà");
+      h += '<p class="font">Escriu com vols l\'examen i afegeix-hi el material que vulguis. La IA el fa seguint les teves instruccions; si hi ha el llibre o el text, cada pregunta de test porta la cita i la pàgina, i el tauler comprova que la frase hi és de debò (les que no hi quadren es descarten). Després el revises, el baixes en Word o l\'imprimeixes amb la capçalera, amb un solucionari per model, i el corregeixes aquí amb la nota a la graella.</p>' +
+        '<textarea data-ei="xinstr" rows="5" placeholder="Com vols l\'examen. Ex.: Examen de Tristes armas per a 4t d\'ESO, 31 preguntes a-b-c-d i 3 de reflexió de 3 punts; una sobre la prova de les golondrinas, que ho vaig explicar a classe; reflexió sobre els nens de la guerra i l\'exili; dos models amb preguntes diferents. O bé: examen de 1r A amb una part d\'ortografia amb les faltes d\'aquest trimestre.">' + esc(fv("xinstr", "")) + "</textarea>" +
+        '<div class="fila-as">' + eSel("curs", "Curs", CURSOS_EI, cursCtl(), true) + eSel("xll", "Llibre (opcional)", [["", "—"]].concat(ll.map((x, i) => [String(i), x.t + " (" + x.a + ")"])), "") + eSel("xlleng", "Llengua", ["castellà", "català"], "castellà", true) + "</div>" +
+        '<div class="fila-as">' + eInp("xn", "Preguntes de test", "31", "width:4em") + eSel("xk", "Opcions", [["4", "a, b, c, d"], ["3", "a, b, c"]], "4") + eInp("xpt", "Punts per pregunta", "1", "width:4em") +
+        eInp("xr", "Preguntes de reflexió", "3", "width:4em") + eInp("xpr", "Punts cadascuna", "3", "width:4em") + "</div>" +
+        '<div class="fila-as">' + eSel("xm", "Models", [["1", "Només A"], ["2", "A i B"], ["3", "A, B i C"], ["4", "A, B, C i D"]], "2") + eSel("xmm", "Els models", [["diferents", "amb preguntes diferents"], ["barreja", "amb les mateixes preguntes en un altre ordre"]], "diferents") + eInp("xpag", "Màxim de pàgines", "6", "width:4em") + "</div>" +
+        '<div class="alum-eines"><label class="boto clar" style="display:inline-block">📕 Llibre o text (PDF)<input type="file" id="exLlibre" accept="application/pdf,image/*" hidden></label><span class="font" id="exLlibreNom">' + (exaLlibre ? "✓ " + esc(exaLlibre.name) : "") + "</span></div>" +
+        '<div class="alum-eines"><label class="boto clar" style="display:inline-block">📎 Altres documents (examen d\'un altre any, preguntes…)<input type="file" id="exDocs" accept="application/pdf,image/*,text/plain" multiple hidden></label><span class="font" id="exDocsNom">' + (exaDocs.length ? "✓ " + esc(exaDocs.map(f => f.name).join(", ")) : "") + "</span></div>" +
+        eArea("xprop", "Preguntes teves (opcional): enganxa-les aquí i la IA les fa servir, les comprova amb el text i les corregeix si cal", 4) +
+        eArea("xtemes", "Temes de la reflexió (opcional): el que s'ha comentat a classe (els maquis, els bombardeigs, el racionament i l'estraperlo, la censura…)", 2) +
+        eChk("xort", "Tria jo els detalls de l'ortografia (si no, n'hi ha prou d'escriure-ho a les instruccions: «amb les faltes d'aquest trimestre»)", false, true);
+      if (fv("xort", false)) {
+        const gr = Q().grups.map(g => g.nom), gS = fv("xog", exaGrupDef());
+        const ft = exaFaltes(gS, fv("xoper", "trim"));
+        h += '<div style="border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0">' +
+          '<div class="fila-as">' + eSel("xog", "Faltes del grup", [["", "— cap (només temes)"]].concat(gr.map(n => [n, n])), gS, true) + eSel("xoper", "Període", [["trim", "aquest trimestre"], ["curs", "tot el curs"]], "trim", true) + eInp("xopt", "Punts de l'ortografia", "", "width:4em") + "</div>" +
+          (gS ? '<p class="font">' + (ft.n ? "📋 " + ft.n + " faltes i errors de " + esc(gS) + " per fer-hi els exercicis (no s'envia cap nom)." : "Encara no hi ha faltes apuntades d'aquest grup en aquest període.") + "</p>" : "") +
+          '<p class="font" style="margin:6px 0 2px"><b>Temes treballats</b></p><div class="fila-as" style="gap:2px 12px">' + EXA_ORT[lleng].map((t, i) => eChk("xot" + i, t, false)).join("") + "</div>" +
+          '<p class="font" style="margin:6px 0 2px"><b>Tipus d\'exercici</b> (si no en marques cap, els tria la IA)</p><div class="fila-as" style="gap:2px 12px">' + EXA_TIPUS.map(([k, t]) => eChk("xoe" + k, t, false)).join("") + "</div></div>";
+      }
+      h += '<div class="alum-eines">' + eBoto("xagen", "📝 Fes l'examen") + "</div>";
+      return h + (eiRes[asEina] || "") + notaModel();
+    }
+    // Revisió i sortides
+    const x = exa, nm = x.nm || 1, tx = exaTx(x), desat = e.exa.includes(x);
+    h += "<h4>" + esc(x.titol) + ' <span class="font">· ' + esc(x.curs) + " · " + nm + (nm > 1 ? " models" : " model") + " · " + exaTest(x, 0).length + " de test · " + exaRefl(x, 0).length + " de reflexió" + (x.ort ? " · ortografia" : "") + " · " + coma(exaTotal(x, 0)) + " punts</span></h4>" +
+      (x.avis ? '<p class="font">' + x.avis + "</p>" : "") +
+      '<div class="alum-eines">' + eBoto("xadesa", desat ? "💾 Desa els canvis" : "💾 Desa l'examen") + eBoto("xaword", "⬇️ Models en Word", true) + eBoto("xasolword", "⬇️ Solucionari en Word", true) + eBoto("xaimp", "🖨️ Imprimeix els models", true) + eBoto("xasol", "🖨️ Solucionari", true) +
+      (desat ? '<button type="button" class="boto clar" data-asb="mcexa">' + (mc && mc.obert && mc.mat.origen === "exa" && x.matId === mc.mat.id ? "✕ Tanca la correcció" : "✍️ Corregeix (nota a la graella)") + "</button>" : "") + eBoto("xatanca", "✕ Tanca", true) + "</div>" +
+      (desat ? "" : '<p class="font">Desa l\'examen per poder-lo corregir.</p>') + mcHTML("exa") +
+      '<p class="font">📄 Aprox. ' + exaPagines(x).total + " pàgines per model (màxim " + (x.maxPag || 6) + ")" + (exaPagines(x).total > (x.maxPag || 6) ? " ⚠️ en passa: treu alguna pregunta o redueix-ne el nombre" : "") + ".</p>";
+    for (let v = 0; v < (x.modeM === "diferents" ? nm : 1); v++) {
+      const qs = x.test.map((q, i) => [q, i]).filter(([q]) => x.modeM !== "diferents" || (q.m || 0) === v);
+      h += '<details class="ctl-ed"' + (desat ? "" : " open") + '><summary class="font">✏️ ' + (x.modeM === "diferents" && nm > 1 ? tx.mod + " " + LLETRES[v] + " · " : "") + "test: " + qs.length + " preguntes (el cercle marca la correcta)</summary>" +
+        qs.map(([p, i], n) => '<div class="ctl-q"><div class="ctl-qn">' + (n + 1) + '.</div><div style="flex:1;min-width:0"><input type="text" data-exq="' + i + '" data-exc="p" value="' + esc(p.p) + '">' +
+          p.o.map((o, j) => '<label class="ctl-op"><input type="radio" name="exc' + i + '" data-exq="' + i + '" data-exc="c" value="' + j + '"' + (p.c === j ? " checked" : "") + "> " + "abcdefgh"[j] + ') <input type="text" data-exq="' + i + '" data-exc="o' + j + '" value="' + esc(o) + '"></label>').join("") +
+          (p.cita ? '<div class="font" style="margin-top:2px">📄 ' + (p.pag ? "p. " + p.pag + " · " : "") + "«" + esc(p.cita) + "»</div>" : "") + (p.avis ? '<div class="font" style="color:#b45309">⚠️ ' + esc(p.avis) + "</div>" : "") + "</div>" +
+          eBoto("xadel", "🗑", true, ' data-i="' + i + '" title="Treu la pregunta"') + "</div>").join("") + "</details>";
+    }
+    if (x.ort) h += '<details class="ctl-ed"><summary class="font">✏️ ' + esc(x.ort.tit || tx.ort) + " (" + coma(exaPtsOrt(x)) + " " + tx.pts + ")</summary>" + x.ort.ex.map((o, j) =>
+      '<div style="margin:6px 0;padding:6px;border:1px solid #ddd;border-radius:6px"><label class="font">Enunciat <input type="text" data-exo="' + j + '" data-exc="enun" value="' + esc(o.enun) + '"></label>' +
+      '<label class="font">Punts <input type="text" data-exo="' + j + '" data-exc="punts" value="' + esc(o.punts) + '" style="width:4em"></label>' +
+      '<label class="font">Contingut<textarea data-exo="' + j + '" data-exc="cont" rows="4">' + esc(o.cont) + "</textarea></label>" +
+      '<label class="font">Solució<textarea data-exo="' + j + '" data-exc="sol" rows="3">' + esc(o.sol) + "</textarea></label></div>").join("") + "</details>";
+    for (let v = 0; v < (x.modeM === "diferents" ? nm : 1); v++) {
+      h += '<details class="ctl-ed"><summary class="font">✏️ ' + (x.modeM === "diferents" && nm > 1 ? tx.mod + " " + LLETRES[v] + " · " : "") + "reflexió (" + coma(exaPtsRefl(x)) + " punts cadascuna)</summary>" +
+        (x.refl[v] || []).map((r, j) => '<div style="margin:6px 0;padding:6px;border:1px solid #ddd;border-radius:6px"><input type="text" data-exr="' + v + "-" + j + '" data-exc="tit" value="' + esc(r.tit) + '">' +
+          '<textarea data-exr="' + v + "-" + j + '" data-exc="txt" rows="3">' + esc(r.txt) + "</textarea>" +
+          '<label class="font">Orientacions per corregir (una per línia)<textarea data-exr="' + v + "-" + j + '" data-exc="crit" rows="3">' + esc((r.crit || []).join("\n")) + "</textarea></label></div>").join("") + "</details>";
+    }
+    return h + (eiRes[asEina] || "") + notaModel();
+  }
+  // Estimació de pàgines per model (A4, Arial 11): test + ortografia + reflexió (dues preguntes per pàgina)
+  function exaPagines(x) {
+    const L = t => Math.max(1, Math.ceil(String(t).length / 92));
+    let tw = 2700;   // capçalera i títol
+    const qs = exaTest(x, 0), comp = exaCompacte(x);
+    qs.forEach(q => { tw += (L(q.p) + q.o.reduce((s, o) => s + L(o), 0)) * 253 + q.o.length * comp[0] + comp[1]; });
+    if (x.ort) x.ort.ex.forEach(o => { tw += 500 + String(o.cont || "").split("\n").reduce((s, l) => s + L(l) * 253 + 40, 0) + (Number(o.linies) || 0) * 400; });
+    const pt = Math.max(1, Math.ceil(tw / 14200)), pr = Math.ceil(exaRefl(x, 0).length / 2);
+    return { test: pt, refl: pr, total: pt + pr };
+  }
+  // Espai entre opcions i després de cada pregunta: més just si l'examen no cap a les pàgines demanades
+  function exaCompacte(x) {
+    const L = t => Math.max(1, Math.ceil(String(t).length / 92));
+    let tw = 2700; exaTest(x, 0).forEach(q => { tw += (L(q.p) + q.o.reduce((s, o) => s + L(o), 0)) * 253 + q.o.length * 50 + 200; });
+    if (x.ort) x.ort.ex.forEach(o => { tw += 500 + String(o.cont || "").split("\n").reduce((s, l) => s + L(l) * 253 + 40, 0) + (Number(o.linies) || 0) * 400; });
+    const lliures = Math.max(1, (x.maxPag || 6) - Math.ceil(exaRefl(x, 0).length / 2));
+    return Math.ceil(tw / 14200) > lliures ? [20, 140] : [50, 200];
+  }
+  // Text amb *cursiva* → trossos Word i HTML
+  const exaRuns = (t, o) => String(t).split(/(\*[^*]+\*)/).filter(Boolean).map(s => /^\*[^*]+\*$/.test(s) ? wRun(s.slice(1, -1), Object.assign({}, o, { i: true })) : wRun(s, o)).join("");
+  const exaHtml = t => esc(t).replace(/\*([^*]+)\*/g, "<i>$1</i>");
+  function xPar(runs, o) {
+    o = o || {};
+    return "<w:p><w:pPr>" + (o.keep ? "<w:keepNext/><w:keepLines/>" : "") + (o.salt ? "<w:pageBreakBefore/>" : "") +
+      '<w:spacing w:before="' + (o.antes || 0) + '" w:after="' + (o.despres == null ? 80 : o.despres) + '"' + (o.linia ? ' w:line="' + o.linia + '" w:lineRule="exact"' : "") + "/>" +
+      (o.esq ? '<w:ind w:left="' + o.esq + '" w:hanging="' + (o.penj || 0) + '"/>' : "") + (o.just ? '<w:jc w:val="both"/>' : "") + "</w:pPr>" + (runs || "") + "</w:p>";
+  }
+  function exaWordModel(x, v) {
+    const tx = exaTx(x), nm = x.nm || 1, [op1, op2] = exaCompacte(x);
+    let h = wCapcalera(false) + xPar(wRun("Ex. ", { b: true }) + exaRuns("*" + x.titol + "*", { b: true }) + wRun(". ", { b: true }) + (nm > 1 ? wRun(tx.mod + " " + LLETRES[v] + ". ", { b: true }) : "") + wRun(x.enc || tx.enc), { despres: 200 });
+    exaTest(x, v).forEach((q, i) => {
+      h += xPar(wRun((i + 1) + ". ") + exaRuns(q.p), { keep: true, despres: 60 });
+      q.o.forEach((o, j) => { const d = j === q.o.length - 1; h += xPar(wRun("□ ") + exaRuns(ctlOp(o)), { keep: !d, despres: d ? op2 : op1 }); });
+    });
+    if (x.ort) {
+      h += xPar(wRun(x.ort.tit || tx.ort, { b: true, sz: 24 }) + wRun("  (" + coma(exaPtsOrt(x)) + " " + tx.pts + ")"), { antes: 120, despres: 120, keep: true });
+      x.ort.ex.forEach((o, j) => {
+        h += xPar(wRun((j + 1) + ". " + o.enun, { b: true }) + (nombre(o.punts) > 0 ? wRun(" (" + coma(nombre(o.punts)) + " " + tx.pts + ")") : ""), { keep: true, despres: 80 });
+        String(o.cont || "").split("\n").filter(l => l.trim()).forEach(l => { h += xPar(exaRuns(l), { despres: 40, keep: true }); });
+        for (let k = 0; k < (Number(o.linies) || 0); k++) h += xPar("", { linia: 400, despres: 0 });
+        h += xPar("", { despres: 120 });
+      });
+    }
+    const rf = exaRefl(x, v);
+    if (rf.length) {
+      h += xPar(wRun(tx.refl, { b: true, sz: 24 }) + wRun("  (" + coma(exaPtsRefl(x)) + " " + tx.cada + ")"), { salt: true, despres: 120 }) + xPar(wRun(tx.resp), { despres: 160 });
+      rf.forEach((r, j) => {
+        const sol = rf.length % 2 === 1 && j === rf.length - 1;   // l'última, si va sola, té tota la pàgina
+        h += xPar(wRun((j + 1) + ". " + r.tit + " ", { b: true }) + exaRuns(r.txt), { salt: j > 0 && j % 2 === 0, keep: true, despres: 60, just: true });
+        if (!sol) h += xPar("", { linia: j < 2 ? 5900 : 6300, despres: 0 });
+      });
+    }
+    return h;
+  }
+  function exaWordSol(x, v) {
+    const tx = exaTx(x), nm = x.nm || 1, qs = exaTest(x, v), rf = exaRefl(x, v), tot = exaTotal(x, v);
+    const celT = (amp, runs, centre, gris) => '<w:tc><w:tcPr><w:tcW w:w="' + amp + '" w:type="dxa"/>' + wVora + (gris ? '<w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/>' : "") + '<w:vAlign w:val="center"/></w:tcPr>' +
+      "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\"/>" + (centre ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + runs + "</w:p></w:tc>";
+    const am = [800, 900, W_AMPLE - 1700];
+    let h = wCapcalera(true) + xPar(wRun(tx.sol + " · ", { b: true, sz: 24 }) + exaRuns("*" + x.titol + "*", { b: true, sz: 24 }) + (nm > 1 ? wRun(" · " + tx.mod + " " + LLETRES[v], { b: true, sz: 24 }) : ""), { despres: 60 }) +
+      xPar(wRun("Test: " + coma(qs.length * exaPtsTest(x)) + " " + tx.pts + (x.ort ? " · " + (x.ort.tit || tx.ort) + ": " + coma(exaPtsOrt(x)) : "") + (rf.length ? " · " + tx.refl + ": " + coma(rf.length * exaPtsRefl(x)) : "") + " · Total: " + coma(tot) + " " + tx.pts + " (nota = " + tx.pts + " × 10 ÷ " + coma(tot) + ")."), { despres: 40 }) +
+      xPar(wRun(tx.falt), { despres: 160 });
+    h += '<w:tbl><w:tblPr><w:tblW w:w="' + W_AMPLE + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="20" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      "<w:tblGrid>" + am.map(a => '<w:gridCol w:w="' + a + '"/>').join("") + "</w:tblGrid>" +
+      "<w:tr>" + celT(am[0], wRun(tx.num, { b: true, sz: 20 }), true, true) + celT(am[1], wRun(tx.res, { b: true, sz: 20 }), true, true) + celT(am[2], wRun(tx.corr, { b: true, sz: 20 }), false, true) + "</w:tr>" +
+      qs.map((q, i) => "<w:tr><w:trPr><w:cantSplit/></w:trPr>" + celT(am[0], wRun(String(i + 1), { sz: 20 }), true) + celT(am[1], wRun("abcdefgh"[q.c], { b: true, sz: 20 }), true) + celT(am[2], exaRuns(ctlOp(q.o[q.c]), { sz: 20 })) + "</w:tr>").join("") + "</w:tbl>";
+    if (x.ort) {
+      h += xPar(wRun(x.ort.tit || tx.ort, { b: true, sz: 24 }), { salt: true, despres: 120 });
+      x.ort.ex.forEach((o, j) => { h += xPar(wRun((j + 1) + ". " + o.enun, { b: true }), { keep: true, despres: 60 }); String(o.sol || "").split("\n").filter(l => l.trim()).forEach(l => { h += xPar(exaRuns(l), { despres: 40 }); }); h += xPar("", { despres: 80 }); });
+    }
+    if (rf.length) {
+      h += xPar(wRun(tx.ori, { b: true, sz: 24 }), { salt: !x.ort, antes: x.ort ? 240 : 0, despres: 120 });
+      rf.forEach((r, j) => {
+        h += xPar(wRun((j + 1) + ". " + r.tit, { b: true }), { keep: true, antes: 80, despres: 60 });
+        (r.crit || []).forEach((c, k) => { h += xPar(wRun("–\t") + exaRuns(c), { esq: 360, penj: 360, despres: k < r.crit.length - 1 ? 40 : 120, just: true }); });
+      });
+    }
+    return h;
+  }
+  function exaHTMLModel(x, v) {
+    const tx = exaTx(x), nm = x.nm || 1;
+    let h = '<p style="margin:0 0 10px"><b>Ex. <i>' + esc(x.titol) + "</i>." + (nm > 1 ? " " + tx.mod + " " + LLETRES[v] + "." : "") + "</b> " + esc(x.enc || tx.enc) + "</p>";
+    exaTest(x, v).forEach((q, i) => { h += '<div style="margin:0 0 9px">' + (i + 1) + ". " + exaHtml(q.p) + q.o.map(o => "<div>□ " + exaHtml(ctlOp(o)) + "</div>").join("") + "</div>"; });
+    if (x.ort) {
+      h += '<div style="margin:10px 0 6px"><b>' + esc(x.ort.tit || tx.ort) + "</b> (" + coma(exaPtsOrt(x)) + " " + tx.pts + ")</div>";
+      x.ort.ex.forEach((o, j) => { h += '<div style="margin:0 0 10px"><b>' + (j + 1) + ". " + esc(o.enun) + "</b>" + (nombre(o.punts) > 0 ? " (" + coma(nombre(o.punts)) + " " + tx.pts + ")" : "") + String(o.cont || "").split("\n").filter(l => l.trim()).map(l => "<div>" + exaHtml(l) + "</div>").join("") + '<div style="height:' + ((Number(o.linies) || 0) * 7) + 'mm"></div></div>'; });
+    }
+    const rf = exaRefl(x, v);
+    if (rf.length) {
+      h += '<div class="salt"><b>' + tx.refl + "</b> (" + coma(exaPtsRefl(x)) + " " + tx.cada + ')<p style="margin:4px 0 8px">' + tx.resp + "</p></div>";
+      rf.forEach((r, j) => { const sol = rf.length % 2 === 1 && j === rf.length - 1;
+        h += '<div class="' + (j > 0 && j % 2 === 0 ? "salt" : "") + '" style="height:' + (sol ? 236 : j < 2 ? 112 : 118) + 'mm;text-align:justify"><b>' + (j + 1) + ". " + esc(r.tit) + "</b> " + exaHtml(r.txt) + "</div>"; });
+    }
+    return h;
+  }
+  function exaHTMLSol(x, v) {
+    const tx = exaTx(x), nm = x.nm || 1, qs = exaTest(x, v), rf = exaRefl(x, v), tot = exaTotal(x, v);
+    return "<h3 style=\"text-transform:none\">" + tx.sol + " · <i>" + esc(x.titol) + "</i>" + (nm > 1 ? " · " + tx.mod + " " + LLETRES[v] : "") + "</h3>" +
+      "<p>Test: " + coma(qs.length * exaPtsTest(x)) + " " + tx.pts + (rf.length ? " · " + tx.refl + ": " + coma(rf.length * exaPtsRefl(x)) : "") + (x.ort ? " · " + esc(x.ort.tit || tx.ort) + ": " + coma(exaPtsOrt(x)) : "") + " · Total: " + coma(tot) + ". " + tx.falt + "</p>" +
+      '<table style="border-collapse:collapse;width:100%;font-size:12px">' + "<tr><th style=\"border:1px solid #000\">" + tx.num + "</th><th style=\"border:1px solid #000\">" + tx.res + "</th><th style=\"border:1px solid #000;text-align:left\">" + tx.corr + "</th></tr>" +
+      qs.map((q, i) => '<tr><td style="border:1px solid #000;text-align:center">' + (i + 1) + '</td><td style="border:1px solid #000;text-align:center"><b>' + "abcdefgh"[q.c] + '</b></td><td style="border:1px solid #000">' + exaHtml(ctlOp(q.o[q.c])) + "</td></tr>").join("") + "</table>" +
+      (x.ort ? "<h4>" + esc(x.ort.tit || tx.ort) + "</h4>" + x.ort.ex.map((o, j) => "<p><b>" + (j + 1) + ". " + esc(o.enun) + "</b><br>" + exaHtml(o.sol || "").replace(/\n/g, "<br>") + "</p>").join("") : "") +
+      (rf.length ? "<h4>" + tx.ori + "</h4>" + rf.map((r, j) => "<p><b>" + (j + 1) + ". " + esc(r.tit) + "</b></p><ul>" + (r.crit || []).map(c => "<li>" + exaHtml(c) + "</li>").join("") + "</ul>").join("") : "");
+  }
+  // Clau de correcció per a la graella (sense IA): test, ortografia i reflexió de cada model
+  function exaClau(x) {
+    const tx = exaTx(x);
+    return { nivells: Array.from({ length: x.nm || 1 }, (z, v) => ({
+      nom: (x.nm || 1) > 1 ? tx.mod + " " + LLETRES[v] : "Examen",
+      preguntes: exaTest(x, v).map((q, i) => ({ num: String(i + 1), enunciat: q.p, tipus: "test", opcions: q.o.slice(), correctes: [q.c], punts: exaPtsTest(x), resposta: "" }))
+        .concat(x.ort ? x.ort.ex.map((o, j) => ({ num: "O" + (j + 1), enunciat: o.enun, tipus: "oberta", punts: nombre(o.punts) > 0 ? nombre(o.punts) : 1, resposta: String(o.sol || "") })) : [])
+        .concat(exaRefl(x, v).map((r, j) => ({ num: "R" + (j + 1), enunciat: r.tit, tipus: "oberta", punts: exaPtsRefl(x), resposta: (r.crit || []).join(" · ") })))
+    })) };
+  }
+  async function exaAccio(a, b) {
+    const e = EI();
+    if (a === "xaobreid") { exaSeed(); const t = e.exa.find(y => y.id === b.dataset.id); if (!t) return; asEina = "exa"; fput("xmode", "nou"); exa = t; eiRes.exa = ""; return pintaAssistent(); }
+    if (a === "xamode") { fput("xmode", b.dataset.v); return pintaAssistent(); }
+    if (a === "xaobre" || a === "xaesb") {
+      const t = e.exa.find(y => y.id === fv("xd", "")) || e.exa[e.exa.length - 1]; if (!t) return;
+      if (a === "xaobre") { exa = t; eiRes[asEina] = ""; return pintaAssistent(); }
+      if (!confirm("Vols esborrar l'examen «" + t.titol + "»? Les notes ja posades a la graella no s'esborren.")) return;
+      e.exa.splice(e.exa.indexOf(t), 1); if (exa === t) exa = null; fput("xd", null); desa(); return pintaAssistent();
+    }
+    if (!exa && a !== "xagen") return;
+    if (a === "xatanca") { exa = null; return pintaAssistent(); }
+    if (a === "xadesa") { if (!e.exa.includes(exa)) e.exa.push(exa); desa(); eiMsg[asEina] = "✓ Examen desat."; return pintaAssistent(); }
+    if (a === "xadel") { exa.test.splice(Number(b.dataset.i), 1); if (e.exa.includes(exa)) desa(); return pintaAssistent(); }
+    const nm = exa && (exa.nm || 1), nomF = s => s + " · " + exa.titol + " · " + exa.curs;
+    if (a === "xaword") return baixaDocx(nomF("Examen"), Array.from({ length: nm }, (z, v) => exaWordModel(exa, v)));
+    if (a === "xasolword") return baixaDocx(nomF(exaTx(exa).sol), Array.from({ length: nm }, (z, v) => exaWordSol(exa, v)));
+    if (a === "xaimp") { imprimeix(exa.titol, Array.from({ length: nm }, (z, v) => exaHTMLModel(exa, v)), false); return; }
+    if (a === "xasol") { imprimeix(exaTx(exa).sol + " · " + exa.titol, Array.from({ length: nm }, (z, v) => exaHTMLSol(exa, v)), false, true); return; }
+    if (a !== "xagen") return;
+    const instr = String(fv("xinstr", "")).trim(), propies = String(fv("xprop", "")).trim(), temes = String(fv("xtemes", "")).trim();
+    if (!instr && !propies && !exaLlibre && !exaDocs.length) { alert("Escriu com vols l'examen o afegeix-hi material."); return; }
+    const llT = fv("xll", "") !== "" ? llibresEi()[Number(fv("xll", ""))] : null, curs = cursCtl(), lleng = fv("xlleng", "castellà");
+    const n = Math.max(0, Math.min(60, Number(fv("xn", "31")) || 0)), k = Number(fv("xk", "4")), nr = Math.max(0, Math.min(6, Number(fv("xr", "3")) || 0));
+    const nmods = Math.max(1, Math.min(4, Number(fv("xm", "2")) || 1)), modeM = nmods > 1 ? fv("xmm", "diferents") : "barreja";
+    // 01.12.2026: si les instruccions parlen de faltes o d'ortografia, la part d'ortografia hi va sola, amb les faltes dels grups
+    // que s'hi esmentin (o, si no se'n diu cap, de tots els grups del curs) i del trimestre (o de tot el curs, si ho diu)
+    const autoOrt = /falt|ortograf/i.test(instr), ort = !!fv("xort", false) || autoOrt;
+    const fileL = exaLlibre, docs = exaDocs.slice();
+    return eiIA(async () => {
+      asPas = "Llegint el material"; progres("");
+      const docL = await llegeixDocEi(fileL, 900000), mat = docL.text || "";
+      let ref = "", imatges = [];
+      for (const f of docs) {
+        if (/^text\//.test(f.type)) { ref += "\n\n=== " + f.name + " ===\n" + (await f.text()).slice(0, 40000); continue; }
+        const d = await llegeixDocEi(f, 40000); if (d.text) ref += "\n\n=== " + f.name + " ===\n" + d.text.replace(/--- Pàgina \d+ ---\n?/g, ""); else if (d.imatge) imatges.push(d.imatge);
+      }
+      if (docL.imatge && !mat) imatges.unshift(docL.imatge);
+      ref = ref.slice(0, 60000);
+      const titolLl = llT ? llT.t : "", autor = llT ? llT.a : "";
+      const ctx = "Examen per a " + curs + ", en " + lleng + (titolLl ? ", del llibre «" + titolLl + "»" + (autor ? " de " + autor : "") : "") + ".\n\nINSTRUCCIONS DEL PROFESSOR (segueix-les en tot):\n" + (instr || "(cap)") +
+        (propies ? "\n\nPREGUNTES PROPOSADES PEL PROFESSOR:\n" + propies : "") + (ref ? "\n\nALTRES DOCUMENTS DEL PROFESSOR (p. ex. exàmens d'altres anys; fes-los servir com diguin les instruccions; si no diuen res, com a model de format i dificultat):" + ref : "");
+      // 1) Test
+      const total = n * (modeM === "diferents" ? nmods : 1), preg = [];
+      let descartades = 0, repes = 0;
+      const pagines = [];
+      mat.split(/--- Pàgina (\d+) ---/).forEach((z, i, arr) => { if (i % 2) pagines.push({ n: Number(z), t: exaNorm(arr[i + 1] || "") }); });
+      const totNorm = exaNorm(mat.replace(/--- Pàgina \d+ ---/g, " "));
+      const trobaCita = cita => {
+        const w = exaNorm(cita).split(" ").filter(Boolean); if (w.length < 4) return null;
+        const fin = []; for (let i = 0; i + 5 <= w.length; i++) fin.push(w.slice(i, i + 5).join(" ")); if (!fin.length) fin.push(w.join(" "));
+        const bons = fin.filter(f => totNorm.includes(f)); if (bons.length < Math.ceil(fin.length * 0.6)) return null;
+        const pg = pagines.find(z => z.t.includes(bons[0])); return { pag: pg ? pg.n : null };
+      };
+      const mots = q => new Set(exaNorm(q.p + " " + q.o[q.c]).split(" ").filter(w => w.length > 3));
+      const repetida = q => { const m = mots(q); return preg.some(r => { const m2 = mots(r), com = [...m].filter(w => m2.has(w)).length; return com / Math.max(1, m.size + m2.size - com) >= 0.6; }); };
+      const trossos = [];
+      if (mat && total) {
+        const blocs = mat.split(/(?=--- Pàgina \d+ ---)/).filter(z => z.trim()), mida = mat.length / Math.max(1, Math.min(8, Math.ceil(total / 7), blocs.length));
+        let cur = "";
+        blocs.forEach(z => { cur += z; if (cur.length >= mida && trossos.length < 7) { trossos.push(cur); cur = ""; } });
+        if (cur.trim()) trossos.push(cur);
+      }
+      const regles = "Cada pregunta: " + k + " opcions i una sola de correcta. Les opcions han de ser plausibles i de llargada i detall semblants: la correcta NO ha de ser més llarga, més concreta ni més ben escrita que les altres. Cada pregunta tracta un fet diferent. " +
+        "Redacta-ho en " + lleng + ", amb bona ortografia" + (lleng === "castellà" ? " (les preguntes porten «¿» i «?»)" : "") + "; els títols d'obres, entre asteriscs (*així*). ";
+      const accepta = (p, t) => {
+        if (!(p && p.p && Array.isArray(p.o) && p.o.length === k && Number.isInteger(Number(p.c)) && Number(p.c) >= 0 && Number(p.c) < k)) return false;
+        const q = { p: String(p.p).trim(), o: p.o.map(z => String(z).trim()), c: Number(p.c), pag: Number(p.pag) || null, cita: String(p.cita || "").trim(), _t: t };
+        if (mat) { const tr = trobaCita(q.cita); if (!tr) { descartades++; return false; } if (tr.pag) q.pag = tr.pag; }
+        if (repetida(q)) { repes++; return false; }
+        preg.push(q); return true;
+      };
+      if (total && trossos.length) {
+        const quota = trossos.map((z, t) => Math.floor(total * (t + 1) / trossos.length) - Math.floor(total * t / trossos.length)), fetes = trossos.map(() => 0);
+        for (let ronda = 0; ronda < 2; ronda++) {
+          for (let t = 0; t < trossos.length; t++) {
+            const falten = quota[t] - fetes[t]; if (falten <= 0) continue;
+            asPas = "Test: part " + (t + 1) + " de " + trossos.length + (ronda ? " (2a passada)" : ""); progres(preg.length + " de " + total + " preguntes");
+            const r = await ia("Ets professor de llengua " + lleng + " de secundària i prepares un examen tipus test. " + ctx + "\n\n" +
+              "T'envio NOMÉS LA PART " + (t + 1) + " DE " + trossos.length + " del llibre o text" + (t === trossos.length - 1 && trossos.length > 1 ? " (el FINAL)" : "") + ". Fes-ne " + (falten + 2) + " preguntes, totes d'aquesta part i repartides del començament al final del tros. " +
+              "Si el professor ha proposat preguntes o ha demanat algun tema concret i la resposta és en aquesta part, inclou-les primer (corregeix-les si no quadren amb el text). " + regles + "\n" +
+              "NO INVENTIS RES: fes servir només el text que t'envio. Cada pregunta porta «pag» (el número de la marca «--- Pàgina N ---») i «cita»: una frase COPIADA LITERALMENT del text (6 a 25 paraules seguides) que demostri la resposta; es comprovarà i les que no hi siguin es descartaran.\n" +
+              (preg.length ? "Ja hi ha aquestes preguntes; no les repeteixis:\n" + preg.map(q => "- " + q.p).join("\n") + "\n" : "") +
+              "Respon només JSON: {\"preguntes\": [{\"p\": enunciat, \"o\": [opcions sense lletra], \"c\": índex de la correcta (0 = la primera), \"pag\": número, \"cita\": frase literal}]}.", trossos[t], { json: true });
+            let posades = 0;
+            (r && Array.isArray(r.preguntes) ? r.preguntes : []).forEach(p => { if (posades < falten && accepta(p, t)) posades++; });
+            fetes[t] += posades;
+          }
+          if (preg.length >= total) break;
+        }
+        preg.sort((p, q) => (p._t - q._t) || ((p.pag || 0) - (q.pag || 0)));
+      } else if (total) {
+        asPas = "Test"; progres("");
+        const r = await ia("Ets professor de llengua " + lleng + " de secundària i prepares un examen tipus test. " + ctx + "\n\nFes-ne " + total + " preguntes. " + regles +
+          "No inventis fets que no surtin al material del professor. Respon només JSON: {\"preguntes\": [{\"p\": enunciat, \"o\": [opcions sense lletra], \"c\": índex de la correcta (0 = la primera)}]}.",
+          (imatges.length ? "Material en imatge." : "Fes l'examen."), Object.assign({ json: true }, imatges.length ? { imatge: imatges[0] } : {}));
+        (r && Array.isArray(r.preguntes) ? r.preguntes : []).forEach(p => { if (preg.length < total) accepta(p, 0); });
+      }
+      const test = preg.slice(0, total).map(q => ({ p: q.p, o: q.o, c: q.c, pag: q.pag, cita: q.cita }));
+      if (modeM === "diferents") test.forEach((q, i) => { q.m = i % nmods; });
+      // 2) Reflexió, ortografia i títol
+      asPas = "Reflexió" + (ort ? " i ortografia" : ""); progres("");
+      let ortTx = ""; exaGrupsOrt = [];
+      const per0 = fv("xort", false) ? fv("xoper", "trim") : /tot el curs|todo el curso|curs sencer|de tot l'any/i.test(instr) ? "curs" : "trim";
+      if (ort) {
+        const nG = t => String(t).toLowerCase().replace(/\s+/g, "");
+        let grups = fv("xort", false) && fv("xog", exaGrupDef()) ? [fv("xog", exaGrupDef())] : Q().grups.map(g => g.nom).filter(nom => nG(instr).includes(nG(nom)));
+        if (!grups.length && autoOrt) grups = Q().grups.filter(g => cursDeGrup(g) === curs).map(g => g.nom);
+        const fts = grups.map(gN => ({ g: gN, f: exaFaltes(gN, per0) })).filter(z => z.f.text);
+        const ft = { text: fts.map(z => "GRUP " + z.g + ":\n" + z.f.text).join("\n\n") };
+        exaGrupsOrt = fts.map(z => z.g);
+        const temesO = EXA_ORT[lleng].filter((t, i) => fv("xot" + i, false)), tipus = EXA_TIPUS.filter(([kk]) => fv("xoe" + kk, false)).map(z => z[1]);
+        ortTx = "\n\nPART D'ORTOGRAFIA: sí" + (nombre(fv("xopt", "")) > 0 ? ", " + nombre(fv("xopt", "")) + " punts en total" : "") + ".\n" +
+          (temesO.length ? "Temes treballats a classe: " + temesO.join("; ") + ".\n" : "") + (tipus.length ? "Tipus d'exercici: " + tipus.join("; ") + ".\n" : "") +
+          (ft.text ? "Faltes que han fet els alumnes (fes-les servir als exercicis, amb la forma correcta; si n'hi ha de diversos grups, tria les més repetides i útils per a tots):\n" + ft.text + "\n" : "");
+      }
+      const nRefMods = modeM === "diferents" ? nmods : 1;
+      const r2 = await ia("Ets professor de llengua " + lleng + " de secundària. " + ctx + (temes ? "\n\nTEMES DE LA REFLEXIÓ (comentats a classe): " + temes : "") + ortTx + "\n\n" +
+        "Prepara la resta de l'examen, en " + lleng + ":\n" +
+        "1) \"titol\": el títol curt de l'examen (p. ex. el títol del llibre, sense cometes).\n" +
+        "2) \"refl\": " + nRefMods + (nRefMods > 1 ? " llistes (una per model, amb preguntes diferents a cada model)" : " llista") + " de " + nr + " preguntes de reflexió de " + exaPtsRefl({ ptsRefl: fv("xpr", "3") }) + " punts cadascuna, segons les instruccions: {\"tit\": títol curt, \"txt\": l'enunciat (2-4 frases, relacionat amb el llibre si n'hi ha), \"crit\": [3-6 orientacions per corregir-la: què ha de dir la resposta, amb dades concretes i correctes, i el repartiment dels punts entre contingut i expressió]}.\n" +
+        (ort ? "3) \"ort\": la part d'ortografia: {\"tit\": títol, \"ex\": [{\"enun\": enunciat, \"cont\": el contingut de l'exercici (text, paraules o frases, una per línia; al dictat, les frases que dictarà el professor no hi van: posa-hi «(Dictado del profesor)» o semblant), \"linies\": línies en blanc per escriure (0 si no en calen), \"sol\": la solució, una per línia, \"punts\": punts}]}. Exercicis curts i clars, perquè l'examen no passi de " + Math.max(1, Number(fv("xpag", "6")) || 6) + " pàgines.\n" : "") +
+        "Respon només JSON: {\"titol\": text, \"refl\": [[...]" + (ort ? ", \"ort\": {...}" : "") + "}.", "Fes-ho.", { json: true });
+      const refl = Array.from({ length: nRefMods }, (z, v) => ((r2 && Array.isArray(r2.refl) ? (Array.isArray(r2.refl[v]) ? r2.refl[v] : (v === 0 && r2.refl[0] && r2.refl[0].tit ? r2.refl : [])) : []))
+        .filter(p => p && p.txt).slice(0, nr).map(p => ({ tit: String(p.tit || "").trim().replace(/[.:]?$/, "."), txt: String(p.txt).trim(), crit: (Array.isArray(p.crit) ? p.crit : [p.crit]).filter(Boolean).map(String) })));
+      let ortD = null;
+      if (ort && r2 && r2.ort && Array.isArray(r2.ort.ex) && r2.ort.ex.length) {
+        ortD = { tit: String(r2.ort.tit || exaTx({ lleng }).ort), ex: r2.ort.ex.filter(o => o && o.enun).map(o => ({ enun: String(o.enun), cont: Array.isArray(o.cont) ? o.cont.join("\n") : String(o.cont || ""), linies: Math.max(0, Math.min(12, Number(o.linies) || 0)), sol: Array.isArray(o.sol) ? o.sol.join("\n") : String(o.sol || ""), punts: String(o.punts || "") })) };
+        const pt = nombre(fv("xopt", "")); if (pt > 0 && ortD.ex.length && !ortD.ex.some(o => nombre(o.punts) > 0)) ortD.ex.forEach(o => { o.punts = coma(Math.round(pt / ortD.ex.length * 100) / 100); });
+      }
+      if (!test.length && !refl[0].length && !ortD) throw new Error("La IA no ha retornat l'examen; torna-ho a provar.");
+      const x = { id: nouId(), d: avuiISO(), titol: String((titolLl || (r2 && r2.titol) || "Examen")).replace(/^[«"]|[»"]$/g, ""), curs, lleng, instr, nm: nmods, modeM, test, refl, ort: ortD,
+        ptsTest: fv("xpt", "1"), ptsRefl: fv("xpr", "3"), maxPag: Math.max(1, Number(fv("xpag", "6")) || 6), enc: "" };
+      exaEquilibra(x.test, x.id);
+      x.avis = (mat ? (test.length < total ? "⚠️ Només " + test.length + " preguntes de test comprovades (de " + total + " demanades)." : "✓ " + test.length + " preguntes de test, totes amb la cita trobada al text.") + (descartades ? " S'han descartat " + descartades + " preguntes amb cites que no hi són." : "") + (repes ? " S'han tret " + repes + " repetides." : "")
+        : (test.length ? "⚠️ Sense el PDF del llibre o del text no es poden comprovar les respostes: revisa-les." : "")) + (ortD ? (exaGrupsOrt.length ? " L'ortografia fa servir les faltes de " + esc(exaGrupsOrt.join(", ")) + " (" + (per0 === "curs" ? "tot el curs" : "aquest trimestre") + ")." : " No hi ha faltes apuntades dels grups en aquest període: l'ortografia es basa en els temes i les instruccions.") : "");
+      exa = x; eiRes[asEina] = "";
+    });
+  }
+  function exaCanvi(el, canvi) {
+    if (!exa) return false;
+    const c = el.dataset.exc;
+    if (el.dataset.exq != null) { const p = exa.test[Number(el.dataset.exq)]; if (!p) return true; if (c === "p") p.p = el.value; else if (c === "c") { if (el.checked) p.c = Number(el.value); } else if (/^o\d$/.test(c)) p.o[Number(c.slice(1))] = el.value; }
+    else if (el.dataset.exr != null) { const [v, j] = el.dataset.exr.split("-").map(Number), r = exa.refl[v] && exa.refl[v][j]; if (!r) return true; if (c === "crit") r.crit = el.value.split("\n").map(s => s.trim()).filter(Boolean); else r[c] = el.value; }
+    else if (el.dataset.exo != null) { const o = exa.ort && exa.ort.ex[Number(el.dataset.exo)]; if (!o) return true; o[c] = el.value; }
+    else return false;
+    if (canvi && EI().exa.includes(exa)) desa();
+    return true;
   }
 
   // ---------- 🩹 Fitxes de reforç ----------
@@ -4255,15 +4677,20 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
   }
   // ---------- Connexió amb l'Assistent ----------
-  const EINES = { flu: pintaFlu, dic: pintaDic, fal: pintaFal, ctl: pintaCtl, "var": pintaVar, ref: pintaRef, seg: pintaSeg, exp: pintaExp };
+  const EINES = { flu: pintaFlu, dic: pintaDic, fal: pintaFal, ctl: pintaCtl, "var": pintaVar, exa: pintaExa, ref: pintaRef, seg: pintaSeg, exp: pintaExp };
   const EINES_DESPRES = {
     seg: segDespres,
     dic: () => { if (window.speechSynthesis && !veusDe("castellà").length && !veusDe("català").length) speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; if (asEina === "dic" && !$("asCos").contains(document.activeElement)) pintaAssistent(); }; },
     fal: () => { const i = $("falFoto"); if (i) i.addEventListener("change", () => { if (i.files[0] && !asOcupat) falLlegeixFoto(i.files[0]); }); },
     ctl: () => { const i = $("ctlDoc"); if (i) i.addEventListener("change", () => { if (i.files[0]) ctlFitxer = i.files[0]; if ($("ctlDocNom")) $("ctlDocNom").textContent = ctlFitxer ? "✓ " + ctlFitxer.name : ""; }); },
-    "var": () => { const i = $("varDoc"); if (i) i.addEventListener("change", () => { if (i.files[0]) varFitxer = i.files[0]; if ($("varDocNom")) $("varDocNom").textContent = varFitxer ? "✓ " + varFitxer.name : ""; }); }
+    "var": () => { const i = $("varDoc"); if (i) i.addEventListener("change", () => { if (i.files[0]) varFitxer = i.files[0]; if ($("varDocNom")) $("varDocNom").textContent = varFitxer ? "✓ " + varFitxer.name : ""; }); },
+    exa: () => {
+      EINES_DESPRES["var"]();
+      const l = $("exLlibre"); if (l) l.addEventListener("change", () => { if (l.files[0]) exaLlibre = l.files[0]; if ($("exLlibreNom")) $("exLlibreNom").textContent = exaLlibre ? "✓ " + exaLlibre.name : ""; });
+      const d = $("exDocs"); if (d) d.addEventListener("change", () => { if (d.files.length) exaDocs = [].slice.call(d.files); if ($("exDocsNom")) $("exDocsNom").textContent = exaDocs.length ? "✓ " + exaDocs.map(f => f.name).join(", ") : ""; });
+    }
   };
-  const ACCIONS_EI = { fl: fluAccio, di: dicAccio, fa: falAccio, ct: ctlAccio, va: varAccio, re: refAccio, se: segAccio, ex: expAccio };
+  const ACCIONS_EI = { fl: fluAccio, di: dicAccio, fa: falAccio, ct: ctlAccio, va: varAccio, xa: exaAccio, re: refAccio, se: segAccio, ex: expAccio };
   function eiAccio(a, b) {
     const f = ACCIONS_EI[a.slice(0, 2)];
     if (f) Promise.resolve(f(a, b)).catch(e => { asOcupat = false; eiRes[asEina] = '<p class="avis">' + esc(e.message || String(e)) + "</p>"; pintaAssistent(); });
@@ -4279,6 +4706,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
     // L'alumne o la columna dels selectors comuns: les eines noves es tornen a dibuixar (la correcció en depèn)
     if (canvi && (el.dataset.as === "a" || el.dataset.as === "c") && EINES[asEina]) { pintaAssistent(); return; }
+    if ((el.dataset.exq != null || el.dataset.exr != null || el.dataset.exo != null) && exaCanvi(el, canvi)) return;
     if (!el.dataset.ei) return;
     const v = el.type === "checkbox" ? el.checked : el.value;
     if (asEina === "flu" && el.dataset.ei === "obj") { const n = nombre(v); if (n > 0) { EI().obj[fluCurs()] = n; if (canvi) desa(); } }
