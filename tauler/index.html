@@ -7969,7 +7969,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const [ic, est] = codi(c.weather_code);
       const uv = d.uv_index_max[0] || 0, n = nivellUV(uv);
       $("tempsAra").className = "temps-linia";
-      $("tempsAra").innerHTML = '<span class="lloc">la Bisbal d\'Empordà</span><span class="ico" title="' + esc(est) + '">' + ic + '</span><b>' + num(c.temperature_2m, 0) + ' °C</b>' +
+      $("tempsAra").innerHTML = '<span class="lloc">La Bisbal d\'Empordà</span><span class="ico" title="' + esc(est) + '">' + ic + '</span><b>' + num(c.temperature_2m, 0) + ' °C</b>' +
         '<span class="m">' + num(d.temperature_2m_min[0], 0) + "° / " + num(d.temperature_2m_max[0], 0) + "°</span>" +
         '<span class="m">💧 ' + (d.precipitation_probability_max[0] ?? 0) + " %</span>" +
         '<span class="uv" style="background:' + n.c + '" title="' + esc(n.con) + '">UV ' + Math.round(uv) + " · " + n.n.toLowerCase() + "</span>" ;
