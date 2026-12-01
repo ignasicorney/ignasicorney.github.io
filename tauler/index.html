@@ -5554,6 +5554,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const colorNota = n => n < 4.7 ? "n-roig" : n < 6.7 ? "n-groc" : n < 8.7 ? "n-verd" : "n-blau";
   function tipusColor(f, c, valor) {
     if (c.tipus === "text") return "";
+    // 01.12.2026: una columna amb faltes d'ortografia és d'exàmens: es pinta sempre com les notes (EX1…), encara que de moment només hi hagi notes baixes
+    if (c.tipus === "nota" && ambFaltes(c)) return "nota";
     const vals = f.files.map(r => numOpcional(valor(f, r, c))).filter(n => n !== null);
     if (/^F\d+$/i.test(c.nom.trim()) || (vals.length && vals.every(n => n === 0 || n === 1))) return "form";
     if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";
