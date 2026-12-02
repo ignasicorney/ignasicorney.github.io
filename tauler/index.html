@@ -1260,7 +1260,10 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (typeof d.colVideo === "string") r.colVideo = d.colVideo;   // darrera columna triada per a la nota dels vídeos
       if (d.eines && typeof d.eines === "object") r.eines = d.eines;   // eines per a l'alumnat (fluïdesa, dictats, controls…)
       if (Array.isArray(d.matFora)) r.matFora = d.matFora.filter(x => typeof x === "string");   // carpetes del material esborrades des de la Bitàcola
-      if (d.cb && typeof d.cb === "object") r.cb = d.cb;   // competències bàsiques: codis dels fulls, columnes CL/EE i respostes   // qüestionaris en línia creats des de l'Assistent   // dades de les persones vives (privades)
+      if (d.cb && typeof d.cb === "object") r.cb = d.cb;
+      // 02.12.2026: els materials en correcció (amb el que ha respost cada alumne) i la darrera columna per tipus es perdien en tornar a obrir la Bitàcola
+      if (Array.isArray(d.materials)) r.materials = d.materials.filter(x => x && x.id && x.clau);
+      if (d.colAct && typeof d.colAct === "object") r.colAct = d.colAct;   // competències bàsiques: codis dels fulls, columnes CL/EE i respostes   // qüestionaris en línia creats des de l'Assistent   // dades de les persones vives (privades)
     }
     return r;
   }
@@ -1311,7 +1314,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     });
     return { dades: normalitza(r), xocs: xocs, dRemot: dRemot };
   }
-  const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis" };
+  const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis", materials: "correccions" };
   const nomsXoc = ks => [...new Set(ks.map(k => NOMS_APARTATS[k] || k))].join(", ");
   // ================= Còpies de seguretat (28.11.2026) =================
   // A cada aparell: una còpia automàtica per dia (les dels darrers 30 dies) i les versions apartades en un xoc.
@@ -3370,7 +3373,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const r = mcPuntua(nv, c.r), rf = mcAmbFaltes(mat, r.nota, c.fal, c.al);
     return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
       '<div class="xifra" id="mcXifra" style="min-width:140px">' + mcXifra(mat, r, rf, c.al) + "</div></div>" +
-      '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button></div></div>';
+      '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button>' +
+      (corr[clauAl(g, c.al)] ? '<button type="button" class="boto clar" data-asb="mcmostra">👁️ Mostra la correcció a l\'alumne</button>' : "") + "</div></div>";
   }
   function mcAccio(a, b) {
     if (a === "mcact" || a === "mcvar" || a === "mcexa") return mcObre(a === "mcact" ? "act" : a === "mcexa" ? "exa" : "var", b);
@@ -3385,6 +3389,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       return pintaAssistent();
     }
     if (a === "mcp") { const i = Number(b.dataset.q), v = Number(b.dataset.v); c.r[i] = c.r[i] === v ? null : v; return pintaAssistent(); }
+    if (a === "mcmostra") return mcMostra();
     if (a === "mcdesa") {
       const q = Q(), g = q.grups[c.g], f = g && g.fulls[c.f], fila = f && f.files.find(r => r.nom === c.al);
       if (!fila) { alert("Tria el grup, el full i l'alumne."); return; }
@@ -3417,6 +3422,44 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       return pintaAssistent();
     }
   }
+  // 02.12.2026: la correcció desada d'un alumne, en net i en gran, per ensenyar-la-hi (sense marques PSI/DIS)
+  function mcMostra() {
+    const c = mc; if (!c || !c.al) return;
+    const q = Q(), g = q.grups[c.g]; if (!g) return;
+    const k = c.mat.corr[clauAl(g, c.al)]; if (!k) { alert("Aquest alumne encara no té la correcció desada."); return; }
+    const nivs = c.mat.clau.nivells, nv = nivs[Math.min(k.niv || 0, nivs.length - 1)], r = mcPuntua(nv, k.r || []);
+    const fal = c.mat.faltes ? mcAmbFaltes(c.mat, r.nota, k.fal, c.al) : { nota: r.nota, resta: 0, n: 0 };
+    const es = c.mat.origen === "exa" ? !(exa && exa.lleng === "català") : false;
+    const T = es ? { resp: "Tu respuesta", corr: "Correcta", buida: "en blanco", pts: "puntos", de: "de", ini: "Nota del examen", falt: "Faltas de ortografía", fin: "Nota final", tanca: "Cerrar", imp: "Imprimir" }
+      : { resp: "La teva resposta", corr: "Correcta", buida: "en blanc", pts: "punts", de: "de", ini: "Nota de l'examen", falt: "Faltes d'ortografia", fin: "Nota final", tanca: "Tanca", imp: "Imprimeix" };
+    const lletra = j => "abcdefgh"[j] || "?";
+    const ops = (p, x) => p.opcions.length === 2 && p.opcions.every(o => /^(v|f)$/i.test(o)) ? (Array.isArray(x) ? x : [x]).map(j => p.opcions[j].toUpperCase()).join(", ") : (Array.isArray(x) ? x : [x]).map(lletra).join(", ");
+    const files = nv.preguntes.map((p, i) => {
+      const x = (k.r || [])[i], pt = mcPunts(p);
+      if (p.opcions) {
+        const buit = x == null || (Array.isArray(x) && !x.length);
+        const be = !buit && (p.tipus === "multiple" ? vdIgual(x, p.correctes) : x === p.correctes[0]);
+        return '<tr class="' + (be ? "be" : "mal") + '"><td>' + esc(p.num || String(i + 1)) + "</td><td>" + (buit ? "<i>" + T.buida + "</i>" : esc(ops(p, x))) + "</td><td>" + (be ? "✓" : esc(ops(p, p.correctes))) + "</td><td>" + coma(be ? pt : 0) + "</td></tr>";
+      }
+      const v = Number(x) || 0, cl = x == null || v === 0 ? "mal" : v === 1 ? "be" : "mig";
+      return '<tr class="' + cl + '"><td>' + esc(p.num || String(i + 1)) + '</td><td colspan="2">' + esc(p.enunciat || "") + "</td><td>" + coma(Math.round(v * pt * 100) / 100) + " / " + coma(pt) + "</td></tr>";
+    }).join("");
+    let d = $("dlgMcMostra");
+    if (!d) {
+      d = document.createElement("dialog"); d.id = "dlgMcMostra"; document.body.appendChild(d);
+      d.addEventListener("click", e => { const b = e.target.closest("[data-mm]"); if (e.target === d || (b && b.dataset.mm === "tanca")) d.close(); else if (b && b.dataset.mm === "imp") { const w = window.open("", "_blank"); if (!w) return; w.document.write("<!doctype html><meta charset=utf-8><title>" + esc(d.dataset.titol || "") + "</title><style>" + MM_CSS + "body{font-family:system-ui,sans-serif;padding:20px}.mm-boto{display:none}</style>" + d.querySelector(".mm").outerHTML); w.document.close(); w.focus(); w.print(); } });
+    }
+    d.dataset.titol = c.mat.titol + " · " + nomAl(c.al);
+    d.innerHTML = "<style>" + MM_CSS + "</style>" + '<div class="mm"><div class="mm-cap"><div><b>' + esc(nomAl(c.al)) + "</b><br><small>" + esc(c.mat.titol) + (nivs.length > 1 ? " · " + esc(nv.nom) : "") + " · " + esc(nomGrup(g.nom)) + " · " + dma(k.data || c.mat.data) + "</small></div>" +
+      '<div class="mm-nota"><small>' + T.fin + "</small><b>" + coma(fal.nota) + "</b></div></div>" +
+      '<p class="mm-res">' + coma(r.punts) + " " + T.pts + " " + T.de + " " + coma(r.total) + (fal.n ? " · " + T.ini + ": " + coma(r.nota) + " · " + T.falt + ": " + fal.n + " (−" + coma(fal.resta) + ")" : "") + "</p>" +
+      '<table class="mm-t"><thead><tr><th>Núm.</th><th>' + T.resp + "</th><th>" + T.corr + "</th><th>" + T.pts + "</th></tr></thead><tbody>" + files + "</tbody></table>" +
+      '<div class="mm-boto"><button type="button" class="boto clar" data-mm="imp">🖨️ ' + T.imp + '</button><button type="button" class="boto" data-mm="tanca">' + T.tanca + "</button></div></div>";
+    d.showModal();
+  }
+  const MM_CSS = "#dlgMcMostra{width:min(760px,calc(100vw - 16px))}.mm{padding:16px 18px;font-size:1.05rem}.mm-cap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #ddd;padding-bottom:10px}.mm-cap b{font-size:1.3rem}.mm-nota{text-align:center;min-width:110px}.mm-nota b{display:block;font-size:3rem;line-height:1.1}.mm-nota small,.mm-cap small{color:#666}.mm-res{margin:10px 0;color:#444}" +
+    ".mm-t{width:100%;border-collapse:collapse}.mm-t th,.mm-t td{border-bottom:1px solid #e3e3e3;padding:6px 8px;text-align:left;vertical-align:top}.mm-t th{font-size:.85rem;color:#666}.mm-t td:first-child,.mm-t td:last-child{white-space:nowrap}.mm-t tr.be td:first-child{border-left:5px solid #2e7d32}.mm-t tr.mal td:first-child{border-left:5px solid #c62828}.mm-t tr.mig td:first-child{border-left:5px solid #f9a825}.mm-t tr.mal td:nth-child(3){color:#2e7d32;font-weight:600}" +
+    ".mm-boto{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}@media(max-width:520px){.mm{padding:12px}.mm-nota b{font-size:2.3rem}.mm-t th,.mm-t td{padding:5px 4px}}";
   function mcCanvi(el) {
     const c = mc; if (!c) return;
     const q = Q(), k = el.dataset.mcc;
