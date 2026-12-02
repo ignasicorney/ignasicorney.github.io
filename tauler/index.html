@@ -3374,7 +3374,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
       '<div class="xifra" id="mcXifra" style="min-width:140px">' + mcXifra(mat, r, rf, c.al) + "</div></div>" +
       '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button>' +
-      (corr[clauAl(g, c.al)] ? '<button type="button" class="boto clar" data-asb="mcmostra">👁️ Mostra la correcció a l\'alumne</button>' : "") + "</div></div>";
+      (corr[clauAl(g, c.al)] || mcNotaGraella(f, c.al) ? '<button type="button" class="boto clar" data-asb="mcmostra">👁️ Mostra la correcció a l\'alumne</button>' : "") + "</div></div>";
   }
   function mcAccio(a, b) {
     if (a === "mcact" || a === "mcvar" || a === "mcexa") return mcObre(a === "mcact" ? "act" : a === "mcexa" ? "exa" : "var", b);
@@ -3423,18 +3423,32 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
   }
   // 02.12.2026: la correcció desada d'un alumne, en net i en gran, per ensenyar-la-hi (sense marques PSI/DIS)
+  // Nota que l'alumne ja té a la columna de la correcció (les corregides abans del 02.12.2026 no tenen el detall de les preguntes)
+  function mcNotaGraella(f, nom) {
+    const c = mc, fila = c && f && f.files.find(r => r.nom === nom), CN = MC_NOM(c && c.col);
+    const col = fila && CN && f.columnes.find(x => MC_NOM(x.nom) === CN && x.tipus === "nota");
+    const v = col && fila.v ? fila.v[col.nom] : null;
+    if (v == null || v === "" || esExempt(v) || isNaN(Number(v))) return null;
+    return { ini: Number(v), fal: fila.f && fila.f[col.nom] || 0, col: col.nom };
+  }
   function mcMostra() {
     const c = mc; if (!c || !c.al) return;
     const q = Q(), g = q.grups[c.g]; if (!g) return;
-    const k = c.mat.corr[clauAl(g, c.al)]; if (!k) { alert("Aquest alumne encara no té la correcció desada."); return; }
-    const nivs = c.mat.clau.nivells, nv = nivs[Math.min(k.niv || 0, nivs.length - 1)], r = mcPuntua(nv, k.r || []);
-    const fal = c.mat.faltes ? mcAmbFaltes(c.mat, r.nota, k.fal, c.al) : { nota: r.nota, resta: 0, n: 0 };
+    let k = c.mat.corr[clauAl(g, c.al)], nomesNota = false;
+    if (!k) {   // sense el detall: només la nota de la graella amb les faltes
+      const f = g.fulls[Math.min(c.f, Math.max(g.fulls.length - 1, 0))], n = mcNotaGraella(f, c.al);
+      if (!n) { alert("Aquest alumne encara no té nota a la columna " + (c.col || "") + "."); return; }
+      k = { niv: c.niv, r: [], ini: n.ini, fal: n.fal, data: "" }; nomesNota = true;
+    }
+    const nivs = c.mat.clau.nivells, nv = nivs[Math.min(k.niv || 0, nivs.length - 1)], r0 = mcPuntua(nv, k.r || []);
+    const r = nomesNota ? { punts: 0, total: 0, nota: k.ini } : r0;
+    const fal = c.mat.faltes || nomesNota ? mcAmbFaltes(Object.assign({}, c.mat, { faltes: true }), r.nota, k.fal, c.al) : { nota: r.nota, resta: 0, n: 0 };
     const es = c.mat.origen === "exa" ? !(exa && exa.lleng === "català") : false;
     const T = es ? { resp: "Tu respuesta", corr: "Correcta", buida: "en blanco", pts: "puntos", de: "de", ini: "Nota del examen", falt: "Faltas de ortografía", fin: "Nota final", tanca: "Cerrar", imp: "Imprimir" }
       : { resp: "La teva resposta", corr: "Correcta", buida: "en blanc", pts: "punts", de: "de", ini: "Nota de l'examen", falt: "Faltes d'ortografia", fin: "Nota final", tanca: "Tanca", imp: "Imprimeix" };
     const lletra = j => "abcdefgh"[j] || "?";
     const ops = (p, x) => p.opcions.length === 2 && p.opcions.every(o => /^(v|f)$/i.test(o)) ? (Array.isArray(x) ? x : [x]).map(j => p.opcions[j].toUpperCase()).join(", ") : (Array.isArray(x) ? x : [x]).map(lletra).join(", ");
-    const files = nv.preguntes.map((p, i) => {
+    const files = nomesNota ? "" : nv.preguntes.map((p, i) => {
       const x = (k.r || [])[i], pt = mcPunts(p);
       if (p.opcions) {
         const buit = x == null || (Array.isArray(x) && !x.length);
@@ -3450,10 +3464,11 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       d.addEventListener("click", e => { const b = e.target.closest("[data-mm]"); if (e.target === d || (b && b.dataset.mm === "tanca")) d.close(); else if (b && b.dataset.mm === "imp") { const w = window.open("", "_blank"); if (!w) return; w.document.write("<!doctype html><meta charset=utf-8><title>" + esc(d.dataset.titol || "") + "</title><style>" + MM_CSS + "body{font-family:system-ui,sans-serif;padding:20px}.mm-boto{display:none}</style>" + d.querySelector(".mm").outerHTML); w.document.close(); w.focus(); w.print(); } });
     }
     d.dataset.titol = c.mat.titol + " · " + nomAl(c.al);
-    d.innerHTML = "<style>" + MM_CSS + "</style>" + '<div class="mm"><div class="mm-cap"><div><b>' + esc(nomAl(c.al)) + "</b><br><small>" + esc(c.mat.titol) + (nivs.length > 1 ? " · " + esc(nv.nom) : "") + " · " + esc(nomGrup(g.nom)) + " · " + dma(k.data || c.mat.data) + "</small></div>" +
+    d.innerHTML = "<style>" + MM_CSS + "</style>" + '<div class="mm"><div class="mm-cap"><div><b>' + esc(nomAl(c.al)) + "</b><br><small>" + esc(c.mat.titol) + (nivs.length > 1 && !nomesNota ? " · " + esc(nv.nom) : "") + " · " + esc(nomGrup(g.nom)) + " · " + dma(k.data || c.mat.data) + "</small></div>" +
       '<div class="mm-nota"><small>' + T.fin + "</small><b>" + coma(fal.nota) + "</b></div></div>" +
+      (nomesNota ? '<p class="mm-res">' + T.ini + ": " + coma(r.nota) + (fal.n ? " · " + T.falt + ": " + fal.n + " (−" + coma(fal.resta) + ")" : "") + "</p>" :
       '<p class="mm-res">' + coma(r.punts) + " " + T.pts + " " + T.de + " " + coma(r.total) + (fal.n ? " · " + T.ini + ": " + coma(r.nota) + " · " + T.falt + ": " + fal.n + " (−" + coma(fal.resta) + ")" : "") + "</p>" +
-      '<table class="mm-t"><thead><tr><th>Núm.</th><th>' + T.resp + "</th><th>" + T.corr + "</th><th>" + T.pts + "</th></tr></thead><tbody>" + files + "</tbody></table>" +
+      '<table class="mm-t"><thead><tr><th>Núm.</th><th>' + T.resp + "</th><th>" + T.corr + "</th><th>" + T.pts + "</th></tr></thead><tbody>" + files + "</tbody></table>") +
       '<div class="mm-boto"><button type="button" class="boto clar" data-mm="imp">🖨️ ' + T.imp + '</button><button type="button" class="boto" data-mm="tanca">' + T.tanca + "</button></div></div>";
     d.showModal();
   }
