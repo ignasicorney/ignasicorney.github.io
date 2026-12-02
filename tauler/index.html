@@ -3386,7 +3386,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const i = Number(b.dataset.q), l = Number(b.dataset.l), p = nv.preguntes[i]; if (!p) return;
       if (p.tipus === "multiple") { const s = Array.isArray(c.r[i]) ? c.r[i].slice() : [], k = s.indexOf(l); if (k >= 0) s.splice(k, 1); else s.push(l); c.r[i] = s.length ? s : null; }
       else c.r[i] = c.r[i] === l ? null : l;
-      return pintaAssistent();
+      mcDesaEsb(); return pintaAssistent();
     }
     if (a === "mcp") { const i = Number(b.dataset.q), v = Number(b.dataset.v); c.r[i] = c.r[i] === v ? null : v; return pintaAssistent(); }
     if (a === "mcmostra") return mcMostra();
