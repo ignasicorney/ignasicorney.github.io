@@ -3333,6 +3333,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const resta = Math.round(d * 100) / 100;
     return { nota: Math.max(0, Math.round((nota - resta) * 100) / 100), resta: resta, n: n };
   }
+  // 02.12.2026: l'alumne que té EX (exempt) a la columna de la correcció surt marcat i se salta en passar al següent
+  const mcExempt = r => !!(mc && r && r.v && esExempt(r.v[MC_NOM(mc.col)] != null ? r.v[MC_NOM(mc.col)] : r.v[mc.col]));
   function mcHTML(origen) {
     const c = mc; if (!c || !c.obert || c.mat.origen !== origen) return "";
     if (origen === "act" && (!asDades || asDades.matId !== c.mat.id)) return "";
@@ -3347,7 +3349,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       '<div class="fila-as"><label>Grup<select data-mcc="g">' + q.grups.map((x, i) => '<option value="' + i + '"' + (x === g ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
       '<label>Full<select data-mcc="f">' + g.fulls.map((x, i) => '<option value="' + i + '"' + (x === f ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
       '<label>Columna<input type="text" data-mcc="col" list="mccCols" value="' + esc(c.col) + '" placeholder="p. ex. CL1" style="width:5em"><datalist id="mccCols">' + f.columnes.filter(x => x.tipus === "nota").map(x => '<option value="' + esc(x.nom) + '">').join("") + "</datalist></label>" +
-      '<label>Alumne<select data-mcc="al"><option value="">—</option>' + alumnesOrdenats(f).map(r => { const k = corr[clauAl(g, r.nom)]; return '<option value="' + esc(r.nom) + '"' + (c.al === r.nom ? " selected" : "") + ">" + (k ? "✓ " : "") + esc(nomAl(r.nom)) + (k ? " · " + coma(k.nota) : "") + "</option>"; }).join("") + "</select></label></div>" +
+      '<label>Alumne<select data-mcc="al"><option value="">—</option>' + alumnesOrdenats(f).map(r => { const k = corr[clauAl(g, r.nom)], ex = mcExempt(r); return '<option value="' + esc(r.nom) + '"' + (c.al === r.nom ? " selected" : "") + ">" + (k ? "✓ " : "") + esc(nomAl(r.nom)) + (k ? " · " + coma(k.nota) : ex ? " · EX" : "") + "</option>"; }).join("") + "</select></label></div>" +
       (c.msg ? '<p class="font" style="color:#1f6b2a;font-weight:600">' + c.msg + "</p>" : "");
     if (mat.clau.nivells.length > 1) h += '<div class="vistes" role="group" aria-label="Nivell" style="margin:6px 0;flex-wrap:wrap">' + mat.clau.nivells.map((x, i) => '<button type="button" data-asb="mcniv" data-i="' + i + '" aria-pressed="' + (x === nv) + '">' + esc(x.nom) + "</button>").join("") + "</div>";
     if (!c.al) return h + '<p class="font">Tria l\'alumne.</p></div>';
@@ -3410,8 +3412,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (c.mat.tipus) { dades.colAct = dades.colAct || {}; dades.colAct[c.mat.tipus] = col.nom; }
       mcDesaMat(c.mat); pintaAlumnes();
       c.msg = "✓ " + esc(nomAl(fila.nom)) + ": " + coma(rf.nota) + (rf.n ? " (" + coma(r.nota) + " − " + coma(rf.resta) + " per faltes)" : "") + " a " + esc(col.nom) + " (" + esc(nomGrup(g.nom)) + ").";
-      const l = alumnesOrdenats(f), i = l.findIndex(x => x.nom === c.al);
-      mcCarregaAl(g, i >= 0 && i < l.length - 1 ? l[i + 1].nom : "");
+      const l = alumnesOrdenats(f), i = l.findIndex(x => x.nom === c.al), seg = l.slice(i + 1).find(x => !mcExempt(x));   // els exempts (EX) se salten
+      mcCarregaAl(g, seg ? seg.nom : "");
       return pintaAssistent();
     }
   }
@@ -5374,17 +5376,78 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     COUNTA: (a, ev) => pla(a.map(ev)).filter(v => !esBuit(v)).length,
     IF: (a, ev) => (aNum(ev(a[0])) ? (a.length > 1 ? ev(a[1]) : 1) : (a.length > 2 ? ev(a[2]) : 0)),
     IFERROR: (a, ev) => { try { return ev(a[0]); } catch (e) { if (e instanceof ErrF) return ev(a[1]); throw e; } },
-    ROUND: (a, ev) => arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0),
-    ROUNDUP: (a, ev) => arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0, "amunt"),
-    ROUNDDOWN: (a, ev) => arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0, "avall"),
+    ROUND: (a, ev) => esExempt(ev(a[0])) ? "EX" : arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0),
+    ROUNDUP: (a, ev) => esExempt(ev(a[0])) ? "EX" : arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0, "amunt"),
+    ROUNDDOWN: (a, ev) => esExempt(ev(a[0])) ? "EX" : arrodoneix(aNum(ev(a[0])), a[1] ? aNum(ev(a[1])) : 0, "avall"),
     AND: (a, ev) => (a.every(x => aNum(ev(x))) ? 1 : 0),
     OR: (a, ev) => (a.some(x => aNum(ev(x))) ? 1 : 0),
     NOT: (a, ev) => (aNum(ev(a[0])) ? 0 : 1),
     ABS: (a, ev) => Math.abs(aNum(ev(a[0]))),
     INT: (a, ev) => Math.floor(aNum(ev(a[0])))
   };
+  // 02.12.2026: «EX» (exempt) a les fórmules com als dictats (MITJANAFETS): en una combinació lineal de notes
+  // ({EX1}+{EX2})/2, {EX1}*0,6+{EX2}*0,4, SUM(…)/n…, la prova exempta no compta i els pesos de la resta es reparteixen;
+  // si totes són exemptes, el resultat és EX. Els buits compten com a 0.
+  const linCache = new WeakMap();
+  function lineal(n) {
+    if (linCache.has(n)) return linCache.get(n);
+    const suma = (x, y, k) => { if (!x || !y) return null; const t = Object.assign({}, x.t); Object.keys(y.t).forEach(r => { t[r] = (t[r] || 0) + k * y.t[r]; }); return { c: x.c + k * y.c, t }; };
+    const escala = (x, k) => { if (!x) return null; const t = {}; Object.keys(x.t).forEach(r => { t[r] = x.t[r] * k; }); return { c: x.c * k, t }; };
+    const sense = x => x && !Object.keys(x.t).length;
+    let r = null;
+    if (n.k === "num") r = typeof n.v === "number" ? { c: n.v, t: {} } : null;
+    else if (n.k === "ref") r = { c: 0, t: { [n.v]: 1 } };
+    else if (n.k === "neg") r = escala(lineal(n.a), -1);
+    else if (n.k === "fn" && n.n === "SUM") r = n.args.reduce((a, x) => suma(a, lineal(x), 1), { c: 0, t: {} });
+    else if (n.k === "bin") {
+      const a = lineal(n.a), b = lineal(n.b);
+      if (n.o === "+") r = suma(a, b, 1);
+      else if (n.o === "-") r = suma(a, b, -1);
+      else if (n.o === "*") r = sense(a) ? escala(b, a.c) : sense(b) ? escala(a, b.c) : null;
+      else if (n.o === "/") r = sense(b) && b.c !== 0 ? escala(a, 1 / b.c) : null;
+    }
+    linCache.set(n, r);
+    return r;
+  }
+  // Valor d'una expressió lineal amb notes exemptes: cada suma és un grup; el que hi és EX no compta i el seu pes es
+  // reparteix entre la resta del mateix grup. Un grup amb tot EX val EX (i, dins d'un altre grup, tampoc no compta).
+  function valLin(n, refq) {
+    if (n.k === "num") return n.v;
+    if (n.k === "ref") { const v = refq(n.v); return esExempt(v) ? "EX" : aNum(v); }
+    if (n.k === "neg") { const v = valLin(n.a, refq); return v === "EX" ? v : -v; }
+    if (n.k === "bin" && n.o === "*") {
+      const senseA = !Object.keys(lineal(n.a).t).length, v = valLin(senseA ? n.b : n.a, refq);
+      return v === "EX" ? v : v * lineal(senseA ? n.a : n.b).c;
+    }
+    if (n.k === "bin" && n.o === "/") { const v = valLin(n.a, refq); return v === "EX" ? v : v / lineal(n.b).c; }
+    const termes = [];   // suma (+, − o SUM): [signe, node]
+    (function aplana(x, sg) {
+      if (x.k === "bin" && (x.o === "+" || x.o === "-")) { aplana(x.a, sg); aplana(x.b, x.o === "-" ? -sg : sg); }
+      else if (x.k === "fn" && x.n === "SUM") x.args.forEach(y => aplana(y, sg));
+      else termes.push([sg, x]);
+    })(n, 1);
+    let c = 0, tot = 0, fets = 0, s = 0, hiHaEx = false, negatiu = false;
+    termes.forEach(([sg, x]) => {
+      const L = lineal(x), refs = Object.keys(L.t);
+      if (!refs.length) { c += sg * L.c; return; }
+      const k = sg * refs.reduce((a, r) => a + L.t[r], 0), v = valLin(x, refq);
+      if (v === "EX") { hiHaEx = true; tot += k; return; }
+      tot += k; fets += k; s += sg * v; if (!(k > 0)) negatiu = true;
+    });
+    if (!hiHaEx) return c + s;
+    if (negatiu) throw new ErrF("#VALOR!");   // restes ({A}-{B}): no és una mitjana
+    if (!(fets > 0)) return "EX";
+    return c + s * tot / fets;
+  }
+  function avaluaExempts(n, refq) {
+    if (n.k !== "bin" && n.k !== "neg" && n.k !== "fn") return undefined;
+    const L = lineal(n); if (!L) return undefined;
+    const refs = Object.keys(L.t); if (!refs.length || !refs.some(r => esExempt(refq(r)))) return undefined;
+    return valLin(n, refq);
+  }
   function avalua(n, refq) {
     const ev = x => avalua(x, refq);
+    const ex = avaluaExempts(n, refq); if (ex !== undefined) return ex;
     switch (n.k) {
       case "num": case "str": return n.v;
       case "ref": return refq(n.v);
@@ -5594,7 +5657,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       '<button type="button" class="boto clar" data-q="correus" title="Posa el correu de cada alumne (del Classroom o d\'un Excel del centre) amb una icona ✉️ al costat del nom">✉️ Correus</button>' +
       '<span class="boto-grup"><button type="button" class="boto clar' + (qDeures ? " actiu" : "") + '" data-q="passadeures" title="Mode ràpid: cada toc a la columna de deures posa o treu la falta d\'avui">📕 ' + (qDeures ? "Prou deures" : "Passa deures") + '</button><button type="button" class="boto clar boto-ico" data-q="deuimp" title="Imprimeix les faltes de deures del grup" aria-label="Imprimeix les faltes de deures del grup">🖨️</button></span><button type="button" class="boto clar" data-q="alumne">+ Alumne</button><button type="button" class="boto clar" data-q="banc">📋 ' + (rubObert ? "Amaga les rúbriques" : "Rúbriques") + "</button>" + importa + "</div>" + (clsMsg && f && g && clsMsg.clau === g.nom + "|" + f.nom ? '<p class="cls-msg ' + (clsMsg.err ? "avis" : "font") + '">' + esc(clsMsg.t) + "</p>" : "") + (rubObert ? htmlBanc() : "");
     if (f && qFormules) {
-      h += '<div class="formules"><p class="font" style="margin:0 0 8px">Fórmules com a l\'Excel. <b>{EX1}</b> és una columna d\'aquest full i <b>{1R TRIM|NOTA FINAL TRIM}</b> una columna d\'un altre full. Funcions: SUM, AVERAGE, MIN, MAX, IF, ROUND… Els buits compten com a 0 a les operacions i AVERAGE se\'ls salta. <b>MITJANAFETS({DIC1};{DIC2})</b> fa la mitjana de les proves fetes: si a una nota hi escrius <b>EX</b> (o x, o -), no compta; un buit compta com a 0.</p>' +
+      h += '<div class="formules"><p class="font" style="margin:0 0 8px">Fórmules com a l\'Excel. <b>{EX1}</b> és una columna d\'aquest full i <b>{1R TRIM|NOTA FINAL TRIM}</b> una columna d\'un altre full. Funcions: SUM, AVERAGE, MIN, MAX, IF, ROUND… Els buits compten com a 0 a les operacions i AVERAGE se\'ls salta. <b>MITJANAFETS({DIC1};{DIC2})</b> fa la mitjana de les proves fetes: si a una nota hi escrius <b>EX</b> (o x, o -), no compta; un buit compta com a 0. També a les altres fórmules de mitjana o de pesos (<b>({EX1}+{EX2})/2</b>, <b>{EX1}*0.6+{EX2}*0.4</b>…): la nota EX no compta i es reparteix el pes entre les altres.</p>' +
         (pf => '<p class="font fparam" style="margin:0 0 8px"><b>Faltes d\'ortografia</b> (columnes amb «Faltes» marcat): es resten <input type="text" id="fPes" inputmode="decimal" value="' + String(pf.pes).replace(".", ",") + '"> punts per falta, fins a un màxim de <input type="text" id="fMax" inputmode="decimal" value="' + String(pf.max).replace(".", ",") + '"> punts; a l\'alumnat DIS, el descompte es divideix entre <input type="text" id="fDis" inputmode="decimal" value="' + String(pf.dis).replace(".", ",") + '">. Les fórmules fan servir la nota final, ja descomptada.</p>')(paramFaltes()) +
         f.columnes.map((c, i) => '<div class="fcol" data-col="' + i + '">' +
           '<span class="fmou" title="Arrossega per canviar l\'ordre de la columna" aria-hidden="true">⠿</span>' +
