@@ -3319,7 +3319,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     pintaAssistent(); mcVes();
   }
   const mcVes = () => { const o = mc && mc.obert && document.querySelector(".mc-corr"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && mc.mat.corr[clauAl(g, nom)]; mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
+  // 02.12.2026: el que es marca de cada alumne es desa a l'instant (mat.esb), encara que no s'hagi premut «Desa la nota»
+  function mcDesaEsb() {
+    const c = mc, g = c && Q().grups[c.g]; if (!c || !c.al || !g) return;
+    c.mat.esb = c.mat.esb || {};
+    c.mat.esb[clauAl(g, c.al)] = { niv: c.niv, r: c.r.slice(), fal: c.fal || "", data: avuiISO() };
+    mcDesaMat(c.mat);
+  }
+  function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && ((mc.mat.esb || {})[clauAl(g, nom)] || mc.mat.corr[clauAl(g, nom)]); mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
   const mcXifra = (mat, r, rf, al) => '<b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) +
     (mat.faltes && rf.n ? " · nota inicial " + coma(r.nota) + " − " + coma(rf.resta) + " (" + rf.n + (rf.n === 1 ? " falta" : " faltes") + (/\sDIS$/i.test(al || "") ? ", DIS" : "") + ")" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span>";
   // 01.12.2026: les faltes s'actualitzen mentre s'escriuen, sense redibuixar (si es redibuixava en sortir de la casella, el clic a «Desa» es perdia)
@@ -3352,7 +3359,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       '<div class="fila-as"><label>Grup<select data-mcc="g">' + q.grups.map((x, i) => '<option value="' + i + '"' + (x === g ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
       '<label>Full<select data-mcc="f">' + g.fulls.map((x, i) => '<option value="' + i + '"' + (x === f ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
       '<label>Columna<input type="text" data-mcc="col" list="mccCols" value="' + esc(c.col) + '" placeholder="p. ex. CL1" style="width:5em"><datalist id="mccCols">' + f.columnes.filter(x => x.tipus === "nota").map(x => '<option value="' + esc(x.nom) + '">').join("") + "</datalist></label>" +
-      '<label>Alumne<select data-mcc="al"><option value="">—</option>' + alumnesOrdenats(f).map(r => { const k = corr[clauAl(g, r.nom)], ex = mcExempt(r); return '<option value="' + esc(r.nom) + '"' + (c.al === r.nom ? " selected" : "") + ">" + (k ? "✓ " : "") + esc(nomAl(r.nom)) + (k ? " · " + coma(k.nota) : ex ? " · EX" : "") + "</option>"; }).join("") + "</select></label></div>" +
+      '<label>Alumne<select data-mcc="al"><option value="">—</option>' + alumnesOrdenats(f).map(r => { const k = corr[clauAl(g, r.nom)], e = (mat.esb || {})[clauAl(g, r.nom)], ex = mcExempt(r); return '<option value="' + esc(r.nom) + '"' + (c.al === r.nom ? " selected" : "") + ">" + (e ? "✎ " : k ? "✓ " : "") + esc(nomAl(r.nom)) + (e ? " · sense desar a la graella" : k ? " · " + coma(k.nota) : ex ? " · EX" : "") + "</option>"; }).join("") + "</select></label></div>" +
       (c.msg ? '<p class="font" style="color:#1f6b2a;font-weight:600">' + c.msg + "</p>" : "");
     if (mat.clau.nivells.length > 1) h += '<div class="vistes" role="group" aria-label="Nivell" style="margin:6px 0;flex-wrap:wrap">' + mat.clau.nivells.map((x, i) => '<button type="button" data-asb="mcniv" data-i="' + i + '" aria-pressed="' + (x === nv) + '">' + esc(x.nom) + "</button>").join("") + "</div>";
     if (!c.al) return h + '<p class="font">Tria l\'alumne.</p></div>';
@@ -3381,14 +3388,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (a === "mcobre" || a === "mcesb") { mcDesat(a, b.dataset.id); return; }
     const c = mc; if (!c) return;
     const nv = c.mat.clau.nivells[Math.min(c.niv, c.mat.clau.nivells.length - 1)];
-    if (a === "mcniv") { c.niv = Number(b.dataset.i); c.r = []; return pintaAssistent(); }
+    if (a === "mcniv") { c.niv = Number(b.dataset.i); c.r = []; mcDesaEsb(); return pintaAssistent(); }
     if (a === "mcr") {
       const i = Number(b.dataset.q), l = Number(b.dataset.l), p = nv.preguntes[i]; if (!p) return;
       if (p.tipus === "multiple") { const s = Array.isArray(c.r[i]) ? c.r[i].slice() : [], k = s.indexOf(l); if (k >= 0) s.splice(k, 1); else s.push(l); c.r[i] = s.length ? s : null; }
       else c.r[i] = c.r[i] === l ? null : l;
       mcDesaEsb(); return pintaAssistent();
     }
-    if (a === "mcp") { const i = Number(b.dataset.q), v = Number(b.dataset.v); c.r[i] = c.r[i] === v ? null : v; return pintaAssistent(); }
+    if (a === "mcp") { const i = Number(b.dataset.q), v = Number(b.dataset.v); c.r[i] = c.r[i] === v ? null : v; mcDesaEsb(); return pintaAssistent(); }
     if (a === "mcmostra") return mcMostra();
     if (a === "mcdesa") {
       const q = Q(), g = q.grups[c.g], f = g && g.fulls[c.f], fila = f && f.files.find(r => r.nom === c.al);
@@ -3413,6 +3420,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       }
       c.mat.corr[k] = { niv: c.niv, r: c.r.slice(), nota: rf.nota, ini: r.nota, col: col.nom, data: avuiISO() };
       if (c.mat.faltes) c.mat.corr[k].fal = rf.n;
+      if (c.mat.esb) delete c.mat.esb[k];   // ja és a la correcció desada
       c.mat.g = c.g; c.mat.col = col.nom; c.col = col.nom;
       if (c.mat.tipus) { dades.colAct = dades.colAct || {}; dades.colAct[c.mat.tipus] = col.nom; }
       mcDesaMat(c.mat); pintaAlumnes();
@@ -3479,7 +3487,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const c = mc; if (!c) return;
     const q = Q(), k = el.dataset.mcc;
     if (k === "col") { c.col = MC_NOM(el.value); return; }
-    if (k === "fal") { c.fal = el.value; mcRefrescaNota(); return; }
+    if (k === "fal") { c.fal = el.value; mcRefrescaNota(); mcDesaEsb(); return; }
     if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g]) : 0; mcCarregaAl(null, ""); c.msg = ""; }
     else if (k === "f") { c.f = Number(el.value); mcCarregaAl(null, ""); }
     else if (k === "al") mcCarregaAl(q.grups[c.g], el.value);
