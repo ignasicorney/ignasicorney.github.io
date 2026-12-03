@@ -771,6 +771,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div class="cons-llista" id="consLlista"></div>
     <p class="font">Escriu la paraula i tria on la vols buscar: s'obre en una pestanya nova. Amb Intro es busca al DIEC2.</p>
   </div>
+  <div class="bloc" id="jocs">
+    <h3 class="bt">🎲 Jocs per a l'aula</h3>
+    <div class="cons-llista">
+      <a class="cons-b" href="https://els947.cat" target="_blank" rel="noopener" style="text-decoration:none"><img src="https://www.google.com/s2/favicons?domain=els947.cat&amp;sz=64" alt="" loading="lazy"><span><b>Els947</b><small>Municipis de Catalunya a contrarellotge</small></span></a>
+    </div>
+    <p class="font">Joc d'Arnau Font: dir el màxim de municipis catalans en un temps limitat. Té també un repte diari (silueta, pistes de distància), un mode per situar-los al mapa i un dels Països Catalans. Per als dies amb poc alumnat (vagues i similars): projectat a la pissarra, per grups o tota la classe.</p>
+  </div>
       <p class="font"><button type="button" class="boto clar" id="sincDesconnecta">Oblida la clau en aquest aparell</button></p>
     </div>
   </section>
@@ -1056,7 +1063,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const $ = id => document.getElementById(id);
   // Blocs plegables de l'Institut: cada apartat s'obre i es tanca tocant-ne el títol
   (function () {
-    const PLEGATS = { reunions: 1, notes: 1, tasques: 1, correu: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
+    const PLEGATS = { reunions: 1, notes: 1, tasques: 1, correu: 1, assistent: 1, jocs: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
     document.querySelectorAll("#institutCos > .bloc").forEach(b => {
       const h = b.querySelector(":scope > h3.bt"); if (!h) return;
       const cos = document.createElement("div"); cos.className = "bloc-cos"; cos.id = "plec-" + b.id;
