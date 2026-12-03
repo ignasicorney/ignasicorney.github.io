@@ -160,6 +160,7 @@ td.exempt{color:#888;font-style:italic}
 .taula td.f-0{background:#fbdcbf}
 .taula td.f-1{background:#d3ecd4}
 .taula td.n-sobre{background:#e6dbf5}
+.taula td.n-md{background:#e0e0e0}
 .taula td.ambf{line-height:1.15}
 .nf-ini{display:block;font-size:.72rem;color:var(--suau);font-weight:400}
 .nf-fin{display:block;font-size:1.2rem;font-weight:700}
@@ -1432,6 +1433,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         dades.sembratActes = "actes-2026-2027";
         desa();
       }
+      // 03.12.2026: fórmules noves de 1r A, 1r I i 1r J (un sol cop; la marca va dins de les qualificacions)
+      if (Q().formules1r !== "2026-12-03" && aplicaFormules1r()) desa();
       if (dades.sembratNotesMes !== "2026-11-21") {   // 21.11.2026: exàmens del llibre de lectura (01.12 i 04.12)
         dades.agenda = dades.agenda && typeof dades.agenda === "object" ? dades.agenda : {};
         const mm = dades.agenda.mensual = dades.agenda.mensual || {};
@@ -5708,6 +5711,64 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return { faltes: n, resta: Math.round(d * 100) / 100 };
   }
   const num2 = n => (Math.round(n * 100) / 100).toFixed(2).replace(".", ",");
+  // 03.12.2026: columna MD (mitjana dels D, marcats 0/1, sobre 1 punt) feta sempre amb tots els D del full (D01, D02, D03…).
+  // Si s'afegeix o es treu un D, la fórmula i el nom (MD01-D02, MD01-D03…) s'actualitzen sols, també a les fórmules que la fan servir.
+  const netCol = s => String(s || "").toUpperCase().replace(/[\s._-]+/g, "");
+  function ajustaMD(g, f, crea) {
+    const cols = f.columnes || (f.columnes = []);
+    const D = cols.filter(c => /^D\d+$/.test(netCol(c.nom)) && c.tipus !== "calc");
+    let md = cols.find(c => /^MD\d+(M?D\d+)?$/.test(netCol(c.nom)));
+    if (!D.length || (!md && !crea)) return false;
+    let canvi = false;
+    const nom = "MD" + D[0].nom.trim().slice(1) + (D.length > 1 ? "-" + D[D.length - 1].nom.trim() : "");
+    const fo = "MITJANAFETS(" + D.map(c => "{" + c.nom + "}").join(";") + ")";
+    if (!md) { md = { nom: nom, tipus: "calc", formula: fo }; cols.splice(cols.indexOf(D[D.length - 1]) + 1, 0, md); canvi = true; }
+    if (md.tipus !== "calc" || md.formula !== fo) { md.tipus = "calc"; md.formula = fo; delete md.classroom; delete md.faltes; canvi = true; }
+    if (md.nom !== nom && !cols.some(c => c !== md && c.nom === nom)) {
+      const vell = md.nom; md.nom = nom; canvi = true;
+      f.files.forEach(r => ["v", "o", "f", "rb"].forEach(k => { if (r[k] && vell in r[k]) { r[k][nom] = r[k][vell]; delete r[k][vell]; } }));
+      cols.forEach(c => { if (c.formula) c.formula = c.formula.split("{" + vell + "}").join("{" + nom + "}"); });
+      g.fulls.forEach(fu => fu.columnes.forEach(c => { if (c.formula) c.formula = c.formula.split("{" + f.nom + "|" + vell + "}").join("{" + f.nom + "|" + nom + "}"); }));
+    }
+    // L'MD ha d'anar just després de l'últim D
+    const iD = cols.indexOf(D[D.length - 1]), iM = cols.indexOf(md);
+    if (iM !== iD + 1) { cols.splice(iM, 1); cols.splice(cols.indexOf(D[D.length - 1]) + 1, 0, md); canvi = true; }
+    return canvi;
+  }
+  // 03.12.2026: avaluació de 1r A, 1r I i 1r J. MD (mitjana dels D) val 1 punt; SOBRE 1 (OR1 i MDIC) 1 punt;
+  // SOBRE 6 (EX1 i EX2) 6 punts; PROYECTO (sobre 10) 2 punts. Si no hi ha la columna MD, es crea després de l'últim D.
+  function aplicaFormules1r() {
+    const q = Q(), net = netCol;
+    q.grups.forEach(g => {
+      if (!/^1R?[AIJ]$/.test(net(g.nom))) return;
+      let canvi = false;
+      (g.fulls || []).forEach(f => {
+        const cols = f.columnes || (f.columnes = []);
+        if (!cols.some(c => /^D\d+$/.test(net(c.nom)))) return;   // només els fulls amb columnes D
+        if (ajustaMD(g, f, true)) canvi = true;
+        const troba = (...ns) => cols.find(c => ns.some(n => net(c.nom) === net(n)));
+        const posa = (c, fo) => { if (c && (c.tipus !== "calc" || c.formula !== fo)) { c.tipus = "calc"; c.formula = fo; delete c.classroom; delete c.faltes; canvi = true; } };
+        const ref = c => "{" + c.nom + "}";
+        const md = cols.find(c => /^MD\d+(M?D\d+)?$/.test(net(c.nom)));
+        let s1 = troba("SOBRE1");
+        const s2 = troba("SOBRE2");
+        if (!s1 && s2) {   // si encara es diu SOBRE 2, passa a SOBRE 1
+          const vell = s2.nom; s2.nom = "SOBRE 1"; s1 = s2; canvi = true;
+          f.files.forEach(r => ["v", "o", "f", "rb"].forEach(k => { if (r[k] && vell in r[k]) { r[k]["SOBRE 1"] = r[k][vell]; delete r[k][vell]; } }));
+          cols.forEach(c => { if (c.formula) c.formula = c.formula.split("{" + vell + "}").join("{SOBRE 1}"); });
+          g.fulls.forEach(fu => fu.columnes.forEach(c => { if (c.formula) c.formula = c.formula.split("{" + f.nom + "|" + vell + "}").join("{" + f.nom + "|SOBRE 1}"); }));
+        }
+        const or1 = troba("OR1"), mdic = troba("MDIC"), ex1 = troba("EX1"), ex2 = troba("EX2"), s6 = troba("SOBRE6");
+        const pr = cols.find(c => /^PRO[YJ]ECT[OE]$/.test(net(c.nom))), nf = cols.find(c => /^NOTAFINAL/.test(net(c.nom)));
+        if (s1 && or1 && mdic) posa(s1, "MITJANAFETS(" + ref(or1) + ";" + ref(mdic) + ")/10");
+        if (s6 && ex1 && ex2) posa(s6, "MITJANAFETS(" + ref(ex1) + ";" + ref(ex2) + ")*0.6");
+        if (nf && md && s1 && s6 && pr) posa(nf, ref(md) + "+" + ref(s1) + "+" + ref(s6) + "+" + ref(pr) + "*0.2");
+      });
+      if (canvi) g.fulls.forEach(fu => fu.files.forEach(r => { delete r.o; }));
+    });
+    q.formules1r = "2026-12-03";
+    return true;
+  }
   function grupActual() { const q = Q(); if (!q.grups.length) return null; qGrup = Math.min(qGrup, q.grups.length - 1); return q.grups[qGrup]; }
   function fullActual(g) { if (!g || !g.fulls.length) return null; qFull = Math.min(qFull, g.fulls.length - 1); return g.fulls[qFull]; }
   // Ordre dels grups per curs i lletra (1r A, 1r I, 1r J, 4t B…) i nom de mostra amb espai
@@ -5720,6 +5781,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (c.tipus === "text") return "";
     // 01.12.2026: una columna amb faltes d'ortografia és d'exàmens: es pinta sempre com les notes (EX1…), encara que de moment només hi hagi notes baixes
     if (c.tipus === "nota" && ambFaltes(c)) return "nota";
+    if (/^MD\d+(M?D\d+)?$/.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), de fons gris
     const vals = f.files.map(r => numOpcional(valor(f, r, c))).filter(n => n !== null);
     if (/^F\d+$/i.test(c.nom.trim()) || (vals.length && vals.every(n => n === 0 || n === 1))) return "form";
     if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";
@@ -5774,7 +5836,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
     if (f) {
       const tcol = {}; f.columnes.forEach(c => { tcol[c.nom] = tipusColor(f, c, valor); });
-      const ombra = (c, v) => { if (!tcol[c.nom]) return ""; if (esExempt(v)) return " n-ex"; const n = numOpcional(v); if (n === null) return ""; if (tcol[c.nom] === "sobre") return " n-sobre"; return tcol[c.nom] === "form" ? (n === 0 ? " f-0" : " f-1") : " " + colorNota(n); };
+      const ombra = (c, v) => { if (!tcol[c.nom]) return ""; if (esExempt(v)) return " n-ex"; const n = numOpcional(v); if (n === null) return ""; if (tcol[c.nom] === "sobre") return " n-sobre"; if (tcol[c.nom] === "md") return " n-md"; return tcol[c.nom] === "form" ? (n === 0 ? " f-0" : " f-1") : " " + colorNota(n); };
       const tD = trimDeures(f), dAvui = avuiISO();
       h += '<div class="taula' + (qDeures ? " passa" : "") + '"><table><thead><tr><th>Alumne/a</th><th class="deu" title="Faltes de deures del ' + tD.nom + ' trimestre. Toca la xifra per afegir-ne o treure\'n.">📕 Deures ' + tD.nom + '</th><th class="pts" title="Comentaris sobre l\'alumne (com treballa, participa…) i incidències del sistema de punts del centre. Toca la casella per afegir-ne.">💬 Comentaris</th>' + f.columnes.map(c => "<th" + (c.tipus === "calc" ? ' class="calc" title="' + esc(c.formula) + '"' : "") + ">" + esc(c.nom) + (desquadres[c.nom] ? " ⚠️" : "") + "</th>").join("") + "</tr></thead><tbody>" +
         (files.map(r => { const psi = (g.psi || []).includes(r.nom) || !!psiDocDe(g, r.nom), dis = /\sDIS$/i.test(r.nom); return '<tr><td class="nomal' + (psi ? " psi" : "") + '" data-alumne="' + esc(r.nom) + '" data-c="__nom" title="' + (psi ? "PSI" : "") + (psi && dis ? " · " : "") + (dis ? "Dislèxia" : "") + '">' + htmlFoto(fotoAlumne(g.nom, r.nom), r.nom.replace(/\s+DIS$/i, "")) + esc(dis ? r.nom.replace(/\s+DIS$/i, "") : r.nom) + (psi || psiDocDe(g, r.nom) ? ' <span class="marca-al psi" data-psidoc="' + esc(r.nom) + '" role="button" title="' + (psiDocDe(g, r.nom) ? "Obre el PSI" : "Encara no hi ha el document del PSI: toca per pujar-lo") + '">PSI' + (psiDocDe(g, r.nom) ? "" : "?") + "</span>" : "") + (dis ? ' <span class="marca-al">DIS</span>' : "") + (g.correus && g.correus[r.nom] ? ' <a href="#" class="mail-al" data-mail="' + esc(g.correus[r.nom]) + '" title="Escriu a ' + esc(g.correus[r.nom]) + '" aria-label="Escriu un correu a ' + esc(dis ? r.nom.replace(/\s+DIS$/i, "") : r.nom) + '">✉️</a>' : "") + (origenDe(g, r.nom) ? '<span class="al-extra"><span class="orig-al" title="Grup d\'origen' + (tutorDe(origenDe(g, r.nom)) ? " i tutor/a" : "") + '">(' + esc(origenDe(g, r.nom)) + (tutorDe(origenDe(g, r.nom)) ? " · " + esc(tutorDe(origenDe(g, r.nom))) + mailTutor(tutorDe(origenDe(g, r.nom))) : "") + ")</span></span>" : "") + "</td>" + (() => { const ds = deuresDe(g, r.nom), n = ds.filter(d => d >= tD.de && d <= tD.fins).length, av = ds.includes(dAvui); return '<td class="deu' + (n ? "" : " zero") + (av ? " avui" : "") + '" data-deu="' + esc(r.nom) + '" data-alumne="' + esc(r.nom) + '" data-c="__deu" title="' + n + " falt" + (n === 1 ? "a" : "es") + " de deures al " + tD.nom + " trimestre" + (av ? " (una d'avui)" : "") + '">' + (n || "–") + "</td>"; })() + celaPunts(g, r.nom) + f.columnes.map(c => {
@@ -5969,6 +6031,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     f.columnes = noves.map(c => c.tipus === "calc" ? { nom: c.nom, tipus: "calc", formula: c.formula } : c.tipus === "rubrica" ? { nom: c.nom, tipus: "rubrica", rubrica: c.rubrica } : c.tipus === "nota" ? { nom: c.nom, tipus: "nota", faltes: c.faltes } : { nom: c.nom, tipus: c.tipus });
     noves.forEach((c, i) => { if (c.vell && ambCls[c.vell] && f.columnes[i].tipus === "nota") f.columnes[i].classroom = ambCls[c.vell]; });
     Object.assign(paramFaltes(), { pes: pes, max: max, dis: dis });
+    if (ajustaMD(g, f, false)) g.fulls.forEach(fu => fu.files.forEach(r => { delete r.o; }));   // 03.12.2026: un D nou entra sol a la mitjana
     desa(); pintaAlumnes();
   }
   // Arrossegar columnes al panell de fórmules (ratolí i dit); en deixar-la anar, es desa l'ordre
