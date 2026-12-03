@@ -1,0 +1,470 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/scrabble/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Paraules encreuades</title>
+<style>
+:root{--fons:#f3efe6;--targeta:#fff;--text:#2a2420;--suau:#7a6f66;--linia:#e2d9cb;--accent:#b4462c;--ok:#2f8f5b;--mal:#c33;
+  --taula:#1f5c4a;--casella:#e9e2d2;--tw:#c8553d;--dw:#e8a59a;--tl:#3d7cb8;--dl:#9cc3e4;--fitxa:#f8eed8;--fitxa2:#ead8b3;--nova:#ffe08a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:1180px;margin:0 auto;padding:12px 12px 28px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
+header .sub{color:var(--suau);margin:0;font-size:.95rem}
+header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.boto{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.boto.clar{background:var(--targeta);color:var(--accent)}
+.boto:disabled{opacity:.45;cursor:default}
+.joc{display:grid;gap:16px;align-items:start;margin-top:10px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.joc{grid-template-columns:minmax(0,640px) 1fr}}
+.marc-taulell{background:var(--taula);padding:10px;border-radius:14px;box-shadow:0 8px 24px #0003, inset 0 0 0 2px #ffffff22}
+.taulell{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));gap:2px;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.c{position:relative;background:var(--casella);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:clamp(.42rem,1.6vw,.62rem);font-weight:700;color:#fff;text-align:center;line-height:1;cursor:pointer;overflow:hidden}
+.c.tw{background:var(--tw)}.c.dw{background:var(--dw);color:#7a2c22}.c.tl{background:var(--tl)}.c.dl{background:var(--dl);color:#1d4a73}
+.c.centre{background:var(--dw);color:#7a2c22;font-size:clamp(.8rem,3vw,1.2rem)}
+.c.cursor{box-shadow:inset 0 0 0 2px #ffd84a}
+.c.cursor::after{content:attr(data-dir);position:absolute;right:1px;bottom:0;font-size:.6rem;color:#7a5b00}
+.fitxa{position:absolute;inset:1px;background:linear-gradient(160deg,var(--fitxa),var(--fitxa2));border-radius:4px;box-shadow:0 1px 0 #a4865088, inset 0 -2px 0 #0000001a;color:#2a2420;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-size:clamp(.7rem,3vw,1.25rem);font-weight:700}
+.fitxa .v{position:absolute;right:2px;bottom:1px;font-size:.5em;font-family:system-ui,sans-serif}
+.fitxa.blanca{color:#8a5a2b;font-style:italic}
+.fitxa.nova{background:linear-gradient(160deg,#fff4c4,var(--nova));box-shadow:0 0 0 2px #e0a224}
+.fitxa.darrera{box-shadow:0 0 0 2px #2f8f5b}
+.fitxa.llarga{font-size:clamp(.5rem,2.1vw,.9rem)}
+.costat{display:grid;gap:12px;min-width:0}
+.marcador{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.jug{background:var(--targeta);border:2px solid var(--linia);border-radius:14px;padding:10px 12px}
+.jug.torn{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jug .nom{font-weight:600}
+.jug .pts{font-size:2rem;font-weight:800;font-family:Georgia,serif;line-height:1.1}
+.jug .torn-et{font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.faristol-cont{background:linear-gradient(#8b5a2b,#6e4520);border-radius:12px;padding:10px;box-shadow:0 6px 16px #0003}
+.faristol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:56px}
+.ff{position:relative;aspect-ratio:1;cursor:pointer;border-radius:6px}
+.ff .fitxa{font-size:clamp(1.1rem,5vw,1.7rem)}
+.ff.sel .fitxa{transform:translateY(-6px);box-shadow:0 6px 10px #0004,0 0 0 3px #ffd84a}
+.ff.canvi .fitxa{opacity:.45;box-shadow:0 0 0 3px #fff}
+.ff.buida{background:#00000022}
+.amagat-f{display:flex;align-items:center;justify-content:center;color:#fff;min-height:56px;gap:10px;flex-wrap:wrap;text-align:center}
+.botons{display:flex;gap:8px;flex-wrap:wrap}
+#avis{min-height:1.4em;font-weight:600}
+#avis.ok{color:var(--ok)}#avis.mal{color:var(--mal)}
+.targeta{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:10px 14px}
+.hist{max-height:220px;overflow:auto;font-size:.92rem;margin:6px 0 0;padding:0;list-style:none}
+.hist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--linia);padding:3px 0}
+.petit{font-size:.85rem;color:var(--suau)}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:30;padding:12px}
+.modal>div{background:#fff;border-radius:16px;padding:18px 20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 8px;font-family:Georgia,serif}
+.modal label{display:block;margin:8px 0}
+.modal input[type=text]{font:inherit;padding:7px 10px;border:1px solid var(--linia);border-radius:8px;width:100%}
+.opc{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.pastilla{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.lletres-blanca{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.lletres-blanca button{font:700 1.1rem Georgia,serif;padding:8px 0;border-radius:8px;border:1px solid var(--linia);background:var(--fitxa);cursor:pointer}
+details summary{cursor:pointer;font-weight:600}
+details p,details li{font-size:.9rem}
+body.pissarra .cont{max-width:1600px}
+body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
+@media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.jug .pts{font-size:1.5rem}.marc-taulell{padding:5px;border-radius:10px}.taulell{gap:1px}}
+</style>
+<script src="../comu.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>Paraules encreuades</h1>
+    <p class="sub" id="sub">Dos jugadors</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+    <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
+  </header>
+  <div class="joc">
+    <div>
+      <div class="marc-taulell"><div class="taulell" id="taulell" role="grid" aria-label="Taulell"></div></div>
+    </div>
+    <div class="costat">
+      <div class="marcador" id="marcador"></div>
+      <div class="faristol-cont"><div id="faristol"></div></div>
+      <div id="avis" aria-live="polite"></div>
+      <div class="botons" id="botons">
+        <button class="boto" id="bJuga" type="button">✔ Juga</button>
+        <button class="boto clar" id="bRecull" type="button" title="Torna les fitxes al faristol">↩ Recull</button>
+        <button class="boto clar" id="bBarreja" type="button">⟳ Barreja</button>
+        <button class="boto clar" id="bCanvia" type="button">⇄ Canvia fitxes</button>
+        <button class="boto clar" id="bPassa" type="button">Passa</button>
+      </div>
+      <div class="targeta">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Jugades</b><span class="petit" id="bossa"></span></div>
+        <ul class="hist" id="hist"></ul>
+      </div>
+      <div class="botons">
+        <button class="boto clar" id="bNova" type="button">＋ Partida nova</button>
+        <button class="boto clar" id="bPissarra" type="button">⛶ Pissarra</button>
+      </div>
+      <details class="targeta"><summary>Com es juga</summary>
+        <ul>
+          <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
+          <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
+          <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
+          <li>La fitxa en blanc val 0 punts i fa de la lletra que triïs. Els accents no compten.</li>
+          <li>La partida s'acaba quan la bossa és buida i un jugador gasta totes les fitxes, o després de sis torns seguits sense punts. Les fitxes que queden al faristol es resten.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const llegeix = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// ---------------------------------------------------------------- llengües
+// [lletra interna, quantitat, valor]. «?» és la fitxa en blanc. ŀ = L·L
+const JOCS = {
+  ca: { nom: "Català", fitxes: [["a",12,1],["e",13,1],["i",8,1],["o",5,1],["u",4,1],["r",8,1],["s",8,1],["t",5,1],["n",6,1],["l",4,1],["c",3,2],["d",3,2],["m",3,2],["b",2,3],["g",2,3],["p",2,3],["f",1,4],["v",1,4],["h",1,8],["j",1,8],["q",1,8],["z",1,8],["ç",1,10],["ŀ",1,10],["ny",1,10],["x",1,10],["?",2,0]] },
+  es: { nom: "Castellano", fitxes: [["a",12,1],["e",12,1],["o",9,1],["i",6,1],["s",6,1],["n",5,1],["l",4,1],["r",5,1],["u",5,1],["t",4,1],["d",5,2],["g",2,2],["c",4,3],["b",2,3],["m",2,3],["p",2,3],["h",2,4],["f",1,4],["v",1,4],["y",1,4],["ch",1,5],["q",1,5],["j",1,8],["ll",1,8],["ñ",1,8],["rr",1,8],["x",1,8],["z",1,10],["?",2,0]] },
+  en: { nom: "English", fitxes: [["a",9,1],["b",2,3],["c",2,3],["d",4,2],["e",12,1],["f",2,4],["g",3,2],["h",2,4],["i",9,1],["j",1,8],["k",1,5],["l",4,1],["m",2,3],["n",6,1],["o",8,1],["p",2,3],["q",1,10],["r",6,1],["s",4,1],["t",6,1],["u",4,1],["v",2,4],["w",2,4],["x",1,8],["y",2,4],["z",1,10],["?",2,0]] }
+};
+const TXT = {
+  ca: { torn: "Torn de", mostra: "Mostra les meves fitxes", juga: "Juga" },
+  es: { torn: "Turno de", mostra: "Mostrar mis fichas", juga: "Jugar" },
+  en: { torn: "Turn:", mostra: "Show my tiles", juga: "Play" }
+};
+const mostraLletra = (l) => l === "ŀ" ? "L·L" : l === "?" ? "" : l.toUpperCase();
+
+// ---------------------------------------------------------------- taulell
+const PREMIS = (() => {
+  const m = Array(225).fill("");
+  const posa = (t, ll) => ll.forEach(([f, c]) => { m[f * 15 + c] = t; });
+  posa("tw", [[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]]);
+  posa("dw", [[1,1],[2,2],[3,3],[4,4],[10,10],[11,11],[12,12],[13,13],[1,13],[2,12],[3,11],[4,10],[10,4],[11,3],[12,2],[13,1]]);
+  posa("tl", [[1,5],[1,9],[5,1],[5,5],[5,9],[5,13],[9,1],[9,5],[9,9],[9,13],[13,5],[13,9]]);
+  posa("dl", [[0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],[7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]]);
+  m[112] = "centre";
+  return m;
+})();
+const ETIQ = { tw: "TP", dw: "DP", tl: "TL", dl: "DL", centre: "★" };
+
+// ---------------------------------------------------------------- diccionari (fitxers per les dues primeres lletres)
+const DIC = {};
+const FN = { "ç": "0", "ñ": "1", "ŀ": "2" };
+async function existeix(ll, paraula) {
+  const k = paraula.slice(0, 2);
+  const clau = ll + "/" + [...k].map((c) => FN[c] || c).join("");
+  if (!DIC[clau]) {
+    DIC[clau] = (async () => {
+      const r = await fetch("dic/" + clau + ".txt");
+      if (r.status === 404) return new Set();
+      if (!r.ok) throw new Error("dic");
+      const txt = await r.text();
+      const s = new Set(); let prev = "";
+      for (const lin of txt.split("\n")) { if (!lin) continue; const p = parseInt(lin[0], 16); prev = prev.slice(0, p) + lin.slice(1); s.add(prev); }
+      return s;
+    })();
+  }
+  try { return (await DIC[clau]).has(paraula); } catch (e) { delete DIC[clau]; throw e; }
+}
+
+// ---------------------------------------------------------------- estat
+let J = null;          // partida
+let sel = -1;          // fitxa del faristol seleccionada
+let cursor = -1, dir = "h";
+let modeCanvi = false, canviSel = new Set();
+let visible = true;    // faristol visible (es tapa entre torns)
+
+function nouId() { return Math.random().toString(36).slice(2, 9); }
+function novaPartida(cfg) {
+  const bossa = [];
+  for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });
+  for (let i = bossa.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
+  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: [[], []], punts: [0, 0], torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [] };
+  for (const f of J.faristols) while (f.length < 7 && J.bossa.length) f.push(J.bossa.pop());
+  sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
+  visible = !J.amaga;
+  desaJ(); pinta(); avis("");
+}
+function desaJ() { desa("scr-partida", JSON.stringify(J)); }
+const pendents = () => J.taulell.map((t, i) => t && t.nova ? i : -1).filter((i) => i >= 0);
+
+// ---------------------------------------------------------------- pintar
+function pinta() {
+  $("sub").textContent = "Dos jugadors · " + JOCS[J.ll].nom;
+  const tb = $("taulell");
+  if (!tb.children.length) for (let i = 0; i < 225; i++) { const c = document.createElement("div"); c.className = "c"; c.addEventListener("click", () => clicCasella(i)); tb.appendChild(c); }
+  for (let i = 0; i < 225; i++) {
+    const c = tb.children[i], t = J.taulell[i], p = PREMIS[i];
+    c.className = "c" + (p ? " " + p : "") + (i === cursor && !t ? " cursor" : "");
+    c.dataset.dir = i === cursor ? (dir === "h" ? "→" : "↓") : "";
+    c.innerHTML = t ? fitxaHTML(t, (t.nova ? " nova" : "") + (J.darrera.includes(i) && !t.nova ? " darrera" : "")) : (ETIQ[p] || "");
+    c.setAttribute("aria-label", "Fila " + (Math.floor(i / 15) + 1) + ", columna " + (i % 15 + 1) + (t ? ": " + mostraLletra(t.b ? t.as : t.l) : ""));
+  }
+  // marcador
+  $("marcador").innerHTML = [0, 1].map((k) => '<div class="jug' + (J.torn === k && !J.fi ? " torn" : "") + '"><div class="torn-et">' + (J.fi ? (J.punts[k] >= J.punts[1 - k] ? "🏆 " : "") : J.torn === k ? "▶ " + TXT[J.ll].torn : "&nbsp;") + '</div><div class="nom">' + esc(J.noms[k]) + '</div><div class="pts">' + J.punts[k] + "</div></div>").join("");
+  // faristol
+  const f = $("faristol");
+  const far = J.faristols[J.torn];
+  if (J.fi) {
+    f.innerHTML = '<div class="amagat-f"><b>' + (J.punts[0] === J.punts[1] ? "Empat!" : "Guanya " + esc(J.noms[J.punts[0] > J.punts[1] ? 0 : 1]) + "!") + '</b><button class="boto" id="bRev" type="button">＋ Partida nova</button></div>';
+    $("bRev").onclick = configuracio;
+  } else if (!visible) {
+    f.innerHTML = '<div class="amagat-f"><span>' + TXT[J.ll].torn + " <b>" + esc(J.noms[J.torn]) + '</b></span><button class="boto clar" id="bMostra" type="button">👁 ' + TXT[J.ll].mostra + "</button></div>";
+    $("bMostra").onclick = () => { visible = true; pinta(); };
+  } else {
+    f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => far[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(far[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>";
+    f.querySelectorAll("[data-i]").forEach((d) => d.onclick = () => clicFaristol(Number(d.dataset.i)));
+  }
+  $("bossa").textContent = "Bossa: " + J.bossa.length + " fitxes";
+  $("hist").innerHTML = J.hist.slice().reverse().map((h) => "<li><span>" + esc(h.qui) + ": " + esc(h.txt) + "</span><b>" + (h.p > 0 ? "+" : "") + h.p + "</b></li>").join("");
+  const actiu = !J.fi && visible;
+  $("bJuga").disabled = !actiu || (!modeCanvi && !pendents().length);
+  $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ " + TXT[J.ll].juga;
+  $("bRecull").disabled = !actiu || (!pendents().length && !modeCanvi);
+  $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
+  $("bBarreja").disabled = !actiu;
+  $("bCanvia").disabled = !actiu || J.bossa.length < 7 || modeCanvi;
+  $("bPassa").disabled = !actiu;
+}
+function fitxaHTML(t, extra) {
+  const l = t.l === "?" ? (t.as || "") : t.l;
+  const txt = mostraLletra(l);
+  return '<div class="fitxa' + extra + (t.l === "?" ? " blanca" : "") + (txt.length > 1 ? " llarga" : "") + '">' + txt + (t.v ? '<span class="v">' + t.v + "</span>" : "") + "</div>";
+}
+let avisT = null;
+function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; clearTimeout(avisT); if (t && cls !== "fix") avisT = setTimeout(() => { a.textContent = ""; }, 5000); }
+
+// ---------------------------------------------------------------- interacció
+function clicFaristol(i) {
+  if (modeCanvi) { canviSel.has(i) ? canviSel.delete(i) : canviSel.add(i); return pinta(); }
+  if (sel === i) sel = -1;
+  else if (sel >= 0) { const f = J.faristols[J.torn]; [f[sel], f[i]] = [f[i], f[sel]]; sel = -1; desaJ(); }
+  else sel = i;
+  pinta();
+}
+async function clicCasella(i) {
+  if (J.fi || !visible || modeCanvi) return;
+  const t = J.taulell[i];
+  if (t && t.nova) {   // torna la fitxa al faristol
+    J.taulell[i] = null; delete t.nova; if (t.l === "?") delete t.as;
+    J.faristols[J.torn].push(t); cursor = i; desaJ(); return pinta();
+  }
+  if (t) return;
+  if (sel >= 0) { await posa(sel, i); sel = -1; return pinta(); }
+  if (cursor === i) dir = dir === "h" ? "v" : "h"; else cursor = i;
+  pinta();
+}
+async function posa(iFar, casella) {
+  const far = J.faristols[J.torn];
+  const t = far[iFar];
+  if (!t || J.taulell[casella]) return false;
+  if (t.l === "?") { const l = await triaBlanca(); if (!l) return false; t.as = l; }
+  far.splice(iFar, 1);
+  t.nova = true;
+  J.taulell[casella] = t;
+  desaJ();
+  return true;
+}
+function triaBlanca() {
+  return new Promise((res) => {
+    const lletres = JOCS[J.ll].fitxes.map((x) => x[0]).filter((x) => x !== "?");
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = '<div><h2>Fitxa en blanc</h2><p>Quina lletra vols que sigui?</p><div class="lletres-blanca">' + lletres.map((l) => '<button type="button" data-l="' + l + '">' + mostraLletra(l) + "</button>").join("") + '</div><p><button class="boto clar" type="button" id="bNoBl">Cancel·la</button></p></div>';
+    document.body.appendChild(m);
+    m.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { m.remove(); res(b.dataset.l); });
+    m.querySelector("#bNoBl").onclick = () => { m.remove(); res(null); };
+  });
+}
+// escriure amb el teclat a partir del cursor
+async function escriu(l) {
+  if (cursor < 0 || J.fi || !visible || modeCanvi) return;
+  while (cursor >= 0 && J.taulell[cursor]) cursor = seguent(cursor);
+  if (cursor < 0) return;
+  const far = J.faristols[J.torn];
+  let i = far.findIndex((t) => t.l === l);
+  if (i < 0) {
+    i = far.findIndex((t) => t.l === "?");
+    if (i < 0) return avis("No tens la lletra " + mostraLletra(l), "mal");
+    const t = far[i]; t.as = l; far.splice(i, 1); t.nova = true; J.taulell[cursor] = t;
+  } else { const t = far[i]; far.splice(i, 1); t.nova = true; J.taulell[cursor] = t; }
+  const ant = cursor; cursor = seguent(cursor); if (cursor < 0) cursor = ant;
+  desaJ(); pinta();
+}
+function seguent(i) { if (dir === "h") return i % 15 === 14 ? -1 : i + 1; return i >= 210 ? -1 : i + 15; }
+function enrere() {
+  const p = pendents(); if (!p.length) return;
+  const darrera = dir === "h" ? Math.max(...p) : Math.max(...p);
+  const t = J.taulell[darrera]; J.taulell[darrera] = null; delete t.nova; if (t.l === "?") delete t.as;
+  J.faristols[J.torn].push(t); cursor = darrera; desaJ(); pinta();
+}
+function recull() {
+  for (const i of pendents()) { const t = J.taulell[i]; J.taulell[i] = null; delete t.nova; if (t.l === "?") delete t.as; J.faristols[J.torn].push(t); }
+  sel = -1; desaJ(); pinta();
+}
+
+// ---------------------------------------------------------------- jugar
+const txt = (t) => t.l === "?" ? t.as : t.l;
+function paraulaDes(i, pas) {   // retorna les caselles de la paraula que passa per i en la direcció pas (1 o 15)
+  const fila = (k) => Math.floor(k / 15);
+  let ini = i;
+  while (true) { const a = ini - pas; if (a < 0 || (pas === 1 && fila(a) !== fila(ini)) || !J.taulell[a]) break; ini = a; }
+  const out = [];
+  let k = ini;
+  while (k < 225 && J.taulell[k] && (pas !== 1 || fila(k) === fila(ini))) { out.push(k); k += pas; }
+  return out;
+}
+function puntua(caselles) {
+  let suma = 0, mult = 1;
+  for (const k of caselles) {
+    const t = J.taulell[k];
+    let v = t.v;
+    if (t.nova) { const p = PREMIS[k]; if (p === "dl") v *= 2; else if (p === "tl") v *= 3; else if (p === "dw" || p === "centre") mult *= 2; else if (p === "tw") mult *= 3; }
+    suma += v;
+  }
+  return suma * mult;
+}
+async function juga() {
+  if (modeCanvi) return fesCanvi();
+  const p = pendents();
+  if (!p.length) return;
+  const files = new Set(p.map((i) => Math.floor(i / 15))), cols = new Set(p.map((i) => i % 15));
+  if (files.size > 1 && cols.size > 1) return avis("Les fitxes han d'anar en una sola fila o columna.", "mal");
+  const primera = J.taulell.every((t, i) => !t || t.nova);
+  let pas = files.size === 1 ? 1 : 15;
+  if (p.length === 1) { const h = paraulaDes(p[0], 1), v = paraulaDes(p[0], 15); pas = h.length >= v.length ? 1 : 15; }
+  const principal = paraulaDes(p[0], pas);
+  if (!p.every((i) => principal.includes(i))) return avis("Hi ha un forat entre les fitxes.", "mal");
+  if (primera) {
+    if (!p.includes(112)) return avis("La primera paraula ha de passar per l'estrella del centre.", "mal");
+    if (p.length < 2) return avis("La primera paraula ha de tenir dues lletres o més.", "mal");
+  } else {
+    const toca = principal.some((i) => !J.taulell[i].nova) || p.some((i) => [i - 15, i + 15, i % 15 ? i - 1 : -1, i % 15 !== 14 ? i + 1 : -1].some((n) => n >= 0 && n < 225 && J.taulell[n] && !J.taulell[n].nova));
+    if (!toca) return avis("La paraula ha de tocar alguna fitxa del taulell.", "mal");
+  }
+  const paraules = [];
+  if (principal.length >= 2) paraules.push(principal);
+  const altra = pas === 1 ? 15 : 1;
+  for (const i of p) { const w = paraulaDes(i, altra); if (w.length >= 2) paraules.push(w); }
+  if (!paraules.length) return avis("Cal formar una paraula de dues lletres o més.", "mal");
+  const textos = paraules.map((w) => w.map((k) => txt(J.taulell[k])).join(""));
+  if (J.comprova) {
+    avis("Comprovant les paraules…", "fix");
+    let dolentes;
+    try { dolentes = []; for (const t of textos) if (!(await existeix(J.ll, t))) dolentes.push(t); }
+    catch (e) { return avis("No s'ha pogut consultar el diccionari. Torna-ho a provar.", "mal"); }
+    if (dolentes.length) return avis("No és al diccionari: " + dolentes.map((t) => mostraParaula(t)).join(", "), "mal");
+  }
+  let punts = paraules.reduce((s, w) => s + puntua(w), 0);
+  const bingo = p.length === 7;
+  if (bingo) punts += 50;
+  for (const i of p) delete J.taulell[i].nova;
+  J.punts[J.torn] += punts;
+  J.hist.push({ qui: J.noms[J.torn], txt: textos.map(mostraParaula).join(", ") + (bingo ? " (+50)" : ""), p: punts });
+  J.darrera = p;
+  const far = J.faristols[J.torn];
+  while (far.length < 7 && J.bossa.length) far.push(J.bossa.pop());
+  J.sensePunts = 0;
+  avis(mostraParaula(textos[0]) + ": +" + punts + " punts" + (bingo ? " · Totes les fitxes! +50" : ""), "ok");
+  if (!far.length && !J.bossa.length) return acaba(J.torn);
+  passaTorn();
+}
+const mostraParaula = (t) => t.replace(/ŀ/g, "l·l").toUpperCase();
+function passaTorn() {
+  J.torn = 1 - J.torn; sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
+  visible = !J.amaga;
+  desaJ(); pinta();
+}
+function passa() {
+  recull();
+  J.hist.push({ qui: J.noms[J.torn], txt: "passa", p: 0 });
+  J.sensePunts++;
+  if (J.sensePunts >= 6) return acaba(-1);
+  passaTorn();
+}
+function fesCanvi() {
+  if (!canviSel.size) return avis("Marca les fitxes que vols canviar.", "mal");
+  const far = J.faristols[J.torn];
+  const surten = [...canviSel].sort((a, b) => b - a).map((i) => far.splice(i, 1)[0]);
+  for (let k = 0; k < surten.length; k++) far.push(J.bossa.pop());
+  for (const t of surten) { delete t.as; J.bossa.splice(Math.floor(Math.random() * (J.bossa.length + 1)), 0, t); }
+  J.hist.push({ qui: J.noms[J.torn], txt: "canvia " + surten.length + " fitxes", p: 0 });
+  J.sensePunts++;
+  if (J.sensePunts >= 6) return acaba(-1);
+  passaTorn();
+}
+function acaba(quiAcaba) {
+  const resta = J.faristols.map((f) => f.reduce((s, t) => s + t.v, 0));
+  for (const k of [0, 1]) {
+    if (k === quiAcaba) { J.punts[k] += resta[1 - k]; if (resta[1 - k]) J.hist.push({ qui: J.noms[k], txt: "fitxes de l'altre jugador", p: resta[1 - k] }); }
+    else if (resta[k]) { J.punts[k] -= resta[k]; J.hist.push({ qui: J.noms[k], txt: "fitxes que li queden", p: -resta[k] }); }
+  }
+  J.fi = true; visible = true; desaJ(); pinta();
+  avis("Partida acabada: " + J.noms[0] + " " + J.punts[0] + " – " + J.punts[1] + " " + J.noms[1], "fix");
+  if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, total: 0, punts: Math.max(...J.punts), detall: J.noms[0] + " " + J.punts[0] + " – " + J.punts[1] + " " + J.noms[1] });
+}
+
+// ---------------------------------------------------------------- configuració
+function configuracio() {
+  const ant = J || { ll: llegeix("scr-ll", "ca"), noms: ["Jugador 1", "Jugador 2"], comprova: true, amaga: true };
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = '<div><h2>Partida nova</h2><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ant.ll) + '">' + v.nom + "</button>").join("") + '</div>' +
+    '<label>Jugador 1 <input type="text" id="n1" maxlength="30" value="' + esc(ant.noms[0]) + '"></label><label>Jugador 2 <input type="text" id="n2" maxlength="30" value="' + esc(ant.noms[1]) + '"></label>' +
+    '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
+    '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn (per jugar a la mateixa pantalla)</label>' +
+    '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bCom">Comença</button>' + (J ? '<button class="boto clar" type="button" id="bTan">Cancel·la</button>' : "") + "</div></div>";
+  document.body.appendChild(m);
+  let ll = ant.ll;
+  m.querySelectorAll("[data-ll]").forEach((b) => b.onclick = () => { ll = b.dataset.ll; m.querySelectorAll("[data-ll]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  m.querySelector("#bCom").onclick = () => {
+    const cfg = { ll, noms: [$("n1").value.trim() || "Jugador 1", $("n2").value.trim() || "Jugador 2"], comprova: $("chC").checked, amaga: $("chA").checked };
+    desa("scr-ll", ll); m.remove(); novaPartida(cfg);
+  };
+  const t = m.querySelector("#bTan"); if (t) t.onclick = () => m.remove();
+}
+
+// ---------------------------------------------------------------- arrencada
+$("bJuga").onclick = juga;
+$("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); pinta(); } else recull(); };
+$("bBarreja").onclick = () => { const f = J.faristols[J.torn]; for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
+$("bCanvia").onclick = () => { recull(); modeCanvi = true; canviSel.clear(); sel = -1; avis("Marca les fitxes que vols canviar i prem «Canvia les marcades». Perdràs el torn.", "fix"); pinta(); };
+let segurPassa = false;
+$("bPassa").onclick = () => { if (!segurPassa) { segurPassa = true; $("bPassa").textContent = "Segur?"; setTimeout(() => { segurPassa = false; $("bPassa").textContent = "Passa"; }, 3000); return; } segurPassa = false; $("bPassa").textContent = "Passa"; passa(); };
+$("bNova").onclick = configuracio;
+$("bPissarra").onclick = () => {
+  const on = document.body.classList.toggle("pissarra");
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
+document.addEventListener("keydown", (e) => {
+  if (!J || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".modal")) return;
+  if (e.key === "Enter") { e.preventDefault(); return juga(); }
+  if (e.key === "Backspace") { e.preventDefault(); return enrere(); }
+  if (e.key === "Escape") return recull();
+  if (cursor < 0) return;
+  const mou = { ArrowUp: -15, ArrowDown: 15, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (mou !== undefined) { e.preventDefault(); const n = cursor + mou; if (n >= 0 && n < 225 && !(mou === 1 && cursor % 15 === 14) && !(mou === -1 && cursor % 15 === 0)) cursor = n; dir = Math.abs(mou) === 1 ? "h" : "v"; return pinta(); }
+  let k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); dir = dir === "h" ? "v" : "h"; return pinta(); }
+  k = k === "ñ" || k === "ç" ? k : k.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const valides = JOCS[J.ll].fitxes.map((x) => x[0]);
+  if (k.length === 1 && valides.includes(k)) { e.preventDefault(); escriu(k); }
+});
+try { const g = JSON.parse(llegeix("scr-partida", "")); if (g && g.taulell && g.taulell.length === 225) { J = g; visible = !J.amaga || J.fi; } } catch (e) {}
+if (J) pinta(); else configuracio();
+</script>
+</body>
+</html>
