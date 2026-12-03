@@ -1435,6 +1435,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       }
       // 03.12.2026: fórmules noves de 1r A, 1r I i 1r J (un sol cop; la marca va dins de les qualificacions)
       if (Q().formules1r !== "2026-12-03" && aplicaFormules1r()) desa();
+      // 03.12.2026: la columna de la mitjana dels D passa a dir-se «SOBRE 1 MD01-D04» (o MD01-D02, MD01-D03…)
+      if (Q().mdSobre1 !== "2026-12-03") { const q = Q(); q.grups.forEach(g => { let c = false; (g.fulls || []).forEach(f => { if (ajustaMD(g, f, false)) c = true; }); if (c) g.fulls.forEach(fu => fu.files.forEach(r => { delete r.o; })); }); q.mdSobre1 = "2026-12-03"; desa(); }
       if (dades.sembratNotesMes !== "2026-11-21") {   // 21.11.2026: exàmens del llibre de lectura (01.12 i 04.12)
         dades.agenda = dades.agenda && typeof dades.agenda === "object" ? dades.agenda : {};
         const mm = dades.agenda.mensual = dades.agenda.mensual || {};
@@ -5714,13 +5716,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // 03.12.2026: columna MD (mitjana dels D, marcats 0/1, sobre 1 punt) feta sempre amb tots els D del full (D01, D02, D03…).
   // Si s'afegeix o es treu un D, la fórmula i el nom (MD01-D02, MD01-D03…) s'actualitzen sols, també a les fórmules que la fan servir.
   const netCol = s => String(s || "").toUpperCase().replace(/[\s._-]+/g, "");
+  const RE_MD = /^(SOBRE1)?MD\d+(M?D\d+)?$/;   // «SOBRE 1 MD01-D04» (abans «MD01-D04»)
   function ajustaMD(g, f, crea) {
     const cols = f.columnes || (f.columnes = []);
     const D = cols.filter(c => /^D\d+$/.test(netCol(c.nom)) && c.tipus !== "calc");
-    let md = cols.find(c => /^MD\d+(M?D\d+)?$/.test(netCol(c.nom)));
+    let md = cols.find(c => RE_MD.test(netCol(c.nom)));
     if (!D.length || (!md && !crea)) return false;
     let canvi = false;
-    const nom = "MD" + D[0].nom.trim().slice(1) + (D.length > 1 ? "-" + D[D.length - 1].nom.trim() : "");
+    const nom = "SOBRE 1 MD" + D[0].nom.trim().slice(1) + (D.length > 1 ? "-" + D[D.length - 1].nom.trim() : "");
     const fo = "MITJANAFETS(" + D.map(c => "{" + c.nom + "}").join(";") + ")";
     if (!md) { md = { nom: nom, tipus: "calc", formula: fo }; cols.splice(cols.indexOf(D[D.length - 1]) + 1, 0, md); canvi = true; }
     if (md.tipus !== "calc" || md.formula !== fo) { md.tipus = "calc"; md.formula = fo; delete md.classroom; delete md.faltes; canvi = true; }
@@ -5749,7 +5752,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         const troba = (...ns) => cols.find(c => ns.some(n => net(c.nom) === net(n)));
         const posa = (c, fo) => { if (c && (c.tipus !== "calc" || c.formula !== fo)) { c.tipus = "calc"; c.formula = fo; delete c.classroom; delete c.faltes; canvi = true; } };
         const ref = c => "{" + c.nom + "}";
-        const md = cols.find(c => /^MD\d+(M?D\d+)?$/.test(net(c.nom)));
+        const md = cols.find(c => RE_MD.test(net(c.nom)));
         let s1 = troba("SOBRE1");
         const s2 = troba("SOBRE2");
         if (!s1 && s2) {   // si encara es diu SOBRE 2, passa a SOBRE 1
@@ -5781,7 +5784,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (c.tipus === "text") return "";
     // 01.12.2026: una columna amb faltes d'ortografia és d'exàmens: es pinta sempre com les notes (EX1…), encara que de moment només hi hagi notes baixes
     if (c.tipus === "nota" && ambFaltes(c)) return "nota";
-    if (/^MD\d+(M?D\d+)?$/.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), del mateix color que les SOBRE
+    if (RE_MD.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), del mateix color que les SOBRE
     const vals = f.files.map(r => numOpcional(valor(f, r, c))).filter(n => n !== null);
     if (/^F\d+$/i.test(c.nom.trim()) || (vals.length && vals.every(n => n === 0 || n === 1))) return "form";
     if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";
