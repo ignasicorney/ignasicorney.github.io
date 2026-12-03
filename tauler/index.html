@@ -1263,9 +1263,20 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (d.cb && typeof d.cb === "object") r.cb = d.cb;
       // 02.12.2026: els materials en correcció (amb el que ha respost cada alumne) i la darrera columna per tipus es perdien en tornar a obrir la Bitàcola
       if (Array.isArray(d.materials)) r.materials = d.materials.filter(x => x && x.id && x.clau);
+      if (Number(d.codiMin) > 0) r.codiMin = Number(d.codiMin);   // 03.12.2026: versió mínima del codi que pot desar
       if (d.colAct && typeof d.colAct === "object") r.colAct = d.colAct;   // competències bàsiques: codis dels fulls, columnes CL/EE i respostes   // qüestionaris en línia creats des de l'Assistent   // dades de les persones vives (privades)
     }
     return r;
+  }
+  // 03.12.2026: si un aparell té la pàgina oberta amb una versió antiga del codi, no pot desar (desaria dades velles a sobre)
+  const CODI = 20261203;
+  let codiVell = false;
+  function miraCodi(d) {
+    if (d && Number(d.codiMin) > CODI) {
+      if (!codiVell) { codiVell = true; estatSinc("err", "Versió antiga: recarrega la pàgina"); alert("Aquesta pàgina de la Bitàcola és d'una versió antiga i no desarà res perquè no es perdin dades.\n\nRecarrega la pàgina (Ctrl+Maj+R o F5)."); }
+      return true;
+    }
+    return false;
   }
   let clau = lsLlegeix("tauler.clau") || "";
   let dades = BUIDES();
@@ -1370,6 +1381,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const d = await crida({ accio: "institut-llegeix" });
       sha = d.sha || null;
       const remot = normalitza(d.dades);
+      miraCodi(remot);
       let local = null;
       if (hiHaPendent()) { try { local = JSON.parse(lsLlegeix("tauler.dades") || "null"); } catch (x) { local = null; } }
       let combinat = false;
@@ -1442,6 +1454,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     temporitzador = null;
     if (!clau) return;
     if (desant) { pendent = true; return; }
+    if (codiVell) { estatSinc("err", "Versió antiga: recarrega la pàgina"); return; }
+    if (!(Number(dades.codiMin) >= CODI)) dades.codiMin = CODI;
     desant = true; pendent = false;
     estatSinc("desant", "Desant…");
     try {
@@ -1458,6 +1472,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
           // L'altre aparell ha desat mentrestant: es combinen els canvis en lloc de xafar-los
           const d = await crida({ accio: "institut-llegeix" });
           const remot = normalitza(d.dades);
+          if (miraCodi(remot)) throw new Error("versió antiga");
           const f = fusiona(dades, remot);
           if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
           dades = f.dades; sha = d.sha || null;
