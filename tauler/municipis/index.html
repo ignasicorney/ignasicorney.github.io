@@ -94,7 +94,9 @@ body.jugant .barra{position:sticky;top:0}
   <header>
     <h1>Quants municipis saps?</h1>
     <p class="sub">Els municipis de Catalunya a contrarellotge</p>
-    <a class="tornar" href="../">← Bitàcola</a>
+    <a class="tornar" href="../" target="_top">← Bitàcola</a>
+    <script>/* Dins la Bitàcola (iframe) l'enllaç sobra: només surt quan el joc s'obre en una pestanya pròpia. */
+    (function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
 
   <div class="barra">
