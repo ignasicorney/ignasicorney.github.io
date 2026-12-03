@@ -16,42 +16,53 @@ permalink: /jocs/paraula/
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-.cont{max-width:560px;margin:0 auto;padding:12px 10px 20px}
+.cont{max-width:1000px;margin:0 auto;padding:12px 10px 20px}
 header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.5rem}
 header .sub{color:var(--suau);margin:0;font-size:.95rem}
 header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
-.tria{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px;justify-content:center}
-.pastilla{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.tria{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.tria .et{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.pastilla{font:inherit;padding:5px 11px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
 .pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.graella{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,330px);margin:8px auto}
-.fila{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.taulers{display:grid;gap:14px;justify-content:center;margin:8px auto}
+.taulers.k1{grid-template-columns:min(100%,var(--amp))}
+.taulers.k2{grid-template-columns:repeat(2,min(48%,var(--amp)))}
+.taulers.k4{grid-template-columns:repeat(4,min(24%,var(--amp)))}
+@media (max-width:760px){.taulers.k4{grid-template-columns:repeat(2,min(48%,var(--amp)))}}
+.tauler{display:grid;gap:4px;padding:4px;border-radius:8px}
+.tauler.resolt{background:#dcefe2}
+.fila{display:grid;gap:4px}
 .fila.sacseja{animation:sacseja .35s}
 @keyframes sacseja{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.casella{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:700;text-transform:uppercase;border:2px solid var(--linia);background:#fff;border-radius:6px}
-.casella.plena{border-color:#a9a59b;animation:pop .1s}
-@keyframes pop{50%{transform:scale(1.08)}}
-.casella.v,.casella.g,.casella.x{color:#fff;border-color:transparent;animation:gira .45s both}
+.casella{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;text-transform:uppercase;border:2px solid var(--linia);background:#fff;border-radius:5px;font-size:var(--lletra)}
+.casella.plena{border-color:#a9a59b}
+.casella.v,.casella.g,.casella.x{color:#fff;border-color:transparent}
 .casella.v{background:var(--verd)}.casella.g{background:var(--groc)}.casella.x{background:var(--gris)}
+.casella.anim{animation:gira .45s both}
 @keyframes gira{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 #avis{min-height:1.6em;text-align:center;font-weight:600}
-.teclat{display:grid;gap:6px;margin-top:6px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.teclat{display:grid;gap:6px;margin-top:6px;user-select:none;-webkit-user-select:none;touch-action:manipulation;max-width:560px;margin-left:auto;margin-right:auto}
 .trenglera{display:flex;gap:5px;justify-content:center}
-.tecla{font:inherit;font-weight:600;flex:1;max-width:44px;height:54px;border:0;border-radius:6px;background:var(--tecla);cursor:pointer;text-transform:uppercase;padding:0}
-.tecla.ampla{max-width:70px;flex:1.5;font-size:.8rem}
-.tecla.v{background:var(--verd);color:#fff}.tecla.g{background:var(--groc);color:#fff}.tecla.x{background:var(--gris);color:#fff}
+.tecla{font:inherit;font-weight:600;flex:1;max-width:46px;height:54px;border:0;border-radius:6px;background:var(--tecla);cursor:pointer;text-transform:uppercase;padding:0;position:relative;overflow:hidden;color:var(--text)}
+.tecla.ampla{max-width:72px;flex:1.5;font-size:.8rem}
+.tecla .q{position:absolute;inset:0;display:grid}
+.tecla .q i{display:block}
+.tecla .q.k2{grid-template-columns:1fr 1fr}.tecla .q.k4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tecla .l{position:relative}
+.tecla.fosca{color:#fff}
+.v-{background:var(--verd)}.g-{background:var(--groc)}.x-{background:var(--gris)}
 .final{text-align:center;margin:8px 0}
-.final .mot{font-size:1.5rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.final .mots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.final .mot{font-size:1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
 .boto{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
 .boto.clar{background:var(--targeta);color:var(--accent)}
 .estad{display:flex;gap:14px;justify-content:center;font-size:.85rem;color:var(--suau);margin:8px 0}
 .estad b{display:block;font-size:1.3rem;color:var(--text);text-align:center}
 .ajuda{font-size:.85rem;color:var(--suau);text-align:center;margin:6px 0 0}
 .ajuda span{display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-2px;margin:0 3px}
-body.pissarra .cont{max-width:900px}
-body.pissarra .graella{width:min(100%,480px)}
-body.pissarra .casella{font-size:2.8rem}
-@media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.casella{font-size:1.6rem}.tecla{height:50px}}
+body.pissarra .cont{max-width:1500px}
+@media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{height:50px}}
 </style>
 <script src="../comu.js"></script>
 </head>
@@ -59,7 +70,7 @@ body.pissarra .casella{font-size:2.8rem}
 <div class="cont">
   <header>
     <h1>Endevina la paraula</h1>
-    <p class="sub">Cinc lletres, sis intents</p>
+    <p class="sub" id="sub"></p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
@@ -67,12 +78,17 @@ body.pissarra .casella{font-size:2.8rem}
   <div class="tria">
     <button type="button" class="pastilla" data-ll="ca">Català</button>
     <button type="button" class="pastilla" data-ll="es">Castellano</button>
-    <span style="width:8px"></span>
-    <button type="button" class="pastilla" data-m="dia" title="La mateixa paraula per a tothom, una al dia">📅 Del dia</button>
-    <button type="button" class="pastilla" data-m="lliure" title="Tantes com vulguis">♾️ Lliure</button>
-    <button type="button" class="boto clar" id="bPissarra" title="Pantalla completa i lletra grossa">⛶</button>
+    <span class="et">Lletres</span>
+    <button type="button" class="pastilla" data-l="4">4</button><button type="button" class="pastilla" data-l="5">5</button><button type="button" class="pastilla" data-l="6">6</button><button type="button" class="pastilla" data-l="7">7</button>
+    <span class="et">Paraules</span>
+    <button type="button" class="pastilla" data-k="1">1</button><button type="button" class="pastilla" data-k="2">2</button><button type="button" class="pastilla" data-k="4">4</button>
   </div>
-  <div class="graella" id="graella"></div>
+  <div class="tria">
+    <button type="button" class="pastilla" data-m="dia" title="Les mateixes paraules per a tothom, cada dia">📅 Del dia</button>
+    <button type="button" class="pastilla" data-m="lliure" title="Tantes com vulguis">♾️ Lliure</button>
+    <button type="button" class="boto clar" id="bPissarra" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+  <div class="taulers" id="taulers"></div>
   <div id="avis" aria-live="polite"></div>
   <div id="final"></div>
   <div class="teclat" id="teclat"></div>
@@ -83,25 +99,24 @@ body.pissarra .casella{font-size:2.8rem}
 const $ = (id) => document.getElementById(id);
 const llegeix = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const TECLES = {
-  ca: ["qwertyuiop", "asdfghjklç", "↵zxcvbnm⌫"],
-  es: ["qwertyuiop", "asdfghjklñ", "↵zxcvbnm⌫"]
-};
+const TECLES = { ca: ["qwertyuiop", "asdfghjklç", "↵zxcvbnm⌫"], es: ["qwertyuiop", "asdfghjklñ", "↵zxcvbnm⌫"] };
+const INTENTS = { 1: 6, 2: 7, 4: 9 };
 const TXT = {
-  ca: { curta: "Calen cinc lletres", noval: "No és al diccionari", be: ["Increïble!", "Fantàstic!", "Molt bé!", "Bé!", "Per poc!", "Uf, de pèl!"], era: "La paraula era" },
-  es: { curta: "Faltan letras", noval: "No está en el diccionario", be: ["¡Increíble!", "¡Fantástico!", "¡Muy bien!", "¡Bien!", "¡Por poco!", "¡Uf, por los pelos!"], era: "La palabra era" }
+  ca: { curta: "Falten lletres", noval: "No és al diccionari", be: "Molt bé!", era: "Era", eren: "Eren", env: "Envia" },
+  es: { curta: "Faltan letras", noval: "No está en el diccionario", be: "¡Muy bien!", era: "Era", eren: "Eran", env: "Enviar" }
 };
-let ll = llegeix("par-ll", "ca"), mode = llegeix("par-m", "dia");
+let ll = llegeix("par-ll", "ca"), mode = llegeix("par-m", "dia"), L = Number(llegeix("par-l", "5")), K = Number(llegeix("par-k", "1"));
 if (!TECLES[ll]) ll = "ca";
 if (mode !== "dia" && mode !== "lliure") mode = "dia";
+if (![4, 5, 6, 7].includes(L)) L = 5;
+if (![1, 2, 4].includes(K)) K = 1;
 const DADES = {};
-let partida = null, actual = "";
+let partida = null, actual = "", animaFila = -1;
 
 function norm(s) {
   const keep = ll === "ca" ? "ç" : "ñ";
   return [...s.toLowerCase()].map((c) => c === keep ? c : c.normalize("NFD").replace(/[̀-ͯ]/g, "")).join("");
 }
-// Ordre fix de les solucions (igual per a tothom) i paraula del dia segons la data.
 function ordreFix(n, llavor) {
   const ix = [...Array(n).keys()];
   let s = llavor;
@@ -111,115 +126,149 @@ function ordreFix(n, llavor) {
 }
 function avui() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function diaNum() { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 86400000); }
-
 async function dades() {
-  if (!DADES[ll]) {
-    const r = await fetch(ll + ".json", { cache: "force-cache" });
-    const j = await r.json();
-    DADES[ll] = { v: new Set(j.v), s: j.s, ordre: ordreFix(j.s.length, ll === "ca" ? 947 : 1492) };
+  const k = ll + L;
+  if (!DADES[k]) {
+    const j = await (await fetch(k + ".json", { cache: "force-cache" })).json();
+    DADES[k] = { v: new Set(j.v), s: j.s, ordre: ordreFix(j.s.length, (ll === "ca" ? 947 : 1492) + L * 31) };
   }
-  return DADES[ll];
+  return DADES[k];
 }
+const clauConf = () => ll + "-" + L + "-" + K + "-" + mode;
 
 async function comenca(nova) {
   const d = await dades();
-  const clau = "par-est-" + ll + "-" + mode;
+  const clau = "par2-est-" + clauConf();
   let est = null;
   try { est = JSON.parse(llegeix(clau, "")); } catch (e) {}
   if (mode === "dia") {
-    const i = d.ordre[((diaNum() % d.s.length) + d.s.length) % d.s.length];
-    if (!est || est.dia !== avui()) est = { dia: avui(), sol: d.s[i], intents: [], fi: false };
-  } else if (nova || !est || !est.sol) {
-    est = { sol: d.s[Math.floor(Math.random() * d.s.length)], intents: [], fi: false };
+    if (!est || est.dia !== avui()) {
+      const sols = [];
+      for (let b = 0; sols.length < K; b++) {
+        const i = d.ordre[((diaNum() * K + b) % d.s.length + d.s.length) % d.s.length];
+        if (!sols.some((s) => s[1] === d.s[i][1])) sols.push(d.s[i]);
+      }
+      est = { dia: avui(), sols, intents: [], fi: false };
+    }
+  } else if (nova || !est || !est.sols) {
+    const sols = [];
+    while (sols.length < K) { const s = d.s[Math.floor(Math.random() * d.s.length)]; if (!sols.some((x) => x[1] === s[1])) sols.push(s); }
+    est = { sols, intents: [], fi: false };
   }
   partida = { ...est, clau };
-  actual = "";
+  actual = ""; animaFila = -1;
   pinta(); pintaFinal();
 }
 function desaPartida() { const { clau, ...e } = partida; desa(clau, JSON.stringify(e)); }
 
 function colors(intent, sol) {
-  const r = Array(5).fill("x"), resta = {};
-  for (let i = 0; i < 5; i++) { if (intent[i] === sol[i]) r[i] = "v"; else resta[sol[i]] = (resta[sol[i]] || 0) + 1; }
-  for (let i = 0; i < 5; i++) if (r[i] !== "v" && resta[intent[i]] > 0) { r[i] = "g"; resta[intent[i]]--; }
+  const r = Array(intent.length).fill("x"), resta = {};
+  for (let i = 0; i < intent.length; i++) { if (intent[i] === sol[i]) r[i] = "v"; else resta[sol[i]] = (resta[sol[i]] || 0) + 1; }
+  for (let i = 0; i < intent.length; i++) if (r[i] !== "v" && resta[intent[i]] > 0) { r[i] = "g"; resta[intent[i]]--; }
   return r;
 }
+// Fila on s'ha resolt cada tauler (o -1)
+function resoltA(b) { return partida.intents.indexOf(partida.sols[b][1]); }
 
-function pinta(animaFila) {
-  document.querySelectorAll("[data-ll]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ll === ll)));
-  document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
-  const g = $("graella"); g.innerHTML = "";
-  const sol = partida.sol[1];
-  for (let f = 0; f < 6; f++) {
-    const fila = document.createElement("div"); fila.className = "fila";
-    const paraula = partida.intents[f] || (f === partida.intents.length && !partida.fi ? actual : "");
-    const cs = partida.intents[f] ? colors(partida.intents[f], sol) : null;
-    for (let i = 0; i < 5; i++) {
-      const c = document.createElement("div");
-      c.className = "casella" + (cs ? " " + cs[i] : paraula[i] ? " plena" : "");
-      if (cs && f !== animaFila) c.style.animation = "none";
-      if (cs && f === animaFila) c.style.animationDelay = (i * 0.18) + "s";
-      c.textContent = paraula[i] || "";
-      fila.appendChild(c);
+function pinta() {
+  document.querySelectorAll("[data-ll]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.ll === ll)));
+  document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === mode)));
+  document.querySelectorAll("[data-l]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.l) === L)));
+  document.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.k) === K)));
+  $("sub").textContent = L + " lletres, " + (K === 1 ? "1 paraula" : K + " paraules alhora") + ", " + INTENTS[K] + " intents";
+  const N = INTENTS[K];
+  const t = $("taulers");
+  t.className = "taulers k" + K;
+  const ampMax = K === 1 ? Math.min(62 * L, 360) : K === 2 ? 46 * L : 34 * L;
+  t.style.setProperty("--amp", ampMax + "px");
+  t.style.setProperty("--lletra", K === 1 ? "clamp(1.1rem,5vw,1.9rem)" : K === 2 ? "clamp(.9rem,3.6vw,1.4rem)" : "clamp(.75rem,2.3vw,1.1rem)");
+  t.innerHTML = "";
+  for (let b = 0; b < K; b++) {
+    const sol = partida.sols[b][1], fet = resoltA(b);
+    const tau = document.createElement("div");
+    tau.className = "tauler" + (fet >= 0 ? " resolt" : "");
+    tau.setAttribute("aria-label", "Paraula " + (b + 1));
+    for (let f = 0; f < N; f++) {
+      const fila = document.createElement("div"); fila.className = "fila"; fila.style.gridTemplateColumns = "repeat(" + L + ",1fr)";
+      const enviada = f < partida.intents.length && (fet < 0 || f <= fet);
+      const paraula = enviada ? partida.intents[f] : (f === partida.intents.length && !partida.fi && fet < 0 ? actual : "");
+      const cs = enviada ? colors(partida.intents[f], sol) : null;
+      for (let i = 0; i < L; i++) {
+        const c = document.createElement("div");
+        c.className = "casella" + (cs ? " " + cs[i] + (f === animaFila ? " anim" : "") : paraula[i] ? " plena" : "");
+        if (cs && f === animaFila) c.style.animationDelay = (i * 0.12) + "s";
+        c.textContent = paraula[i] || "";
+        fila.appendChild(c);
+      }
+      tau.appendChild(fila);
     }
-    g.appendChild(fila);
+    t.appendChild(tau);
   }
-  // teclat
-  const estat = {};
+  // teclat: un color per tauler
+  const estat = Array.from({ length: K }, () => ({}));
   const pes = { v: 3, g: 2, x: 1 };
-  partida.intents.forEach((p) => colors(p, sol).forEach((c, i) => { if (!estat[p[i]] || pes[c] > pes[estat[p[i]]]) estat[p[i]] = c; }));
-  const t = $("teclat"); t.innerHTML = "";
+  for (let b = 0; b < K; b++) {
+    const fet = resoltA(b);
+    partida.intents.forEach((p, f) => { if (fet >= 0 && f > fet) return; colors(p, partida.sols[b][1]).forEach((c, i) => { if (!estat[b][p[i]] || pes[c] > pes[estat[b][p[i]]]) estat[b][p[i]] = c; }); });
+  }
+  const tk = $("teclat"); tk.innerHTML = "";
   TECLES[ll].forEach((r) => {
     const tr = document.createElement("div"); tr.className = "trenglera";
     [...r].forEach((k) => {
-      const b = document.createElement("button"); b.type = "button";
-      b.className = "tecla" + (k === "↵" || k === "⌫" ? " ampla" : "") + (estat[k] ? " " + estat[k] : "");
-      b.textContent = k === "↵" ? (ll === "ca" ? "Envia" : "Enviar") : k;
-      b.setAttribute("aria-label", k === "↵" ? "Envia" : k === "⌫" ? "Esborra" : k);
-      b.addEventListener("click", () => tecla(k));
-      tr.appendChild(b);
+      const bt = document.createElement("button"); bt.type = "button";
+      const esp = k === "↵" || k === "⌫";
+      bt.className = "tecla" + (esp ? " ampla" : "");
+      if (!esp) {
+        const cs = estat.map((e, b) => K > 1 && resoltA(b) >= 0 ? "" : (e[k] || ""));
+        if (cs.some(Boolean)) {
+          bt.innerHTML = '<span class="q k' + K + '">' + cs.map((c) => '<i class="' + (c ? c + "-" : "") + '"></i>').join("") + '</span><span class="l">' + k + "</span>";
+          if (cs.every((c) => c)) bt.classList.add("fosca");
+        } else bt.innerHTML = '<span class="l">' + k + "</span>";
+      } else bt.textContent = k === "↵" ? TXT[ll].env : k;
+      bt.setAttribute("aria-label", k === "↵" ? "Envia" : k === "⌫" ? "Esborra" : k);
+      bt.addEventListener("click", () => tecla(k));
+      tr.appendChild(bt);
     });
-    t.appendChild(tr);
+    tk.appendChild(tr);
   });
 }
-
 let avisT = null;
 function avis(t) { $("avis").textContent = t; clearTimeout(avisT); if (t) avisT = setTimeout(() => { if (!partida.fi) $("avis").textContent = ""; }, 1800); }
-
 function tecla(k) {
   if (!partida || partida.fi) return;
-  if (k === "⌫") { actual = actual.slice(0, -1); return pinta(); }
+  if (k === "⌫") { actual = actual.slice(0, -1); animaFila = -1; return pinta(); }
   if (k === "↵") return envia();
-  if (actual.length < 5 && /^[a-zçñ]$/.test(k)) { actual += k; pinta(); }
+  if (actual.length < L && /^[a-zçñ]$/.test(k)) { actual += k; animaFila = -1; pinta(); }
 }
+function sacseja() { document.querySelectorAll(".tauler").forEach((t, b) => { if (resoltA(b) >= 0) return; const f = t.children[partida.intents.length]; if (f) { f.classList.add("sacseja"); setTimeout(() => f.classList.remove("sacseja"), 400); } }); }
 function envia() {
-  const d = DADES[ll];
-  const fila = $("graella").children[partida.intents.length];
-  if (actual.length < 5) { avis(TXT[ll].curta); fila.classList.add("sacseja"); setTimeout(() => fila.classList.remove("sacseja"), 400); return; }
-  if (!d.v.has(actual)) { avis(TXT[ll].noval); fila.classList.add("sacseja"); setTimeout(() => fila.classList.remove("sacseja"), 400); return; }
+  const d = DADES[ll + L];
+  if (actual.length < L) { avis(TXT[ll].curta); return sacseja(); }
+  if (!d.v.has(actual)) { avis(TXT[ll].noval); return sacseja(); }
   partida.intents.push(actual);
-  const n = partida.intents.length;
-  const guanya = actual === partida.sol[1];
   actual = "";
-  if (guanya || n >= 6) {
-    partida.fi = true; partida.guanya = guanya;
-    const k = "par-stat-" + ll, s = JSON.parse(llegeix(k, '{"j":0,"g":0,"r":0,"m":0}'));
-    s.j++; if (guanya) { s.g++; s.r++; s.m = Math.max(s.m, s.r); } else s.r = 0;
+  animaFila = partida.intents.length - 1;
+  const totes = partida.sols.every((s, b) => resoltA(b) >= 0);
+  if (totes || partida.intents.length >= INTENTS[K]) {
+    partida.fi = true; partida.guanya = totes;
+    const k = "par2-stat-" + ll + "-" + L + "-" + K, s = JSON.parse(llegeix(k, '{"j":0,"g":0,"r":0,"m":0}'));
+    s.j++; if (totes) { s.g++; s.r++; s.m = Math.max(s.m, s.r); } else s.r = 0;
     desa(k, JSON.stringify(s));
-    if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 7 - n : 0, detall: (guanya ? "Encertada en " + n + (n === 1 ? " intent" : " intents") : "No encertada") + ": " + partida.sol[0] });
+    const encertades = partida.sols.filter((x, b) => resoltA(b) >= 0).length;
+    if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: encertades, total: K, punts: totes ? INTENTS[K] + 1 - partida.intents.length : 0, detall: (totes ? "Resolt en " + partida.intents.length + " intents" : "No resolt") + ": " + partida.sols.map((x) => x[0]).join(", ") });
   }
   desaPartida();
-  pinta(n - 1);
-  if (partida.fi) setTimeout(pintaFinal, 1000);
+  pinta();
+  if (partida.fi) setTimeout(pintaFinal, 900);
 }
 function pintaFinal() {
   const f = $("final");
   if (!partida.fi) { f.innerHTML = ""; $("avis").textContent = ""; return; }
-  const s = JSON.parse(llegeix("par-stat-" + ll, '{"j":0,"g":0,"r":0,"m":0}'));
-  $("avis").textContent = partida.guanya ? TXT[ll].be[partida.intents.length - 1] : TXT[ll].era + ":";
-  f.innerHTML = '<div class="final"><div class="mot">' + partida.sol[0] + '</div>' +
+  const s = JSON.parse(llegeix("par2-stat-" + ll + "-" + L + "-" + K, '{"j":0,"g":0,"r":0,"m":0}'));
+  $("avis").textContent = partida.guanya ? TXT[ll].be + " (" + partida.intents.length + "/" + INTENTS[K] + ")" : (K === 1 ? TXT[ll].era : TXT[ll].eren) + ":";
+  f.innerHTML = '<div class="final"><div class="mots">' + partida.sols.map((x) => '<span class="mot">' + x[0] + "</span>").join("") + '</div>' +
     '<div class="estad"><div><b>' + s.j + '</b>partides</div><div><b>' + (s.j ? Math.round(100 * s.g / s.j) : 0) + '%</b>encerts</div><div><b>' + s.r + '</b>ratxa</div><div><b>' + s.m + '</b>millor ratxa</div></div>' +
-    (mode === "lliure" ? '<button type="button" class="boto" id="bOtra">↻ Una altra paraula</button>' : '<p class="ajuda">Demà, una paraula nova. Mentrestant, prova el mode lliure.</p>') + "</div>";
+    (mode === "lliure" ? '<button type="button" class="boto" id="bOtra">↻ Una altra partida</button>' : '<p class="ajuda">Demà, paraules noves. Mentrestant, prova el mode lliure.</p>') + "</div>";
   const b = $("bOtra"); if (b) b.addEventListener("click", () => comenca(true));
 }
 
@@ -230,8 +279,11 @@ document.addEventListener("keydown", (e) => {
   const k = norm(e.key);
   if (k.length === 1 && /^[a-zçñ]$/.test(k)) tecla(k);
 });
-document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click", () => { ll = b.dataset.ll; desa("par-ll", ll); comenca(false); }));
-document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; desa("par-m", mode); comenca(false); }));
+const canvia = (fn) => (ev) => { fn(ev.currentTarget); comenca(false).catch(errCarrega); };
+document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click", canvia((x) => { ll = x.dataset.ll; desa("par-ll", ll); })));
+document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", canvia((x) => { mode = x.dataset.m; desa("par-m", mode); })));
+document.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", canvia((x) => { L = Number(x.dataset.l); desa("par-l", String(L)); })));
+document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", canvia((x) => { K = Number(x.dataset.k); desa("par-k", String(K)); })));
 $("bPissarra").onclick = () => {
   const on = document.body.classList.toggle("pissarra");
   try {
@@ -240,7 +292,8 @@ $("bPissarra").onclick = () => {
   } catch (e) {}
 };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
-comenca(false).catch(() => { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; });
+function errCarrega() { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; }
+comenca(false).catch(errCarrega);
 </script>
 </body>
 </html>
