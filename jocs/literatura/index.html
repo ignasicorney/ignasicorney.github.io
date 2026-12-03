@@ -67,6 +67,7 @@ body.pissarra .fitxa{font-size:1.25rem}
 body.pissarra .xifra b{font-size:2rem}
 @media (max-width:600px){header h1{font-size:1.25rem}.preg{font-size:1.15rem}.tria .et{min-width:0;width:100%}#bPissarra{display:none}.carta{padding:12px}}
 </style>
+<script src="../comu.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -77,6 +78,7 @@ body.pissarra .xifra b{font-size:2rem}
     <script>/* Dins la Bitàcola (iframe) l'enllaç sobra. */
     (function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
+  <div id="jocs-jo"></div>
 
   <div class="tria">
     <div class="fila" role="group" aria-label="Literatura"><span class="et">Literatura</span>
@@ -366,6 +368,7 @@ function pintaFinal() {
   const rec = Number(llegeix(clau, "0")) || 0;
   const nou = partida.punts > rec;
   if (nou) desa(clau, String(partida.punts));
+  if (window.Jocs) Jocs.registra({ joc: "literatura", tema: { autor: "Qui l'ha escrit?", obra: "Què va escriure?", epoca: "De quina època és?", ordre: "Ordena'ls" }[mode] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll], encerts: partida.punts, total: N_PREG, punts: partida.punts });
   const frase = partida.punts === N_PREG ? "Perfecte!" : partida.punts >= 8 ? "Molt bé!" : partida.punts >= 5 ? "Prou bé!" : "Cal repassar-ho una mica.";
   let h = '<div class="final"><h2>' + frase + '</h2><div class="gran">' + partida.punts + " / " + N_PREG + '</div><p class="record">' +
     (nou ? "🏆 Nou rècord en aquest joc!" : "Rècord en aquest joc: " + rec + " / " + N_PREG) + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button>';

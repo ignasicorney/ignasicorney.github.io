@@ -760,7 +760,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="exa">📝 Exàmens</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🗂️ Documents del curs</span><div class="vistes" role="group" aria-label="Documents del curs"><button type="button" data-as="prog">🗓️ Programacions</button><button type="button" data-as="crit">📋 Criteris del departament</button><button type="button" data-as="cur">📘 Currículum</button><button type="button" data-as="mat">🗂️ Material 4t ESO</button><button type="button" data-as="pau">🧩 Sintaxi i selectivitat</button></div></div>
-      <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs">🗺️ Quants municipis saps?</button><button type="button" data-as="literatura">📚 Autors i obres</button></div></div>
+      <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs-preguntes">❓ Preguntes (i directe)</button><button type="button" data-as="literatura">📚 Autors i obres</button><button type="button" data-as="jocs-lletres">🐝 Set lletres</button><button type="button" data-as="jocs-paraula">🔤 Endevina la paraula</button><button type="button" data-as="jocs-sudoku">🔢 Sudoku</button><button type="button" data-as="jocs">🗺️ Quants municipis saps?</button></div></div>
     </div>
     <div id="asCos"></div>
   </div>
@@ -2192,6 +2192,14 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (m && T.test(m[2])) { const r = t.slice(m[0].length); t = m[1] + r.charAt(0).toUpperCase() + r.slice(1); }
     return t.replace(/\s{2,}/g, " ").replace(/\s+([,.;:?!»])/g, "$1").replace(/([«\[(])\s+/g, "$1").replace(/^([¿¡]?)\s*,\s*/, "$1").trim().replace(/^([¿¡]?)([a-zàèéíòóúñç])/, (a, b, c) => b + c.toUpperCase());
   };
+  const JOCS_AS = {
+    "jocs-preguntes": ["preguntes/", "Preguntes", "Preguntes de llengua i literatura per temes i nivells (formes verbals, accents, ortografia, sintaxi, literatura…), per practicar sol o en directe com al Kahoot!, amb tasques per a casa i resultats per alumne. El mode professor és a baix de tot."],
+    "literatura": ["literatura/", "Autors i obres", "Autors i obres de la literatura catalana i de la castellana: qui ha escrit cada obra, què va escriure cada autor, de quina època és i ordenar-los per data de naixement."],
+    "jocs-lletres": ["lletres/", "Set lletres", "Paraules amb set lletres i la del mig obligatòria, a l'estil del Paraulògic, en català i en castellà. Canvia cada dia."],
+    "jocs-paraula": ["paraula/", "Endevina la paraula", "Cinc lletres i sis intents, en català i en castellà. Una paraula al dia o tantes com vulguis."],
+    "jocs-sudoku": ["sudoku/", "Sudoku", "Sudokus de quatre nivells, amb notes, pistes i desfés."],
+    "jocs": ["municipis/", "Quants municipis saps?", "Municipis de Catalunya a contrarellotge, amb mapa, per als dies amb poc alumnat (vagues i similars). L'original que el va inspirar: <a href=\"https://els947.cat\" target=\"_blank\" rel=\"noopener\">Els947</a>, d'Arnau Font."]
+  };
   function pintaAssistent() {
     const cos = $("asCos"); if (!cos) return;
     const textAbans = $("asText") ? $("asText").value : "";
@@ -2207,12 +2215,11 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     } else if (asEina === "aula") {
       h = '<p class="font">Corpus de textos de l\'Agenda Llatinoamericana (català i castellà) per a comprensions lectores, exàmens, dictats i exercicis. Filtra per curs, llengua, tema i tipologia. <a href="aula/" target="_blank" rel="noopener">Obre-ho en una pestanya nova ↗</a></p>' +
         '<iframe src="aula/" title="Textos per a l\'aula" style="width:100%;height:78vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
-    } else if (asEina === "jocs") {
-      h = '<p class="font">Municipis de Catalunya a contrarellotge, amb mapa, per als dies amb poc alumnat (vagues i similars). Per projectar-lo a la pissarra, millor <a href="../jocs/municipis/" target="_blank" rel="noopener">en una pestanya nova ↗</a> i el botó «Pissarra». L\'original que el va inspirar: <a href="https://els947.cat" target="_blank" rel="noopener">Els947</a>, d\'Arnau Font.</p>' +
-        '<iframe src="../jocs/municipis/" title="Quants municipis saps?" allow="fullscreen" style="width:100%;height:85vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
-    } else if (asEina === "literatura") {
-      h = '<p class="font">Autors i obres de la literatura catalana i de la castellana: qui ha escrit cada obra, què va escriure cada autor, de quina època és i ordenar-los per data de naixement. Partides de 10 preguntes. Per projectar-lo a la pissarra, millor <a href="../jocs/literatura/" target="_blank" rel="noopener">en una pestanya nova ↗</a> i el botó «Pissarra».</p>' +
-        '<iframe src="../jocs/literatura/" title="Autors i obres" allow="fullscreen" style="width:100%;height:85vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
+    } else if (JOCS_AS[asEina]) {
+      // Jocs (ignasicorney.github.io/jocs): també es poden jugar fora de la Bitàcola.
+      const [cami, titol, desc] = JOCS_AS[asEina];
+      h = '<p class="font">' + desc + ' Per projectar-lo a la pissarra o passar-lo a l\'alumnat, millor <a href="../jocs/' + cami + '" target="_blank" rel="noopener">en una pestanya nova ↗</a> (adreça: ignasicorney.github.io/jocs/' + cami + '). Tots els jocs: <a href="../jocs/" target="_blank" rel="noopener">ignasicorney.github.io/jocs ↗</a>.</p>' +
+        '<iframe src="../jocs/' + cami + '" title="' + titol + '" allow="fullscreen; clipboard-write" style="width:100%;height:85vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
     } else if (asEina === "activitats") {
       const ao = (llista, v) => llista.map(o => "<option" + (o === v ? " selected" : "") + ">" + o + "</option>").join("");
       h = '<p class="font">Genera una activitat en tres nivells (bàsic, mitjà i avançat) amb solucionari.</p>' + llistaMaterials("act") +

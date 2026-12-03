@@ -53,6 +53,7 @@ body.pissarra .graella{width:min(100%,480px)}
 body.pissarra .casella{font-size:2.8rem}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.casella{font-size:1.6rem}.tecla{height:50px}}
 </style>
+<script src="../comu.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -62,6 +63,7 @@ body.pissarra .casella{font-size:2.8rem}
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
+  <div id="jocs-jo" style="text-align:center"></div>
   <div class="tria">
     <button type="button" class="pastilla" data-ll="ca">Català</button>
     <button type="button" class="pastilla" data-ll="es">Castellano</button>
@@ -204,6 +206,7 @@ function envia() {
     const k = "par-stat-" + ll, s = JSON.parse(llegeix(k, '{"j":0,"g":0,"r":0,"m":0}'));
     s.j++; if (guanya) { s.g++; s.r++; s.m = Math.max(s.m, s.r); } else s.r = 0;
     desa(k, JSON.stringify(s));
+    if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 7 - n : 0, detall: (guanya ? "Encertada en " + n + (n === 1 ? " intent" : " intents") : "No encertada") + ": " + partida.sol[0] });
   }
   desaPartida();
   pinta(n - 1);

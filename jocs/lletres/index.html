@@ -1,0 +1,260 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/lletres/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Set lletres</title>
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c;--ok:#2f8f5b;--mal:#c33;--hex:#e9e6df;--centre:#e0a224}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:980px;margin:0 auto;padding:12px 14px 28px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem}
+header .sub{color:var(--suau);margin:0;font-size:.95rem}
+header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.tria{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.pastilla{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.boto{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--linia);background:#fff;color:var(--text);cursor:pointer;white-space:nowrap}
+.boto.fort{background:var(--accent);border-color:var(--accent);color:#fff}
+.joc{display:grid;gap:18px;align-items:start}
+@media (min-width:820px){.joc{grid-template-columns:minmax(0,420px) 1fr}}
+.esq{display:grid;gap:12px;justify-items:center}
+.escrit{min-height:2.4em;font-size:1.9rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-bottom:2px solid var(--linia);width:100%;max-width:360px;display:flex;align-items:center;justify-content:center}
+.escrit .c{color:var(--centre)}
+.escrit .x{color:#bbb}
+.cursor{display:inline-block;width:2px;height:1.1em;background:var(--accent);margin-left:2px;animation:parpelleja 1s steps(1) infinite}
+@keyframes parpelleja{50%{opacity:0}}
+.flor{position:relative;width:min(320px,86vw);aspect-ratio:1/0.9;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hex{position:absolute;width:30%;aspect-ratio:1/0.866;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--hex);border:0;font:inherit;font-size:clamp(1.4rem,6.5vw,2rem);font-weight:700;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%)}
+.hex.centre{background:var(--centre);color:#fff}
+.hex:active{filter:brightness(.92)}
+.botons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#avis{min-height:1.5em;font-weight:600;text-align:center}
+#avis.ok{color:var(--ok)}#avis.mal{color:var(--mal)}
+.dreta{display:grid;gap:12px;min-width:0}
+.marcador{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:12px 14px}
+.rang{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rang b{font-size:1.15rem}
+.barra{height:8px;background:var(--linia);border-radius:4px;overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.trobades{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:12px 14px}
+.trobades ul{list-style:none;margin:8px 0 0;padding:0;columns:3;column-gap:16px;font-size:.98rem}
+@media (max-width:520px){.trobades ul{columns:2}}
+.trobades li{break-inside:avoid;padding:1px 0}
+.trobades li.tuti{font-weight:700;color:var(--centre)}
+.trobades li.falta{color:#a3412b}
+.petit{font-size:.85rem;color:var(--suau)}
+body.pissarra .cont{max-width:1400px}
+body.pissarra .flor{width:min(480px,62vh)}
+body.pissarra .escrit{font-size:2.6rem;max-width:520px}
+body.pissarra .trobades ul{font-size:1.25rem}
+@media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}}
+</style>
+<script src="../comu.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>Set lletres</h1>
+    <p class="sub">Paraules amb la lletra del mig</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+    <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
+  </header>
+  <div id="jocs-jo"></div>
+  <div class="tria">
+    <button type="button" class="pastilla" data-ll="ca">Català</button>
+    <button type="button" class="pastilla" data-ll="es">Castellano</button>
+    <span style="width:6px"></span>
+    <button type="button" class="pastilla" data-m="dia">📅 Del dia</button>
+    <button type="button" class="pastilla" data-m="lliure">♾️ Lliure</button>
+    <button type="button" class="boto" id="bPissarra" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+  <div class="joc">
+    <div class="esq">
+      <div class="escrit" id="escrit" aria-live="polite"></div>
+      <div id="avis" aria-live="polite"></div>
+      <div class="flor" id="flor"></div>
+      <div class="botons">
+        <button type="button" class="boto" id="bEsb">⌫ Esborra</button>
+        <button type="button" class="boto" id="bBar" title="Canvia l'ordre de les lletres">⟳ Barreja</button>
+        <button type="button" class="boto fort" id="bEnv">Introdueix</button>
+      </div>
+      <p class="petit" style="text-align:center;max-width:360px">Paraules de 3 lletres o més, amb la lletra del mig. Les lletres es poden repetir. Sense plurals, sense formes verbals conjugades (només infinitius) i sense noms propis. Els accents no compten.</p>
+    </div>
+    <div class="dreta">
+      <div class="marcador">
+        <div class="rang"><b id="rang"></b><span><b id="punts">0</b> punts · <b id="nTrob">0</b> de <span id="nTot"></span> paraules · <span id="nTutis"></span></span></div>
+        <div class="barra"><i id="barra"></i></div>
+      </div>
+      <div class="trobades"><b>Paraules trobades</b><ul id="llista"></ul>
+        <p class="petit" id="peuSol"></p>
+        <button type="button" class="boto" id="bSol">Mostra les solucions</button>
+        <button type="button" class="boto fort" id="bNova" hidden>↻ Un altre joc</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const llegeix = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const RANGS = {
+  ca: [[0, "Comencem"], [5, "Bé"], [15, "Molt bé"], [30, "Excel·lent"], [50, "Extraordinari"], [70, "Genial"], [100, "Totes!"]],
+  es: [[0, "Empezamos"], [5, "Bien"], [15, "Muy bien"], [30, "Excelente"], [50, "Extraordinario"], [70, "Genial"], [100, "¡Todas!"]]
+};
+const TXT = {
+  ca: { curta: "Massa curta", centre: "Falta la lletra del mig", no: "No és al diccionari", ja: "Ja la tens", tuti: "Tuti! Totes les lletres!", tutis: "tutis" },
+  es: { curta: "Demasiado corta", centre: "Falta la letra del centro", no: "No está en el diccionario", ja: "Ya la tienes", tuti: "¡Todas las letras!", tutis: "palabras con todas" }
+};
+let ll = llegeix("lle-ll", "ca"), mode = llegeix("lle-m", "dia");
+if (ll !== "ca" && ll !== "es") ll = "ca";
+if (mode !== "dia" && mode !== "lliure") mode = "dia";
+const DADES = {};
+let joc = null, escrit = "", ordre = [];
+
+function norm(s) {
+  return [...s.toLowerCase()].map((c) => {
+    if (ll === "es" && c === "ñ") return c;
+    if (c === "ç") return "c";
+    return c.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }).join("").replace(/·/g, "");
+}
+async function dades() {
+  if (!DADES[ll]) {
+    const j = await (await fetch(ll + ".json", { cache: "force-cache" })).json();
+    const mapa = new Map();
+    for (const w of j.w) { const n = norm(w); mapa.set(n, mapa.has(n) ? mapa.get(n) + " / " + w : w); }
+    DADES[ll] = { mapa, z: j.z };
+  }
+  return DADES[ll];
+}
+function avui() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function diaNum() { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 86400000); }
+const punts = (n, totes) => (n.length === 3 ? 1 : n.length === 4 ? 2 : n.length) + (totes ? 10 : 0);
+
+async function comenca(nova) {
+  const d = await dades();
+  const clau = "lle-est-" + ll + "-" + mode;
+  let est = null;
+  try { est = JSON.parse(llegeix(clau, "")); } catch (e) {}
+  if (mode === "dia") {
+    const z = d.z[((diaNum() * 7) % d.z.length + d.z.length) % d.z.length];
+    if (!est || est.dia !== avui() || est.z !== z) est = { dia: avui(), z, trobades: [], vist: false };
+  } else if (nova || !est || !est.z) {
+    est = { z: d.z[Math.floor(Math.random() * d.z.length)], trobades: [], vist: false };
+  }
+  const S = new Set(est.z), c = est.z[0];
+  const sol = [];
+  for (const [n, w] of d.mapa) if (n.includes(c) && [...n].every((x) => S.has(x))) sol.push(n);
+  sol.sort((a, b) => a.localeCompare(b, ll));
+  joc = { ...est, clau, sol, centre: c, lletres: [...S], total: sol.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0), informat: est.trobades.length };
+  ordre = joc.lletres.filter((x) => x !== c);
+  escrit = "";
+  pintaFlor(); pinta();
+}
+function desaJoc() { const { clau, sol, centre, lletres, total, informat, ...e } = joc; desa(clau, JSON.stringify(e)); }
+
+function pintaFlor() {
+  const f = $("flor"); f.innerHTML = "";
+  const pos = [[50, 50], [50, 18.9], [74.5, 34.4], [74.5, 65.6], [50, 81.1], [25.5, 65.6], [25.5, 34.4]];
+  [joc.centre].concat(ordre).forEach((l, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hex" + (i === 0 ? " centre" : "");
+    b.style.left = pos[i][0] + "%"; b.style.top = pos[i][1] + "%";
+    b.textContent = l; b.setAttribute("aria-label", "Lletra " + l.toUpperCase());
+    b.addEventListener("click", () => tecla(l));
+    f.appendChild(b);
+  });
+}
+function pinta() {
+  document.querySelectorAll("[data-ll]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ll === ll)));
+  document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+  $("escrit").innerHTML = [...escrit].map((l) => '<span class="' + (l === joc.centre ? "c" : joc.lletres.includes(l) ? "" : "x") + '">' + esc(l) + "</span>").join("") + '<span class="cursor"></span>';
+  const p = joc.trobades.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0);
+  const pct = joc.total ? 100 * p / joc.total : 0;
+  let r = RANGS[ll][0][1]; for (const [m, nom] of RANGS[ll]) if (pct >= m) r = nom;
+  $("rang").textContent = r;
+  $("punts").textContent = p;
+  $("nTrob").textContent = joc.trobades.length;
+  $("nTot").textContent = joc.sol.length;
+  const tutis = joc.sol.filter((n) => new Set(n).size === 7);
+  $("nTutis").textContent = joc.trobades.filter((n) => new Set(n).size === 7).length + "/" + tutis.length + " " + TXT[ll].tutis;
+  $("barra").style.width = pct + "%";
+  const mostra = joc.vist ? joc.sol : joc.trobades.slice().sort((a, b) => a.localeCompare(b, ll));
+  $("llista").innerHTML = mostra.map((n) => '<li class="' + (new Set(n).size === 7 ? "tuti " : "") + (joc.vist && !joc.trobades.includes(n) ? "falta" : "") + '">' + esc(DADES[ll].mapa.get(n)) + "</li>").join("");
+  $("peuSol").textContent = joc.vist ? (ll === "ca" ? "En vermell, les que no has trobat." : "En rojo, las que no has encontrado.") : "";
+  $("bSol").hidden = joc.vist;
+  $("bSol").textContent = "Mostra les solucions";
+  $("bNova").hidden = !(mode === "lliure" && joc.vist);
+}
+let avisT = null;
+function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; clearTimeout(avisT); avisT = setTimeout(() => { a.textContent = ""; }, 1800); }
+function tecla(l) { if (escrit.length < 20) { escrit += l; pinta(); } }
+function envia() {
+  const n = escrit; escrit = "";
+  if (!n) return pinta();
+  if (joc.vist) { pinta(); return; }
+  if (n.length < 3) avis(TXT[ll].curta, "mal");
+  else if (!n.includes(joc.centre)) avis(TXT[ll].centre, "mal");
+  else if (joc.trobades.includes(n)) avis(TXT[ll].ja, "mal");
+  else if (!joc.sol.includes(n)) avis(TXT[ll].no, "mal");
+  else {
+    joc.trobades.push(n);
+    const tuti = new Set(n).size === 7;
+    avis(tuti ? "🎉 " + TXT[ll].tuti + " +" + punts(n, true) : DADES[ll].mapa.get(n) + " +" + punts(n, false), "ok");
+    desaJoc();
+  }
+  pinta();
+}
+function informa() {
+  if (!window.Jocs || !joc || joc.trobades.length === joc.informat) return;
+  joc.informat = joc.trobades.length;
+  const p = joc.trobades.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0);
+  Jocs.registra({ joc: "lletres", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure") + " · " + joc.z.toUpperCase(), encerts: joc.trobades.length, total: joc.sol.length, punts: p, detall: $("rang").textContent });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) informa(); });
+window.addEventListener("pagehide", informa);
+
+$("bEsb").onclick = () => { escrit = escrit.slice(0, -1); pinta(); };
+$("bBar").onclick = () => { for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; } pintaFlor(); };
+$("bEnv").onclick = envia;
+let segur = false;
+$("bSol").onclick = () => {
+  if (!segur) { segur = true; $("bSol").textContent = mode === "dia" ? "Segur? Avui ja no en podràs trobar més" : "Segur?"; setTimeout(() => { segur = false; if (!joc.vist) $("bSol").textContent = "Mostra les solucions"; }, 4000); return; }
+  segur = false; informa(); joc.vist = true; desaJoc(); pinta();
+};
+$("bNova").onclick = () => comenca(true);
+document.querySelectorAll("[data-ll]").forEach((b) => b.onclick = () => { informa(); ll = b.dataset.ll; desa("lle-ll", ll); comenca(false); });
+document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { informa(); mode = b.dataset.m; desa("lle-m", mode); comenca(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !joc) return;
+  if (e.key === "Enter") { e.preventDefault(); return envia(); }
+  if (e.key === "Backspace") { e.preventDefault(); escrit = escrit.slice(0, -1); return pinta(); }
+  if (e.key === " ") { e.preventDefault(); return $("bBar").click(); }
+  const k = norm(e.key);
+  if (k.length === 1 && /^[a-zñ]$/.test(k)) tecla(k);
+});
+$("bPissarra").onclick = () => {
+  const on = document.body.classList.toggle("pissarra");
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
+comenca(false).catch(() => { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; });
+</script>
+</body>
+</html>

@@ -13,6 +13,7 @@ feed:
   path: blog/feed.xml
 exclude:
   - README.md
+  - servidor-jocs
   - _data/imatges_wix.txt
   - _eines
 defaults:

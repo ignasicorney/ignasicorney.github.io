@@ -62,6 +62,7 @@ body.pissarra .c{font-size:clamp(1.4rem,4.6vh,3rem)}
 body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{font-size:1.2rem;padding:8px 0}}
 </style>
+<script src="../comu.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -71,6 +72,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
+  <div id="jocs-jo"></div>
 
   <div class="tria" role="group" aria-label="Nivell">
     <button type="button" class="pastilla" data-niv="facil">Fàcil</button>
@@ -259,8 +261,10 @@ function pista() {
 }
 function comprovaFinal() {
   if (est.val.every((v, i) => v === est.sol[i])) {
+    const ara = !est.acabat;
     est.acabat = true;
     const t = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
+    if (ara && window.Jocs) Jocs.registra({ joc: "sudoku", tema: { facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" }[est.niv], encerts: 1, total: 1, punts: 0, detall: "Resolt en " + t + " amb " + est.errors + " errors" });
     avis("🎉 Resolt en " + t + (est.errors ? " amb " + est.errors + (est.errors === 1 ? " error" : " errors") : " sense cap error") + "!", "ok");
   }
 }

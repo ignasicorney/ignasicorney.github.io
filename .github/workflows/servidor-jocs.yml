@@ -1,0 +1,38 @@
+# Desplega el servidor dels jocs (Worker de Cloudflare «jocs») quan canvia servidor-jocs/.
+# Cal tenir definits els secrets del repositori CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID i PROFE_CLAU.
+name: Servidor dels jocs
+on:
+  push:
+    branches: [main]
+    paths: ["servidor-jocs/**", ".github/workflows/servidor-jocs.yml"]
+  workflow_dispatch:
+jobs:
+  desplega:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servidor-jocs
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROFE_CLAU: ${{ secrets.PROFE_CLAU }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Comprova els secrets
+        id: sec
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$PROFE_CLAU" ]; then
+            echo "::notice::Encara falten els secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o PROFE_CLAU: no es desplega res."
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Desplega el Worker
+        if: steps.sec.outputs.ok == '1'
+        run: npx --yes wrangler@4 deploy
+      - name: Desa la clau del professor
+        if: steps.sec.outputs.ok == '1'
+        run: printf '%s' "$PROFE_CLAU" | npx --yes wrangler@4 secret put PROFE_CLAU
