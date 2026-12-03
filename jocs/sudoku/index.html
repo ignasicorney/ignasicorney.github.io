@@ -1,0 +1,304 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/sudoku/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Sudoku</title>
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c;--ok:#2f8f5b;--mal:#c33;--sel:#f8d9cf;--zona:#f3efe8;--igual:#f2c9bc;--donat:#1d1d1b;--meu:#1f5fa8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:980px;margin:0 auto;padding:12px 14px 28px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem}
+header .sub{color:var(--suau);margin:0;font-size:.95rem}
+header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.tria{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 8px}
+.pastilla{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.xifra{background:var(--targeta);border:1px solid var(--linia);border-radius:10px;padding:4px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xifra b{font-size:1.2rem}
+.boto{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.boto.clar{background:var(--targeta);color:var(--accent)}
+.boto[aria-pressed="true"]{background:var(--accent);color:#fff}
+.joc{display:grid;gap:16px;align-items:start}
+@media (min-width:760px){.joc{grid-template-columns:minmax(0,560px) 1fr}}
+.taulell{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;width:100%;max-width:560px;background:var(--text);border:3px solid var(--text);border-radius:8px;overflow:hidden;gap:1px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.c{background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,5.4vw,1.9rem);cursor:pointer;position:relative;font-variant-numeric:tabular-nums}
+.c.d{color:var(--donat);font-weight:700}
+.c.u{color:var(--meu)}
+.c.zona{background:var(--zona)}
+.c.igual{background:var(--igual)}
+.c.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent)}
+.c.err{color:var(--mal)}
+.c.ok{animation:brilla .6s}
+@keyframes brilla{50%{background:#bfe5cf}}
+.c:nth-child(9n+3),.c:nth-child(9n+6){margin-right:2px}
+.f3 .c,.c.fb{margin-bottom:2px}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(.5rem,1.9vw,.72rem);color:var(--suau);line-height:1}
+.notes span{display:flex;align-items:center;justify-content:center}
+.panell{display:grid;gap:12px}
+.teclat{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+@media (min-width:760px){.teclat{grid-template-columns:repeat(3,1fr)}}
+.tecla{font:inherit;font-size:1.4rem;padding:10px 0;border-radius:10px;border:1px solid var(--linia);background:#fff;cursor:pointer;position:relative}
+.tecla small{position:absolute;right:5px;bottom:2px;font-size:.65rem;color:var(--suau)}
+.tecla.fet{opacity:.35}
+.eines{display:flex;gap:6px;flex-wrap:wrap}
+#avis{min-height:1.4em;font-weight:600}
+#avis.ok{color:var(--ok)}
+#avis.mal{color:var(--mal)}
+.ajuda{font-size:.85rem;color:var(--suau)}
+body.pissarra .cont{max-width:1400px}
+body.pissarra .taulell{max-width:min(88vh,900px)}
+body.pissarra .c{font-size:clamp(1.4rem,4.6vh,3rem)}
+body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
+@media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{font-size:1.2rem;padding:8px 0}}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>Sudoku</h1>
+    <p class="sub">Cada fila, cada columna i cada quadrat, de l'1 al 9</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+    <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
+  </header>
+
+  <div class="tria" role="group" aria-label="Nivell">
+    <button type="button" class="pastilla" data-niv="facil">Fàcil</button>
+    <button type="button" class="pastilla" data-niv="mitja">Mitjà</button>
+    <button type="button" class="pastilla" data-niv="dificil">Difícil</button>
+    <button type="button" class="pastilla" data-niv="expert">Expert</button>
+    <span class="xifra" title="Temps">⏱ <b id="temps">0:00</b></span>
+    <span class="xifra" title="Errors">✘ <b id="nErr">0</b></span>
+  </div>
+
+  <div class="joc">
+    <div class="taulell" id="taulell" role="grid" aria-label="Taulell del sudoku"></div>
+    <div class="panell">
+      <div class="teclat" id="teclat"></div>
+      <div class="eines">
+        <button class="boto clar" id="bNotes" type="button" aria-pressed="false" title="Escriu notes petites (N)">✏️ Notes</button>
+        <button class="boto clar" id="bEsborra" type="button" title="Esborra la casella (Supr)">⌫ Esborra</button>
+        <button class="boto clar" id="bDesfes" type="button" title="Desfés (Ctrl+Z)">↶ Desfés</button>
+        <button class="boto clar" id="bPista" type="button" title="Omple una casella">💡 Pista</button>
+      </div>
+      <div class="eines">
+        <button class="boto" id="bNou" type="button">↻ Sudoku nou</button>
+        <button class="boto clar" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+      </div>
+      <label class="ajuda"><input type="checkbox" id="chErr" checked> Marca en vermell els números que no hi van</label>
+      <div id="avis" aria-live="polite"></div>
+      <p class="ajuda">Toca una casella i després un número. Amb el teclat: fletxes per moure't, 1–9 per escriure, N per a les notes.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const llegeix = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const NIVELLS = { facil: 40, mitja: 32, dificil: 27, expert: 24 };   // caselles donades (objectiu)
+const fila = (i) => Math.floor(i / 9), col = (i) => i % 9, caixa = (i) => Math.floor(fila(i) / 3) * 3 + Math.floor(col(i) / 3);
+const VEINS = Array.from({ length: 81 }, (_, i) => {
+  const s = new Set();
+  for (let j = 0; j < 81; j++) if (j !== i && (fila(j) === fila(i) || col(j) === col(i) || caixa(j) === caixa(i))) s.add(j);
+  return [...s];
+});
+function barreja(v) { for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
+
+// Compta solucions (fins a «limit») amb retrocés i la casella amb menys candidats primer.
+function compta(g, limit) {
+  let n = 0;
+  const graella = g.slice();
+  function cands(i) { let m = 0x3FE; for (const j of VEINS[i]) if (graella[j]) m &= ~(1 << graella[j]); return m; }
+  function rec() {
+    let millor = -1, mm = 0, mb = 10;
+    for (let i = 0; i < 81; i++) if (!graella[i]) {
+      const m = cands(i); let b = 0; for (let x = m; x; x &= x - 1) b++;
+      if (b === 0) return; if (b < mb) { mb = b; millor = i; mm = m; if (b === 1) break; }
+    }
+    if (millor < 0) { n++; return; }
+    for (let v = 1; v <= 9 && n < limit; v++) if (mm & (1 << v)) { graella[millor] = v; rec(); graella[millor] = 0; }
+  }
+  rec();
+  return n;
+}
+function solucioCompleta() {
+  const g = new Array(81).fill(0);
+  function rec(i) {
+    if (i === 81) return true;
+    for (const v of barreja([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+      if (VEINS[i].some((j) => g[j] === v)) continue;
+      g[i] = v; if (rec(i + 1)) return true; g[i] = 0;
+    }
+    return false;
+  }
+  rec(0);
+  return g;
+}
+function genera(niv) {
+  const objectiu = NIVELLS[niv];
+  let millor = null;
+  for (let intent = 0; intent < 6; intent++) {
+    const sol = solucioCompleta(), p = sol.slice();
+    let donades = 81;
+    // Es treuen parelles simètriques mentre la solució continuï sent única.
+    for (const i of barreja([...Array(41).keys()])) {
+      if (donades <= objectiu) break;
+      const k = 80 - i, a = p[i], b = p[k];
+      p[i] = 0; p[k] = 0;
+      if (compta(p, 2) !== 1) { p[i] = a; p[k] = b; } else donades -= (i === k ? 1 : 2);
+    }
+    if (!millor || donades < millor.donades) millor = { sol, p, donades };
+    if (donades <= objectiu) break;
+  }
+  return { sol: millor.sol, puzle: millor.p };
+}
+
+let est = null, sel = -1, notesOn = false, rellotge = null;
+function nouJoc(niv) {
+  const g = genera(niv);
+  est = { niv, sol: g.sol, puzle: g.puzle, val: g.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] };
+  sel = -1; desaEst(); pinta(); avis("");
+}
+function desaEst() { if (est) desa("sudoku-est", JSON.stringify(est)); }
+function carrega() {
+  try { const e = JSON.parse(llegeix("sudoku-est", "")); if (e && e.sol && e.val && e.val.length === 81) { est = e; est.hist = est.hist || []; return true; } } catch (e) {}
+  return false;
+}
+function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; }
+
+function pinta() {
+  document.querySelectorAll("[data-niv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.niv === est.niv)));
+  const t = $("taulell");
+  if (!t.children.length) {
+    for (let i = 0; i < 81; i++) {
+      const c = document.createElement("div");
+      c.className = "c"; c.setAttribute("role", "gridcell");
+      if (fila(i) === 2 || fila(i) === 5) c.classList.add("fb");
+      c.addEventListener("click", () => { sel = i; pinta(); });
+      t.appendChild(c);
+    }
+  }
+  const vSel = sel >= 0 ? est.val[sel] : 0, marcaErr = $("chErr").checked;
+  for (let i = 0; i < 81; i++) {
+    const c = t.children[i], v = est.val[i];
+    c.className = "c" + (fila(i) === 2 || fila(i) === 5 ? " fb" : "") + (est.puzle[i] ? " d" : v ? " u" : "");
+    if (sel >= 0 && i !== sel && (fila(i) === fila(sel) || col(i) === col(sel) || caixa(i) === caixa(sel))) c.classList.add("zona");
+    if (vSel && v === vSel && i !== sel) c.classList.add("igual");
+    if (i === sel) c.classList.add("sel");
+    if (v && !est.puzle[i] && marcaErr && v !== est.sol[i]) c.classList.add("err");
+    if (v) c.textContent = v;
+    else if (est.notes[i]) c.innerHTML = '<div class="notes">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => "<span>" + (est.notes[i] & (1 << n) ? n : "") + "</span>").join("") + "</div>";
+    else c.textContent = "";
+    c.setAttribute("aria-label", "Fila " + (fila(i) + 1) + ", columna " + (col(i) + 1) + (v ? ": " + v : ": buida"));
+  }
+  const k = $("teclat");
+  if (!k.children.length) {
+    for (let n = 1; n <= 9; n++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tecla"; b.dataset.n = n;
+      b.addEventListener("click", () => posa(n));
+      k.appendChild(b);
+    }
+  }
+  [...k.children].forEach((b) => {
+    const n = Number(b.dataset.n);
+    const queden = 9 - est.val.filter((v, i) => v === n && v === est.sol[i]).length;
+    b.innerHTML = n + "<small>" + (queden > 0 ? queden : "") + "</small>";
+    b.classList.toggle("fet", queden <= 0);
+  });
+  $("nErr").textContent = est.errors;
+  $("bNotes").setAttribute("aria-pressed", String(notesOn));
+  $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
+}
+
+function posa(n) {
+  if (est.acabat || sel < 0 || est.puzle[sel]) return;
+  est.hist.push([sel, est.val[sel], est.notes[sel]]);
+  if (est.hist.length > 300) est.hist.shift();
+  if (notesOn && !est.val[sel]) { est.notes[sel] ^= (1 << n); }
+  else {
+    if (est.val[sel] === n) est.val[sel] = 0;
+    else {
+      est.val[sel] = n; est.notes[sel] = 0;
+      if (n !== est.sol[sel]) est.errors++;
+      else for (const j of VEINS[sel]) est.notes[j] &= ~(1 << n);   // treu la nota dels veïns
+    }
+  }
+  comprovaFinal(); desaEst(); pinta();
+}
+function esborra() {
+  if (est.acabat || sel < 0 || est.puzle[sel]) return;
+  est.hist.push([sel, est.val[sel], est.notes[sel]]);
+  est.val[sel] = 0; est.notes[sel] = 0; desaEst(); pinta();
+}
+function desfes() {
+  const h = est.hist.pop(); if (!h || est.acabat) return;
+  est.val[h[0]] = h[1]; est.notes[h[0]] = h[2]; sel = h[0]; desaEst(); pinta();
+}
+function pista() {
+  if (est.acabat) return;
+  let i = sel >= 0 && !est.puzle[sel] && est.val[sel] !== est.sol[sel] ? sel : -1;
+  if (i < 0) { const buides = []; for (let j = 0; j < 81; j++) if (est.val[j] !== est.sol[j]) buides.push(j); if (!buides.length) return; i = buides[Math.floor(Math.random() * buides.length)]; }
+  est.hist.push([i, est.val[i], est.notes[i]]);
+  est.val[i] = est.sol[i]; est.notes[i] = 0; sel = i;
+  for (const j of VEINS[i]) est.notes[j] &= ~(1 << est.sol[i]);
+  comprovaFinal(); desaEst(); pinta();
+  const c = $("taulell").children[i]; c.classList.add("ok");
+}
+function comprovaFinal() {
+  if (est.val.every((v, i) => v === est.sol[i])) {
+    est.acabat = true;
+    const t = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
+    avis("🎉 Resolt en " + t + (est.errors ? " amb " + est.errors + (est.errors === 1 ? " error" : " errors") : " sense cap error") + "!", "ok");
+  }
+}
+
+document.querySelectorAll("[data-niv]").forEach((b) => b.addEventListener("click", () => { desa("sudoku-niv", b.dataset.niv); nouJoc(b.dataset.niv); }));
+$("bNou").addEventListener("click", () => nouJoc(est.niv));
+$("bNotes").addEventListener("click", () => { notesOn = !notesOn; pinta(); });
+$("bEsborra").addEventListener("click", esborra);
+$("bDesfes").addEventListener("click", desfes);
+$("bPista").addEventListener("click", pista);
+$("chErr").addEventListener("change", () => { desa("sudoku-marca", $("chErr").checked ? "1" : "0"); pinta(); });
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.metaKey) return;
+  if ((e.ctrlKey && e.key.toLowerCase() === "z")) { e.preventDefault(); return desfes(); }
+  if (e.ctrlKey) return;
+  const mou = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (mou !== undefined) { e.preventDefault(); if (sel < 0) sel = 0; else { const n = sel + mou; if (n >= 0 && n < 81 && !(mou === 1 && col(sel) === 8) && !(mou === -1 && col(sel) === 0)) sel = n; } return pinta(); }
+  if (/^[1-9]$/.test(e.key)) return posa(Number(e.key));
+  if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { e.preventDefault(); return esborra(); }
+  if (e.key.toLowerCase() === "n") { notesOn = !notesOn; return pinta(); }
+});
+$("bPissarra").onclick = () => {
+  const on = document.body.classList.toggle("pissarra");
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
+
+$("chErr").checked = llegeix("sudoku-marca", "1") === "1";
+if (!carrega()) nouJoc(NIVELLS[llegeix("sudoku-niv", "facil")] ? llegeix("sudoku-niv", "facil") : "facil");
+else { pinta(); if (est.acabat) comprovaFinal(); }
+rellotge = setInterval(() => {
+  if (!est || est.acabat || document.hidden) return;
+  est.segons++; $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
+  if (est.segons % 10 === 0) desaEst();
+}, 1000);
+</script>
+</body>
+</html>
