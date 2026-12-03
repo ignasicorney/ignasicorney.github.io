@@ -760,6 +760,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="exa">📝 Exàmens</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🗂️ Documents del curs</span><div class="vistes" role="group" aria-label="Documents del curs"><button type="button" data-as="prog">🗓️ Programacions</button><button type="button" data-as="crit">📋 Criteris del departament</button><button type="button" data-as="cur">📘 Currículum</button><button type="button" data-as="mat">🗂️ Material 4t ESO</button><button type="button" data-as="pau">🧩 Sintaxi i selectivitat</button></div></div>
+      <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs">🗺️ Quants en saps?</button></div></div>
     </div>
     <div id="asCos"></div>
   </div>
@@ -771,12 +772,6 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div class="cons-llista" id="consLlista"></div>
     <p class="font">Escriu la paraula i tria on la vols buscar: s'obre en una pestanya nova. Amb Intro es busca al DIEC2.</p>
   </div>
-  <div class="bloc" id="jocs">
-    <h3 class="bt">🎲 Jocs per a l'aula</h3>
-    <div class="cons-llista">
-      <a class="cons-b" href="https://els947.cat" target="_blank" rel="noopener" style="text-decoration:none"><img src="https://www.google.com/s2/favicons?domain=els947.cat&amp;sz=64" alt="" loading="lazy"><span><b>Els947</b><small>Municipis de Catalunya a contrarellotge</small></span></a>
-      <a class="cons-b" href="municipis/" target="_blank" rel="noopener" style="text-decoration:none"><span style="font-size:1.6rem;line-height:1">🗺️</span><span><b>Quants en saps?</b><small>Versió pròpia, amb mapa (funciona encara que caigui Els947)</small></span></a>
-    </div>
     <p class="font">Joc d'Arnau Font: dir el màxim de municipis catalans en un temps limitat. Té també un repte diari (silueta, pistes de distància), un mode per situar-los al mapa i un dels Països Catalans. Per als dies amb poc alumnat (vagues i similars): projectat a la pissarra, per grups o tota la classe.</p>
   </div>
       <p class="font"><button type="button" class="boto clar" id="sincDesconnecta">Oblida la clau en aquest aparell</button></p>
@@ -1064,7 +1059,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const $ = id => document.getElementById(id);
   // Blocs plegables de l'Institut: cada apartat s'obre i es tanca tocant-ne el títol
   (function () {
-    const PLEGATS = { reunions: 1, notes: 1, tasques: 1, correu: 1, assistent: 1, jocs: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
+    const PLEGATS = { reunions: 1, notes: 1, tasques: 1, correu: 1, assistent: 1 };   // 16.11.2026: el correu, plegat (s'obre sol si hi ha correu nou). 01.12.2026: Alumnes i qualificacions, sempre desplegat
     document.querySelectorAll("#institutCos > .bloc").forEach(b => {
       const h = b.querySelector(":scope > h3.bt"); if (!h) return;
       const cos = document.createElement("div"); cos.className = "bloc-cos"; cos.id = "plec-" + b.id;
@@ -2212,6 +2207,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     } else if (asEina === "aula") {
       h = '<p class="font">Corpus de textos de l\'Agenda Llatinoamericana (català i castellà) per a comprensions lectores, exàmens, dictats i exercicis. Filtra per curs, llengua, tema i tipologia. <a href="aula/" target="_blank" rel="noopener">Obre-ho en una pestanya nova ↗</a></p>' +
         '<iframe src="aula/" title="Textos per a l\'aula" style="width:100%;height:78vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
+    } else if (asEina === "jocs") {
+      h = '<p class="font">Municipis de Catalunya a contrarellotge, amb mapa, per als dies amb poc alumnat (vagues i similars). Per projectar-lo a la pissarra, millor <a href="municipis/" target="_blank" rel="noopener">en una pestanya nova ↗</a> i el botó «Pissarra». L\'original que el va inspirar: <a href="https://els947.cat" target="_blank" rel="noopener">Els947</a>, d\'Arnau Font.</p>' +
+        '<iframe src="municipis/" title="Quants en saps?" allow="fullscreen" style="width:100%;height:85vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
     } else if (asEina === "activitats") {
       const ao = (llista, v) => llista.map(o => "<option" + (o === v ? " selected" : "") + ">" + o + "</option>").join("");
       h = '<p class="font">Genera una activitat en tres nivells (bàsic, mitjà i avançat) amb solucionari.</p>' + llistaMaterials("act") +
