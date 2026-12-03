@@ -1307,12 +1307,29 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const hb = base && base.e ? base.e[k] : undefined;
       let v;
       if (hl === hr) v = local[k];
+      // 03.12.2026: les correccions dels dos aparells se sumen (alumne per alumne), mai no se substitueixen
+      else if (k === "materials") { v = fusionaMaterials(local[k], remot[k]); if (hr !== empremta(String(JSON.stringify(v)))) dRemot.push(k); }
+      // un apartat que un aparell encara no coneixia (no és a la base) no esborra el de l'altre
+      else if (hb === undefined && local[k] === undefined) { v = remot[k]; dRemot.push(k); }
+      else if (hb === undefined && remot[k] === undefined) v = local[k];
       else if (hb !== undefined && hl === hb) { v = remot[k]; dRemot.push(k); }   // només ha canviat l'altre aparell
       else if (hb !== undefined && hr === hb) v = local[k];                       // només ha canviat aquest
       else { v = local[k]; xocs.push(k); }                                         // tots dos: guanya aquest i es guarda l'altre
       if (v !== undefined) r[k] = v;
     });
     return { dades: normalitza(r), xocs: xocs, dRemot: dRemot };
+  }
+  // Materials en correcció dels dos aparells: s'ajunten per id i, dins de cada un, les correccions de cada alumne (la més recent)
+  function fusionaMaterials(a, b) {
+    a = Array.isArray(a) ? a : []; b = Array.isArray(b) ? b : [];
+    const r = a.map(x => JSON.parse(JSON.stringify(x)));
+    const nova = (x, y) => (!x ? y : !y ? x : String(y.data || "") > String(x.data || "") ? y : x);
+    b.forEach(y => {
+      const x = r.find(z => z.id === y.id);
+      if (!x) { r.push(JSON.parse(JSON.stringify(y))); return; }
+      ["corr", "esb"].forEach(c => { const o = Object.assign({}, x[c] || {}); Object.keys(y[c] || {}).forEach(k => { o[k] = nova(o[k], y[c][k]); }); if (Object.keys(o).length) x[c] = o; });
+    });
+    return r;
   }
   const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis", materials: "correccions" };
   const nomsXoc = ks => [...new Set(ks.map(k => NOMS_APARTATS[k] || k))].join(", ");
@@ -3300,6 +3317,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       // 01.12.2026: la clau surt de l'examen mateix (sense IA): test, ortografia i reflexió de cada model; amb descompte per faltes
       if (!exa) return;
       mat = exa.matId && (dades.materials || []).find(x => x.id === exa.matId);
+      if (!mat) mat = (dades.materials || []).filter(x => x.origen === "exa" && x.exaId === exa.id).sort((x, y) => Object.keys(y.corr || {}).length - Object.keys(x.corr || {}).length)[0] || null;
+      if (mat && exa.matId !== mat.id) { exa.matId = mat.id; desa(); }
       if (!mat) { mat = { id: nouId(), origen: "exa", titol: exa.titol + " · " + exa.curs, tipus: "Examen", curs: exa.curs, data: avuiISO(), exaId: exa.id, clau: exaClau(exa), faltes: true, corr: {} }; exa.matId = mat.id; mcDesaMat(mat); desa(); }
       else mat.clau = exaClau(exa);   // si s'ha editat l'examen, la clau es refà
     } else {
@@ -3326,7 +3345,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     c.mat.esb[clauAl(g, c.al)] = { niv: c.niv, r: c.r.slice(), fal: c.fal || "", data: avuiISO() };
     mcDesaMat(c.mat);
   }
-  function mcCarregaAl(g, nom) { mc.al = nom || ""; const p = nom && g && ((mc.mat.esb || {})[clauAl(g, nom)] || mc.mat.corr[clauAl(g, nom)]); mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
+  function mcCarregaAl(g, nom) { mc.al = nom || ""; const e = nom && g && (mc.mat.esb || {})[clauAl(g, nom)], k = nom && g && mc.mat.corr[clauAl(g, nom)];
+    const p = e && (!k || (e.r || []).some(x => x != null && !(Array.isArray(x) && !x.length))) ? e : k;   /* un esborrany buit no amaga la correcció desada */ mc.r = p ? p.r.slice() : []; if (p) mc.niv = p.niv; mc.fal = p && p.fal ? String(p.fal) : ""; }
   const mcXifra = (mat, r, rf, al) => '<b style="font-size:1.8rem">' + coma(rf.nota) + "</b><span>" + coma(r.punts) + " punts de " + coma(r.total) +
     (mat.faltes && rf.n ? " · nota inicial " + coma(r.nota) + " − " + coma(rf.resta) + " (" + rf.n + (rf.n === 1 ? " falta" : " faltes") + (/\sDIS$/i.test(al || "") ? ", DIS" : "") + ")" : "") + (r.pend ? " · " + r.pend + " per puntuar" : "") + "</span>";
   // 01.12.2026: les faltes s'actualitzen mentre s'escriuen, sense redibuixar (si es redibuixava en sortir de la casella, el clic a «Desa» es perdia)
