@@ -1436,6 +1436,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       // 03.12.2026: fórmules noves de 1r A, 1r I i 1r J (un sol cop; la marca va dins de les qualificacions)
       if (Q().formules1r !== "2026-12-03" && aplicaFormules1r()) desa();
       // 03.12.2026: la columna de la mitjana dels D passa a dir-se «SOBRE 1 MD01-D04» (o MD01-D02, MD01-D03…)
+      if (Q().sobre2 !== "2026-12-03") { afegeixSobre2(); desa(); }
       if (Q().mdSobre1 !== "2026-12-03b") { const q = Q(); q.grups.forEach(g => { let c = false; (g.fulls || []).forEach(f => { if (ajustaMD(g, f, false)) c = true; }); if (c) g.fulls.forEach(fu => fu.files.forEach(r => { delete r.o; })); }); q.mdSobre1 = "2026-12-03b"; desa(); }
       if (dades.sembratNotesMes !== "2026-11-21") {   // 21.11.2026: exàmens del llibre de lectura (01.12 i 04.12)
         dades.agenda = dades.agenda && typeof dades.agenda === "object" ? dades.agenda : {};
@@ -5772,6 +5773,31 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     q.formules1r = "2026-12-03";
     return true;
   }
+  // 03.12.2026: a 1r A, 1r I i 1r J, columna «SOBRE 2» al costat del projecte (PROYECTO sobre 10 → 2 punts),
+  // i la NOTA FINAL TRIM passa a sumar SOBRE 1 MD + SOBRE 1 + SOBRE 6 + SOBRE 2
+  function afegeixSobre2() {
+    const q = Q(), net = netCol;
+    q.grups.forEach(g => {
+      if (!/^1R?[AIJ]$/.test(net(g.nom))) return;
+      let canvi = false;
+      (g.fulls || []).forEach(f => {
+        const cols = f.columnes || [];
+        const pr = cols.find(c => /^PRO[YJ]ECT[OE]$/.test(net(c.nom))); if (!pr) return;
+        const troba = n => cols.find(c => net(c.nom) === n);
+        let s2 = troba("SOBRE2");
+        const fo = "{" + pr.nom + "}*0.2";
+        if (!s2) { s2 = { nom: "SOBRE 2", tipus: "calc", formula: fo }; cols.splice(cols.indexOf(pr) + 1, 0, s2); canvi = true; }
+        else if (s2.tipus !== "calc" || s2.formula !== fo) { s2.tipus = "calc"; s2.formula = fo; delete s2.classroom; delete s2.faltes; canvi = true; }
+        const md = cols.find(c => RE_MD.test(net(c.nom))), s1 = troba("SOBRE1"), s6 = troba("SOBRE6"), nf = cols.find(c => /^NOTAFINAL/.test(net(c.nom)));
+        if (!nf) return;
+        const ref = c => "{" + c.nom + "}";
+        const nova = md && s1 && s6 ? ref(md) + "+" + ref(s1) + "+" + ref(s6) + "+" + ref(s2) : String(nf.formula || "").split(fo).join(ref(s2));
+        if (nf.tipus !== "calc" || nf.formula !== nova) { nf.tipus = "calc"; nf.formula = nova; canvi = true; }
+      });
+      if (canvi) g.fulls.forEach(fu => fu.files.forEach(r => { delete r.o; }));
+    });
+    q.sobre2 = "2026-12-03";
+  }
   function grupActual() { const q = Q(); if (!q.grups.length) return null; qGrup = Math.min(qGrup, q.grups.length - 1); return q.grups[qGrup]; }
   function fullActual(g) { if (!g || !g.fulls.length) return null; qFull = Math.min(qFull, g.fulls.length - 1); return g.fulls[qFull]; }
   // Ordre dels grups per curs i lletra (1r A, 1r I, 1r J, 4t B…) i nom de mostra amb espai
@@ -5786,8 +5812,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (c.tipus === "nota" && ambFaltes(c)) return "nota";
     if (RE_MD.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), del mateix color que les SOBRE
     const vals = f.files.map(r => numOpcional(valor(f, r, c))).filter(n => n !== null);
+    if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";   // 03.12.2026: les SOBRE, sempre violeta (encara que valguin 0 o 1)
     if (/^F\d+$/i.test(c.nom.trim()) || (vals.length && vals.every(n => n === 0 || n === 1))) return "form";
-    if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";
     if ((vals.length && Math.max(...vals) <= 3)) return "";
     return "nota";
   }
