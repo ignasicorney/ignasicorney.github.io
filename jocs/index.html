@@ -1,0 +1,52 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Jocs de llengua i cultura</title>
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:900px;margin:0 auto;padding:20px 16px 32px}
+h1{margin:0;font-size:1.7rem}
+.sub{color:var(--suau);margin:4px 0 20px}
+.jocs{display:grid;gap:14px}
+@media (min-width:640px){.jocs{grid-template-columns:1fr 1fr}}
+a.joc{display:block;text-decoration:none;color:inherit;background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:16px 18px;transition:border-color .15s,transform .15s}
+a.joc:hover,a.joc:focus-visible{border-color:var(--accent);transform:translateY(-2px);outline:none}
+.joc .ic{font-size:2rem;line-height:1}
+.joc h2{margin:8px 0 4px;font-size:1.2rem;color:var(--accent)}
+.joc p{margin:0;color:var(--suau);font-size:.95rem}
+footer{margin-top:22px;font-size:.8rem;color:var(--suau)}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="cont">
+  <h1>🎲 Jocs</h1>
+  <p class="sub">Jocs de llengua, literatura i cultura per a l'aula i per jugar a casa.</p>
+  <div class="jocs">
+    <a class="joc" href="literatura/">
+      <div class="ic">📚</div>
+      <h2>Autors i obres</h2>
+      <p>Literatura catalana i castellana: qui ha escrit cada obra, de quina època és cada autor i qui va néixer abans.</p>
+    </a>
+    <a class="joc" href="municipis/">
+      <div class="ic">🗺️</div>
+      <h2>Quants municipis saps?</h2>
+      <p>Els municipis de Catalunya a contrarellotge, sobre el mapa i per comarques.</p>
+    </a>
+  </div>
+  <footer>El joc dels municipis s'inspira en <a href="https://els947.cat" target="_blank" rel="noopener">Els947</a>, d'Arnau Font.</footer>
+</div>
+</body>
+</html>

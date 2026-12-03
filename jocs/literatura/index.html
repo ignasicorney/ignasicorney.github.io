@@ -1,0 +1,406 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/literatura/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Autors i obres · Literatura catalana i castellana</title>
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c;--ok:#2f8f5b;--ok2:#bfe5cf;--mal:#c33;--mal2:#f3cdc4}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:900px;margin:0 auto;padding:12px 14px 28px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem}
+header .sub{color:var(--suau);margin:0;font-size:.95rem}
+header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.tria{display:grid;gap:8px;margin:12px 0}
+.tria .fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tria .et{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em;min-width:5.5em}
+.pastilla{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.marc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.xifra{background:var(--targeta);border:1px solid var(--linia);border-radius:10px;padding:4px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xifra b{font-size:1.35rem}
+.xifra small{color:var(--suau)}
+.boto{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.boto.clar{background:var(--targeta);color:var(--accent)}
+.boto:disabled{opacity:.5;cursor:default}
+.carta{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:16px 18px}
+.preg-et{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em}
+.preg{font-size:1.35rem;margin:4px 0 14px;font-weight:600}
+.preg i{font-weight:600}
+.opcions{display:grid;gap:8px}
+@media (min-width:640px){.opcions{grid-template-columns:1fr 1fr}}
+.opcio{all:unset;box-sizing:border-box;padding:12px 14px;border:2px solid var(--linia);border-radius:12px;background:#fff;cursor:pointer;font-size:1.05rem;line-height:1.3}
+.opcio:hover:not([disabled]){border-color:var(--accent)}
+.opcio:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opcio.ok{border-color:var(--ok);background:var(--ok2)}
+.opcio.mal{border-color:var(--mal);background:var(--mal2)}
+.opcio[disabled]{cursor:default}
+.opcio .n{display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;margin-right:6px}
+.fitxa{margin-top:14px;padding:10px 12px;border-radius:10px;background:#f3f1ec;font-size:.95rem}
+.fitxa b{font-size:1.02rem}
+.fitxa .obres{color:var(--suau)}
+.peu{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+#avis{font-weight:600}
+#avis.ok{color:var(--ok)}
+#avis.mal{color:var(--mal)}
+.final{text-align:center;padding:10px 0}
+.final h2{margin:0 0 6px}
+.final .gran{font-size:2.6rem;font-weight:700;color:var(--accent)}
+.record{font-size:.85rem;color:var(--suau)}
+.errors{text-align:left;margin:12px 0 0;padding:10px 14px;background:#fff7e6;border:1px solid #f2d79a;border-radius:10px;font-size:.92rem}
+.errors ul{margin:6px 0 0;padding-left:18px}
+footer{margin-top:16px;font-size:.8rem;color:var(--suau)}
+body.pissarra .cont{max-width:1300px}
+body.pissarra .preg{font-size:2.1rem}
+body.pissarra .opcio{font-size:1.55rem;padding:18px 20px}
+body.pissarra .fitxa{font-size:1.25rem}
+body.pissarra .xifra b{font-size:2rem}
+@media (max-width:600px){header h1{font-size:1.25rem}.preg{font-size:1.15rem}.tria .et{min-width:0;width:100%}#bPissarra{display:none}.carta{padding:12px}}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>Autors i obres</h1>
+    <p class="sub">Literatura catalana i castellana</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+    <script>/* Dins la Bitàcola (iframe) l'enllaç sobra. */
+    (function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
+  </header>
+
+  <div class="tria">
+    <div class="fila" role="group" aria-label="Literatura"><span class="et">Literatura</span>
+      <button type="button" class="pastilla" data-ll="ca">Catalana</button>
+      <button type="button" class="pastilla" data-ll="es">Castellana</button>
+      <button type="button" class="pastilla" data-ll="tot">Totes dues</button>
+    </div>
+    <div class="fila" role="group" aria-label="Joc"><span class="et">Joc</span>
+      <button type="button" class="pastilla" data-mode="autor">✍️ Qui l'ha escrit?</button>
+      <button type="button" class="pastilla" data-mode="obra">📚 Què va escriure?</button>
+      <button type="button" class="pastilla" data-mode="epoca">🏛️ De quina època és?</button>
+      <button type="button" class="pastilla" data-mode="ordre">⏳ Ordena'ls</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
+    <span class="xifra" title="Encerts seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>Les obres surten amb el títol original. Les dates amb «c.» són aproximades. A les preguntes d'època, si un autor es pot situar en dos moviments, l'altre no surt mai com a resposta falsa.</footer>
+</div>
+
+<script>
+"use strict";
+// [nom, naixement, mort ("" si viu), dates per mostrar, [èpoques; la primera és la que es dona per bona], [obres]]
+const CA = [
+  ["Jaume I", 1208, 1276, "1208–1276", ["Edat mitjana"], ["Llibre dels fets"]],
+  ["Ramon Llull", 1232, 1316, "c. 1232–1316", ["Edat mitjana"], ["Llibre de meravelles", "Llibre d'Evast e Blanquerna", "Llibre del gentil e dels tres savis"]],
+  ["Bernat Metge", 1340, 1413, "c. 1340–1413", ["Edat mitjana"], ["Lo somni"]],
+  ["Ausiàs March", 1400, 1459, "c. 1400–1459", ["Edat mitjana"], ["Veles e vents (poema)"]],
+  ["Jaume Roig", 1401, 1478, "c. 1400–1478", ["Edat mitjana"], ["Espill"]],
+  ["Joanot Martorell", 1413, 1468, "c. 1413–1468", ["Edat mitjana"], ["Tirant lo Blanc"]],
+  ["Isabel de Villena", 1430, 1490, "1430–1490", ["Edat mitjana"], ["Vita Christi"]],
+  ["Joan Roís de Corella", 1435, 1497, "c. 1435–1497", ["Edat mitjana"], ["Tragèdia de Caldesa"]],
+  ["Bonaventura Carles Aribau", 1798, 1862, "1798–1862", ["Renaixença"], ["La pàtria (oda)"]],
+  ["Jacint Verdaguer", 1845, 1902, "1845–1902", ["Renaixença"], ["L'Atlàntida", "Canigó"]],
+  ["Àngel Guimerà", 1845, 1924, "1845–1924", ["Renaixença"], ["Terra baixa", "Mar i cel", "Maria Rosa"]],
+  ["Narcís Oller", 1846, 1930, "1846–1930", ["Renaixença"], ["La febre d'or", "La papallona", "L'escanyapobres"]],
+  ["Raimon Casellas", 1855, 1910, "1855–1910", ["Modernisme"], ["Els sots feréstecs"]],
+  ["Joaquim Ruyra", 1858, 1939, "1858–1939", ["Modernisme"], ["Marines i boscatges", "Pinya de rosa"]],
+  ["Joan Maragall", 1860, 1911, "1860–1911", ["Modernisme"], ["El comte Arnau", "La vaca cega", "Cant espiritual"]],
+  ["Santiago Rusiñol", 1861, 1931, "1861–1931", ["Modernisme"], ["L'auca del senyor Esteve"]],
+  ["Prudenci Bertrana", 1867, 1941, "1867–1941", ["Modernisme"], ["Josafat"]],
+  ["Víctor Català (Caterina Albert)", 1869, 1966, "1869–1966", ["Modernisme"], ["Solitud", "Drames rurals"]],
+  ["Eugeni d'Ors", 1881, 1954, "1881–1954", ["Noucentisme"], ["La ben plantada", "Glosari"]],
+  ["Josep Carner", 1884, 1970, "1884–1970", ["Noucentisme"], ["Nabí", "Els fruits saborosos"]],
+  ["Carles Riba", 1893, 1959, "1893–1959", ["Noucentisme"], ["Elegies de Bierville", "Estances"]],
+  ["J. V. Foix", 1893, 1987, "1893–1987", ["Avantguardes"], ["Sol, i de dol", "Gertrudis"]],
+  ["Joan Salvat-Papasseit", 1894, 1924, "1894–1924", ["Avantguardes"], ["El poema de la rosa als llavis", "Poemes en ondes hertzianes"]],
+  ["Josep Pla", 1897, 1981, "1897–1981", ["Segle XX"], ["El quadern gris"]],
+  ["Llorenç Villalonga", 1897, 1980, "1897–1980", ["Segle XX"], ["Bearn", "Mort de dama"]],
+  ["Pere Quart (Joan Oliver)", 1899, 1986, "1899–1986", ["Segle XX"], ["Les decapitacions", "Vacances pagades"]],
+  ["Mercè Rodoreda", 1908, 1983, "1908–1983", ["Segle XX"], ["La plaça del Diamant", "Mirall trencat", "Aloma"]],
+  ["Pere Calders", 1912, 1994, "1912–1994", ["Segle XX"], ["Cròniques de la veritat oculta", "Ronda naval sota la boira"]],
+  ["Joan Sales", 1912, 1983, "1912–1983", ["Segle XX"], ["Incerta glòria"]],
+  ["Salvador Espriu", 1913, 1985, "1913–1985", ["Segle XX"], ["La pell de brau", "Primera història d'Esther", "Cementiri de Sinera"]],
+  ["Manuel de Pedrolo", 1918, 1990, "1918–1990", ["Segle XX"], ["Mecanoscrit del segon origen"]],
+  ["Maria Aurèlia Capmany", 1918, 1991, "1918–1991", ["Segle XX"], ["Feliçment, jo soc una dona"]],
+  ["Joan Fuster", 1922, 1992, "1922–1992", ["Segle XX"], ["Nosaltres, els valencians"]],
+  ["Gabriel Ferrater", 1922, 1972, "1922–1972", ["Segle XX"], ["Les dones i els dies"]],
+  ["Vicent Andrés Estellés", 1924, 1993, "1924–1993", ["Segle XX"], ["Mural del País Valencià"]],
+  ["Miquel Martí i Pol", 1929, 2003, "1929–2003", ["Segle XX"], ["Estimada Marta", "Llibre d'absències"]],
+  ["Emili Teixidor", 1933, 2012, "1933–2012", ["Literatura actual"], ["Pa negre"]],
+  ["Jesús Moncada", 1941, 2005, "1941–2005", ["Literatura actual"], ["Camí de sirga"]],
+  ["Montserrat Roig", 1946, 1991, "1946–1991", ["Segle XX", "Literatura actual"], ["Ramona, adéu", "El temps de les cireres"]],
+  ["Jaume Cabré", 1947, "", "1947", ["Literatura actual"], ["Jo confesso", "Les veus del Pamano"]],
+  ["Maria Barbal", 1949, "", "1949", ["Literatura actual"], ["Pedra de tartera"]],
+  ["Quim Monzó", 1952, "", "1952", ["Literatura actual"], ["Uf, va dir ell", "Mil cretins"]],
+  ["Albert Sánchez Piñol", 1965, "", "1965", ["Literatura actual"], ["La pell freda"]]
+];
+const ES = [
+  ["Gonzalo de Berceo", 1190, 1264, "c. 1190–c. 1264", ["Edad Media"], ["Milagros de Nuestra Señora"]],
+  ["Don Juan Manuel", 1282, 1348, "1282–1348", ["Edad Media"], ["El conde Lucanor"]],
+  ["Juan Ruiz, Arcipreste de Hita", 1283, 1350, "c. 1283–c. 1350", ["Edad Media"], ["Libro de buen amor"]],
+  ["Jorge Manrique", 1440, 1479, "c. 1440–1479", ["Edad Media"], ["Coplas por la muerte de su padre"]],
+  ["Fernando de Rojas", 1470, 1541, "c. 1470–1541", ["Edad Media", "Renacimiento"], ["La Celestina"]],
+  ["Garcilaso de la Vega", 1500, 1536, "c. 1500–1536", ["Renacimiento"], ["Égloga I"]],
+  ["Santa Teresa de Jesús", 1515, 1582, "1515–1582", ["Renacimiento"], ["Libro de la vida", "Las moradas"]],
+  ["Fray Luis de León", 1527, 1591, "1527–1591", ["Renacimiento"], ["Oda a la vida retirada", "De los nombres de Cristo"]],
+  ["San Juan de la Cruz", 1542, 1591, "1542–1591", ["Renacimiento"], ["Cántico espiritual", "Noche oscura (poema)"]],
+  ["Miguel de Cervantes", 1547, 1616, "1547–1616", ["Barroco", "Renacimiento"], ["Don Quijote de la Mancha", "Novelas ejemplares"]],
+  ["Luis de Góngora", 1561, 1627, "1561–1627", ["Barroco"], ["Soledades", "Fábula de Polifemo y Galatea"]],
+  ["Lope de Vega", 1562, 1635, "1562–1635", ["Barroco"], ["Fuenteovejuna", "El caballero de Olmedo", "Peribáñez y el comendador de Ocaña"]],
+  ["Tirso de Molina", 1579, 1648, "c. 1579–1648", ["Barroco"], ["El burlador de Sevilla"]],
+  ["Francisco de Quevedo", 1580, 1645, "1580–1645", ["Barroco"], ["El Buscón", "Los sueños"]],
+  ["Pedro Calderón de la Barca", 1600, 1681, "1600–1681", ["Barroco"], ["La vida es sueño", "El alcalde de Zalamea", "El gran teatro del mundo"]],
+  ["José Cadalso", 1741, 1782, "1741–1782", ["Neoclasicismo"], ["Cartas marruecas"]],
+  ["Leandro Fernández de Moratín", 1760, 1828, "1760–1828", ["Neoclasicismo"], ["El sí de las niñas"]],
+  ["Duque de Rivas", 1791, 1865, "1791–1865", ["Romanticismo"], ["Don Álvaro o la fuerza del sino"]],
+  ["José de Espronceda", 1808, 1842, "1808–1842", ["Romanticismo"], ["El estudiante de Salamanca", "Canción del pirata"]],
+  ["Mariano José de Larra", 1809, 1837, "1809–1837", ["Romanticismo"], ["Vuelva usted mañana (artículo)"]],
+  ["José Zorrilla", 1817, 1893, "1817–1893", ["Romanticismo"], ["Don Juan Tenorio"]],
+  ["Gustavo Adolfo Bécquer", 1836, 1870, "1836–1870", ["Romanticismo"], ["Rimas", "Leyendas"]],
+  ["Rosalía de Castro", 1837, 1885, "1837–1885", ["Romanticismo"], ["En las orillas del Sar"]],
+  ["Juan Valera", 1824, 1905, "1824–1905", ["Realismo y naturalismo"], ["Pepita Jiménez"]],
+  ["Benito Pérez Galdós", 1843, 1920, "1843–1920", ["Realismo y naturalismo"], ["Fortunata y Jacinta", "Misericordia", "Episodios nacionales"]],
+  ["Emilia Pardo Bazán", 1851, 1921, "1851–1921", ["Realismo y naturalismo"], ["Los pazos de Ulloa"]],
+  ["Leopoldo Alas, Clarín", 1852, 1901, "1852–1901", ["Realismo y naturalismo"], ["La Regenta"]],
+  ["Vicente Blasco Ibáñez", 1867, 1928, "1867–1928", ["Realismo y naturalismo"], ["La barraca", "Cañas y barro"]],
+  ["Miguel de Unamuno", 1864, 1936, "1864–1936", ["Generación del 98"], ["Niebla", "San Manuel Bueno, mártir"]],
+  ["Ramón María del Valle-Inclán", 1866, 1936, "1866–1936", ["Modernismo", "Generación del 98"], ["Luces de bohemia", "Sonatas"]],
+  ["Rubén Darío", 1867, 1916, "1867–1916", ["Modernismo"], ["Azul…", "Prosas profanas"]],
+  ["Pío Baroja", 1872, 1956, "1872–1956", ["Generación del 98"], ["El árbol de la ciencia"]],
+  ["Azorín", 1873, 1967, "1873–1967", ["Generación del 98"], ["La voluntad", "Castilla"]],
+  ["Antonio Machado", 1875, 1939, "1875–1939", ["Generación del 98", "Modernismo"], ["Campos de Castilla", "Soledades"]],
+  ["Juan Ramón Jiménez", 1881, 1958, "1881–1958", ["Novecentismo", "Modernismo"], ["Platero y yo"]],
+  ["José Ortega y Gasset", 1883, 1955, "1883–1955", ["Novecentismo"], ["La rebelión de las masas"]],
+  ["Pedro Salinas", 1891, 1951, "1891–1951", ["Generación del 27"], ["La voz a ti debida"]],
+  ["Jorge Guillén", 1893, 1984, "1893–1984", ["Generación del 27"], ["Cántico"]],
+  ["Gerardo Diego", 1896, 1987, "1896–1987", ["Generación del 27"], ["Manual de espumas"]],
+  ["Federico García Lorca", 1898, 1936, "1898–1936", ["Generación del 27"], ["Romancero gitano", "Bodas de sangre", "La casa de Bernarda Alba", "Yerma"]],
+  ["Vicente Aleixandre", 1898, 1984, "1898–1984", ["Generación del 27"], ["La destrucción o el amor"]],
+  ["Dámaso Alonso", 1898, 1990, "1898–1990", ["Generación del 27"], ["Hijos de la ira"]],
+  ["Rafael Alberti", 1902, 1999, "1902–1999", ["Generación del 27"], ["Marinero en tierra", "Sobre los ángeles"]],
+  ["Luis Cernuda", 1902, 1963, "1902–1963", ["Generación del 27"], ["La realidad y el deseo"]],
+  ["Miguel Hernández", 1910, 1942, "1910–1942", ["Generación del 27", "Posguerra"], ["El rayo que no cesa", "Viento del pueblo"]],
+  ["Gabriel Celaya", 1911, 1991, "1911–1991", ["Posguerra"], ["Cantos íberos"]],
+  ["Camilo José Cela", 1916, 2002, "1916–2002", ["Posguerra"], ["La familia de Pascual Duarte", "La colmena"]],
+  ["Antonio Buero Vallejo", 1916, 2000, "1916–2000", ["Posguerra"], ["Historia de una escalera"]],
+  ["Blas de Otero", 1916, 1979, "1916–1979", ["Posguerra"], ["Pido la paz y la palabra"]],
+  ["Miguel Delibes", 1920, 2010, "1920–2010", ["Posguerra"], ["Los santos inocentes", "El camino", "Cinco horas con Mario"]],
+  ["Carmen Laforet", 1921, 2004, "1921–2004", ["Posguerra"], ["Nada"]],
+  ["Luis Martín-Santos", 1924, 1964, "1924–1964", ["Posguerra"], ["Tiempo de silencio"]],
+  ["Ana María Matute", 1925, 2014, "1925–2014", ["Posguerra"], ["Primera memoria"]],
+  ["Carmen Martín Gaite", 1925, 2000, "1925–2000", ["Posguerra", "Desde 1975"], ["Entre visillos", "El cuarto de atrás"]],
+  ["Rafael Sánchez Ferlosio", 1927, 2019, "1927–2019", ["Posguerra"], ["El Jarama"]],
+  ["Jaime Gil de Biedma", 1929, 1990, "1929–1990", ["Posguerra"], ["Las personas del verbo"]],
+  ["Eduardo Mendoza", 1943, "", "1943", ["Desde 1975"], ["La verdad sobre el caso Savolta", "La ciudad de los prodigios"]],
+  ["Javier Marías", 1951, 2022, "1951–2022", ["Desde 1975"], ["Corazón tan blanco"]],
+  ["Antonio Muñoz Molina", 1956, "", "1956", ["Desde 1975"], ["El jinete polaco", "Plenilunio"]],
+  ["Almudena Grandes", 1960, 2021, "1960–2021", ["Desde 1975"], ["Inés y la alegría"]],
+  ["Jorge Luis Borges", 1899, 1986, "1899–1986", ["Hispanoamérica (s. XX)"], ["Ficciones", "El Aleph"]],
+  ["Pablo Neruda", 1904, 1973, "1904–1973", ["Hispanoamérica (s. XX)"], ["Veinte poemas de amor y una canción desesperada"]],
+  ["Julio Cortázar", 1914, 1984, "1914–1984", ["Hispanoamérica (s. XX)"], ["Rayuela"]],
+  ["Juan Rulfo", 1917, 1986, "1917–1986", ["Hispanoamérica (s. XX)"], ["Pedro Páramo"]],
+  ["Gabriel García Márquez", 1927, 2014, "1927–2014", ["Hispanoamérica (s. XX)"], ["Cien años de soledad", "Crónica de una muerte anunciada"]],
+  ["Mario Vargas Llosa", 1936, 2025, "1936–2025", ["Hispanoamérica (s. XX)"], ["La ciudad y los perros", "Conversación en La Catedral"]],
+  ["Isabel Allende", 1942, "", "1942", ["Hispanoamérica (s. XX)"], ["La casa de los espíritus"]]
+];
+const ORDRE_EPOQUES = {
+  ca: ["Edat mitjana", "Renaixença", "Modernisme", "Noucentisme", "Avantguardes", "Segle XX", "Literatura actual"],
+  es: ["Edad Media", "Renacimiento", "Barroco", "Neoclasicismo", "Romanticismo", "Realismo y naturalismo", "Modernismo", "Generación del 98", "Novecentismo", "Generación del 27", "Posguerra", "Desde 1975", "Hispanoamérica (s. XX)"]
+};
+const aObj = (ll) => (a) => ({ ll, nom: a[0], neix: a[1], dates: a[3], ep: a[4], obres: a[5] });
+const AUTORS = CA.map(aObj("ca")).concat(ES.map(aObj("es")));
+const N_PREG = 10;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const barreja = (v) => { v = v.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
+const llegeix = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+let ll = llegeix("lit-ll", "ca"), mode = llegeix("lit-mode", "autor");
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
+if (!["autor", "obra", "epoca", "ordre"].includes(mode)) mode = "autor";
+let partida = null;
+
+function grup() { return AUTORS.filter((a) => ll === "tot" || a.ll === ll); }
+
+// Tria fins a n autors diferents de «exclou», preferint els de la mateixa literatura i d'època propera.
+function distractors(cor, n, condicio) {
+  const cands = barreja(grup().filter((a) => a !== cor && a.ll === cor.ll && (!condicio || condicio(a))));
+  cands.sort((x, y) => Math.abs(x.neix - cor.neix) - Math.abs(y.neix - cor.neix));
+  const propers = barreja(cands.slice(0, 8));
+  return propers.slice(0, n);
+}
+
+function fesPregunta(usats) {
+  const g = grup();
+  const lliures = g.filter((a) => !usats.has(a.nom));
+  const base = lliures.length ? lliures : g;
+  if (mode === "ordre") {
+    for (let intent = 0; intent < 200; intent++) {
+      const tria = barreja(base).slice(0, 4);
+      const anys = tria.map((a) => a.neix).sort((x, y) => x - y);
+      if (anys.every((v, i) => i === 0 || v - anys[i - 1] >= 8)) { tria.forEach((a) => usats.add(a.nom)); return { tipus: "ordre", autors: tria, triats: [] }; }
+    }
+  }
+  const cor = barreja(base)[0];
+  usats.add(cor.nom);
+  if (mode === "autor") {
+    const obra = barreja(cor.obres)[0];
+    const altres = distractors(cor, 3);
+    return { tipus: "tria", et: "Qui l'ha escrit?", text: "<i>" + esc(obra) + "</i>", bona: cor.nom, opcions: barreja([cor.nom].concat(altres.map((a) => a.nom))), cor };
+  }
+  if (mode === "obra") {
+    const obra = barreja(cor.obres)[0];
+    const altres = distractors(cor, 3).map((a) => barreja(a.obres)[0]);
+    return { tipus: "tria", et: "Quina d'aquestes obres és seva?", text: esc(cor.nom), bona: obra, opcions: barreja([obra].concat(altres)), cor, italica: true };
+  }
+  // època
+  const bona = cor.ep[0];
+  const totes = ORDRE_EPOQUES[cor.ll].filter((e) => !cor.ep.includes(e));
+  const i = ORDRE_EPOQUES[cor.ll].indexOf(bona);
+  totes.sort((x, y) => Math.abs(ORDRE_EPOQUES[cor.ll].indexOf(x) - i) - Math.abs(ORDRE_EPOQUES[cor.ll].indexOf(y) - i));
+  const altres = barreja(totes.slice(0, 5)).slice(0, 3);
+  return { tipus: "tria", et: "De quina època o moviment és?", text: esc(cor.nom), bona, opcions: barreja([bona].concat(altres)), cor };
+}
+
+function fitxa(a) {
+  return '<div class="fitxa"><b>' + esc(a.nom) + "</b> (" + esc(a.dates) + ") · " + esc(a.ep.join(" / ")) +
+    '<div class="obres">' + a.obres.map((o) => "<i>" + esc(o) + "</i>").join(", ") + "</div></div>";
+}
+
+function novaPartida() {
+  partida = { n: 0, punts: 0, ratxa: 0, usats: new Set(), errors: [], preg: null, respost: false };
+  seguent();
+}
+
+function seguent() {
+  if (partida.n >= N_PREG) return pintaFinal();
+  partida.n++;
+  partida.preg = fesPregunta(partida.usats);
+  partida.respost = false;
+  pinta();
+}
+
+function marcador() {
+  $("nPreg").textContent = Math.min(partida.n, N_PREG);
+  $("nPunts").textContent = partida.punts;
+  $("nRatxa").textContent = partida.ratxa;
+}
+
+function pinta() {
+  marcador();
+  const p = partida.preg;
+  let h = "";
+  if (p.tipus === "tria") {
+    h = '<div class="preg-et">' + esc(p.et) + '</div><div class="preg">' + p.text + '</div><div class="opcions">' +
+      p.opcions.map((o, i) => '<button type="button" class="opcio" data-i="' + i + '"><span class="n">' + (i + 1) + "</span>" + (p.italica ? "<i>" + esc(o) + "</i>" : esc(o)) + "</button>").join("") + "</div>";
+  } else {
+    h = '<div class="preg-et">Ordena\'ls</div><div class="preg">Toca\'ls per ordre de naixement, del més antic al més recent</div><div class="opcions">' +
+      p.autors.map((a, i) => {
+        const pos = p.triats.indexOf(i);
+        return '<button type="button" class="opcio" data-i="' + i + '"' + (pos >= 0 ? " disabled" : "") + '><span class="n">' + (pos >= 0 ? pos + 1 : "·") + "</span>" + esc(a.nom) + "</button>";
+      }).join("") + "</div>";
+  }
+  h += '<div id="extra"></div><div class="peu"><span id="avis"></span><button type="button" class="boto" id="bSeg" hidden>' + (partida.n >= N_PREG ? "Resultat" : "Següent →") + "</button></div>";
+  $("carta").innerHTML = h;
+  $("carta").querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => respon(Number(b.dataset.i))));
+  $("bSeg").addEventListener("click", seguent);
+}
+
+function respon(i) {
+  if (partida.respost) return;
+  const p = partida.preg;
+  if (p.tipus === "ordre") {
+    if (p.triats.includes(i)) return;
+    p.triats.push(i);
+    if (p.triats.length < p.autors.length) return pinta();
+    const correcte = p.autors.map((a, k) => k).sort((x, y) => p.autors[x].neix - p.autors[y].neix);
+    const be = correcte.every((v, k) => v === p.triats[k]);
+    pinta();
+    partida.respost = true;
+    resol(be, correcte.map((k) => p.autors[k].nom).join(" → "));
+    const botons = $("carta").querySelectorAll(".opcio");
+    p.triats.forEach((k, pos) => { botons[k].classList.add(correcte[pos] === k ? "ok" : "mal"); });
+    $("extra").innerHTML = '<div class="fitxa">' + correcte.map((k) => "<b>" + esc(p.autors[k].nom) + "</b> (" + esc(p.autors[k].dates) + ")").join("<br>") + "</div>";
+    return;
+  }
+  partida.respost = true;
+  const be = p.opcions[i] === p.bona;
+  const botons = $("carta").querySelectorAll(".opcio");
+  botons.forEach((b, k) => { b.disabled = true; if (p.opcions[k] === p.bona) b.classList.add("ok"); else if (k === i) b.classList.add("mal"); });
+  resol(be, p.cor.nom + " — " + p.bona);
+  $("extra").innerHTML = fitxa(p.cor);
+}
+
+function resol(be, resum) {
+  if (be) { partida.punts++; partida.ratxa++; } else { partida.ratxa = 0; partida.errors.push(resum); }
+  const av = $("avis");
+  av.textContent = be ? "✔ Correcte!" : "✘ No és aquesta";
+  av.className = be ? "ok" : "mal";
+  marcador();
+  const b = $("bSeg"); b.hidden = false; b.focus();
+}
+
+function pintaFinal() {
+  const clau = "lit-rec-" + mode + "-" + ll;
+  const rec = Number(llegeix(clau, "0")) || 0;
+  const nou = partida.punts > rec;
+  if (nou) desa(clau, String(partida.punts));
+  const frase = partida.punts === N_PREG ? "Perfecte!" : partida.punts >= 8 ? "Molt bé!" : partida.punts >= 5 ? "Prou bé!" : "Cal repassar-ho una mica.";
+  let h = '<div class="final"><h2>' + frase + '</h2><div class="gran">' + partida.punts + " / " + N_PREG + '</div><p class="record">' +
+    (nou ? "🏆 Nou rècord en aquest joc!" : "Rècord en aquest joc: " + rec + " / " + N_PREG) + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button>';
+  if (partida.errors.length) h += '<div class="errors"><b>Per repassar</b><ul>' + partida.errors.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ul></div>";
+  h += "</div>";
+  $("carta").innerHTML = h;
+  $("bTorna").addEventListener("click", novaPartida);
+}
+
+function pintaTria() {
+  document.querySelectorAll("[data-ll]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ll === ll)));
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+}
+document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click", () => { ll = b.dataset.ll; desa("lit-ll", ll); pintaTria(); novaPartida(); }));
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; desa("lit-mode", mode); pintaTria(); novaPartida(); }));
+$("bNova").addEventListener("click", novaPartida);
+
+// Teclat: 1-4 per respondre, Retorn per passar a la següent.
+document.addEventListener("keydown", (e) => {
+  if (!partida || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^[1-4]$/.test(e.key)) { const b = $("carta").querySelectorAll(".opcio")[Number(e.key) - 1]; if (b && !b.disabled) b.click(); }
+  else if (e.key === "Enter") { const b = $("bSeg") || $("bTorna"); if (b && !b.hidden && document.activeElement !== b) { e.preventDefault(); b.click(); } }
+});
+
+$("bPissarra").onclick = () => {
+  const on = document.body.classList.toggle("pissarra");
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
+
+pintaTria();
+novaPartida();
+</script>
+</body>
+</html>
