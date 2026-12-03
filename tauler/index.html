@@ -160,7 +160,7 @@ td.exempt{color:#888;font-style:italic}
 .taula td.f-0{background:#fbdcbf}
 .taula td.f-1{background:#d3ecd4}
 .taula td.n-sobre{background:#e6dbf5}
-.taula td.n-md{background:#e0e0e0}
+.taula td.n-md{background:#e6dbf5}
 .taula td.ambf{line-height:1.15}
 .nf-ini{display:block;font-size:.72rem;color:var(--suau);font-weight:400}
 .nf-fin{display:block;font-size:1.2rem;font-weight:700}
@@ -5781,7 +5781,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (c.tipus === "text") return "";
     // 01.12.2026: una columna amb faltes d'ortografia és d'exàmens: es pinta sempre com les notes (EX1…), encara que de moment només hi hagi notes baixes
     if (c.tipus === "nota" && ambFaltes(c)) return "nota";
-    if (/^MD\d+(M?D\d+)?$/.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), de fons gris
+    if (/^MD\d+(M?D\d+)?$/.test(netCol(c.nom))) return "md";   // 03.12.2026: mitjana dels D (MD01-D04…), del mateix color que les SOBRE
     const vals = f.files.map(r => numOpcional(valor(f, r, c))).filter(n => n !== null);
     if (/^F\d+$/i.test(c.nom.trim()) || (vals.length && vals.every(n => n === 0 || n === 1))) return "form";
     if (/^SOBRE\b/i.test(c.nom.trim())) return "sobre";
