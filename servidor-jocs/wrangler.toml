@@ -11,6 +11,14 @@ class_name = "Registre"
 name = "SALA"
 class_name = "Sala"
 
+[[durable_objects.bindings]]
+name = "PARTIDA"
+class_name = "Partida"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Registre", "Sala"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Partida"]

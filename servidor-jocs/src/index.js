@@ -1,9 +1,11 @@
 // =============================================================================
 // SERVIDOR DELS JOCS — ignasicorney.github.io/jocs
 //
-// Worker de Cloudflare amb dos Durable Objects:
+// Worker de Cloudflare amb tres Durable Objects:
 //   · Registre: classes (amb la llista d'alumnes), tasques i resultats.
 //   · Sala: una partida en directe (estil Kahoot!) per codi, amb WebSockets.
+//   · Partida: una partida de Paraules encreuades de 2 a 4 jugadors, cadascú
+//     al seu dispositiu, per codi, amb WebSockets.
 // El professorat s'identifica amb la clau PROFE_CLAU (secret del Worker).
 // =============================================================================
 
@@ -51,6 +53,25 @@ export default {
         if (rol === "profe" && !esProfe(req, env)) return error("Clau incorrecta", 401);
         const sala = env.SALA.get(env.SALA.idFromName(mSala[1]));
         return sala.fetch(req);
+      }
+
+      // --- paraules encreuades en línia (no cal clau: les crea qualsevol jugador)
+      if (p === "/api/scrabble" && req.method === "POST") {
+        const cos = await req.json().catch(() => ({}));
+        for (let intent = 0; intent < 8; intent++) {
+          const codi = codiNou(6);
+          const partida = env.PARTIDA.get(env.PARTIDA.idFromName("scr:" + codi));
+          const r = await partida.fetch("https://partida/crea", { method: "POST", body: JSON.stringify({ ...cos, codi }) });
+          if (r.status === 200) return json({ codi });
+          if (r.status === 400) return error(await r.text());
+        }
+        return error("No s'ha pogut crear la partida", 500);
+      }
+      const mScr = p.match(/^\/ws\/scrabble\/(\d{6})$/);
+      if (mScr) {
+        if (req.headers.get("Upgrade") !== "websocket") return error("Cal WebSocket", 426);
+        const partida = env.PARTIDA.get(env.PARTIDA.idFromName("scr:" + mScr[1]));
+        return partida.fetch(req);
       }
 
       // --- registre (classes, tasques, resultats)
@@ -324,5 +345,240 @@ export class Sala {
     }
   }
   async webSocketClose(ws) { try { ws.close(); } catch (e) {} const est = await this.carrega(); if (est) this.avisaProfe(); }
+  async webSocketError() {}
+}
+
+// =============================================================================
+// PARAULES ENCREUADES EN LÍNIA
+// =============================================================================
+// Estat: { codi, ll, n, comprova, fase:"espera"|"joc"|"final", jugadors:[{nom,tok,punts,far:[fitxa]}],
+//          taulell:[225 × null|{l,v,as?}], bossa:[fitxa], torn, sensePunts, hist:[{qui,txt,p}], darrera:[i] }
+// Una fitxa és { id, l, v }; «?» és la fitxa en blanc (as = lletra triada). ŀ = L·L.
+const SCR_FITXES = {
+  ca: [["a",12,1],["e",13,1],["i",8,1],["o",5,1],["u",4,1],["r",8,1],["s",8,1],["t",5,1],["n",6,1],["l",4,1],["c",3,2],["d",3,2],["m",3,2],["b",2,3],["g",2,3],["p",2,3],["f",1,4],["v",1,4],["h",1,8],["j",1,8],["q",1,8],["z",1,8],["ç",1,10],["ŀ",1,10],["ny",1,10],["x",1,10],["?",2,0]],
+  es: [["a",12,1],["e",12,1],["o",9,1],["i",6,1],["s",6,1],["n",5,1],["l",4,1],["r",5,1],["u",5,1],["t",4,1],["d",5,2],["g",2,2],["c",4,3],["b",2,3],["m",2,3],["p",2,3],["h",2,4],["f",1,4],["v",1,4],["y",1,4],["ch",1,5],["q",1,5],["j",1,8],["ll",1,8],["ñ",1,8],["rr",1,8],["x",1,8],["z",1,10],["?",2,0]],
+  en: [["a",9,1],["b",2,3],["c",2,3],["d",4,2],["e",12,1],["f",2,4],["g",3,2],["h",2,4],["i",9,1],["j",1,8],["k",1,5],["l",4,1],["m",2,3],["n",6,1],["o",8,1],["p",2,3],["q",1,10],["r",6,1],["s",4,1],["t",6,1],["u",4,1],["v",2,4],["w",2,4],["x",1,8],["y",2,4],["z",1,10],["?",2,0]]
+};
+const SCR_PREMIS = (() => {
+  const m = Array(225).fill("");
+  const posa = (t, ll) => ll.forEach(([f, c]) => { m[f * 15 + c] = t; });
+  posa("tw", [[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]]);
+  posa("dw", [[1,1],[2,2],[3,3],[4,4],[10,10],[11,11],[12,12],[13,13],[1,13],[2,12],[3,11],[4,10],[10,4],[11,3],[12,2],[13,1],[7,7]]);
+  posa("tl", [[1,5],[1,9],[5,1],[5,5],[5,9],[5,13],[9,1],[9,5],[9,9],[9,13],[13,5],[13,9]]);
+  posa("dl", [[0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],[7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]]);
+  return m;
+})();
+const aleatori = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const mostraParaula = (t) => t.replace(/ŀ/g, "l·l").toUpperCase();
+
+// Comprova una jugada sobre el taulell T (les fitxes noves porten nova:true). Retorna { error } o { punts, textos, bingo }.
+function avaluaJugada(T, p) {
+  const fila = (k) => Math.floor(k / 15);
+  const paraulaDes = (i, pas) => {
+    let ini = i;
+    while (true) { const a = ini - pas; if (a < 0 || (pas === 1 && fila(a) !== fila(ini)) || !T[a]) break; ini = a; }
+    const out = []; let k = ini;
+    while (k < 225 && T[k] && (pas !== 1 || fila(k) === fila(ini))) { out.push(k); k += pas; }
+    return out;
+  };
+  const files = new Set(p.map(fila)), cols = new Set(p.map((i) => i % 15));
+  if (files.size > 1 && cols.size > 1) return { error: "Les fitxes han d'anar en una sola fila o columna." };
+  const primera = T.every((t) => !t || t.nova);
+  let pas = files.size === 1 ? 1 : 15;
+  if (p.length === 1) { const h = paraulaDes(p[0], 1), v = paraulaDes(p[0], 15); pas = h.length >= v.length ? 1 : 15; }
+  const principal = paraulaDes(p[0], pas);
+  if (!p.every((i) => principal.includes(i))) return { error: "Hi ha un forat entre les fitxes." };
+  if (primera) {
+    if (!p.includes(112)) return { error: "La primera paraula ha de passar per l'estrella del centre." };
+    if (p.length < 2) return { error: "La primera paraula ha de tenir dues lletres o més." };
+  } else {
+    const toca = principal.some((i) => !T[i].nova) || p.some((i) => [i - 15, i + 15, i % 15 ? i - 1 : -1, i % 15 !== 14 ? i + 1 : -1].some((n) => n >= 0 && n < 225 && T[n] && !T[n].nova));
+    if (!toca) return { error: "La paraula ha de tocar alguna fitxa del taulell." };
+  }
+  const paraules = [];
+  if (principal.length >= 2) paraules.push(principal);
+  const altra = pas === 1 ? 15 : 1;
+  for (const i of p) { const w = paraulaDes(i, altra); if (w.length >= 2) paraules.push(w); }
+  if (!paraules.length) return { error: "Cal formar una paraula de dues lletres o més." };
+  const puntua = (cas) => {
+    let suma = 0, mult = 1;
+    for (const k of cas) {
+      const t = T[k]; let v = t.v;
+      if (t.nova) { const pr = SCR_PREMIS[k]; if (pr === "dl") v *= 2; else if (pr === "tl") v *= 3; else if (pr === "dw") mult *= 2; else if (pr === "tw") mult *= 3; }
+      suma += v;
+    }
+    return suma * mult;
+  };
+  const bingo = p.length === 7;
+  const punts = paraules.reduce((s, w) => s + puntua(w), 0) + (bingo ? 50 : 0);
+  const textos = paraules.map((w) => w.map((k) => (T[k].l === "?" ? T[k].as : T[k].l)).join(""));
+  return { punts, textos, bingo };
+}
+
+export class Partida {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.est = null;
+  }
+  async carrega() { if (!this.est) this.est = (await this.ctx.storage.get("est")) || null; return this.est; }
+  async desa() {
+    await this.ctx.storage.put("est", this.est);
+    await this.ctx.storage.setAlarm(Date.now() + 7 * 24 * 3600 * 1000);   // s'esborra després de 7 dies sense moviment
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); this.est = null; for (const ws of this.ctx.getWebSockets()) { try { ws.close(1000, "Partida tancada"); } catch (e) {} } }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/crea") {
+      if (await this.carrega()) return new Response("ocupada", { status: 409 });
+      const cos = await req.json();
+      const ll = SCR_FITXES[cos.ll] ? cos.ll : null;
+      if (!ll) return new Response("Llengua desconeguda", { status: 400 });
+      const bossa = [];
+      let num = 0;
+      for (const [l, q, v] of SCR_FITXES[ll]) for (let i = 0; i < q; i++) bossa.push({ id: "f" + (num++), l, v });
+      for (let i = bossa.length - 1; i > 0; i--) { const j = aleatori(i + 1); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
+      this.est = { codi: cos.codi, ll, n: Math.max(2, Math.min(4, Number(cos.n) || 2)), comprova: cos.comprova !== false, fase: "espera", jugadors: [], taulell: Array(225).fill(null), bossa, torn: 0, sensePunts: 0, hist: [], darrera: [], creat: Date.now() };
+      await this.desa();
+      return new Response("ok");
+    }
+    const parell = new WebSocketPair();
+    const tanca = (txt) => {
+      // Cal acceptar el socket per poder explicar al jugador per què no pot entrar.
+      parell[1].accept();
+      parell[1].send(JSON.stringify({ t: "error", txt, fatal: true }));
+      parell[1].close(1000, "fora");
+      return new Response(null, { status: 101, webSocket: parell[0] });
+    };
+    const est = await this.carrega();
+    if (!est) return tanca("No hi ha cap partida amb aquest codi (o ja fa dies que no s'hi juga).");
+    const nom = textNet(url.searchParams.get("nom"), 30);
+    const tok = textNet(url.searchParams.get("tok"), 40);
+    if (!nom || tok.length < 8) return tanca("Falta el nom.");
+    let k = est.jugadors.findIndex((x) => x.nom.toLowerCase() === nom.toLowerCase());
+    if (k >= 0 && est.jugadors[k].tok !== tok) return tanca("Ja hi ha un jugador que es diu «" + est.jugadors[k].nom + "» en aquesta partida. Tria un altre nom.");
+    if (k < 0) {
+      if (est.fase !== "espera") return tanca("Aquesta partida ja ha començat i no s'hi pot entrar.");
+      if (est.jugadors.length >= est.n) return tanca("Aquesta partida ja és plena.");
+      est.jugadors.push({ nom, tok, punts: 0, far: [] });
+      k = est.jugadors.length - 1;
+      if (est.jugadors.length === est.n) this.comença();
+      await this.desa();
+    }
+    this.ctx.acceptWebSocket(parell[1], ["j" + k]);
+    queueMicrotask(() => this.difon());
+    return new Response(null, { status: 101, webSocket: parell[0] });
+  }
+
+  comença() {
+    const est = this.est;
+    for (const j of est.jugadors) while (j.far.length < 7 && est.bossa.length) j.far.push(est.bossa.pop());
+    est.n = est.jugadors.length;
+    est.fase = "joc";
+    est.torn = 0;
+  }
+  connectat(k) { return this.ctx.getWebSockets("j" + k).some((ws) => ws.readyState === 1); }
+  envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
+  enviaEstat(ws, k) {
+    const est = this.est;
+    const j = est.jugadors[k];
+    if (!j) return;
+    this.envia(ws, {
+      t: "estat", codi: est.codi, ll: est.ll, n: est.n, comprova: est.comprova, fase: est.fase, jo: k, torn: est.torn,
+      jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, punts: x.punts, fitxes: x.far.length, con: this.connectat(i) })),
+      taulell: est.taulell, bossa: est.bossa.length, hist: est.hist, darrera: est.darrera, far: j.far, sensePunts: est.sensePunts
+    });
+  }
+  difon() { for (const ws of this.ctx.getWebSockets()) { const tag = this.ctx.getTags(ws).find((t) => /^j\d$/.test(t)); if (tag) this.enviaEstat(ws, Number(tag.slice(1))); } }
+
+  async webSocketMessage(ws, data) {
+    const est = await this.carrega();
+    if (!est) return;
+    let msg; try { msg = JSON.parse(data); } catch (e) { return; }
+    const tag = this.ctx.getTags(ws).find((t) => /^j\d$/.test(t));
+    if (!tag) return;
+    const k = Number(tag.slice(1));
+    const j = est.jugadors[k];
+    if (!j) return;
+    const err = (txt) => this.envia(ws, { t: "error", txt });
+
+    if (msg.t === "comença") {
+      if (k !== 0 || est.fase !== "espera") return;
+      if (est.jugadors.length < 2) return err("Cal que hi hagi almenys dos jugadors.");
+      this.comença();
+      await this.desa(); return this.difon();
+    }
+    if (msg.t === "acaba") {
+      if (k !== 0 || est.fase !== "joc") return;
+      est.hist.push({ qui: j.nom, txt: "acaba la partida", p: 0 });
+      est.fase = "final";
+      await this.desa(); return this.difon();
+    }
+    if (est.fase !== "joc") return err("La partida no està en joc.");
+    if (est.torn !== k) return err("No és el teu torn.");
+
+    if (msg.t === "juga") {
+      const posa = Array.isArray(msg.posa) ? msg.posa : [];
+      if (!posa.length || posa.length > 7) return err("No has posat cap fitxa.");
+      const lletres = SCR_FITXES[est.ll].map((x) => x[0]).filter((x) => x !== "?");
+      const T = est.taulell.slice();
+      const p = [], ids = new Set();
+      for (const x of posa) {
+        const i = Number(x.i);
+        if (!Number.isInteger(i) || i < 0 || i > 224 || T[i]) return err("Hi ha una casella que no és lliure. Torna-ho a provar.");
+        const f = j.far.find((t) => t.id === x.id);
+        if (!f || ids.has(f.id)) return err("Aquesta fitxa no és al teu faristol.");
+        ids.add(f.id);
+        const t = { l: f.l, v: f.v, nova: true };
+        if (f.l === "?") { if (!lletres.includes(x.as)) return err("Tria la lletra de la fitxa en blanc."); t.as = x.as; }
+        T[i] = t; p.push(i);
+      }
+      const r = avaluaJugada(T, p);
+      if (r.error) return err(r.error);
+      for (const i of p) delete T[i].nova;
+      est.taulell = T;
+      j.far = j.far.filter((t) => !ids.has(t.id));
+      j.punts += r.punts;
+      est.hist.push({ qui: j.nom, txt: r.textos.map(mostraParaula).join(", ") + (r.bingo ? " (+50)" : ""), p: r.punts });
+      est.darrera = p;
+      while (j.far.length < 7 && est.bossa.length) j.far.push(est.bossa.pop());
+      est.sensePunts = 0;
+      if (!j.far.length && !est.bossa.length) this.acaba(k);
+      else this.passaTorn();
+    } else if (msg.t === "canvia") {
+      const ids = new Set((Array.isArray(msg.ids) ? msg.ids : []).map(String));
+      const surten = j.far.filter((t) => ids.has(t.id));
+      if (!surten.length) return err("Marca les fitxes que vols canviar.");
+      if (est.bossa.length < 7) return err("Queden menys de set fitxes a la bossa: ja no se'n poden canviar.");
+      j.far = j.far.filter((t) => !ids.has(t.id));
+      for (let q = 0; q < surten.length; q++) j.far.push(est.bossa.pop());
+      for (const t of surten) est.bossa.splice(aleatori(est.bossa.length + 1), 0, t);
+      est.hist.push({ qui: j.nom, txt: "canvia " + surten.length + " fitxes", p: 0 });
+      this.senseJugada();
+    } else if (msg.t === "passa") {
+      est.hist.push({ qui: j.nom, txt: "passa", p: 0 });
+      this.senseJugada();
+    } else return;
+    await this.desa();
+    this.difon();
+  }
+  passaTorn() { this.est.torn = (this.est.torn + 1) % this.est.n; }
+  senseJugada() {
+    // Tres voltes seguides sense que ningú faci punts: s'acaba la partida.
+    this.est.sensePunts++;
+    if (this.est.sensePunts >= 3 * this.est.n) this.acaba(-1); else this.passaTorn();
+  }
+  acaba(quiAcaba) {
+    const est = this.est;
+    const resta = est.jugadors.map((j) => j.far.reduce((s, t) => s + t.v, 0));
+    const altres = resta.reduce((s, x) => s + x, 0);
+    est.jugadors.forEach((j, k) => {
+      if (k === quiAcaba) { if (altres) { j.punts += altres; est.hist.push({ qui: j.nom, txt: "fitxes dels altres", p: altres }); } }
+      else if (resta[k]) { j.punts -= resta[k]; est.hist.push({ qui: j.nom, txt: "fitxes que li queden", p: -resta[k] }); }
+    });
+    est.fase = "final";
+  }
+  async webSocketClose(ws) { try { ws.close(); } catch (e) {} if (await this.carrega()) this.difon(); }
   async webSocketError() {}
 }

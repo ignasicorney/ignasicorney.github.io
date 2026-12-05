@@ -76,6 +76,27 @@ details summary{cursor:pointer;font-weight:600}
 details p,details li{font-size:.9rem}
 body.pissarra .cont{max-width:1600px}
 body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
+.marcador.molts .jug{padding:6px 10px}.marcador.molts .jug .pts{font-size:1.5rem}
+.jug.jo .nom{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.jug small{color:var(--suau);font-weight:400}
+.con{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c1b4;margin-right:6px;vertical-align:middle}
+.con.si{background:var(--ok)}
+.sala{background:var(--targeta);border:2px solid var(--accent);border-radius:14px;padding:12px 14px;margin-top:10px;max-width:640px}
+.sala[hidden]{display:none}
+.sala p{margin:8px 0}
+.sala-codi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px}
+.sala-codi span{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.05em}
+.sala-codi b{font-size:2.4rem;letter-spacing:.12em;font-variant-numeric:tabular-nums;font-family:Georgia,serif}
+.sala-fila{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:.92rem}
+.sala-fila .mal,.petit.mal{color:var(--mal)}
+.petit-b{padding:4px 10px;font-size:.85rem;margin-left:auto}
+.llista-j{margin:4px 0;padding:0;list-style:none}
+.llista-j li{padding:3px 0}
+.espera-torn{color:#fff;font-size:.9rem;text-align:center;margin-top:8px}
+.et{font-size:.75rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.modal section[hidden],.modal [hidden]{display:none}
+.opc.mode .pastilla{flex:1 1 200px;padding:9px 12px}
+.modal input#codiOL{font-size:1.3rem;letter-spacing:.1em;max-width:180px}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.jug .pts{font-size:1.5rem}.marc-taulell{padding:5px;border-radius:10px}.taulell{gap:1px}}
 </style>
 <script src="../comu.js"></script>
@@ -84,10 +105,11 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 <div class="cont">
   <header>
     <h1>Paraules encreuades</h1>
-    <p class="sub" id="sub">Dos jugadors</p>
+    <p class="sub" id="sub">De 2 a 4 jugadors</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
+  <div class="sala" id="sala" hidden></div>
   <div class="joc">
     <div>
       <div class="marc-taulell"><div class="taulell" id="taulell" role="grid" aria-label="Taulell"></div></div>
@@ -117,7 +139,8 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
           <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
           <li>La fitxa en blanc val 0 punts i fa de la lletra que triïs. Els accents no compten.</li>
-          <li>La partida s'acaba quan la bossa és buida i un jugador gasta totes les fitxes, o després de sis torns seguits sense punts. Les fitxes que queden al faristol es resten.</li>
+          <li>La partida s'acaba quan la bossa és buida i un jugador gasta totes les fitxes (i suma les que queden als altres), o després de tres voltes seguides sense que ningú faci punts. Les fitxes que queden al faristol es resten.</li>
+          <li><b>Cadascú al seu dispositiu:</b> un jugador crea la partida i tria quants hi jugareu (de 2 a 4). Surt un codi de sis xifres: els altres l'escriuen a «Entra amb un codi» (o obren l'enllaç que els envieu) amb el seu nom. Cadascú veu només les seves fitxes. Si es talla la connexió o tanques la pàgina, en tornar-hi entres a la mateixa partida.</li>
         </ul>
       </details>
     </div>
@@ -179,29 +202,43 @@ async function existeix(ll, paraula) {
 }
 
 // ---------------------------------------------------------------- estat
-let J = null;          // partida
+let J = null;          // partida (en línia, la vista que envia el servidor més les fitxes que encara no s'han jugat)
 let sel = -1;          // fitxa del faristol seleccionada
 let cursor = -1, dir = "h";
 let modeCanvi = false, canviSel = new Set();
-let visible = true;    // faristol visible (es tapa entre torns)
+let visible = true;    // faristol visible (es tapa entre torns quan es juga a la mateixa pantalla)
+let OL = null;         // partida en línia: { codi, nom, tok, ws, jo, fase, jugadors, esperant, tancat, intents }
 
+const MAXJ = 4;
 function nouId() { return Math.random().toString(36).slice(2, 9); }
+const meu = () => (OL ? OL.jo : J.torn);              // de qui és el faristol que es veu
+const far = () => J.faristols[meu()];
+const elMeuTorn = () => !OL || (OL.fase === "joc" && J.torn === OL.jo);
+const actiu = () => !!J && !J.fi && visible && elMeuTorn() && !(OL && OL.esperant);
+
 function novaPartida(cfg) {
+  surtDeLinia();
   const bossa = [];
   for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });
   for (let i = bossa.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
-  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: [[], []], punts: [0, 0], torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [] };
+  const n = cfg.noms.length;
+  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [] };
   for (const f of J.faristols) while (f.length < 7 && J.bossa.length) f.push(J.bossa.pop());
   sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
   desaJ(); pinta(); avis("");
 }
-function desaJ() { desa("scr-partida", JSON.stringify(J)); }
+function desaJ() {
+  if (OL) { desa("scr-ordre", JSON.stringify(far().map((t) => t.id))); return; }
+  desa("scr-partida", JSON.stringify(J));
+}
 const pendents = () => J.taulell.map((t, i) => t && t.nova ? i : -1).filter((i) => i >= 0);
 
 // ---------------------------------------------------------------- pintar
 function pinta() {
-  $("sub").textContent = "Dos jugadors · " + JOCS[J.ll].nom;
+  const n = J.noms.length;
+  $("sub").textContent = (OL ? "En línia · codi " + OL.codi : n + " jugadors") + " · " + JOCS[J.ll].nom;
+  pintaSala();
   const tb = $("taulell");
   if (!tb.children.length) for (let i = 0; i < 225; i++) { const c = document.createElement("div"); c.className = "c"; c.addEventListener("click", () => clicCasella(i)); tb.appendChild(c); }
   for (let i = 0; i < 225; i++) {
@@ -209,33 +246,45 @@ function pinta() {
     c.className = "c" + (p ? " " + p : "") + (i === cursor && !t ? " cursor" : "");
     c.dataset.dir = i === cursor ? (dir === "h" ? "→" : "↓") : "";
     c.innerHTML = t ? fitxaHTML(t, (t.nova ? " nova" : "") + (J.darrera.includes(i) && !t.nova ? " darrera" : "")) : (ETIQ[p] || "");
-    c.setAttribute("aria-label", "Fila " + (Math.floor(i / 15) + 1) + ", columna " + (i % 15 + 1) + (t ? ": " + mostraLletra(t.b ? t.as : t.l) : ""));
+    c.setAttribute("aria-label", "Fila " + (Math.floor(i / 15) + 1) + ", columna " + (i % 15 + 1) + (t ? ": " + mostraLletra(t.l === "?" ? t.as : t.l) : ""));
   }
   // marcador
-  $("marcador").innerHTML = [0, 1].map((k) => '<div class="jug' + (J.torn === k && !J.fi ? " torn" : "") + '"><div class="torn-et">' + (J.fi ? (J.punts[k] >= J.punts[1 - k] ? "🏆 " : "") : J.torn === k ? "▶ " + TXT[J.ll].torn : "&nbsp;") + '</div><div class="nom">' + esc(J.noms[k]) + '</div><div class="pts">' + J.punts[k] + "</div></div>").join("");
+  const max = Math.max(...J.punts);
+  $("marcador").className = "marcador" + (n > 2 ? " molts" : "");
+  $("marcador").innerHTML = J.noms.map((nom, k) => {
+    const jo = OL && OL.jo === k;
+    const con = OL && OL.jugadors[k] ? '<span class="con' + (OL.jugadors[k].con ? " si" : "") + '" title="' + (OL.jugadors[k].con ? "Connectat" : "Desconnectat") + '"></span>' : "";
+    const et = J.fi ? (J.punts[k] === max ? "🏆 " : "&nbsp;") : (J.torn === k && (!OL || OL.fase === "joc")) ? "▶ " + TXT[J.ll].torn : "&nbsp;";
+    return '<div class="jug' + (J.torn === k && !J.fi && (!OL || OL.fase === "joc") ? " torn" : "") + (jo ? " jo" : "") + '"><div class="torn-et">' + et + '</div><div class="nom">' + con + esc(nom) + (jo ? ' <small>(tu)</small>' : "") + '</div><div class="pts">' + J.punts[k] + "</div></div>";
+  }).join("");
   // faristol
   const f = $("faristol");
-  const far = J.faristols[J.torn];
+  const fa = far();
   if (J.fi) {
-    f.innerHTML = '<div class="amagat-f"><b>' + (J.punts[0] === J.punts[1] ? "Empat!" : "Guanya " + esc(J.noms[J.punts[0] > J.punts[1] ? 0 : 1]) + "!") + '</b><button class="boto" id="bRev" type="button">＋ Partida nova</button></div>';
+    const guanyadors = J.noms.filter((_, k) => J.punts[k] === max);
+    f.innerHTML = '<div class="amagat-f"><b>' + (guanyadors.length > 1 ? "Empat: " + esc(guanyadors.join(", ")) + "!" : "Guanya " + esc(guanyadors[0]) + "!") + '</b><button class="boto" id="bRev" type="button">＋ Partida nova</button></div>';
     $("bRev").onclick = configuracio;
+  } else if (OL && OL.fase === "espera") {
+    f.innerHTML = '<div class="amagat-f">Quan comenci la partida hi veuràs les teves fitxes.</div>';
   } else if (!visible) {
     f.innerHTML = '<div class="amagat-f"><span>' + TXT[J.ll].torn + " <b>" + esc(J.noms[J.torn]) + '</b></span><button class="boto clar" id="bMostra" type="button">👁 ' + TXT[J.ll].mostra + "</button></div>";
     $("bMostra").onclick = () => { visible = true; pinta(); };
   } else {
-    f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => far[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(far[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>";
+    f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => fa[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(fa[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>" +
+      (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>. Mentrestant pots ordenar les teves fitxes.</div>" : "");
     f.querySelectorAll("[data-i]").forEach((d) => d.onclick = () => clicFaristol(Number(d.dataset.i)));
   }
   $("bossa").textContent = "Bossa: " + J.bossa.length + " fitxes";
   $("hist").innerHTML = J.hist.slice().reverse().map((h) => "<li><span>" + esc(h.qui) + ": " + esc(h.txt) + "</span><b>" + (h.p > 0 ? "+" : "") + h.p + "</b></li>").join("");
-  const actiu = !J.fi && visible;
-  $("bJuga").disabled = !actiu || (!modeCanvi && !pendents().length);
+  const a = actiu();
+  $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
   $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ " + TXT[J.ll].juga;
-  $("bRecull").disabled = !actiu || (!pendents().length && !modeCanvi);
+  $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
-  $("bBarreja").disabled = !actiu;
-  $("bCanvia").disabled = !actiu || J.bossa.length < 7 || modeCanvi;
-  $("bPassa").disabled = !actiu;
+  $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc");
+  $("bCanvia").disabled = !a || J.bossa.length < 7 || modeCanvi;
+  $("bPassa").disabled = !a;
+  $("bNova").textContent = OL ? "＋ Surt i fes una partida nova" : "＋ Partida nova";
 }
 function fitxaHTML(t, extra) {
   const l = t.l === "?" ? (t.as || "") : t.l;
@@ -245,20 +294,50 @@ function fitxaHTML(t, extra) {
 let avisT = null;
 function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; clearTimeout(avisT); if (t && cls !== "fix") avisT = setTimeout(() => { a.textContent = ""; }, 5000); }
 
+// Quadre de la partida en línia: codi per compartir, jugadors i botons
+function pintaSala() {
+  const s = $("sala");
+  if (!OL) { s.hidden = true; s.innerHTML = ""; return; }
+  s.hidden = false;
+  const codi = OL.codi.slice(0, 3) + " " + OL.codi.slice(3);
+  const jug = OL.jugadors || [];
+  const soc0 = OL.jo === 0;
+  if (OL.fase === "espera") {
+    s.innerHTML = '<div class="sala-codi"><span>Codi de la partida</span><b>' + codi + '</b></div>' +
+      '<p class="petit">Els altres jugadors obren <b>Paraules encreuades</b> al seu mòbil o portàtil, trien «Cadascú al seu dispositiu → Entra amb un codi» i hi escriuen aquest codi. O bé els envies l\'enllaç:</p>' +
+      '<div class="botons"><button class="boto clar" type="button" id="bEnllac">🔗 Comparteix l\'enllaç</button></div>' +
+      '<p><b>Jugadors (' + jug.length + " de " + OL.n + '):</b></p><ul class="llista-j">' + jug.map((x, k) => "<li>" + '<span class="con' + (x.con ? " si" : "") + '"></span>' + esc(x.nom) + (k === OL.jo ? " <small>(tu)</small>" : "") + (k === 0 ? ' <small class="petit">· ha creat la partida</small>' : "") + "</li>").join("") + "</ul>" +
+      (soc0 ? (jug.length >= 2 ? '<p class="petit">La partida comença sola quan hi hagi tots els jugadors. Si no en vols esperar més:</p><button class="boto" type="button" id="bComArA">▶ Comença ara amb ' + jug.length + " jugadors</button>" : '<p class="petit">Esperant que entrin els altres jugadors…</p>') : '<p class="petit">Esperant que comenci la partida…</p>');
+    const be = $("bEnllac"); if (be) be.onclick = compartix;
+    const bc = $("bComArA"); if (bc) bc.onclick = () => enviaOL({ t: "comença" });
+  } else {
+    s.innerHTML = '<div class="sala-fila"><span>🌐 En línia · codi <b>' + codi + '</b></span>' + (OL.desconnectat ? '<span class="mal">Sense connexió, reconnectant…</span>' : "") +
+      (soc0 && OL.fase === "joc" ? '<button class="boto clar petit-b" type="button" id="bAcabaOL">Acaba la partida</button>' : "") + "</div>";
+    const ba = $("bAcabaOL");
+    if (ba) ba.onclick = () => { if (ba.dataset.segur) return enviaOL({ t: "acaba" }); ba.dataset.segur = "1"; ba.textContent = "Segur? Toca-hi un altre cop"; setTimeout(() => { if (ba.isConnected) { delete ba.dataset.segur; ba.textContent = "Acaba la partida"; } }, 3000); };
+  }
+}
+function enllac() { return location.origin + location.pathname + "?codi=" + OL.codi; }
+async function compartix() {
+  const url = enllac();
+  try { if (navigator.share) { await navigator.share({ title: "Paraules encreuades", text: "Juguem a Paraules encreuades! Codi " + OL.codi, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); avis("Enllaç copiat: " + url, "ok"); } catch (e) { avis(url, "fix"); }
+}
+
 // ---------------------------------------------------------------- interacció
 function clicFaristol(i) {
   if (modeCanvi) { canviSel.has(i) ? canviSel.delete(i) : canviSel.add(i); return pinta(); }
   if (sel === i) sel = -1;
-  else if (sel >= 0) { const f = J.faristols[J.torn]; [f[sel], f[i]] = [f[i], f[sel]]; sel = -1; desaJ(); }
+  else if (sel >= 0) { const f = far(); [f[sel], f[i]] = [f[i], f[sel]]; sel = -1; desaJ(); }
   else sel = i;
   pinta();
 }
 async function clicCasella(i) {
-  if (J.fi || !visible || modeCanvi) return;
+  if (!actiu() || modeCanvi) { if (OL && OL.fase === "joc" && !elMeuTorn() && !J.fi) avis("Espera el teu torn: ara juga " + J.noms[J.torn] + ".", "mal"); return; }
   const t = J.taulell[i];
   if (t && t.nova) {   // torna la fitxa al faristol
     J.taulell[i] = null; delete t.nova; if (t.l === "?") delete t.as;
-    J.faristols[J.torn].push(t); cursor = i; desaJ(); return pinta();
+    far().push(t); cursor = i; desaJ(); return pinta();
   }
   if (t) return;
   if (sel >= 0) { await posa(sel, i); sel = -1; return pinta(); }
@@ -266,11 +345,11 @@ async function clicCasella(i) {
   pinta();
 }
 async function posa(iFar, casella) {
-  const far = J.faristols[J.torn];
-  const t = far[iFar];
+  const fa = far();
+  const t = fa[iFar];
   if (!t || J.taulell[casella]) return false;
   if (t.l === "?") { const l = await triaBlanca(); if (!l) return false; t.as = l; }
-  far.splice(iFar, 1);
+  fa.splice(fa.indexOf(t), 1);
   t.nova = true;
   J.taulell[casella] = t;
   desaJ();
@@ -288,28 +367,28 @@ function triaBlanca() {
 }
 // escriure amb el teclat a partir del cursor
 async function escriu(l) {
-  if (cursor < 0 || J.fi || !visible || modeCanvi) return;
+  if (cursor < 0 || !actiu() || modeCanvi) return;
   while (cursor >= 0 && J.taulell[cursor]) cursor = seguent(cursor);
   if (cursor < 0) return;
-  const far = J.faristols[J.torn];
-  let i = far.findIndex((t) => t.l === l);
+  const fa = far();
+  let i = fa.findIndex((t) => t.l === l);
   if (i < 0) {
-    i = far.findIndex((t) => t.l === "?");
+    i = fa.findIndex((t) => t.l === "?");
     if (i < 0) return avis("No tens la lletra " + mostraLletra(l), "mal");
-    const t = far[i]; t.as = l; far.splice(i, 1); t.nova = true; J.taulell[cursor] = t;
-  } else { const t = far[i]; far.splice(i, 1); t.nova = true; J.taulell[cursor] = t; }
+    const t = fa[i]; t.as = l; fa.splice(i, 1); t.nova = true; J.taulell[cursor] = t;
+  } else { const t = fa[i]; fa.splice(i, 1); t.nova = true; J.taulell[cursor] = t; }
   const ant = cursor; cursor = seguent(cursor); if (cursor < 0) cursor = ant;
   desaJ(); pinta();
 }
 function seguent(i) { if (dir === "h") return i % 15 === 14 ? -1 : i + 1; return i >= 210 ? -1 : i + 15; }
 function enrere() {
   const p = pendents(); if (!p.length) return;
-  const darrera = dir === "h" ? Math.max(...p) : Math.max(...p);
+  const darrera = Math.max(...p);
   const t = J.taulell[darrera]; J.taulell[darrera] = null; delete t.nova; if (t.l === "?") delete t.as;
-  J.faristols[J.torn].push(t); cursor = darrera; desaJ(); pinta();
+  far().push(t); cursor = darrera; desaJ(); pinta();
 }
 function recull() {
-  for (const i of pendents()) { const t = J.taulell[i]; J.taulell[i] = null; delete t.nova; if (t.l === "?") delete t.as; J.faristols[J.torn].push(t); }
+  for (const i of pendents()) { const t = J.taulell[i]; J.taulell[i] = null; delete t.nova; if (t.l === "?") delete t.as; far().push(t); }
   sel = -1; desaJ(); pinta();
 }
 
@@ -335,6 +414,7 @@ function puntua(caselles) {
   return suma * mult;
 }
 async function juga() {
+  if (!actiu()) return;
   if (modeCanvi) return fesCanvi();
   const p = pendents();
   if (!p.length) return;
@@ -365,6 +445,12 @@ async function juga() {
     catch (e) { return avis("No s'ha pogut consultar el diccionari. Torna-ho a provar.", "mal"); }
     if (dolentes.length) return avis("No és al diccionari: " + dolentes.map((t) => mostraParaula(t)).join(", "), "mal");
   }
+  if (OL) {   // en línia: el servidor torna a comprovar la jugada i la reparteix a tothom
+    OL.esperant = true;
+    if (!enviaOL({ t: "juga", posa: p.map((i) => ({ i, id: J.taulell[i].id, as: J.taulell[i].as })) })) { OL.esperant = false; return; }
+    avis("Enviant la jugada…", "fix"); pinta();
+    return;
+  }
   let punts = paraules.reduce((s, w) => s + puntua(w), 0);
   const bingo = p.length === 7;
   if (bingo) punts += 50;
@@ -372,75 +458,256 @@ async function juga() {
   J.punts[J.torn] += punts;
   J.hist.push({ qui: J.noms[J.torn], txt: textos.map(mostraParaula).join(", ") + (bingo ? " (+50)" : ""), p: punts });
   J.darrera = p;
-  const far = J.faristols[J.torn];
-  while (far.length < 7 && J.bossa.length) far.push(J.bossa.pop());
+  const fa = far();
+  while (fa.length < 7 && J.bossa.length) fa.push(J.bossa.pop());
   J.sensePunts = 0;
   avis(mostraParaula(textos[0]) + ": +" + punts + " punts" + (bingo ? " · Totes les fitxes! +50" : ""), "ok");
-  if (!far.length && !J.bossa.length) return acaba(J.torn);
+  if (!fa.length && !J.bossa.length) return acaba(J.torn);
   passaTorn();
 }
 const mostraParaula = (t) => t.replace(/ŀ/g, "l·l").toUpperCase();
 function passaTorn() {
-  J.torn = 1 - J.torn; sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
+  J.torn = (J.torn + 1) % J.noms.length; sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
   desaJ(); pinta();
 }
+function senseJugada() {
+  // Tres voltes seguides sense que ningú faci punts: s'acaba la partida.
+  J.sensePunts++;
+  if (J.sensePunts >= 3 * J.noms.length) return acaba(-1);
+  passaTorn();
+}
 function passa() {
   recull();
+  if (OL) { if (enviaOL({ t: "passa" })) { OL.esperant = true; pinta(); } return; }
   J.hist.push({ qui: J.noms[J.torn], txt: "passa", p: 0 });
-  J.sensePunts++;
-  if (J.sensePunts >= 6) return acaba(-1);
-  passaTorn();
+  senseJugada();
 }
 function fesCanvi() {
   if (!canviSel.size) return avis("Marca les fitxes que vols canviar.", "mal");
-  const far = J.faristols[J.torn];
-  const surten = [...canviSel].sort((a, b) => b - a).map((i) => far.splice(i, 1)[0]);
-  for (let k = 0; k < surten.length; k++) far.push(J.bossa.pop());
+  const fa = far();
+  if (OL) {
+    if (enviaOL({ t: "canvia", ids: [...canviSel].map((i) => fa[i] && fa[i].id).filter(Boolean) })) { OL.esperant = true; modeCanvi = false; canviSel.clear(); avis(""); pinta(); }
+    return;
+  }
+  const surten = [...canviSel].sort((a, b) => b - a).map((i) => fa.splice(i, 1)[0]);
+  for (let k = 0; k < surten.length; k++) fa.push(J.bossa.pop());
   for (const t of surten) { delete t.as; J.bossa.splice(Math.floor(Math.random() * (J.bossa.length + 1)), 0, t); }
   J.hist.push({ qui: J.noms[J.torn], txt: "canvia " + surten.length + " fitxes", p: 0 });
-  J.sensePunts++;
-  if (J.sensePunts >= 6) return acaba(-1);
-  passaTorn();
+  avis("");
+  senseJugada();
 }
+const resum = () => J.noms.map((n, k) => n + " " + J.punts[k]).join(" · ");
 function acaba(quiAcaba) {
   const resta = J.faristols.map((f) => f.reduce((s, t) => s + t.v, 0));
-  for (const k of [0, 1]) {
-    if (k === quiAcaba) { J.punts[k] += resta[1 - k]; if (resta[1 - k]) J.hist.push({ qui: J.noms[k], txt: "fitxes de l'altre jugador", p: resta[1 - k] }); }
-    else if (resta[k]) { J.punts[k] -= resta[k]; J.hist.push({ qui: J.noms[k], txt: "fitxes que li queden", p: -resta[k] }); }
-  }
+  const altres = resta.reduce((s, x) => s + x, 0);
+  J.noms.forEach((nom, k) => {
+    if (k === quiAcaba) { if (altres) { J.punts[k] += altres; J.hist.push({ qui: nom, txt: "fitxes dels altres", p: altres }); } }
+    else if (resta[k]) { J.punts[k] -= resta[k]; J.hist.push({ qui: nom, txt: "fitxes que li queden", p: -resta[k] }); }
+  });
   J.fi = true; visible = true; desaJ(); pinta();
-  avis("Partida acabada: " + J.noms[0] + " " + J.punts[0] + " – " + J.punts[1] + " " + J.noms[1], "fix");
-  if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, total: 0, punts: Math.max(...J.punts), detall: J.noms[0] + " " + J.punts[0] + " – " + J.punts[1] + " " + J.noms[1] });
+  avis("Partida acabada: " + resum(), "fix");
+  if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, total: 0, punts: Math.max(...J.punts), detall: resum() });
+}
+
+// ---------------------------------------------------------------- en línia
+function urlWs(codi, nom, tok) {
+  const base = (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev").replace(/^http/, "ws");
+  return base + "/ws/scrabble/" + codi + "?nom=" + encodeURIComponent(nom) + "&tok=" + encodeURIComponent(tok);
+}
+function nouTok() { const v = crypto.getRandomValues(new Uint8Array(12)); return Array.from(v, (x) => x.toString(16).padStart(2, "0")).join(""); }
+function enviaOL(msg) {
+  if (!OL || !OL.ws || OL.ws.readyState !== 1) { avis("No hi ha connexió amb el servidor. Espera un moment i torna-ho a provar.", "mal"); return false; }
+  OL.ws.send(JSON.stringify(msg));
+  return true;
+}
+function surtDeLinia() {
+  if (!OL) return;
+  OL.tancat = true;
+  try { if (OL.ws) OL.ws.close(); } catch (e) {}
+  clearTimeout(OL.reconT);
+  OL = null;
+  try { localStorage.removeItem("scr-online"); localStorage.removeItem("scr-ordre"); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+}
+function connecta(codi, nom, tok) {
+  if (OL && OL.codi === codi && OL.ws && OL.ws.readyState <= 1) return;
+  if (!OL || OL.codi !== codi) { surtDeLinia(); OL = { codi, nom, tok, ws: null, jo: -1, fase: "", jugadors: [], esperant: false, tancat: false, intents: 0, reconT: null, primer: true }; }
+  const ol = OL;
+  let ws;
+  try { ws = new WebSocket(urlWs(codi, nom, tok)); } catch (e) { return perdut(ol); }
+  ol.ws = ws;
+  ws.onopen = () => { ol.intents = 0; };
+  ws.onmessage = (e) => {
+    if (OL !== ol) return;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === "estat") return deServidor(m);
+    if (m.t === "error") {
+      ol.esperant = false;
+      if (m.fatal) { ol.tancat = true; surtDeLinia(); avisModal(m.txt); return; }
+      avis(m.txt, "mal"); if (J) pinta();
+    }
+  };
+  ws.onclose = () => { if (OL === ol && !ol.tancat) perdut(ol); };
+}
+function perdut(ol) {
+  ol.desconnectat = true; ol.esperant = false;
+  if (J) pinta();
+  clearTimeout(ol.reconT);
+  ol.reconT = setTimeout(() => { if (OL === ol && !ol.tancat) connecta(ol.codi, ol.nom, ol.tok); }, Math.min(15000, 1500 * Math.pow(2, ol.intents++)));
+}
+function avisModal(t) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = '<div><h2>No has pogut entrar</h2><p>' + esc(t) + '</p><div class="botons"><button class="boto" type="button" id="bOkM">D\'acord</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector("#bOkM").onclick = () => { m.remove(); configuracio("online"); };
+}
+// Converteix l'estat que envia el servidor en la partida que es pinta, mantenint les fitxes que el jugador tenia posades sense jugar
+function deServidor(m) {
+  const ol = OL;
+  const abans = { torn: J ? J.torn : -1, fase: ol.fase, hist: J && !ol.primer ? J.hist.length : m.hist.length, esperant: ol.esperant };
+  const pend = J && ol.jo === m.jo ? pendents().map((i) => ({ i, id: J.taulell[i].id, as: J.taulell[i].as })) : [];
+  let ordre = []; try { ordre = JSON.parse(llegeix("scr-ordre", "[]")) || []; } catch (e) {}
+  const pos = (t) => { const k = ordre.indexOf(t.id); return k < 0 ? 99 : k; };
+  const fa = m.far.map((t) => ({ id: t.id, l: t.l, v: t.v })).sort((a, b) => pos(a) - pos(b));
+  const canvia = !J || m.hist.length !== J.hist.length || m.fase !== ol.fase || m.torn !== J.torn;
+  ol.jo = m.jo; ol.fase = m.fase; ol.n = m.n; ol.jugadors = m.jugadors; ol.desconnectat = false;
+  if (canvia) ol.esperant = false;
+  J = { ll: m.ll, noms: m.jugadors.map((x) => x.nom), comprova: m.comprova, amaga: false, taulell: m.taulell.map((t) => t ? { l: t.l, v: t.v, as: t.as } : null),
+    bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera };
+  J.faristols[m.jo] = fa;
+  for (const x of pend) {   // torna a posar al taulell les fitxes que encara no s'havien jugat
+    const k = fa.findIndex((t) => t.id === x.id);
+    if (k < 0 || J.taulell[x.i]) continue;
+    const t = fa.splice(k, 1)[0]; t.nova = true; if (t.l === "?") t.as = x.as; J.taulell[x.i] = t;
+  }
+  visible = true;
+  if (m.fase !== "joc" || m.torn !== m.jo) { modeCanvi = false; canviSel.clear(); if (m.torn !== m.jo) cursor = -1; }
+  // avisos
+  if (ol.primer) avis("");
+  const nous = m.hist.slice(abans.hist);
+  if (nous.length && !(abans.esperant && nous.length === 1 && nous[0].qui === J.noms[m.jo] && nous[0].p === 0)) {
+    const h = nous[nous.length - 1];
+    avis(h.qui + ": " + h.txt + (h.p ? " (" + (h.p > 0 ? "+" : "") + h.p + ")" : ""), h.p > 0 ? "ok" : "");
+  } else if (abans.esperant) avis("");
+  if (m.fase === "joc" && m.torn === m.jo && (abans.torn !== m.torn || abans.fase !== "joc") && !ol.primer) {
+    setTimeout(() => avis("És el teu torn!", "ok"), nous.length ? 2500 : 0);
+    try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {}
+  }
+  if (m.fase === "joc" && abans.fase === "espera") avis("Comença la partida!" + (m.torn === m.jo ? " Et toca a tu." : " Comença " + J.noms[m.torn] + "."), "ok");
+  document.title = (m.fase === "joc" && m.torn === m.jo ? "▶ El teu torn · " : "") + "Paraules encreuades";
+  if (m.fase === "final" && abans.fase !== "final" && !ol.primer) {
+    avis("Partida acabada: " + resum(), "fix");
+    if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom + " (en línia)", encerts: 0, total: 0, punts: J.punts[m.jo], detall: resum() });
+  }
+  ol.primer = false;
+  desa("scr-online", JSON.stringify({ codi: ol.codi, nom: ol.nom, tok: ol.tok }));
+  desaJ();
+  pinta();
+}
+async function creaEnLinia(cfg) {
+  const r = await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/scrabble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ll: cfg.ll, n: cfg.n, comprova: cfg.comprova }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.codi) throw new Error(d.error || "Error " + r.status);
+  return d.codi;
+}
+function entraEnLinia(codi, nom) {
+  surtDeLinia();
+  J = null;
+  desa("scr-nom", nom);
+  sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
+  try { localStorage.removeItem("scr-ordre"); } catch (e) {}
+  avis("Connectant…", "fix");
+  connecta(codi, nom, nouTok());
+  history.replaceState(null, "", location.pathname + "?codi=" + codi);
 }
 
 // ---------------------------------------------------------------- configuració
-function configuracio() {
-  const ant = J || { ll: llegeix("scr-ll", "ca"), noms: ["Jugador 1", "Jugador 2"], comprova: true, amaga: true };
+function configuracio(modeInicial, codiInicial) {
+  document.querySelectorAll(".modal").forEach((x) => x.remove());
+  const ant = (J && !OL && J) || { ll: llegeix("scr-ll", "ca"), noms: ["Jugador 1", "Jugador 2"], comprova: true, amaga: true };
+  const jo = window.Jocs && Jocs.jo();
+  const nomDefecte = llegeix("scr-nom", "") || (jo && jo.alumne) || "";
+  let mode = modeInicial || llegeix("scr-mode", "local");
+  let ol = codiInicial ? "entra" : "crea";
+  let ll = ant.ll, n = Math.min(MAXJ, Math.max(2, ant.noms.length)), nOL = Number(llegeix("scr-n", "2")) || 2;
   const m = document.createElement("div"); m.className = "modal";
-  m.innerHTML = '<div><h2>Partida nova</h2><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ant.ll) + '">' + v.nom + "</button>").join("") + '</div>' +
-    '<label>Jugador 1 <input type="text" id="n1" maxlength="30" value="' + esc(ant.noms[0]) + '"></label><label>Jugador 2 <input type="text" id="n2" maxlength="30" value="' + esc(ant.noms[1]) + '"></label>' +
-    '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
-    '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn (per jugar a la mateixa pantalla)</label>' +
-    '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bCom">Comença</button>' + (J ? '<button class="boto clar" type="button" id="bTan">Cancel·la</button>' : "") + "</div></div>";
+  const llengues = '<div class="et">Llengua</div><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ll) + '">' + v.nom + "</button>").join("") + "</div>";
+  const quants = (id) => '<div class="et">Jugadors</div><div class="opc" role="group" id="' + id + '">' + [2, 3, 4].map((x) => '<button type="button" class="pastilla" data-n="' + x + '">' + x + "</button>").join("") + "</div>";
+  m.innerHTML = '<div><h2>Partida nova</h2>' +
+    '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
+    '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + '<div id="noms"></div>' +
+      '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
+      '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn</label>' +
+      '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bCom">Comença</button></div></section>' +
+    '<section id="sOnline"><div class="opc" role="group" aria-label="Crea o entra"><button type="button" class="pastilla" data-o="crea">Crea una partida</button><button type="button" class="pastilla" data-o="entra">Entra amb un codi</button></div>' +
+      '<div id="oCrea">' + llengues.replace(/data-ll/g, "data-llo") + quants("nOL") +
+        '<label><input type="checkbox" id="chCO" checked> Comprova les paraules amb el diccionari</label></div>' +
+      '<div id="oEntra"><label>Codi de la partida <input type="text" id="codiOL" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" value="' + esc(codiInicial || "") + '"></label></div>' +
+      '<label>El teu nom <input type="text" id="nomOL" maxlength="30" value="' + esc(nomDefecte) + '"></label>' +
+      '<p class="petit" id="errOL"></p>' +
+      '<div class="botons" style="margin-top:8px"><button class="boto" type="button" id="bComOL">Crea la partida</button></div></section>' +
+    (J ? '<div class="botons" style="margin-top:8px"><button class="boto clar" type="button" id="bTan">Cancel·la</button></div>' : "") + "</div>";
   document.body.appendChild(m);
-  let ll = ant.ll;
-  m.querySelectorAll("[data-ll]").forEach((b) => b.onclick = () => { ll = b.dataset.ll; m.querySelectorAll("[data-ll]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
-  m.querySelector("#bCom").onclick = () => {
-    const cfg = { ll, noms: [$("n1").value.trim() || "Jugador 1", $("n2").value.trim() || "Jugador 2"], comprova: $("chC").checked, amaga: $("chA").checked };
-    desa("scr-ll", ll); m.remove(); novaPartida(cfg);
+  const q = (s) => m.querySelector(s);
+  const pintaNoms = () => {
+    const vells = [...m.querySelectorAll("#noms input")].map((x) => x.value);
+    q("#noms").innerHTML = Array.from({ length: n }, (_, k) => '<label>Jugador ' + (k + 1) + ' <input type="text" maxlength="30" value="' + esc(vells[k] != null ? vells[k] : (ant.noms[k] || "Jugador " + (k + 1))) + '"></label>').join("");
   };
-  const t = m.querySelector("#bTan"); if (t) t.onclick = () => m.remove();
+  const refresca = () => {
+    m.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+    q("#sLocal").hidden = mode !== "local"; q("#sOnline").hidden = mode !== "online";
+    m.querySelectorAll("[data-o]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === ol)));
+    q("#oCrea").hidden = ol !== "crea"; q("#oEntra").hidden = ol !== "entra";
+    q("#bComOL").textContent = ol === "crea" ? "Crea la partida" : "Entra a la partida";
+    m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.lla || b.dataset.llo) === ll)));
+    m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
+    m.querySelectorAll("#nOL [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === nOL)));
+  };
+  m.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mode = b.dataset.m; refresca(); });
+  m.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { ol = b.dataset.o; q("#errOL").textContent = ""; refresca(); });
+  m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.onclick = () => { ll = b.dataset.lla || b.dataset.llo; refresca(); });
+  m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.onclick = () => { n = Number(b.dataset.n); pintaNoms(); refresca(); });
+  m.querySelectorAll("#nOL [data-n]").forEach((b) => b.onclick = () => { nOL = Number(b.dataset.n); refresca(); });
+  pintaNoms(); refresca();
+  q("#bCom").onclick = () => {
+    const noms = [...m.querySelectorAll("#noms input")].map((x, k) => x.value.trim() || "Jugador " + (k + 1));
+    desa("scr-ll", ll); desa("scr-mode", "local"); m.remove();
+    novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked });
+  };
+  q("#bComOL").onclick = async () => {
+    const err = (t) => { q("#errOL").textContent = t; q("#errOL").className = "petit mal"; };
+    const nom = q("#nomOL").value.trim();
+    if (!nom) return err("Escriu el teu nom: és el que veuran els altres jugadors.");
+    desa("scr-mode", "online");
+    if (ol === "entra") {
+      const codi = q("#codiOL").value.replace(/\D/g, "");
+      if (codi.length !== 6) return err("El codi té sis xifres.");
+      m.remove(); entraEnLinia(codi, nom); return;
+    }
+    const b = q("#bComOL"); b.disabled = true; b.textContent = "Creant…";
+    try {
+      const codi = await creaEnLinia({ ll, n: nOL, comprova: q("#chCO").checked });
+      desa("scr-ll", ll); desa("scr-n", String(nOL));
+      m.remove(); entraEnLinia(codi, nom);
+    } catch (e) {
+      b.disabled = false; refresca();
+      err("No s'ha pogut crear la partida: no hi ha connexió amb el servidor dels jocs. Torna-ho a provar d'aquí a una estona.");
+    }
+  };
+  q("#codiOL").addEventListener("keydown", (e) => { if (e.key === "Enter") q("#bComOL").click(); });
+  q("#nomOL").addEventListener("keydown", (e) => { if (e.key === "Enter") q("#bComOL").click(); });
+  const t = q("#bTan"); if (t) t.onclick = () => m.remove();
 }
 
 // ---------------------------------------------------------------- arrencada
 $("bJuga").onclick = juga;
-$("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); pinta(); } else recull(); };
-$("bBarreja").onclick = () => { const f = J.faristols[J.torn]; for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
+$("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); avis(""); pinta(); } else recull(); };
+$("bBarreja").onclick = () => { const f = far(); for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
 $("bCanvia").onclick = () => { recull(); modeCanvi = true; canviSel.clear(); sel = -1; avis("Marca les fitxes que vols canviar i prem «Canvia les marcades». Perdràs el torn.", "fix"); pinta(); };
 let segurPassa = false;
 $("bPassa").onclick = () => { if (!segurPassa) { segurPassa = true; $("bPassa").textContent = "Segur?"; setTimeout(() => { segurPassa = false; $("bPassa").textContent = "Passa"; }, 3000); return; } segurPassa = false; $("bPassa").textContent = "Passa"; passa(); };
-$("bNova").onclick = configuracio;
+$("bNova").onclick = () => configuracio();
 $("bPissarra").onclick = () => {
   const on = document.body.classList.toggle("pissarra");
   try {
@@ -451,9 +718,10 @@ $("bPissarra").onclick = () => {
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
 document.addEventListener("keydown", (e) => {
   if (!J || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".modal")) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if (e.key === "Enter") { e.preventDefault(); return juga(); }
-  if (e.key === "Backspace") { e.preventDefault(); return enrere(); }
-  if (e.key === "Escape") return recull();
+  if (e.key === "Backspace") { e.preventDefault(); return actiu() && enrere(); }
+  if (e.key === "Escape") return actiu() && recull();
   if (cursor < 0) return;
   const mou = { ArrowUp: -15, ArrowDown: 15, ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (mou !== undefined) { e.preventDefault(); const n = cursor + mou; if (n >= 0 && n < 225 && !(mou === 1 && cursor % 15 === 14) && !(mou === -1 && cursor % 15 === 0)) cursor = n; dir = Math.abs(mou) === 1 ? "h" : "v"; return pinta(); }
@@ -463,8 +731,21 @@ document.addEventListener("keydown", (e) => {
   const valides = JOCS[J.ll].fitxes.map((x) => x[0]);
   if (k.length === 1 && valides.includes(k)) { e.preventDefault(); escriu(k); }
 });
-try { const g = JSON.parse(llegeix("scr-partida", "")); if (g && g.taulell && g.taulell.length === 225) { J = g; visible = !J.amaga || J.fi; } } catch (e) {}
-if (J) pinta(); else configuracio();
+(function () {
+  const codiURL = (new URLSearchParams(location.search).get("codi") || "").replace(/\D/g, "");
+  let olDesat = null; try { olDesat = JSON.parse(llegeix("scr-online", "null")); } catch (e) {}
+  if (olDesat && olDesat.codi && (!codiURL || codiURL === olDesat.codi)) {   // torna a la partida en línia on era
+    connecta(olDesat.codi, olDesat.nom, olDesat.tok);
+    avis("Connectant…", "fix");
+    return;
+  }
+  if (codiURL.length === 6) return configuracio("online", codiURL);
+  try {
+    const g = JSON.parse(llegeix("scr-partida", ""));
+    if (g && g.taulell && g.taulell.length === 225) { J = g; if (!Array.isArray(J.punts)) J = null; else visible = !J.amaga || J.fi; }
+  } catch (e) {}
+  if (J) pinta(); else configuracio();
+})();
 </script>
 </body>
 </html>
