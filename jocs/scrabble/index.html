@@ -4,9 +4,10 @@ sitemap: false
 permalink: /jocs/scrabble/
 ---
 <!doctype html>
-<html lang="ca">
+<html lang="ca" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light only">
@@ -47,6 +48,8 @@ header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decora
 .jug .nom{font-weight:600}
 .jug .pts{font-size:2rem;font-weight:800;font-family:Georgia,serif;line-height:1.1}
 .jug .torn-et{font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.rell{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--fons);color:var(--text);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:0}
+.rell.poc{background:var(--mal);color:#fff}
 .faristol-cont{background:linear-gradient(#8b5a2b,#6e4520);border-radius:12px;padding:10px;box-shadow:0 6px 16px #0003}
 .faristol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:56px}
 .ff{position:relative;aspect-ratio:1;cursor:pointer;border-radius:6px}
@@ -140,7 +143,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
           <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
           <li>La fitxa en blanc val 0 punts i fa de la lletra que triïs. Els accents no compten.</li>
           <li>La partida s'acaba quan la bossa és buida i un jugador gasta totes les fitxes (i suma les que queden als altres), o després de tres voltes seguides sense que ningú faci punts. Les fitxes que queden al faristol es resten.</li>
-          <li><b>Cadascú al seu dispositiu:</b> un jugador crea la partida i tria quants hi jugareu (de 2 a 4). Surt un codi de sis xifres: els altres l'escriuen a «Entra amb un codi» (o obren l'enllaç que els envieu) amb el seu nom. Cadascú veu només les seves fitxes. Si es talla la connexió o tanques la pàgina, en tornar-hi entres a la mateixa partida.</li>
+          <li><b>Cadascú al seu dispositiu:</b> un jugador crea la partida i tria quants hi jugareu (de 2 a 4). Surt un codi de sis xifres: els altres l'escriuen a «Entra amb un codi» (o obren l'enllaç que els envieu) amb el seu nom. Cadascú veu només les seves fitxes. Si en crear-la tries un temps per jugada, surt un compte enrere al costat del nom de qui juga; si s'esgota, perd el torn. Si es talla la connexió o tanques la pàgina, en tornar-hi entres a la mateixa partida.</li>
         </ul>
       </details>
     </div>
@@ -160,11 +163,6 @@ const JOCS = {
   ca: { nom: "Català", fitxes: [["a",12,1],["e",13,1],["i",8,1],["o",5,1],["u",4,1],["r",8,1],["s",8,1],["t",5,1],["n",6,1],["l",4,1],["c",3,2],["d",3,2],["m",3,2],["b",2,3],["g",2,3],["p",2,3],["f",1,4],["v",1,4],["h",1,8],["j",1,8],["q",1,8],["z",1,8],["ç",1,10],["ŀ",1,10],["ny",1,10],["x",1,10],["?",2,0]] },
   es: { nom: "Castellano", fitxes: [["a",12,1],["e",12,1],["o",9,1],["i",6,1],["s",6,1],["n",5,1],["l",4,1],["r",5,1],["u",5,1],["t",4,1],["d",5,2],["g",2,2],["c",4,3],["b",2,3],["m",2,3],["p",2,3],["h",2,4],["f",1,4],["v",1,4],["y",1,4],["ch",1,5],["q",1,5],["j",1,8],["ll",1,8],["ñ",1,8],["rr",1,8],["x",1,8],["z",1,10],["?",2,0]] },
   en: { nom: "English", fitxes: [["a",9,1],["b",2,3],["c",2,3],["d",4,2],["e",12,1],["f",2,4],["g",3,2],["h",2,4],["i",9,1],["j",1,8],["k",1,5],["l",4,1],["m",2,3],["n",6,1],["o",8,1],["p",2,3],["q",1,10],["r",6,1],["s",4,1],["t",6,1],["u",4,1],["v",2,4],["w",2,4],["x",1,8],["y",2,4],["z",1,10],["?",2,0]] }
-};
-const TXT = {
-  ca: { torn: "Torn de", mostra: "Mostra les meves fitxes", juga: "Juga" },
-  es: { torn: "Turno de", mostra: "Mostrar mis fichas", juga: "Jugar" },
-  en: { torn: "Turn:", mostra: "Show my tiles", juga: "Play" }
 };
 const mostraLletra = (l) => l === "ŀ" ? "L·L" : l === "?" ? "" : l.toUpperCase();
 
@@ -222,12 +220,29 @@ function novaPartida(cfg) {
   for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });
   for (let i = bossa.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
   const n = cfg.noms.length;
-  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [] };
+  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [], temps: cfg.temps || 0, limit: 0 };
   for (const f of J.faristols) while (f.length < 7 && J.bossa.length) f.push(J.bossa.pop());
   sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
+  if (visible) engegaRellotge();
   desaJ(); pinta(); avis("");
 }
+// ---------------------------------------------------------------- temps per jugada
+let desfas = 0;   // diferència entre el rellotge del servidor i el d'aquest dispositiu
+function engegaRellotge() { if (!OL && J && J.temps) J.limit = Date.now() + J.temps * 1000; }
+function rellotge() {
+  const el = document.getElementById("rell");
+  if (!J || !J.temps || J.fi || !J.limit || (OL && OL.fase !== "joc")) { if (el) el.textContent = ""; return; }
+  const queda = Math.max(0, Math.ceil((J.limit - Date.now() - desfas) / 1000));
+  if (el) { el.textContent = "⏱ " + Math.floor(queda / 60) + ":" + String(queda % 60).padStart(2, "0"); el.className = "rell" + (queda <= 15 ? " poc" : ""); }
+  if (!OL && queda <= 0 && visible) {   // partida al mateix dispositiu: s'acaba el temps i passa el torn
+    J.limit = 0; modeCanvi = false; canviSel.clear(); recull();
+    J.hist.push({ qui: J.noms[J.torn], txt: "s'ha acabat el temps", p: 0 });
+    avis("S'ha acabat el temps de " + J.noms[J.torn] + ".", "mal");
+    senseJugada();
+  }
+}
+setInterval(rellotge, 500);
 function desaJ() {
   if (OL) { desa("scr-ordre", JSON.stringify(far().map((t) => t.id))); return; }
   desa("scr-partida", JSON.stringify(J));
@@ -237,7 +252,7 @@ const pendents = () => J.taulell.map((t, i) => t && t.nova ? i : -1).filter((i) 
 // ---------------------------------------------------------------- pintar
 function pinta() {
   const n = J.noms.length;
-  $("sub").textContent = (OL ? "En línia · codi " + OL.codi : n + " jugadors") + " · " + JOCS[J.ll].nom;
+  $("sub").textContent = n + " jugadors · " + JOCS[J.ll].nom + (J.temps ? " · " + (J.temps / 60) + " min per jugada" : "");
   pintaSala();
   const tb = $("taulell");
   if (!tb.children.length) for (let i = 0; i < 225; i++) { const c = document.createElement("div"); c.className = "c"; c.addEventListener("click", () => clicCasella(i)); tb.appendChild(c); }
@@ -254,7 +269,7 @@ function pinta() {
   $("marcador").innerHTML = J.noms.map((nom, k) => {
     const jo = OL && OL.jo === k;
     const con = OL && OL.jugadors[k] ? '<span class="con' + (OL.jugadors[k].con ? " si" : "") + '" title="' + (OL.jugadors[k].con ? "Connectat" : "Desconnectat") + '"></span>' : "";
-    const et = J.fi ? (J.punts[k] === max ? "🏆 " : "&nbsp;") : (J.torn === k && (!OL || OL.fase === "joc")) ? "▶ " + TXT[J.ll].torn : "&nbsp;";
+    const et = J.fi ? (J.punts[k] === max ? "🏆 " : "&nbsp;") : (J.torn === k && (!OL || OL.fase === "joc")) ? "▶ Torn de" + (J.temps ? ' <span class="rell" id="rell"></span>' : "") : "&nbsp;";
     return '<div class="jug' + (J.torn === k && !J.fi && (!OL || OL.fase === "joc") ? " torn" : "") + (jo ? " jo" : "") + '"><div class="torn-et">' + et + '</div><div class="nom">' + con + esc(nom) + (jo ? ' <small>(tu)</small>' : "") + '</div><div class="pts">' + J.punts[k] + "</div></div>";
   }).join("");
   // faristol
@@ -267,8 +282,8 @@ function pinta() {
   } else if (OL && OL.fase === "espera") {
     f.innerHTML = '<div class="amagat-f">Quan comenci la partida hi veuràs les teves fitxes.</div>';
   } else if (!visible) {
-    f.innerHTML = '<div class="amagat-f"><span>' + TXT[J.ll].torn + " <b>" + esc(J.noms[J.torn]) + '</b></span><button class="boto clar" id="bMostra" type="button">👁 ' + TXT[J.ll].mostra + "</button></div>";
-    $("bMostra").onclick = () => { visible = true; pinta(); };
+    f.innerHTML = '<div class="amagat-f"><span>Torn de <b>' + esc(J.noms[J.torn]) + '</b></span><button class="boto clar" id="bMostra" type="button">👁 Mostra les meves fitxes</button></div>';
+    $("bMostra").onclick = () => { visible = true; if (!J.limit) engegaRellotge(); desaJ(); pinta(); };
   } else {
     f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => fa[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(fa[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>" +
       (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>. Mentrestant pots ordenar les teves fitxes.</div>" : "");
@@ -278,13 +293,14 @@ function pinta() {
   $("hist").innerHTML = J.hist.slice().reverse().map((h) => "<li><span>" + esc(h.qui) + ": " + esc(h.txt) + "</span><b>" + (h.p > 0 ? "+" : "") + h.p + "</b></li>").join("");
   const a = actiu();
   $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
-  $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ " + TXT[J.ll].juga;
+  $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ Juga";
   $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
   $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc");
   $("bCanvia").disabled = !a || J.bossa.length < 7 || modeCanvi;
   $("bPassa").disabled = !a;
   $("bNova").textContent = OL ? "＋ Surt i fes una partida nova" : "＋ Partida nova";
+  rellotge();
 }
 function fitxaHTML(t, extra) {
   const l = t.l === "?" ? (t.as || "") : t.l;
@@ -469,6 +485,7 @@ const mostraParaula = (t) => t.replace(/ŀ/g, "l·l").toUpperCase();
 function passaTorn() {
   J.torn = (J.torn + 1) % J.noms.length; sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
+  J.limit = 0; if (visible) engegaRellotge();
   desaJ(); pinta();
 }
 function senseJugada() {
@@ -566,7 +583,7 @@ function avisModal(t) {
 function deServidor(m) {
   const ol = OL;
   const abans = { torn: J ? J.torn : -1, fase: ol.fase, hist: J && !ol.primer ? J.hist.length : m.hist.length, esperant: ol.esperant };
-  const pend = J && ol.jo === m.jo ? pendents().map((i) => ({ i, id: J.taulell[i].id, as: J.taulell[i].as })) : [];
+  const pend = J && ol.jo === m.jo && m.torn === m.jo ? pendents().map((i) => ({ i, id: J.taulell[i].id, as: J.taulell[i].as })) : [];
   let ordre = []; try { ordre = JSON.parse(llegeix("scr-ordre", "[]")) || []; } catch (e) {}
   const pos = (t) => { const k = ordre.indexOf(t.id); return k < 0 ? 99 : k; };
   const fa = m.far.map((t) => ({ id: t.id, l: t.l, v: t.v })).sort((a, b) => pos(a) - pos(b));
@@ -574,7 +591,8 @@ function deServidor(m) {
   ol.jo = m.jo; ol.fase = m.fase; ol.n = m.n; ol.jugadors = m.jugadors; ol.desconnectat = false;
   if (canvia) ol.esperant = false;
   J = { ll: m.ll, noms: m.jugadors.map((x) => x.nom), comprova: m.comprova, amaga: false, taulell: m.taulell.map((t) => t ? { l: t.l, v: t.v, as: t.as } : null),
-    bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera };
+    bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera, temps: m.temps || 0, limit: m.limit || 0 };
+  if (m.ara) desfas = m.ara - Date.now();
   J.faristols[m.jo] = fa;
   for (const x of pend) {   // torna a posar al taulell les fitxes que encara no s'havien jugat
     const k = fa.findIndex((t) => t.id === x.id);
@@ -606,7 +624,7 @@ function deServidor(m) {
   pinta();
 }
 async function creaEnLinia(cfg) {
-  const r = await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/scrabble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ll: cfg.ll, n: cfg.n, comprova: cfg.comprova }) });
+  const r = await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/scrabble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ll: cfg.ll, n: cfg.n, comprova: cfg.comprova, temps: cfg.temps }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.codi) throw new Error(d.error || "Error " + r.status);
   return d.codi;
@@ -630,18 +648,20 @@ function configuracio(modeInicial, codiInicial) {
   const nomDefecte = llegeix("scr-nom", "") || (jo && jo.alumne) || "";
   let mode = modeInicial || llegeix("scr-mode", "local");
   let ol = codiInicial ? "entra" : "crea";
+  let temps = Number(llegeix("scr-temps", "0")) || 0;
   let ll = ant.ll, n = Math.min(MAXJ, Math.max(2, ant.noms.length)), nOL = Number(llegeix("scr-n", "2")) || 2;
   const m = document.createElement("div"); m.className = "modal";
   const llengues = '<div class="et">Llengua</div><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ll) + '">' + v.nom + "</button>").join("") + "</div>";
   const quants = (id) => '<div class="et">Jugadors</div><div class="opc" role="group" id="' + id + '">' + [2, 3, 4].map((x) => '<button type="button" class="pastilla" data-n="' + x + '">' + x + "</button>").join("") + "</div>";
+  const tempsHTML = '<div class="et">Temps per jugada</div><div class="opc" role="group" aria-label="Temps per jugada">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"]].map(([x, t]) => '<button type="button" class="pastilla" data-t="' + x + '">' + t + "</button>").join("") + "</div>";
   m.innerHTML = '<div><h2>Partida nova</h2>' +
     '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
-    '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + '<div id="noms"></div>' +
+    '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + tempsHTML + '<div id="noms"></div>' +
       '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
       '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn</label>' +
       '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bCom">Comença</button></div></section>' +
     '<section id="sOnline"><div class="opc" role="group" aria-label="Crea o entra"><button type="button" class="pastilla" data-o="crea">Crea una partida</button><button type="button" class="pastilla" data-o="entra">Entra amb un codi</button></div>' +
-      '<div id="oCrea">' + llengues.replace(/data-ll/g, "data-llo") + quants("nOL") +
+      '<div id="oCrea">' + llengues.replace(/data-ll/g, "data-llo") + quants("nOL") + tempsHTML +
         '<label><input type="checkbox" id="chCO" checked> Comprova les paraules amb el diccionari</label></div>' +
       '<div id="oEntra"><label>Codi de la partida <input type="text" id="codiOL" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" value="' + esc(codiInicial || "") + '"></label></div>' +
       '<label>El teu nom <input type="text" id="nomOL" maxlength="30" value="' + esc(nomDefecte) + '"></label>' +
@@ -663,7 +683,9 @@ function configuracio(modeInicial, codiInicial) {
     m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.lla || b.dataset.llo) === ll)));
     m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
     m.querySelectorAll("#nOL [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === nOL)));
+    m.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.t) === temps)));
   };
+  m.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { temps = Number(b.dataset.t); refresca(); });
   m.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mode = b.dataset.m; refresca(); });
   m.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { ol = b.dataset.o; q("#errOL").textContent = ""; refresca(); });
   m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.onclick = () => { ll = b.dataset.lla || b.dataset.llo; refresca(); });
@@ -672,8 +694,8 @@ function configuracio(modeInicial, codiInicial) {
   pintaNoms(); refresca();
   q("#bCom").onclick = () => {
     const noms = [...m.querySelectorAll("#noms input")].map((x, k) => x.value.trim() || "Jugador " + (k + 1));
-    desa("scr-ll", ll); desa("scr-mode", "local"); m.remove();
-    novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked });
+    desa("scr-ll", ll); desa("scr-mode", "local"); desa("scr-temps", String(temps)); m.remove();
+    novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked, temps });
   };
   q("#bComOL").onclick = async () => {
     const err = (t) => { q("#errOL").textContent = t; q("#errOL").className = "petit mal"; };
@@ -687,8 +709,8 @@ function configuracio(modeInicial, codiInicial) {
     }
     const b = q("#bComOL"); b.disabled = true; b.textContent = "Creant…";
     try {
-      const codi = await creaEnLinia({ ll, n: nOL, comprova: q("#chCO").checked });
-      desa("scr-ll", ll); desa("scr-n", String(nOL));
+      const codi = await creaEnLinia({ ll, n: nOL, comprova: q("#chCO").checked, temps });
+      desa("scr-ll", ll); desa("scr-temps", String(temps)); desa("scr-n", String(nOL));
       m.remove(); entraEnLinia(codi, nom);
     } catch (e) {
       b.disabled = false; refresca();

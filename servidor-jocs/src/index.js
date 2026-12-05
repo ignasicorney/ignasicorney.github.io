@@ -373,6 +373,7 @@ const SCR_PREMIS = (() => {
   posa("dl", [[0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],[7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]]);
   return m;
 })();
+const SET_DIES = 7 * 24 * 3600 * 1000;
 const aleatori = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const mostraParaula = (t) => t.replace(/ŀ/g, "l·l").toUpperCase();
 
@@ -428,10 +429,25 @@ export class Partida {
   }
   async carrega() { if (!this.est) this.est = (await this.ctx.storage.get("est")) || null; return this.est; }
   async desa() {
-    await this.ctx.storage.put("est", this.est);
-    await this.ctx.storage.setAlarm(Date.now() + 7 * 24 * 3600 * 1000);   // s'esborra després de 7 dies sense moviment
+    const est = this.est;
+    est.mogut = Date.now();
+    await this.ctx.storage.put("est", est);
+    // s'esborra després de 7 dies sense moviment; si hi ha temps per jugada, l'alarma salta abans, quan s'acaba el torn
+    let quan = est.mogut + SET_DIES;
+    if (est.fase === "joc" && est.temps && est.limit) quan = Math.min(quan, est.limit);
+    await this.ctx.storage.setAlarm(quan);
   }
-  async alarm() { await this.ctx.storage.deleteAll(); this.est = null; for (const ws of this.ctx.getWebSockets()) { try { ws.close(1000, "Partida tancada"); } catch (e) {} } }
+  async alarm() {
+    const est = await this.carrega();
+    if (est && est.fase === "joc" && est.temps && est.limit && Date.now() >= est.limit - 1000) {
+      const j = est.jugadors[est.torn];
+      est.hist.push({ qui: j ? j.nom : "?", txt: "s'ha acabat el temps", p: 0 });
+      this.senseJugada();
+      await this.desa(); return this.difon();
+    }
+    if (est && est.mogut && Date.now() - est.mogut < SET_DIES - 60000) { await this.ctx.storage.setAlarm(est.mogut + SET_DIES); return; }
+    await this.ctx.storage.deleteAll(); this.est = null; for (const ws of this.ctx.getWebSockets()) { try { ws.close(1000, "Partida tancada"); } catch (e) {} }
+  }
 
   async fetch(req) {
     const url = new URL(req.url);
@@ -444,7 +460,7 @@ export class Partida {
       let num = 0;
       for (const [l, q, v] of SCR_FITXES[ll]) for (let i = 0; i < q; i++) bossa.push({ id: "f" + (num++), l, v });
       for (let i = bossa.length - 1; i > 0; i--) { const j = aleatori(i + 1); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
-      this.est = { codi: cos.codi, ll, n: Math.max(2, Math.min(4, Number(cos.n) || 2)), comprova: cos.comprova !== false, fase: "espera", jugadors: [], taulell: Array(225).fill(null), bossa, torn: 0, sensePunts: 0, hist: [], darrera: [], creat: Date.now() };
+      this.est = { codi: cos.codi, ll, n: Math.max(2, Math.min(4, Number(cos.n) || 2)), comprova: cos.comprova !== false, temps: [60, 120, 180, 300].includes(Number(cos.temps)) ? Number(cos.temps) : 0, limit: 0, fase: "espera", jugadors: [], taulell: Array(225).fill(null), bossa, torn: 0, sensePunts: 0, hist: [], darrera: [], creat: Date.now() };
       await this.desa();
       return new Response("ok");
     }
@@ -482,7 +498,9 @@ export class Partida {
     est.n = est.jugadors.length;
     est.fase = "joc";
     est.torn = 0;
+    this.engegaRellotge();
   }
+  engegaRellotge() { const est = this.est; est.limit = est.temps ? Date.now() + est.temps * 1000 : 0; }
   connectat(k) { return this.ctx.getWebSockets("j" + k).some((ws) => ws.readyState === 1); }
   envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
   enviaEstat(ws, k) {
@@ -492,7 +510,8 @@ export class Partida {
     this.envia(ws, {
       t: "estat", codi: est.codi, ll: est.ll, n: est.n, comprova: est.comprova, fase: est.fase, jo: k, torn: est.torn,
       jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, punts: x.punts, fitxes: x.far.length, con: this.connectat(i) })),
-      taulell: est.taulell, bossa: est.bossa.length, hist: est.hist, darrera: est.darrera, far: j.far, sensePunts: est.sensePunts
+      taulell: est.taulell, bossa: est.bossa.length, hist: est.hist, darrera: est.darrera, far: j.far, sensePunts: est.sensePunts,
+      temps: est.temps || 0, limit: est.limit || 0, ara: Date.now()
     });
   }
   difon() { for (const ws of this.ctx.getWebSockets()) { const tag = this.ctx.getTags(ws).find((t) => /^j\d$/.test(t)); if (tag) this.enviaEstat(ws, Number(tag.slice(1))); } }
@@ -568,7 +587,7 @@ export class Partida {
     await this.desa();
     this.difon();
   }
-  passaTorn() { this.est.torn = (this.est.torn + 1) % this.est.n; }
+  passaTorn() { this.est.torn = (this.est.torn + 1) % this.est.n; this.engegaRellotge(); }
   senseJugada() {
     // Tres voltes seguides sense que ningú faci punts: s'acaba la partida.
     this.est.sensePunts++;
