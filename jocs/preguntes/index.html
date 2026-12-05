@@ -383,7 +383,7 @@ function inici() {
   $("selT").value = llegeix("pq-tsel", "20");
   $("selN").onchange = () => desa("pq-n", $("selN").value);
   $("selT").onchange = () => desa("pq-tsel", $("selT").value);
-  Musica.usa("pq-mus-p", "0"); Musica.atura();
+  Musica.usa("pq-mus-p", "1"); Musica.atura();
   botoMusica("bMusP");
   document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => practica({ tema: b.dataset.t, nivell: Number(b.dataset.n), n: Number($("selN").value), temps: Number($("selT").value) }));
   $("bUnir").onclick = () => entraSala($("codiSala").value.trim());
@@ -402,7 +402,7 @@ async function practica(cfg) {
   if (!t) { app().innerHTML = '<p class="avis-err">Aquest tema no existeix.</p>'; return; }
   app().innerHTML = '<p class="petit">Preparant les preguntes…</p>';
   const qs = await t.fes(cfg.nivell, cfg.n);
-  Musica.usa("pq-mus-p", "0");
+  Musica.usa("pq-mus-p", "1");
   partida = { cfg, tema: t, qs, i: -1, encerts: 0, punts: 0, ratxa: 0, errors: [], inici: Date.now() };
   seguent();
 }
@@ -525,7 +525,7 @@ function entraSala(codi) {
 }
 function connectaAlumne(codi, nom, av, al) {
   tancaWs(); wsTancatAposta = false;
-  Musica.usa("pq-mus-p", "0"); Musica.atura();
+  Musica.usa("pq-mus-p", "1"); Musica.atura();
   app().innerHTML = '<div class="carta"><p>Connectant…</p></div>';
   const s = new WebSocket(urlWs(codi, "alumne", nom, av, al));
   ws = s;
