@@ -404,6 +404,7 @@ a.cons-b{text-decoration:none;color:inherit;font-size:.86rem;line-height:1.3}
 /* Assistent */
 .as-doc .cap-doc{width:100%;border-collapse:collapse;margin:0 0 12px;font:13px/1.35 Arial,Helvetica,sans-serif;letter-spacing:0}.as-doc .cap-doc td{border:1px solid #000;padding:4px 8px;vertical-align:top}.as-doc .cap-doc td.logo{width:80px;text-align:center;vertical-align:middle}.as-doc .cap-doc td.logo img{width:64px}.as-doc .cap-doc td.nota{width:22%}.as-doc .linia-al{font:bold 13px Arial,sans-serif;letter-spacing:0;margin:0 0 14px;display:flex;white-space:nowrap}.as-doc .linia-al .pt{flex-basis:0;min-width:0;overflow:hidden;margin:0 5px 0 4px}.linia-al .pt:last-child{margin-right:0}
 .fila-as{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.jn-taula{border-collapse:collapse;font-size:.88rem;width:100%;max-width:720px}.jn-taula th,.jn-taula td{border-bottom:1px solid var(--linia);padding:4px 8px;text-align:left}.jn-taula tr.jn-canvi td:last-child{background:#eaf5ea}.jn-enll{margin:4px 0;padding-left:18px;font-size:.9rem}.jn-enll li{margin:4px 0}.jn-enll .boto{padding:1px 8px;font-size:.8rem}
 .fila-as label{display:grid;gap:2px;font-size:.8rem;color:var(--suau)}
 #asCos textarea{width:100%;margin:6px 0}
 .as-errs{margin:4px 0 8px;padding-left:20px;font-size:.9rem}
@@ -760,7 +761,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="exa">📝 Exàmens</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🗂️ Documents del curs</span><div class="vistes" role="group" aria-label="Documents del curs"><button type="button" data-as="prog">🗓️ Programacions</button><button type="button" data-as="crit">📋 Criteris del departament</button><button type="button" data-as="cur">📘 Currículum</button><button type="button" data-as="mat">🗂️ Material 4t ESO</button><button type="button" data-as="pau">🧩 Sintaxi i selectivitat</button></div></div>
-      <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs-preguntes">❓ Preguntes (i directe)</button><button type="button" data-as="literatura">📚 Autors i obres</button><button type="button" data-as="jocs-lletres">🐝 Set lletres</button><button type="button" data-as="jocs-scrabble">🧩 Paraules encreuades</button><button type="button" data-as="jocs-paraula">🔤 Endevina la paraula (Wordle)</button><button type="button" data-as="jocs-sudoku">🔢 Sudoku</button><button type="button" data-as="jocs">🗺️ Quants municipis saps?</button><button type="button" data-as="jocs-comarques">🧭 Comarca a comarca</button></div></div>
+      <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs-preguntes">❓ Preguntes (i directe)</button><button type="button" data-as="jocs-notes">📥 Notes dels jocs</button><button type="button" data-as="literatura">📚 Autors i obres</button><button type="button" data-as="jocs-lletres">🐝 Set lletres</button><button type="button" data-as="jocs-scrabble">🧩 Paraules encreuades</button><button type="button" data-as="jocs-paraula">🔤 Endevina la paraula (Wordle)</button><button type="button" data-as="jocs-sudoku">🔢 Sudoku</button><button type="button" data-as="jocs">🗺️ Quants municipis saps?</button><button type="button" data-as="jocs-comarques">🧭 Comarca a comarca</button></div></div>
     </div>
     <div id="asCos"></div>
   </div>
@@ -1268,12 +1269,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       // 02.12.2026: els materials en correcció (amb el que ha respost cada alumne) i la darrera columna per tipus es perdien en tornar a obrir la Bitàcola
       if (Array.isArray(d.materials)) r.materials = d.materials.filter(x => x && x.id && x.clau);
       if (Number(d.codiMin) > 0) r.codiMin = Number(d.codiMin);   // 03.12.2026: versió mínima del codi que pot desar
+      if (Array.isArray(d.jocsEnllacos)) r.jocsEnllacos = d.jocsEnllacos.filter(x => x && x.id && x.classe && x.col);   // 05.12.2026: columnes que es posen al dia amb els resultats dels jocs
       if (d.colAct && typeof d.colAct === "object") r.colAct = d.colAct;   // competències bàsiques: codis dels fulls, columnes CL/EE i respostes   // qüestionaris en línia creats des de l'Assistent   // dades de les persones vives (privades)
     }
     return r;
   }
   // 03.12.2026: si un aparell té la pàgina oberta amb una versió antiga del codi, no pot desar (desaria dades velles a sobre)
-  const CODI = 20261203;
+  const CODI = 20261205;
   let codiVell = false;
   function miraCodi(d) {
     if (d && Number(d.codiMin) > CODI) {
@@ -1450,6 +1452,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         dades.sembratNotesMes = "2026-11-21";
         desa();
       }
+      setTimeout(() => { jnAuto().catch(() => {}); }, 0);   // 05.12.2026: notes dels jocs a les columnes enllaçades
       return "ok";
     } catch (e) {
       if (e.estat === 401) { estatSinc("err", "Clau incorrecta"); return "clau"; }
@@ -2217,6 +2220,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     } else if (asEina === "aula") {
       h = '<p class="font">Corpus de textos de l\'Agenda Llatinoamericana (català i castellà) per a comprensions lectores, exàmens, dictats i exercicis. Filtra per curs, llengua, tema i tipologia. <a href="aula/" target="_blank" rel="noopener">Obre-ho en una pestanya nova ↗</a></p>' +
         '<iframe src="aula/" title="Textos per a l\'aula" style="width:100%;height:78vh;border:1px solid var(--linia,#ddd);border-radius:10px;background:transparent" loading="lazy"></iframe>';
+    } else if (asEina === "jocs-notes") {
+      h = '<p class="font">Passa els resultats dels jocs (tasques per a casa, partides en directe o pràctica) a una columna de la graella. Tria què compta, el grup, el full i la columna; abans de desar veus què quedarà a cada alumne.</p><div id="jnCos"></div>';
     } else if (JOCS_AS[asEina]) {
       // Jocs (ignasicorney.github.io/jocs): també es poden jugar fora de la Bitàcola.
       const [cami, titol, desc] = JOCS_AS[asEina];
@@ -2272,6 +2277,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     h += '<div id="asSortida">' + (asOcupat ? '<p class="cr-buit">Treballant… (començat a les ' + hInici + ')' + (asProgres ? " · " + esc(asProgres) : "") + '</p>' : (asEina === "video" ? vdAmbEines(asResultat) : asEina === "activitats" ? mcAmbEines(asResultat) : asResultat) + (asResultat && asModel ? '<p class="font">Fet amb el model de reserva (' + esc(asModel) + ') perquè Gemini estava saturat.</p>' : "")) + "</div>";
     cos.innerHTML = h;
     if (asEina === "cb") pintaCB();
+    if (asEina === "jocs-notes") jnPinta();
     if (EINES_DESPRES[asEina]) EINES_DESPRES[asEina]();
     if ($("asText") && textAbans) $("asText").value = textAbans;
     if (asEina === "video") {
@@ -2437,6 +2443,208 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       fet("");
     } catch (e) { err(e); }
   }
+  // ================= Notes dels jocs (05.12.2026) =================
+  // Els resultats dels jocs (tasques per a casa, partides en directe, pràctica) passen a una columna de la graella
+  // que tria ell. Si ho vol, l'enllaç es desa (dades.jocsEnllacos) i la columna es posa al dia sola cada cop que
+  // s'obre la Bitàcola: només s'hi escriu on la cel·la és buida o encara té el valor que hi va posar l'enllaç,
+  // de manera que una nota canviada a mà no es toca mai.
+  const JN_SRV = () => { try { const s = localStorage.getItem("jocs-servidor"); if (s) return s.replace(/\/+$/, ""); } catch (e) {} return "https://jocs.ignasicorney.workers.dev"; };
+  const jnClau = () => { try { return JSON.parse(localStorage.getItem("jocs-profe") || "null") || ""; } catch (e) { return ""; } };
+  async function jnApi(cami) {
+    const r = await fetch(JN_SRV() + cami, { headers: { "X-Profe": jnClau() } });
+    let d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((d && d.error) || ("Error " + r.status));
+    return d;
+  }
+  const jnEnll = () => Array.isArray(dades.jocsEnllacos) ? dades.jocsEnllacos : (dades.jocsEnllacos = []);
+  const jnNet = n => String(n || "").replace(/\s+(DIS|PSI)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+  const jnCurt = n => { const x = jnNet(n), m = x.match(/^([^,]+),\s*(.+)$/); return m ? (m[2].trim() + " " + m[1].trim().split(/\s+/)[0]).trim() : x; };
+  const jnNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const jnFila = (f, alumne) => { const a = jnNorm(alumne); return f.files.find(r => jnNorm(jnNet(r.nom)) === a || jnNorm(jnCurt(r.nom)) === a) || null; };
+  const jnDMA = t => { const d = new Date(t), z = x => String(x).padStart(2, "0"); return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear(); };
+  const jnHora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const jnISOaDMA = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s.split("-").reverse().join(".") : (s || "");
+  const JN_JOCS = { preguntes: "Preguntes (pràctica lliure)", literatura: "Autors i obres", lletres: "Set lletres", paraula: "Endevina la paraula", sudoku: "Sudoku", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?" };
+  let jn = { classes: null, cl: "", tasques: [], res: [], que: "", des: "", valor: "millor", escala: "10", buits: "res", g: null, f: null, col: "", auto: true, msg: "", err: "", carregant: false };
+  // Partides en directe: les files d'una mateixa partida es desen alhora (mateix tema, mateix minut)
+  function jnPartides(res) {
+    const p = [];
+    res.filter(r => r.joc === "directe").slice().sort((a, b) => a.quan - b.quan).forEach(r => {
+      const x = p.find(y => y.tema === (r.tema || "") && Math.abs(y.quan - r.quan) < 60000);
+      if (x) x.n++; else p.push({ quan: r.quan, tema: r.tema || "", n: 1 });
+    });
+    return p.sort((a, b) => b.quan - a.quan);
+  }
+  function jnOpcions() {
+    const o = [];
+    jn.tasques.forEach(t => o.push(["t:" + t.codi, "📝 Tasca: " + t.titol + (t.fins ? " (fins al " + jnISOaDMA(t.fins) + ")" : "")]));
+    jnPartides(jn.res).forEach(p => o.push(["d:" + p.quan + ":" + p.tema, "🎮 En directe " + jnDMA(p.quan) + " " + jnHora(p.quan) + " · " + p.tema + " (" + p.n + ")"]));
+    [...new Set(jn.res.filter(r => r.joc !== "directe" && !r.tasca).map(r => r.joc))].forEach(j => o.push(["j:" + j, "🎲 " + (JN_JOCS[j] || j) + " (sense tasca)"]));
+    return o;
+  }
+  // Quines files compten segons el que s'ha triat
+  function jnFiltra(que, des, res) {
+    const [t, a, ...b] = String(que || "").split(":");
+    if (t === "t") return res.filter(r => r.tasca === a);
+    if (t === "d") { const q = Number(a), tema = b.join(":"); return res.filter(r => r.joc === "directe" && (r.tema || "") === tema && Math.abs(r.quan - q) < 120000); }
+    if (t === "j") { const d = des ? new Date(des + "T00:00:00").getTime() : 0; return res.filter(r => r.joc === a && !r.tasca && r.quan >= d); }
+    return [];
+  }
+  // Valor de cada alumne: nota sobre 10 (millor, mitjana o darrer intent) o 1/0 (fet / no fet)
+  function jnValors(cfg, files) {
+    const per = {};
+    files.forEach(r => { (per[r.alumne] = per[r.alumne] || []).push(r); });
+    const v = {};
+    Object.keys(per).forEach(a => {
+      const rs = per[a].slice().sort((x, y) => y.quan - x.quan);
+      if (cfg.escala === "fet") { v[a] = 1; return; }
+      const pc = rs.filter(r => r.total > 0).map(r => r.encerts / r.total);
+      if (!pc.length) return;
+      const x = cfg.valor === "mitjana" ? pc.reduce((s, y) => s + y, 0) / pc.length : cfg.valor === "darrer" ? pc[0] : Math.max(...pc);
+      v[a] = Math.round(x * 1000) / 100;
+    });
+    return v;
+  }
+  // Què canviaria a la graella. mode "auto": només cel·les buides o amb el valor que hi va posar l'enllaç
+  function jnCalcula(cfg, res, f, escrit, mode) {
+    const vals = jnValors(cfg, jnFiltra(cfg.que, cfg.des, res));
+    const senseFila = Object.keys(vals).filter(a => !jnFila(f, a));
+    const llista = f.files.map(fila => {
+      const al = Object.keys(vals).find(a => jnFila(f, a) === fila);
+      let nou = al != null ? vals[al] : (cfg.escala === "fet" || cfg.buits === "0" ? 0 : null);
+      const act = fila.v ? fila.v[cfg.col] : undefined, buit = act == null || act === "";
+      let toca = nou != null && (buit || Number(act) !== nou);
+      if (toca && mode === "auto" && !buit && !(escrit && escrit[fila.nom] != null && Number(escrit[fila.nom]) === Number(act))) toca = false;
+      return { fila, al, nou, act, buit, toca };
+    });
+    return { llista, senseFila };
+  }
+  function jnGrup() { const q = Q(); return q.grups.find(g => g.nom === jn.g) || q.grups[0] || null; }
+  function jnFull(g) { return g ? (g.fulls.find(f => f.nom === jn.f) || g.fulls[vdTrimFull(g)] || g.fulls[0] || null) : null; }
+  async function jnCarrega(nomesRes) {
+    jn.err = ""; jn.carregant = true; jnPinta();
+    try {
+      if (!nomesRes || !jn.classes) jn.classes = await jnApi("/api/classes");
+      if (!jn.cl || !jn.classes.some(c => c.codi === jn.cl)) jn.cl = (jn.classes[0] || {}).codi || "";
+      if (jn.cl) {
+        [jn.tasques, jn.res] = await Promise.all([jnApi("/api/tasques?classe=" + jn.cl), jnApi("/api/resultats?classe=" + jn.cl + "&des=0")]);
+        const c = jn.classes.find(x => x.codi === jn.cl), q = Q();
+        if (c && q.grups.some(g => g.nom === c.nom) && !jn.gTriat) jn.g = c.nom;   // el grup que es diu igual que la classe
+      }
+      const ops = jnOpcions();
+      if (!ops.some(o => o[0] === jn.que)) jn.que = (ops[0] || [""])[0];
+    } catch (e) { jn.err = /clau/i.test(e.message) ? "La clau de professor dels jocs no és bona en aquest navegador: entra una vegada al mode professor de Preguntes." : e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor dels jocs." : e.message; }
+    jn.carregant = false; jnPinta();
+  }
+  function jnPinta() {
+    const el = $("jnCos"); if (!el) return;
+    if (!jnClau()) { el.innerHTML = '<p class="avis">Primer entra una vegada al mode professor de ❓ Preguntes (a baix de tot) en aquest navegador: la Bitàcola en fa servir la mateixa clau.</p>'; return; }
+    if (jn.err) { el.innerHTML = '<p class="avis">' + esc(jn.err) + '</p><div class="alum-eines"><button type="button" class="boto clar" data-jn="recarrega">Torna-ho a provar</button></div>' + jnLlistaEnll(); return; }
+    if (!jn.classes) { el.innerHTML = '<p class="cr-buit">Carregant les classes dels jocs…</p>'; if (!jn.carregant) jnCarrega(); return; }
+    if (!jn.classes.length) { el.innerHTML = '<p class="font">Encara no hi ha cap classe als jocs. Crea-la a ❓ Preguntes › mode professor › 👥 Classes (ja s\'hi poden triar els grups i els alumnes de la Bitàcola).</p>'; return; }
+    const q = Q(), g = jnGrup(), f = jnFull(g);
+    if (g) jn.g = g.nom; if (f) jn.f = f.nom;
+    const ops = jnOpcions(), cfg = { que: jn.que, des: jn.des, valor: jn.valor, escala: jn.escala, buits: jn.buits, col: String(jn.col || "").trim().toUpperCase() };
+    let h = '<div class="fila-as"><label>Classe dels jocs<select data-jn="cl">' + jn.classes.map(c => '<option value="' + c.codi + '"' + (c.codi === jn.cl ? " selected" : "") + ">" + esc(c.nom) + " (" + c.codi + ")</option>").join("") + "</select></label>" +
+      '<label style="flex:1 1 320px">Què compta<select data-jn="que">' + (ops.length ? ops.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === jn.que ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") : '<option value="">Encara no hi ha resultats</option>') + "</select></label>" +
+      (jn.que.startsWith("j:") ? '<label>Des del<input type="date" data-jn="des" value="' + esc(jn.des) + '"></label>' : "") + "</div>" +
+      '<div class="fila-as"><label>Nota<select data-jn="escala"><option value="10"' + (jn.escala === "10" ? " selected" : "") + '>Sobre 10 (encerts)</option><option value="fet"' + (jn.escala === "fet" ? " selected" : "") + ">1 si ho ha fet, 0 si no</option></select></label>" +
+      (jn.escala === "10" ? '<label>Si hi ha més d\'un intent<select data-jn="valor"><option value="millor"' + (jn.valor === "millor" ? " selected" : "") + '>El millor</option><option value="mitjana"' + (jn.valor === "mitjana" ? " selected" : "") + '>La mitjana</option><option value="darrer"' + (jn.valor === "darrer" ? " selected" : "") + ">El darrer</option></select></label>" +
+        '<label>Qui no ho ha fet<select data-jn="buits"><option value="res"' + (jn.buits === "res" ? " selected" : "") + '>No hi posis res</option><option value="0"' + (jn.buits === "0" ? " selected" : "") + ">Un 0</option></select></label>" : "") + "</div>";
+    if (!g || !f) { el.innerHTML = h + '<p class="font">Primer cal tenir algun grup a «Alumnes i qualificacions».</p>' + jnLlistaEnll(); return; }
+    const cols = f.columnes.filter(c => c.tipus === "nota").map(c => c.nom);
+    h += '<div class="fila-as"><label>Grup<select data-jn="g">' + q.grups.map(x => '<option value="' + esc(x.nom) + '"' + (x === g ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
+      '<label>Full<select data-jn="f">' + g.fulls.map(x => '<option value="' + esc(x.nom) + '"' + (x === f ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" +
+      '<label>Columna<input type="text" data-jn="col" list="jnCols" value="' + esc(jn.col) + '" placeholder="JOC1" style="width:8em"><datalist id="jnCols">' + cols.map(c => '<option value="' + esc(c) + '">').join("") + "</datalist></label></div>" +
+      '<p class="font" style="margin:2px 0 6px">Escriu el nom d\'una columna nova (p. ex. JOC1, KAH1, D05…) o tria\'n una de les que ja hi ha al full. Si no existeix, es crea.</p>';
+    if (jn.carregant) { el.innerHTML = h + '<p class="cr-buit">Carregant els resultats…</p>' + jnLlistaEnll(); return; }
+    if (!cfg.col || !jn.que) { el.innerHTML = h + jnLlistaEnll(); return; }
+    const colObj = f.columnes.find(c => c.nom.trim().toUpperCase() === cfg.col);
+    if (colObj && colObj.tipus !== "nota") { el.innerHTML = h + '<p class="avis">La columna ' + esc(colObj.nom) + " no és de notes (és calculada o d'un altre tipus).</p>" + jnLlistaEnll(); return; }
+    cfg.col = colObj ? colObj.nom : cfg.col;
+    const ja = jnEnll().find(x => x.classe === jn.cl && x.que === jn.que && x.g === g.nom && x.f === f.nom && x.col === cfg.col);
+    const { llista, senseFila } = jnCalcula(cfg, jn.res, f, ja && ja.escrit, "manual");
+    const nCanvis = llista.filter(x => x.toca).length, nXoca = llista.filter(x => x.toca && !x.buit && !(ja && ja.escrit && Number(ja.escrit[x.fila.nom]) === Number(x.act))).length;
+    h += '<div style="overflow-x:auto"><table class="jn-taula"><tr><th>Alumne</th><th>Als jocs</th><th>Ara a ' + esc(cfg.col) + "</th><th>Quedarà</th></tr>" +
+      llista.map(x => "<tr" + (x.toca ? ' class="jn-canvi"' : "") + "><td>" + esc(nomAl(x.fila.nom)) + "</td><td>" + (x.al != null ? esc(x.al) : '<span class="font">—</span>') + "</td><td>" + (x.buit ? "" : esc(coma(x.act))) + "</td><td>" + (x.nou == null ? "" : "<b>" + esc(coma(x.nou)) + "</b>") + "</td></tr>").join("") + "</table></div>" +
+      (senseFila.length ? '<p class="avis">Als jocs hi ha resultats de noms que no trobo al full: ' + senseFila.map(esc).join(", ") + ". Revisa que la classe dels jocs i el grup siguin els mateixos.</p>" : "") +
+      '<label class="font"><input type="checkbox" data-jn="auto"' + (jn.auto ? " checked" : "") + "> Posa-la al dia sola cada cop que obri la Bitàcola (no toca les notes que canviï a mà)</label>" +
+      '<div class="alum-eines"><button type="button" class="boto" data-jn="desa"' + (nCanvis || (jn.auto && !ja) ? "" : " disabled") + ">📥 " + (nCanvis ? "Desa " + nCanvis + (nCanvis === 1 ? " nota" : " notes") + " a " : "Enllaça amb ") + esc(cfg.col) + "</button>" + (nXoca ? '<span class="font">(' + nXoca + " ja en tenen una altra: es preguntarà)</span>" : "") + (jn.msg ? '<span class="font">' + esc(jn.msg) + "</span>" : "") + "</div>";
+    el.innerHTML = h + jnLlistaEnll();
+  }
+  function jnLlistaEnll() {
+    const l = jnEnll(); if (!l.length) return "";
+    return '<h4 style="margin:14px 0 4px">🔗 Columnes que es posen al dia soles</h4><ul class="jn-enll">' + l.map(x => "<li><b>" + esc(x.g) + " · " + esc(x.f) + " · " + esc(x.col) + "</b> ← " + esc(x.classeNom || x.classe) + " · " + esc(x.queNom || x.que) + (x.darrer ? ' <span class="font">(al dia: ' + esc(jnISOaDMA(x.darrer)) + ")</span>" : "") + ' <button type="button" class="boto clar" data-jn="treu" data-id="' + esc(x.id) + '">Treu</button></li>').join("") + "</ul>";
+  }
+  function jnDesa() {
+    const g = jnGrup(), f = jnFull(g); if (!g || !f) return;
+    const CN = String(jn.col || "").trim().toUpperCase(); if (!CN) return;
+    let col = f.columnes.find(c => c.nom.trim().toUpperCase() === CN);
+    if (col && col.tipus !== "nota") { alert("La columna " + col.nom + " no és de notes."); return; }
+    if (!col) { if (!confirm("El full «" + f.nom + "» no té la columna " + CN + ". Vols crear-la?")) return; col = { nom: CN, tipus: "nota" }; f.columnes.push(col); }
+    const cfg = { que: jn.que, des: jn.des, valor: jn.valor, escala: jn.escala, buits: jn.buits, col: col.nom };
+    const l = jnEnll();
+    let en = l.find(x => x.classe === jn.cl && x.que === jn.que && x.g === g.nom && x.f === f.nom && x.col === col.nom);
+    const { llista } = jnCalcula(cfg, jn.res, f, en && en.escrit, "manual");
+    const xoca = llista.filter(x => x.toca && !x.buit && !(en && en.escrit && Number(en.escrit[x.fila.nom]) === Number(x.act)));
+    let posaXoca = true;
+    if (xoca.length) posaXoca = confirm(xoca.length + (xoca.length === 1 ? " alumne ja té" : " alumnes ja tenen") + " una altra nota a " + col.nom + " (" + xoca.map(x => nomAl(x.fila.nom) + ": " + coma(x.act)).slice(0, 6).join(", ") + (xoca.length > 6 ? "…" : "") + ").\n\nD'acord = substitueix-les · Cancel·la = deixa-les com estan i omple només les buides");
+    const escrit = Object.assign({}, en && en.escrit);
+    let n = 0;
+    llista.forEach(x => {
+      if (!x.toca || (!posaXoca && xoca.includes(x))) return;
+      x.fila.v = x.fila.v || {}; x.fila.v[col.nom] = x.nou; escrit[x.fila.nom] = x.nou; oblidaExcel(x.fila); n++;
+    });
+    if (jn.auto) {
+      const c = jn.classes.find(x => x.codi === jn.cl), op = jnOpcions().find(o => o[0] === jn.que);
+      if (!en) { en = { id: nouId() }; l.push(en); }
+      Object.assign(en, cfg, { classe: jn.cl, classeNom: c ? c.nom : "", queNom: op ? op[1] : jn.que, g: g.nom, f: f.nom, escrit: escrit, darrer: avuiISO() });
+    } else if (en) en.escrit = escrit;
+    desa(); try { pintaAlumnes(); } catch (e) {}
+    jn.col = col.nom; jn.msg = n ? "Desades " + n + (n === 1 ? " nota" : " notes") + " a " + col.nom + " ✓" : "No hi havia res per canviar ✓";
+    jnPinta();
+  }
+  // Cada cop que la Bitàcola es llegeix bé: les columnes enllaçades es posen al dia amb els resultats nous
+  let jnAutoFet = 0;
+  async function jnAuto() {
+    const l = Array.isArray(dades.jocsEnllacos) ? dades.jocsEnllacos : [];
+    if (!l.length || !jnClau() || codiVell || Date.now() - jnAutoFet < 60000) return;
+    jnAutoFet = Date.now();
+    const cache = {}; let canvis = 0;
+    for (const en of l) {
+      try {
+        const res = cache[en.classe] || (cache[en.classe] = await jnApi("/api/resultats?classe=" + en.classe + "&des=0"));
+        const g = Q().grups.find(x => x.nom === en.g), f = g && g.fulls.find(x => x.nom === en.f);
+        if (!f) continue;
+        let col = f.columnes.find(c => c.nom === en.col);
+        if (!col) { col = { nom: en.col, tipus: "nota" }; f.columnes.push(col); }
+        if (col.tipus !== "nota") continue;
+        const { llista } = jnCalcula(en, res, f, en.escrit || {}, "auto");
+        en.escrit = en.escrit || {};
+        llista.filter(x => x.toca).forEach(x => { x.fila.v = x.fila.v || {}; x.fila.v[col.nom] = x.nou; en.escrit[x.fila.nom] = x.nou; oblidaExcel(x.fila); canvis++; });
+        en.darrer = avuiISO();
+      } catch (e) {}
+    }
+    if (canvis) { desa(); try { pintaAlumnes(); } catch (e) {} if (asEina === "jocs-notes") jnPinta(); }
+  }
+  $("asCos").addEventListener("change", ev => {
+    const el = ev.target, k = el.dataset && el.dataset.jn; if (!k || asEina !== "jocs-notes") return;
+    jn.msg = "";
+    if (k === "cl") { jn.cl = el.value; jn.que = ""; jn.gTriat = false; jnCarrega(true); return; }
+    if (k === "g") { jn.g = el.value; jn.f = null; jn.gTriat = true; }
+    else if (k === "f") jn.f = el.value;
+    else if (k === "auto") jn.auto = el.checked;
+    else if (k === "col") jn.col = el.value.trim().toUpperCase();
+    else jn[k] = el.value;
+    jnPinta();
+  });
+  $("asCos").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-jn]"); if (!b || b.tagName !== "BUTTON" || asEina !== "jocs-notes") return;
+    const k = b.dataset.jn;
+    if (k === "desa") jnDesa();
+    else if (k === "recarrega") { jn.classes = null; jnCarrega(); }
+    else if (k === "treu") { const l = jnEnll(), i = l.findIndex(x => x.id === b.dataset.id); if (i >= 0 && confirm("La columna " + l[i].col + " deixarà de posar-se al dia sola (les notes que ja hi ha es queden). D'acord?")) { l.splice(i, 1); desa(); jnPinta(); } }
+  });
   document.querySelectorAll("#asEines button").forEach(b => b.addEventListener("click", () => { asEina = b.dataset.as; asResultat = ""; asModel = ""; pintaAssistent(); }));
   $("asCos").addEventListener("click", ev => { const b = ev.target.closest("[data-asb]"); if (b && !asOcupat) executa(b); });
   $("asCos").addEventListener("change", ev => {

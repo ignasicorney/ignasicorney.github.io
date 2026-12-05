@@ -80,6 +80,9 @@ textarea{width:100%}
 .taula{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
 .taula th,.taula td{border-bottom:1px solid var(--linia);padding:6px 8px;text-align:left;vertical-align:top}
 .taula th{background:#f3f1ec;position:sticky;top:0}
+.tria-al{border:1px solid var(--linia);border-radius:10px;padding:10px;margin-bottom:10px;background:#faf9f6}
+.tria-llista{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;max-height:340px;overflow:auto}
+.tria-llista label{display:flex;gap:6px;align-items:center;padding:2px 0;cursor:pointer}
 .taula-cont{max-height:60vh;overflow:auto;border:1px solid var(--linia);border-radius:10px}
 .pestanyes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .avis-err{color:var(--mal)}
@@ -723,10 +726,81 @@ function pClasses() {
   document.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => editaClasse(CLASSES.find((c) => c.codi === b.dataset.ed)));
   editaClasse(null);
 }
+// 05.12.2026: les classes es poden omplir des dels grups de la Bitàcola (mateix navegador i mateixa clau)
+// i s'hi poden triar els alumnes que hi entren. Les marques DIS/PSI no surten mai a la llista de l'alumnat.
+let BITACOLA = null;   // [{ nom, alumnes: [noms de la Bitàcola] }]
+async function grupsBitacola() {
+  if (BITACOLA) return BITACOLA;
+  let d = null;
+  const clau = llegeix("tauler.clau", "");
+  if (clau) {
+    try {
+      const r = await fetch("https://latdg-agenda.ignasicorney.workers.dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: clau, accio: "institut-llegeix" }) });
+      const j = await r.json();
+      if (r.ok && j.ok) d = j.dades;
+    } catch (e) {}
+  }
+  if (!d) { try { d = JSON.parse(llegeix("tauler.dades", "null")); } catch (e) { d = null; } }
+  const grups = d && d.qualificacions && Array.isArray(d.qualificacions.grups) ? d.qualificacions.grups : null;
+  if (!grups) return null;
+  BITACOLA = grups.map((g) => {
+    const noms = [];
+    (g.fulls || []).forEach((f) => (f.files || []).forEach((r) => { if (r && r.nom && !noms.includes(r.nom)) noms.push(r.nom); }));
+    return { nom: String(g.nom || ""), alumnes: noms };
+  }).filter((g) => g.nom && g.alumnes.length);
+  return BITACOLA;
+}
+const senseMarques = (n) => String(n).replace(/\s+(DIS|PSI)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+// «Cognom1 Cognom2, Nom» → «Nom Cognom1»; si no hi ha coma, el nom es queda tal com és
+function nomJoc(n, format) {
+  const net = senseMarques(n);
+  if (format !== "curt") return net;
+  const m = net.match(/^([^,]+),\s*(.+)$/);
+  return m ? (m[2].trim() + " " + m[1].trim().split(/\s+/)[0]).trim() : net;
+}
 function editaClasse(c) {
-  $("edicio").innerHTML = '<h2 style="margin-top:0">' + (c ? "Edita " + esc(c.nom) + " (codi " + c.codi + ")" : "Nova classe") + '</h2><div class="fila"><label>Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label></div><p class="petit">Alumnes: un per línia, tal com vols que surtin (per exemple, nom i primer cognom). Pots enganxar-hi la llista de la Bitàcola.</p><textarea id="cAl" rows="10">' + esc(c ? c.alumnes.join("\n") : "") + '</textarea><div class="fila" style="margin-top:8px"><button class="boto" id="cDesa" type="button">Desa</button>' + (c ? '<button class="boto clar" id="cNoua" type="button">Nova classe</button><span style="flex:1"></span><button class="boto clar" id="cEsb" type="button">Esborra la classe</button>' : "") + '<span id="cAvis" class="petit"></span></div>';
+  $("edicio").innerHTML = '<h2 style="margin-top:0">' + (c ? "Edita " + esc(c.nom) + " (codi " + c.codi + ")" : "Nova classe") + '</h2>' +
+    '<div class="fila" style="margin-bottom:8px"><label>📋 Grup de la Bitàcola <select id="cGrup"><option value="">Carregant…</option></select></label><label id="cFormatL" hidden>Com surt el nom <select id="cFormat"><option value="curt">Nom i primer cognom</option><option value="complet">Nom complet</option></select></label></div>' +
+    '<div id="cTria"></div>' +
+    '<div class="fila"><label>Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label></div><p class="petit">Alumnes: un per línia, tal com vols que surtin. Si tries un grup de la Bitàcola a dalt, la llista s\'omple sola amb els alumnes que hi marquis.</p><textarea id="cAl" rows="10">' + esc(c ? c.alumnes.join("\n") : "") + '</textarea><div class="fila" style="margin-top:8px"><button class="boto" id="cDesa" type="button">Desa</button>' + (c ? '<button class="boto clar" id="cNoua" type="button">Nova classe</button><span style="flex:1"></span><button class="boto clar" id="cEsb" type="button">Esborra la classe</button>' : "") + '<span id="cAvis" class="petit"></span></div>';
+  let grup = null;
+  const pintaTria = (marcats) => {
+    if (!grup) { $("cTria").innerHTML = ""; return; }
+    const fmt = $("cFormat").value;
+    $("cTria").innerHTML = '<div class="tria-al"><div class="fila" style="margin-bottom:6px"><b>' + esc(grup.nom) + "</b> · " + grup.alumnes.length + ' alumnes <button class="boto clar" type="button" data-tots="1">Tots</button><button class="boto clar" type="button" data-tots="0">Cap</button></div>' +
+      '<div class="tria-llista">' + grup.alumnes.map((a, i) => '<label><input type="checkbox" data-i="' + i + '"' + (!marcats || marcats.includes(nomJoc(a, fmt)) ? " checked" : "") + "> " + esc(nomJoc(a, fmt)) + "</label>").join("") + "</div></div>";
+    omple();
+  };
+  const omple = () => {
+    const fmt = $("cFormat").value;
+    $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => nomJoc(grup.alumnes[Number(x.dataset.i)], fmt)).join("\n");
+  };
+  $("cTria").addEventListener("change", (e) => { if (e.target.matches("[data-i]")) omple(); });
+  $("cTria").addEventListener("click", (e) => { const b = e.target.closest("[data-tots]"); if (!b) return; document.querySelectorAll("#cTria [data-i]").forEach((x) => { x.checked = b.dataset.tots === "1"; }); omple(); });
+  $("cFormat").onchange = () => {
+    desa("pq-cformat", $("cFormat").value);
+    const idx = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => Number(x.dataset.i));
+    pintaTria(grup ? idx.map((i) => nomJoc(grup.alumnes[i], $("cFormat").value)) : null);
+  };
+  $("cGrup").onchange = () => {
+    grup = (BITACOLA || []).find((g) => g.nom === $("cGrup").value) || null;
+    if (!grup) { pintaTria(); return; }
+    const teComa = grup.alumnes.some((a) => a.includes(","));
+    $("cFormatL").hidden = !teComa;
+    if (!teComa) $("cFormat").value = "complet"; else $("cFormat").value = llegeix("pq-cformat", "curt");
+    if (!$("cNom").value.trim() || (BITACOLA || []).some((g) => g.nom === $("cNom").value.trim())) $("cNom").value = grup.nom;
+    // si s'edita una classe que ja té alumnes, queden marcats els que ja hi són
+    const ja = $("cAl").value.split("\n").map((x) => x.trim()).filter(Boolean);
+    pintaTria(ja.length && grup.alumnes.some((a) => ja.includes(nomJoc(a, $("cFormat").value))) ? ja : null);
+  };
+  grupsBitacola().then((gs) => {
+    if (!$("cGrup")) return;
+    if (!gs || !gs.length) { $("cGrup").innerHTML = '<option value="">No hi ha grups (obre abans la Bitàcola en aquest navegador)</option>'; $("cGrup").disabled = true; return; }
+    $("cGrup").innerHTML = '<option value="">— Tria un grup —</option>' + gs.map((g) => '<option value="' + esc(g.nom) + '">' + esc(g.nom) + " (" + g.alumnes.length + ")</option>").join("");
+    if (c && gs.some((g) => g.nom === c.nom)) { $("cGrup").value = c.nom; $("cGrup").onchange(); }
+  });
   $("cDesa").onclick = async () => {
-    const cos = { nom: $("cNom").value.trim(), alumnes: $("cAl").value.split("\n").map((x) => x.trim()).filter(Boolean) };
+    const cos = { nom: $("cNom").value.trim(), alumnes: $("cAl").value.split("\n").map((x) => senseMarques(x)).filter(Boolean) };
     if (!cos.nom) { $("cAvis").textContent = "Falta el nom."; return; }
     try { await Jocs.api(c ? "/api/classe/" + c.codi : "/api/classe", { profe: true, method: c ? "PUT" : "POST", body: cos }); panellProfe("classes"); }
     catch (e) { $("cAvis").textContent = e.message; }
