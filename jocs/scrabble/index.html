@@ -8,6 +8,9 @@ permalink: /jocs/scrabble/
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-192.png">
+<meta name="theme-color" content="#2f5d4a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light only">
@@ -152,6 +155,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
           <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
           <li>La fitxa en blanc val 0 punts i fa de la lletra que triïs. Els accents no compten.</li>
           <li>La partida s'acaba quan la bossa és buida i un jugador gasta totes les fitxes (i suma les que queden als altres), o després de tres voltes seguides sense que ningú faci punts. Les fitxes que queden al faristol es resten.</li>
+          <li><b>Avisos:</b> en una partida en línia, «🔔 Avisa'm quan em toqui» fa que et surti un avís al mòbil quan l'altre ha jugat, encara que tinguis el navegador tancat (a l'iPhone, cal afegir abans la pàgina a la pantalla d'inici). Si tens la partida oberta, sona un so curt.</li>
           <li><b>Cadascú al seu dispositiu:</b> un jugador crea la partida i tria quants hi jugareu (de 2 a 4). Surt un codi de sis xifres: els altres l'escriuen a «Entra amb un codi» (o obren l'enllaç que els envieu) amb el seu nom. Cadascú veu només les seves fitxes. Si en crear-la tries un temps per jugada, surt un compte enrere al costat del nom de qui juga; si s'esgota, perd el torn. Si es talla la connexió o tanques la pàgina, en tornar-hi entres a la mateixa partida.</li>
         </ul>
       </details>
@@ -533,18 +537,66 @@ function pintaSala() {
   if (OL.fase === "espera") {
     s.innerHTML = '<div class="sala-codi"><span>Codi de la partida</span><b>' + codi + '</b></div>' +
       '<p class="petit">Els altres jugadors obren <b>Paraules encreuades</b> al seu mòbil o portàtil, trien «Cadascú al seu dispositiu → Entra amb un codi» i hi escriuen aquest codi. O bé els envies l\'enllaç:</p>' +
-      '<div class="botons"><button class="boto clar" type="button" id="bEnllac">🔗 Comparteix l\'enllaç</button></div>' +
+      '<div class="botons"><button class="boto clar" type="button" id="bEnllac">🔗 Comparteix l\'enllaç</button>' + botoAvisos() + '</div>' +
       '<p><b>Jugadors (' + jug.length + " de " + OL.n + '):</b></p><ul class="llista-j">' + jug.map((x, k) => "<li>" + '<span class="con' + (x.con ? " si" : "") + '"></span>' + esc(x.nom) + (k === OL.jo ? " <small>(tu)</small>" : "") + (k === 0 ? ' <small class="petit">· ha creat la partida</small>' : "") + "</li>").join("") + "</ul>" +
       (soc0 ? (jug.length >= 2 ? '<p class="petit">La partida comença sola quan hi hagi tots els jugadors. Si no en vols esperar més:</p><button class="boto" type="button" id="bComArA">▶ Comença ara amb ' + jug.length + " jugadors</button>" : '<p class="petit">Esperant que entrin els altres jugadors…</p>') : '<p class="petit">Esperant que comenci la partida…</p>');
     const be = $("bEnllac"); if (be) be.onclick = compartix;
     const bc = $("bComArA"); if (bc) bc.onclick = () => enviaOL({ t: "comença" });
   } else {
     s.innerHTML = '<div class="sala-fila"><span>🌐 En línia · codi <b>' + codi + '</b></span>' + (OL.desconnectat ? '<span class="mal">Sense connexió, reconnectant…</span>' : "") +
-      (soc0 && OL.fase === "joc" ? '<button class="boto clar petit-b" type="button" id="bAcabaOL">Acaba la partida</button>' : "") + "</div>";
-    const ba = $("bAcabaOL");
+      (soc0 && OL.fase === "joc" ? '<button class="boto clar petit-b" type="button" id="bAcabaOL">Acaba la partida</button>' : "") + "</div>" +
+      (OL.fase === "joc" && !OL.avisos ? '<div class="sala-fila" style="margin-top:8px">' + botoAvisos() + "</div>" : "");
+    const bav = $("bAvisos"); if (bav) bav.onclick = () => activaAvisos(true);
+  const ba = $("bAcabaOL");
     if (ba) ba.onclick = () => { if (ba.dataset.segur) return enviaOL({ t: "acaba" }); ba.dataset.segur = "1"; ba.textContent = "Segur? Toca-hi un altre cop"; setTimeout(() => { if (ba.isConnected) { delete ba.dataset.segur; ba.textContent = "Acaba la partida"; } }, 3000); };
   }
 }
+// ---------------------------------------------------------------- avisos al mòbil i so
+const potAvisar = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const deB64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+function enviaSilenci(msg) { try { if (OL && OL.ws && OL.ws.readyState === 1) OL.ws.send(JSON.stringify(msg)); } catch (e) {} }
+async function activaAvisos(demana) {
+  if (!OL || !potAvisar() || Notification.permission === "denied") return false;
+  if (Notification.permission !== "granted") {
+    if (!demana) return false;
+    if ((await Notification.requestPermission()) !== "granted") { pintaSala(); return false; }
+  }
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const d = await (await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/vapid")).json();
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64(d.pub) });
+    }
+    enviaSilenci({ t: "subscriu", sub: sub.toJSON(), url: enllac() });
+    OL.avisos = true; pintaSala();
+    if (demana) avis("Avisos activats: et sortirà un avís al mòbil quan et toqui.", "ok");
+    return true;
+  } catch (e) { if (demana) avis("No s'han pogut activar els avisos en aquest navegador.", "mal"); return false; }
+}
+function botoAvisos() {
+  if (!OL || !potAvisar()) return "";
+  if (OL.avisos) return '<span class="petit">🔔 Avisos activats</span>';
+  if (Notification.permission === "denied") return '<span class="petit">🔕 Els avisos estan bloquejats a la configuració del navegador</span>';
+  return '<button class="boto clar petit-b" type="button" id="bAvisos">🔔 Avisa\'m quan em toqui</button>';
+}
+let audio = null;
+function soEtToca() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime;
+    [[660, 0], [880, 0.16]].forEach(([fr, d]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine"; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.3);
+      o.connect(g); g.connect(audio.destination); o.start(t + d); o.stop(t + d + 0.32);
+    });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
+}
+document.addEventListener("pointerdown", () => { try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch (e) {} }, { once: true });
+document.addEventListener("visibilitychange", () => enviaSilenci({ t: "vis", v: document.visibilityState === "visible" }));
 function enllac() { return location.origin + location.pathname + "?codi=" + OL.codi; }
 async function compartix() {
   const url = enllac();
@@ -775,7 +827,7 @@ function connecta(codi, nom, tok) {
   let ws;
   try { ws = new WebSocket(urlWs(codi, nom, tok)); } catch (e) { return perdut(ol); }
   ol.ws = ws;
-  ws.onopen = () => { ol.intents = 0; };
+  ws.onopen = () => { ol.intents = 0; enviaSilenci({ t: "vis", v: document.visibilityState === "visible" }); activaAvisos(false); };
   ws.onmessage = (e) => {
     if (OL !== ol) return;
     let m; try { m = JSON.parse(e.data); } catch (x) { return; }
@@ -831,8 +883,9 @@ function deServidor(m) {
   } else if (abans.esperant) avis("");
   if (m.fase === "joc" && m.torn === m.jo && (abans.torn !== m.torn || abans.fase !== "joc") && !ol.primer) {
     setTimeout(() => avis("És el teu torn!", "ok"), nous.length ? 2500 : 0);
-    try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {}
+    soEtToca();
   }
+  if (m.fase === "joc" && abans.fase === "espera" && !ol.primer) soEtToca();
   if (m.fase === "joc" && abans.fase === "espera") avis("Comença la partida!" + (m.torn === m.jo ? " Et toca a tu." : " Comença " + J.noms[m.torn] + "."), "ok");
   document.title = (m.fase === "joc" && m.torn === m.jo ? "▶ El teu torn · " : "") + "Paraules encreuades";
   if (m.fase === "final" && abans.fase !== "final" && !ol.primer) {

@@ -55,6 +55,9 @@ export default {
         return sala.fetch(req);
       }
 
+      // --- clau pública per als avisos al mòbil
+      if (p === "/api/vapid") { const v = await clausVapid(env); return json({ pub: v.pub }); }
+
       // --- paraules encreuades en línia (no cal clau: les crea qualsevol jugador)
       if (p === "/api/scrabble" && req.method === "POST") {
         const cos = await req.json().catch(() => ({}));
@@ -354,6 +357,57 @@ export class Sala {
 }
 
 // =============================================================================
+// AVISOS AL MÒBIL (Web Push): VAPID + xifratge aes128gcm (RFC 8291 i 8292)
+// =============================================================================
+// Les claus VAPID es creen la primera vegada i es guarden a l'objecte «vapid» (una Partida especial).
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64u = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+const uneix = (...parts) => { const n = parts.reduce((s, p) => s + p.length, 0); const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; };
+const txtB = (s) => new TextEncoder().encode(s);
+async function hmac(clau, dades) {
+  const k = await crypto.subtle.importKey("raw", clau, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, dades));
+}
+async function clausVapid(env) {
+  const r = await env.PARTIDA.get(env.PARTIDA.idFromName("vapid")).fetch("https://partida/vapid");
+  return r.json();   // { pub: base64url (65 bytes), jwk }
+}
+async function creaClausVapid() {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const pub = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  return { pub: b64u(pub), jwk: await crypto.subtle.exportKey("jwk", kp.privateKey) };
+}
+async function enviaPush(vapid, sub, dades) {
+  // xifratge del missatge per al navegador que s'ha subscrit
+  const uaPub = deB64u(sub.keys.p256dh), auth = deB64u(sub.keys.auth);
+  const ef = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", ef.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, ef.privateKey, 256));
+  const prkKey = await hmac(auth, secret);
+  const ikm = await hmac(prkKey, uneix(txtB("WebPush: info\0"), uaPub, asPub, new Uint8Array([1])));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, uneix(txtB("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, uneix(txtB("Content-Encoding: nonce\0"), new Uint8Array([1])))).slice(0, 12);
+  const k = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const xifrat = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, k, uneix(txtB(JSON.stringify(dades)), new Uint8Array([2]))));
+  const cos = uneix(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), asPub, xifrat);
+  // signatura VAPID
+  const aud = new URL(sub.endpoint).origin;
+  const cap = b64u(txtB(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const carrega = b64u(txtB(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "https://ignasicorney.github.io/jocs/" })));
+  const priv = await crypto.subtle.importKey("jwk", vapid.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, priv, txtB(cap + "." + carrega));
+  const jwt = cap + "." + carrega + "." + b64u(sig);
+  return fetch(sub.endpoint, {
+    method: "POST",
+    headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high", Authorization: "vapid t=" + jwt + ", k=" + vapid.pub },
+    body: cos
+  });
+}
+
+// =============================================================================
 // PARAULES ENCREUADES EN LÍNIA
 // =============================================================================
 // Estat: { codi, ll, n, comprova, fase:"espera"|"joc"|"final", jugadors:[{nom,tok,punts,far:[fitxa]}],
@@ -434,16 +488,24 @@ export class Partida {
     await this.ctx.storage.put("est", est);
     // s'esborra després de 7 dies sense moviment; si hi ha temps per jugada, l'alarma salta abans, quan s'acaba el torn
     let quan = est.mogut + SET_DIES;
-    if (est.fase === "joc" && est.temps && est.limit) quan = Math.min(quan, est.limit);
+    if (est.fase === "joc" && est.temps && est.limit) quan = Math.min(quan, !est.avisPoc && est.temps >= 60 && est.jugadors[est.torn] && (est.jugadors[est.torn].subs || []).length ? est.limit - 30000 : est.limit);
     await this.ctx.storage.setAlarm(quan);
   }
   async alarm() {
+    if (await this.ctx.storage.get("vapid")) return;
     const est = await this.carrega();
+    if (est && est.fase === "joc" && est.temps && est.limit && !est.avisPoc && est.temps >= 60 && Date.now() >= est.limit - 31000 && Date.now() < est.limit - 1000) {
+      est.avisPoc = true;
+      await this.desa();
+      return this.avisa([est.torn], "Et queden 30 segons", "Afanya't: si no jugues, perdràs el torn.");
+    }
     if (est && est.fase === "joc" && est.temps && est.limit && Date.now() >= est.limit - 1000) {
       const j = est.jugadors[est.torn];
+      const k0 = est.torn;
       est.hist.push({ qui: j ? j.nom : "?", txt: "s'ha acabat el temps", p: 0 });
       this.senseJugada();
-      await this.desa(); return this.difon();
+      await this.desa(); this.difon();
+      return this.avisaDespres(k0);
     }
     if (est && est.mogut && Date.now() - est.mogut < SET_DIES - 60000) { await this.ctx.storage.setAlarm(est.mogut + SET_DIES); return; }
     await this.ctx.storage.deleteAll(); this.est = null; for (const ws of this.ctx.getWebSockets()) { try { ws.close(1000, "Partida tancada"); } catch (e) {} }
@@ -451,6 +513,11 @@ export class Partida {
 
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === "/vapid") {
+      let v = await this.ctx.storage.get("vapid");
+      if (!v) { v = await creaClausVapid(); await this.ctx.storage.put("vapid", v); }
+      return new Response(JSON.stringify(v));
+    }
     if (url.pathname === "/crea") {
       if (await this.carrega()) return new Response("ocupada", { status: 409 });
       const cos = await req.json();
@@ -484,8 +551,10 @@ export class Partida {
       if (est.jugadors.length >= est.n) return tanca("Aquesta partida ja és plena.");
       est.jugadors.push({ nom, tok, punts: 0, far: [] });
       k = est.jugadors.length - 1;
-      if (est.jugadors.length === est.n) this.comença();
+      const ara = est.jugadors.length === est.n;
+      if (ara) this.comença();
       await this.desa();
+      if (ara) this.ctx.waitUntil(this.avisa(est.jugadors.map((_, i) => i).filter((i) => i !== k), "Comença la partida!", "Ja hi sou tots. " + (est.torn === 0 ? "Comença " + est.jugadors[0].nom + "." : "")));
     }
     this.ctx.acceptWebSocket(parell[1], ["j" + k]);
     queueMicrotask(() => this.difon());
@@ -500,7 +569,40 @@ export class Partida {
     est.torn = 0;
     this.engegaRellotge();
   }
-  engegaRellotge() { const est = this.est; est.limit = est.temps ? Date.now() + est.temps * 1000 : 0; }
+  engegaRellotge() { const est = this.est; est.limit = est.temps ? Date.now() + est.temps * 1000 : 0; est.avisPoc = false; }
+  // avisos al mòbil dels jugadors que no tenen la partida a la vista
+  async avisa(qui, titol, text) {
+    const est = this.est;
+    const envia = [];
+    for (const k of qui) {
+      const j = est.jugadors[k];
+      if (!j || !(j.subs || []).length) continue;
+      const mira = this.ctx.getWebSockets("j" + k).some((ws) => { try { return ws.readyState === 1 && (ws.deserializeAttachment() || {}).vis; } catch (e) { return false; } });
+      if (mira) continue;
+      for (const sub of j.subs) envia.push({ j, sub });
+    }
+    if (!envia.length) return;
+    let vapid; try { vapid = await clausVapid(this.env); } catch (e) { return; }
+    const dades = { title: titol, body: text, url: est.url || "https://ignasicorney.github.io/jocs/scrabble/?codi=" + est.codi, tag: "scr-" + est.codi };
+    let canvi = false;
+    await Promise.all(envia.map(async ({ j, sub }) => {
+      try { const r = await enviaPush(vapid, sub, dades); if (r.status === 404 || r.status === 410) { j.subs = j.subs.filter((x) => x.endpoint !== sub.endpoint); canvi = true; } } catch (e) {}
+    }));
+    if (canvi) await this.ctx.storage.put("est", est);
+  }
+  // després d'una jugada: avisa qui li toca, o tothom si s'ha acabat
+  async avisaDespres(k) {
+    const est = this.est;
+    const h = est.hist[est.hist.length - 1] || {};
+    if (est.fase === "final") {
+      const res = est.jugadors.map((x) => x.nom + " " + x.punts).join(" · ");
+      return this.avisa(est.jugadors.map((_, i) => i).filter((i) => i !== k), "Partida acabada", res);
+    }
+    if (est.fase !== "joc") return;
+    const qui = est.jugadors[k] ? est.jugadors[k].nom : "";
+    const que = h.txt === "passa" ? qui + " ha passat." : /^canvia/.test(h.txt || "") ? qui + " ha canviat fitxes." : h.txt === "s'ha acabat el temps" ? qui + " s'ha quedat sense temps." : qui + " ha jugat " + h.txt + " (+" + h.p + ").";
+    return this.avisa([est.torn], "Et toca a tu!", que + (est.temps ? " Tens " + est.temps / 60 + " min." : ""));
+  }
   connectat(k) { return this.ctx.getWebSockets("j" + k).some((ws) => ws.readyState === 1); }
   envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
   enviaEstat(ws, k) {
@@ -531,13 +633,24 @@ export class Partida {
       if (k !== 0 || est.fase !== "espera") return;
       if (est.jugadors.length < 2) return err("Cal que hi hagi almenys dos jugadors.");
       this.comença();
-      await this.desa(); return this.difon();
+      await this.desa(); this.difon();
+      return this.avisa(est.jugadors.map((_, i) => i).filter((i) => i !== k), "Comença la partida!", "Comença " + est.jugadors[0].nom + ".");
     }
     if (msg.t === "acaba") {
       if (k !== 0 || est.fase !== "joc") return;
       est.hist.push({ qui: j.nom, txt: "acaba la partida", p: 0 });
       est.fase = "final";
-      await this.desa(); return this.difon();
+      await this.desa(); this.difon();
+      return this.avisaDespres(k);
+    }
+    if (msg.t === "vis") { try { ws.serializeAttachment({ vis: !!msg.v }); } catch (e) {} return; }
+    if (msg.t === "subscriu") {
+      const sub = msg.sub || {};
+      if (typeof sub.endpoint !== "string" || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return;
+      j.subs = (j.subs || []).filter((x) => x.endpoint !== sub.endpoint).concat([{ endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }]).slice(-3);
+      if (typeof msg.url === "string" && msg.url.startsWith("https://")) est.url = msg.url.slice(0, 200);
+      await this.ctx.storage.put("est", est);
+      return;
     }
     if (est.fase !== "joc") return err("La partida no està en joc.");
     if (est.torn !== k) return err("No és el teu torn.");
@@ -592,6 +705,7 @@ export class Partida {
     } else return;
     await this.desa();
     this.difon();
+    await this.avisaDespres(k);
   }
   passaTorn() { this.est.torn = (this.est.torn + 1) % this.est.n; this.engegaRellotge(); }
   senseJugada() {
