@@ -95,7 +95,9 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 .petit-b{padding:4px 10px;font-size:.85rem;margin-left:auto}
 .llista-j{margin:4px 0;padding:0;list-style:none}
 .llista-j li{padding:3px 0}
-.espera-torn{color:#fff;font-size:.9rem;text-align:center;margin-top:8px}
+.espera-torn{color:#fff;font-size:.9rem;text-align:center;margin-top:8px;line-height:1.5}
+.fparaula{display:flex;gap:6px;margin-top:10px}.fparaula input{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:8px}
+.petit.ok{color:var(--ok)}
 .et{font-size:.75rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 .modal section[hidden],.modal [hidden]{display:none}
 .opc.mode .pastilla{flex:1 1 200px;padding:9px 12px}
@@ -123,6 +125,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <div id="avis" aria-live="polite"></div>
       <div class="botons" id="botons">
         <button class="boto" id="bJuga" type="button">✔ Juga</button>
+        <button class="boto clar" id="bProva" type="button" title="Comprova si les paraules són bones i quants punts valdrien, sense jugar">🔍 Comprova</button>
         <button class="boto clar" id="bRecull" type="button" title="Torna les fitxes al faristol">↩ Recull</button>
         <button class="boto clar" id="bBarreja" type="button">⟳ Barreja</button>
         <button class="boto clar" id="bCanvia" type="button">⇄ Canvia fitxes</button>
@@ -131,6 +134,8 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <div class="targeta">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Jugades</b><span class="petit" id="bossa"></span></div>
         <ul class="hist" id="hist"></ul>
+        <form id="fParaula" class="fparaula"><input type="text" id="iParaula" placeholder="Comprova una paraula" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paraula per comprovar"><button class="boto clar" type="submit">🔍</button></form>
+        <p class="petit" id="rParaula" aria-live="polite"></p>
       </div>
       <div class="botons">
         <button class="boto clar" id="bNova" type="button">＋ Partida nova</button>
@@ -138,6 +143,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       </div>
       <details class="targeta"><summary>Com es juga</summary>
         <ul>
+          <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. A sota de les jugades pots comprovar qualsevol paraula, també mentre juga l'altre.</li>
           <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
           <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
@@ -286,7 +292,7 @@ function pinta() {
     $("bMostra").onclick = () => { visible = true; if (!J.limit) engegaRellotge(); desaJ(); pinta(); };
   } else {
     f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => fa[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(fa[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>" +
-      (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>. Mentrestant pots ordenar les teves fitxes.</div>" : "");
+      (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>.<br>Mentrestant pots ordenar les teves fitxes.</div>" : "");
     f.querySelectorAll("[data-i]").forEach((d) => d.onclick = () => clicFaristol(Number(d.dataset.i)));
   }
   $("bossa").textContent = "Bossa: " + J.bossa.length + " fitxes";
@@ -294,6 +300,7 @@ function pinta() {
   const a = actiu();
   $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
   $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ Juga";
+  $("bProva").disabled = !a || modeCanvi || !pendents().length;
   $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
   $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc");
@@ -429,9 +436,9 @@ function puntua(caselles) {
   }
   return suma * mult;
 }
-async function juga() {
+async function juga(prova) {
   if (!actiu()) return;
-  if (modeCanvi) return fesCanvi();
+  if (modeCanvi) { if (prova) return; return fesCanvi(); }
   const p = pendents();
   if (!p.length) return;
   const files = new Set(p.map((i) => Math.floor(i / 15))), cols = new Set(p.map((i) => i % 15));
@@ -454,6 +461,15 @@ async function juga() {
   for (const i of p) { const w = paraulaDes(i, altra); if (w.length >= 2) paraules.push(w); }
   if (!paraules.length) return avis("Cal formar una paraula de dues lletres o més.", "mal");
   const textos = paraules.map((w) => w.map((k) => txt(J.taulell[k])).join(""));
+  if (prova === true) {   // només comprova: diu si les paraules són bones i quants punts valdria, sense jugar
+    avis("Comprovant les paraules…", "fix");
+    let dolentes = [];
+    try { for (const t of textos) if (!(await existeix(J.ll, t))) dolentes.push(t); }
+    catch (e) { return avis("No s'ha pogut consultar el diccionari. Torna-ho a provar.", "mal"); }
+    const pp = paraules.reduce((s, w) => s + puntua(w), 0) + (p.length === 7 ? 50 : 0);
+    if (dolentes.length) return avis("✘ No és al diccionari: " + dolentes.map(mostraParaula).join(", ") + (dolentes.length < textos.length ? " · Bones: " + textos.filter((t) => !dolentes.includes(t)).map(mostraParaula).join(", ") : ""), "mal");
+    return avis("✔ Correcte: " + textos.map(mostraParaula).join(", ") + " · valdria " + pp + " punts", "ok");
+  }
   if (J.comprova) {
     avis("Comprovant les paraules…", "fix");
     let dolentes;
@@ -723,7 +739,18 @@ function configuracio(modeInicial, codiInicial) {
 }
 
 // ---------------------------------------------------------------- arrencada
-$("bJuga").onclick = juga;
+$("bJuga").onclick = () => juga();
+$("bProva").onclick = () => juga(true);
+$("fParaula").onsubmit = async (e) => {   // comprova una paraula qualsevol al diccionari, també mentre juga l'altre
+  e.preventDefault();
+  if (!J) return;
+  const cru = $("iParaula").value.trim().toLowerCase();
+  if (!cru) return;
+  const w = cru.replace(/l[·.]l/g, "ŀ").replace(/[^a-zà-ÿŀ]/g, "").split("").map((c) => c === "ñ" || c === "ç" ? c : c.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).join("");
+  const r = $("rParaula"); r.textContent = "Comprovant…"; r.className = "petit";
+  try { const ok = w.length >= 2 && await existeix(J.ll, w); r.textContent = (ok ? "✔ " : "✘ ") + mostraParaula(w) + (ok ? " és al diccionari." : " no és al diccionari."); r.className = "petit " + (ok ? "ok" : "mal"); }
+  catch (err) { r.textContent = "No s'ha pogut consultar el diccionari."; r.className = "petit mal"; }
+};
 $("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); avis(""); pinta(); } else recull(); };
 $("bBarreja").onclick = () => { const f = far(); for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
 $("bCanvia").onclick = () => { recull(); modeCanvi = true; canviSel.clear(); sel = -1; avis("Marca les fitxes que vols canviar i prem «Canvia les marcades». Perdràs el torn.", "fix"); pinta(); };
