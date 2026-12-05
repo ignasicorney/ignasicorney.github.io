@@ -98,6 +98,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 .espera-torn{color:#fff;font-size:.9rem;text-align:center;margin-top:8px;line-height:1.5}
 .fparaula{display:flex;gap:6px}.comprova-p .petit{margin:4px 0 0}.comprova-p .petit:empty{display:none}.fparaula input{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:8px}
 .petit.ok{color:var(--ok)}
+.pista:empty{display:none}.pista{margin-top:8px;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px}.pista .pista-t{color:var(--text);margin:0 0 8px;font-size:.92rem}
 .et{font-size:.75rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 .modal section[hidden],.modal [hidden]{display:none}
 .opc.mode .pastilla{flex:1 1 200px;padding:9px 12px}
@@ -123,11 +124,12 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <div class="marcador" id="marcador"></div>
       <div class="faristol-cont"><div id="faristol"></div></div>
       <div class="comprova-p"><form id="fParaula" class="fparaula"><input type="text" id="iParaula" placeholder="Comprova una paraula" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paraula per comprovar"><button class="boto clar" type="submit">🔍</button></form>
-        <p class="petit" id="rParaula" aria-live="polite"></p></div>
+        <p class="petit" id="rParaula" aria-live="polite"></p><div id="pista" class="pista" aria-live="polite"></div></div>
       <div id="avis" aria-live="polite"></div>
       <div class="botons" id="botons">
         <button class="boto" id="bJuga" type="button">✔ Juga</button>
         <button class="boto clar" id="bProva" type="button" title="Comprova si les paraules són bones i quants punts valdrien, sense jugar">🔍 Comprova</button>
+        <button class="boto clar" id="bPista" type="button" title="Busca una jugada amb les teves fitxes">💡 Pista</button>
         <button class="boto clar" id="bRecull" type="button" title="Torna les fitxes al faristol">↩ Recull</button>
         <button class="boto clar" id="bBarreja" type="button">⟳ Barreja</button>
         <button class="boto clar" id="bCanvia" type="button">⇄ Canvia fitxes</button>
@@ -143,6 +145,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       </div>
       <details class="targeta"><summary>Com es juga</summary>
         <ul>
+          <li>«💡 Pista» busca les millors jugades amb les teves fitxes i les del taulell. Primer et diu quants punts val i per quina lletra comença; si demanes més pista, on va i quina paraula és, i al final te la pot posar al taulell.</li>
           <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota de les teves fitxes pots comprovar qualsevol paraula, també mentre juga l'altre.</li>
           <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
@@ -188,9 +191,8 @@ const ETIQ = { tw: "TP", dw: "DP", tl: "TL", dl: "DL", centre: "★" };
 // ---------------------------------------------------------------- diccionari (fitxers per les dues primeres lletres)
 const DIC = {};
 const FN = { "ç": "0", "ñ": "1", "ŀ": "2" };
-async function existeix(ll, paraula) {
-  const k = paraula.slice(0, 2);
-  const clau = ll + "/" + [...k].map((c) => FN[c] || c).join("");
+function carregaFitxer(ll, k) {   // k: nom del fitxer (dues lletres, amb ç ñ ŀ ja canviades per 0 1 2)
+  const clau = ll + "/" + k;
   if (!DIC[clau]) {
     DIC[clau] = (async () => {
       const r = await fetch("dic/" + clau + ".txt");
@@ -199,10 +201,202 @@ async function existeix(ll, paraula) {
       const txt = await r.text();
       const s = new Set(); let prev = "";
       for (const lin of txt.split("\n")) { if (!lin) continue; const p = parseInt(lin[0], 16); prev = prev.slice(0, p) + lin.slice(1); s.add(prev); }
+      DIC[clau + ":s"] = s;
       return s;
-    })();
+    })().catch((e) => { delete DIC[clau]; throw e; });
   }
-  try { return (await DIC[clau]).has(paraula); } catch (e) { delete DIC[clau]; throw e; }
+  return DIC[clau];
+}
+async function existeix(ll, paraula) {
+  return (await carregaFitxer(ll, [...paraula.slice(0, 2)].map((c) => FN[c] || c).join(""))).has(paraula);
+}
+// ---------------------------------------------------------------- pista: busca la millor jugada amb les fitxes del faristol
+const LLISTA = {};
+async function llistaFitxers(ll) {
+  if (!LLISTA[ll]) LLISTA[ll] = fetch("dic/" + ll + "/llista.txt").then((r) => { if (!r.ok) throw new Error("dic"); return r.text(); }).then((t) => t.split("\n").filter(Boolean));
+  try { return await LLISTA[ll]; } catch (e) { delete LLISTA[ll]; throw e; }
+}
+const FNinv = { "0": "ç", "1": "ñ", "2": "ŀ" };
+// parteix una paraula en fitxes possibles (ch, ll, rr, ny… o lletres soltes); pot haver-hi més d'una manera
+function trossos(w, fitxes) {
+  const out = [];
+  const va = (i, acc) => {
+    if (out.length > 4) return;
+    if (i === w.length) { out.push(acc.slice()); return; }
+    for (const f of fitxes) if (w.startsWith(f, i)) { acc.push(f); va(i + f.length, acc); acc.pop(); }
+  };
+  va(0, []);
+  return out;
+}
+async function buscaJugades() {
+  const ll = J.ll;
+  const fitxes = JOCS[ll].fitxes.map((x) => x[0]).filter((x) => x !== "?").sort((a, b) => b.length - a.length);
+  const valor = Object.fromEntries(JOCS[ll].fitxes.map((x) => [x[0], x[2]]));
+  const T = J.taulell.map((t) => (t && !t.nova ? txt(t) : null));   // només les fitxes ja jugades
+  const fa = far();
+  const rack = {}; let blanques = 0;
+  for (const t of fa) { if (t.l === "?") blanques++; else rack[t.l] = (rack[t.l] || 0) + 1; }
+  const alTaulell = new Set(T.filter(Boolean));
+  // quins fitxers del diccionari cal llegir: els de les paraules que comencen per una lletra que tens o que és al taulell
+  const inicials = new Set([...Object.keys(rack), ...alTaulell].map((f) => f[0]));
+  const llista = await llistaFitxers(ll);
+  const claus = llista.filter((c) => blanques || inicials.has(FNinv[c[0]] || c[0]));
+  const conjunts = await Promise.all(claus.map((c) => carregaFitxer(ll, c)));
+  const dicc = (w) => { const k = ll + "/" + [...w.slice(0, 2)].map((c) => FN[c] || c).join(""); const s = DIC[k + ":s"]; return !!(s && s.has(w)); };
+  const buit = T.every((x) => !x);
+  const fila = (k) => Math.floor(k / 15);
+  const lletraCreu = (i, pas) => {   // paraula perpendicular que es formaria posant una fitxa a i
+    let a = i; while (true) { const b = a - pas; if (b < 0 || (pas === 1 && fila(b) !== fila(a)) || !T[b]) break; a = b; }
+    const cas = []; let k = a;
+    while (k < 225 && (k === i || T[k]) && (pas !== 1 || fila(k) === fila(a))) { cas.push(k); k += pas; }
+    return cas;
+  };
+  const premi = (k) => PREMIS[k];
+  const millors = [];
+  const provades = new Set();
+  for (const s of conjunts) for (const w of s) {
+    if (w.length < 2 || w.length > 30) continue;
+    for (const tk of trossos(w, fitxes)) {
+      const L = tk.length;
+      if (L > 15) continue;
+      // filtre ràpid: les fitxes que no tens han de ser al taulell o anar amb una blanca
+      const nec = {}; let falten = 0, delTaulell = 0;
+      for (const f of tk) nec[f] = (nec[f] || 0) + 1;
+      for (const f in nec) { const sobra = nec[f] - (rack[f] || 0); if (sobra > 0) { if (alTaulell.has(f)) delTaulell += sobra; else falten += sobra; } }
+      if (falten > blanques) continue;
+      for (const pas of [1, 15]) {
+        const maxIni = 15 - L;
+        for (let f = 0; f < 15; f++) for (let c = 0; c <= maxIni; c++) {
+          const ini = pas === 1 ? f * 15 + c : c * 15 + f;
+          const fi = ini + (L - 1) * pas;
+          const abans = ini - pas, despres = fi + pas;
+          if (pas === 1) { if (c > 0 && T[abans]) continue; if (c + L < 15 && T[despres]) continue; }
+          else { if (c > 0 && T[abans]) continue; if (c + L < 15 && T[despres]) continue; }
+          let ok = true, noves = [], toca = false, centre = false;
+          const usa = {}; let bl = 0;
+          for (let k = 0; k < L; k++) {
+            const i = ini + k * pas;
+            if (T[i]) { if (T[i] !== tk[k]) { ok = false; break; } toca = true; continue; }
+            if (i === 112) centre = true;
+            if ((usa[tk[k]] || 0) < (rack[tk[k]] || 0)) usa[tk[k]] = (usa[tk[k]] || 0) + 1;
+            else if (bl < blanques) bl++;
+            else { ok = false; break; }
+            noves.push(k);
+          }
+          if (!ok || !noves.length) continue;
+          if (buit ? !centre : false) continue;
+          // paraules perpendiculars
+          const altra = pas === 1 ? 15 : 1;
+          let creus = [];
+          for (const k of noves) {
+            const i = ini + k * pas;
+            const cas = lletraCreu(i, altra);
+            if (cas.length < 2) continue;
+            toca = true;
+            const pw = cas.map((x) => (x === i ? tk[k] : T[x])).join("");
+            if (!dicc(pw)) { ok = false; break; }
+            creus.push({ cas, i, f: tk[k] });
+          }
+          if (!ok || (!buit && !toca)) continue;
+          // punts (les blanques van a les lletres de menys valor)
+          const blancs = new Set();
+          if (bl) {
+            const ordre = noves.slice().sort((a, b) => valor[tk[a]] - valor[tk[b]]);
+            const comptes = Object.assign({}, rack);
+            const sense = ordre.filter((k) => { if ((comptes[tk[k]] || 0) > 0) { comptes[tk[k]]--; return false; } return true; });
+            for (const k of sense) blancs.add(k);
+          }
+          const val = (k) => (blancs.has(k) ? 0 : valor[tk[k]]);
+          let suma = 0, mult = 1;
+          for (let k = 0; k < L; k++) {
+            const i = ini + k * pas;
+            if (T[i]) { suma += valor[T[i]] || 0; continue; }
+            let v = val(k); const p = premi(i);
+            if (p === "dl") v *= 2; else if (p === "tl") v *= 3; else if (p === "dw" || p === "centre") mult *= 2; else if (p === "tw") mult *= 3;
+            suma += v;
+          }
+          let punts = suma * mult;
+          for (const cr of creus) {
+            const k = (cr.i - ini) / pas;
+            let s2 = 0, m2 = 1;
+            for (const x of cr.cas) {
+              if (x !== cr.i) { s2 += valor[T[x]] || 0; continue; }
+              let v = val(k); const p = premi(x);
+              if (p === "dl") v *= 2; else if (p === "tl") v *= 3; else if (p === "dw" || p === "centre") m2 *= 2; else if (p === "tw") m2 *= 3;
+              s2 += v;
+            }
+            punts += s2 * m2;
+          }
+          if (noves.length === 7) punts += 50;
+          const clau = w + "@" + ini + "/" + pas;
+          if (provades.has(clau)) continue;
+          provades.add(clau);
+          millors.push({ w, tk, ini, pas, punts, noves, blancs: [...blancs], creus: creus.map((c) => c.cas.map((x) => (x === c.i ? c.f : T[x])).join("")) });
+        }
+      }
+    }
+  }
+  millors.sort((a, b) => b.punts - a.punts || b.w.length - a.w.length);
+  // una sola proposta per paraula
+  const vistes = new Set();
+  return millors.filter((m) => !vistes.has(m.w) && vistes.add(m.w)).slice(0, 5);
+}
+let PISTA = null;   // { clau, llista, n, nivell }
+const clauPista = () => J ? J.hist.length + "|" + far().map((t) => t.id).sort().join(",") : "";
+function pintaPista() {
+  const d = $("pista"); if (!d) return;
+  if (!PISTA || PISTA.clau !== clauPista()) { d.innerHTML = ""; return; }
+  if (PISTA.carregant) { d.innerHTML = '<p class="petit">💡 Buscant jugades…</p>'; return; }
+  if (!PISTA.llista.length) { d.innerHTML = '<p class="petit">💡 No he trobat cap jugada amb aquestes fitxes. Potser és el moment de canviar-ne alguna.</p>'; return; }
+  const m = PISTA.llista[PISTA.n];
+  const pos = (m.pas === 1 ? "horitzontal, fila " + (Math.floor(m.ini / 15) + 1) + ", des de la columna " + (m.ini % 15 + 1) : "vertical, columna " + (m.ini % 15 + 1) + ", des de la fila " + (Math.floor(m.ini / 15) + 1));
+  const primera = mostraLletra(m.tk[0]);
+  let txtP = "";
+  if (PISTA.nivell === 1) txtP = "Hi ha una jugada de <b>" + m.punts + " punts</b>: una paraula de " + m.tk.length + " fitxes que comença per <b>" + primera + "</b>.";
+  else if (PISTA.nivell === 2) txtP = "Comença per <b>" + primera + "</b>, té " + m.tk.length + " fitxes i va " + pos + ". Val " + m.punts + " punts.";
+  else txtP = "<b>" + mostraParaula(m.w) + "</b> (" + pos + "): " + m.punts + " punts" + (m.creus.length ? " · també forma " + m.creus.map(mostraParaula).join(", ") : "") + ".";
+  const botons = [];
+  if (PISTA.nivell < 3) botons.push('<button class="boto clar" type="button" data-p="mes">Més pista</button>');
+  else botons.push('<button class="boto clar" type="button" data-p="posa">Posa-la al taulell</button>');
+  if (PISTA.llista.length > 1) botons.push('<button class="boto clar" type="button" data-p="altra">Una altra (' + (PISTA.n + 1) + "/" + PISTA.llista.length + ")</button>");
+  d.innerHTML = '<p class="petit pista-t">💡 ' + txtP + '</p><div class="botons">' + botons.join("") + "</div>";
+  d.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+    const q = b.dataset.p;
+    if (q === "mes") PISTA.nivell++;
+    else if (q === "altra") { PISTA.n = (PISTA.n + 1) % PISTA.llista.length; PISTA.nivell = 1; }
+    else if (q === "posa") return posaPista(m);
+    pintaPista();
+  });
+}
+function posaPista(m) {
+  if (!actiu()) return;
+  recull();
+  const fa = far();
+  const blancs = new Set(m.blancs);
+  for (const k of m.noves) {
+    const i = m.ini + k * m.pas;
+    let j = blancs.has(k) ? -1 : fa.findIndex((t) => t.l === m.tk[k]);
+    if (j < 0) j = fa.findIndex((t) => t.l === "?");
+    if (j < 0) continue;
+    const t = fa.splice(j, 1)[0];
+    if (t.l === "?") t.as = m.tk[k];
+    t.nova = true; J.taulell[i] = t;
+  }
+  desaJ(); pinta();
+  avis("Hi he posat " + mostraParaula(m.w) + ". Prem «Juga» si et convenç.", "ok");
+}
+async function demanaPista() {
+  if (!actiu() || modeCanvi) return;
+  const clau = clauPista();
+  if (PISTA && PISTA.clau === clau && !PISTA.carregant) { PISTA.nivell = 1; pintaPista(); return; }
+  PISTA = { clau, carregant: true, llista: [], n: 0, nivell: 1 };
+  pintaPista();
+  await new Promise((r) => setTimeout(r, 30));
+  try { PISTA.llista = await buscaJugades(); }
+  catch (e) { PISTA = null; pintaPista(); return avis("No s'ha pogut consultar el diccionari. Torna-ho a provar.", "mal"); }
+  if (!PISTA || PISTA.clau !== clau) return;
+  PISTA.carregant = false;
+  pintaPista();
 }
 
 // ---------------------------------------------------------------- estat
@@ -301,6 +495,8 @@ function pinta() {
   $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
   $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ Juga";
   $("bProva").disabled = !a || modeCanvi || !pendents().length;
+  $("bPista").disabled = !a || modeCanvi;
+  pintaPista();
   $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
   $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc");
@@ -741,6 +937,7 @@ function configuracio(modeInicial, codiInicial) {
 // ---------------------------------------------------------------- arrencada
 $("bJuga").onclick = () => juga();
 $("bProva").onclick = () => juga(true);
+$("bPista").onclick = demanaPista;
 $("fParaula").onsubmit = async (e) => {   // comprova una paraula qualsevol al diccionari, també mentre juga l'altre
   e.preventDefault();
   if (!J) return;
