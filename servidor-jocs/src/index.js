@@ -296,7 +296,12 @@ export class Sala {
     let msg; try { msg = JSON.parse(data); } catch (e) { return; }
     const { rol, nom } = this.rolDe(ws);
     if (rol === "alumne") {
-      if (msg.t === "resposta" && est.fase === "pregunta" && est.jugadors[nom] && !est.respostes[nom]) {
+      if (msg.t === "resposta") {
+        let motiu = "";
+        if (est.fase !== "pregunta") motiu = "Aquesta pregunta ja s'ha tancat.";
+        else if (!est.jugadors[nom]) est.jugadors[nom] = { punts: 0, encerts: 0, ratxa: 0, av: "", al: "" };   // s'havia perdut: el tornem a afegir
+        else if (est.respostes[nom]) { this.envia(ws, { t: "rebuda" }); return; }
+        if (motiu) { this.envia(ws, { t: "rebutjada", motiu }); return; }
         const ms = Date.now() - est.inici;
         const limit = est.temps * 1000;
         const o = Number(msg.o);

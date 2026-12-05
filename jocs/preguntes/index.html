@@ -533,7 +533,8 @@ function connectaAlumne(codi, nom, av, al) {
   const s = new WebSocket(urlWs(codi, "alumne", nom, av, al));
   ws = s;
   let estatAnterior = null;
-  s.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.t === "estat") { estatAnterior = m; pintaAlumne(m, codi); } else if (m.t === "rebuda") { const a = $("avisAl"); if (a) a.textContent = "✔ Resposta enviada. Esperant els altres…"; } };
+  s.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.t === "estat") { estatAnterior = m; pintaAlumne(m, codi); } else if (m.t === "rebuda") { const a = $("avisAl"); if (a) a.textContent = "✔ Resposta enviada. Esperant els altres…"; }
+    else if (m.t === "rebutjada") { if (estatAnterior) pintaAlumne(estatAnterior, codi); const a = $("avisAl"); if (a) a.innerHTML = '<span class="malament">' + esc(m.motiu || "No s'ha pogut enviar la resposta.") + "</span>"; } };
   s.onclose = () => { aturaRellotge(); if (ws === s && !wsTancatAposta) { if (estatAnterior && estatAnterior.fase === "final") return; app().innerHTML = '<div class="carta"><p class="avis-err">S\'ha perdut la connexió' + (estatAnterior ? "" : " (comprova el codi de la partida)") + '.</p><button class="boto" id="bTorna" type="button">Torna a connectar</button></div>'; $("bTorna").onclick = () => connectaAlumne(codi, nom, av, al); } };
   s.onerror = () => {};
 }
@@ -565,13 +566,13 @@ function pintaAlumne(m, codi) {
   else if (r) h += "✔ Resposta enviada. Esperant els altres…";
   h += "</p>" + (sol && jo && jo.posicio ? '<p class="petit">Vas ' + jo.posicio + (jo.posicio === 1 ? "r" : jo.posicio === 2 ? "n" : jo.posicio === 3 ? "r" : jo.posicio === 4 ? "t" : "è") + " de " + m.jugadors.length + ".</p>" : "") + (sol && q.e ? '<div class="expl">' + esc(q.e) + "</div>" : "") + "</div>";
   app().innerHTML = h;
-  if (!sol) compteEnrere(Date.now() + q.resta, q.temps * 1000);
   if (!sol && !r) document.querySelectorAll(".opcio").forEach((b) => b.onclick = () => {
-    if (!ws || ws.readyState !== 1) return;
+    if (!ws || ws.readyState !== 1) { $("avisAl").innerHTML = '<span class="malament">No hi ha connexió amb la partida. Torna a connectar i respon de nou.</span>'; try { ws && ws.close(); } catch (e) {} return; }
     ws.send(JSON.stringify({ t: "resposta", o: Number(b.dataset.i) }));
     document.querySelectorAll(".opcio").forEach((x) => { x.disabled = true; x.classList.add(x === b ? "triada" : "apagada"); });
     $("avisAl").textContent = "Enviant…";
   });
+  try { if (!sol) compteEnrere(Date.now() + q.resta, q.temps * 1000); } catch (e) {}
 }
 
 // =============================================================================
