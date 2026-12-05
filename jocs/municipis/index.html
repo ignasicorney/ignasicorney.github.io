@@ -109,7 +109,16 @@ body.pissarra .entrada input{font-size:1.6rem}
 body.pissarra .xifra b{font-size:2rem}
 body.pissarra .darrers span{font-size:1.05rem}
 body.jugant .barra{position:sticky;top:0}
-@media (max-width:600px){header h1{font-size:1.25rem}.xifra{padding:3px 9px}.xifra b{font-size:1.15rem}.com ul{columns:1}#bPissarra{display:none}.marc{gap:6px;flex-wrap:nowrap}.barra{gap:6px;padding-top:6px}.entrada input{padding:8px 10px}.darrers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.darrers span{white-space:nowrap}}
+@media (max-width:600px){header h1{font-size:1.25rem}.xifra{padding:3px 9px}.xifra b{font-size:1.15rem}.com ul{columns:1}#bPissarra{display:none}.marc{gap:6px;flex-wrap:nowrap}.barra{gap:6px;padding-top:6px}.entrada input{padding:8px 10px}.darrers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.darrers span{white-space:nowrap}
+/* Mòbil: la targeta d'inici no va damunt del mapa (s'hi retallava) sinó al damunt, dins del flux */
+.mapa:has(.inici:not([hidden])){display:flex;flex-direction:column}
+.mapa:has(.inici:not([hidden])) .zoom{display:none}
+.inici{position:static;order:-1;display:block;background:none}
+.inici>div{max-width:none;margin:0;border:0;border-bottom:1px solid var(--linia);border-radius:0;box-shadow:none;padding:14px 14px 12px}
+.inici h2{font-size:1.1rem}
+.inici .opc button{padding:8px 12px}
+.inici select{width:100%}
+.inici .boto{width:100%;padding:11px 14px;font-size:1.05rem}}
 </style>
 </head>
 <body>
