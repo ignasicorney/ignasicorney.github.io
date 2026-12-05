@@ -460,7 +460,7 @@ export class Partida {
       let num = 0;
       for (const [l, q, v] of SCR_FITXES[ll]) for (let i = 0; i < q; i++) bossa.push({ id: "f" + (num++), l, v });
       for (let i = bossa.length - 1; i > 0; i--) { const j = aleatori(i + 1); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
-      this.est = { codi: cos.codi, ll, n: Math.max(2, Math.min(4, Number(cos.n) || 2)), comprova: cos.comprova !== false, temps: [60, 120, 180, 300].includes(Number(cos.temps)) ? Number(cos.temps) : 0, limit: 0, fase: "espera", jugadors: [], taulell: Array(225).fill(null), bossa, torn: 0, sensePunts: 0, hist: [], darrera: [], creat: Date.now() };
+      this.est = { codi: cos.codi, ll, n: Math.max(2, Math.min(4, Number(cos.n) || 2)), comprova: cos.comprova !== false, temps: [60, 120, 180, 300].includes(Number(cos.temps)) ? Number(cos.temps) : 0, limit: 0, maxPistes: [0, 1, 3, 5].includes(Number(cos.pistes)) ? Number(cos.pistes) : -1, fase: "espera", jugadors: [], taulell: Array(225).fill(null), bossa, torn: 0, sensePunts: 0, hist: [], darrera: [], creat: Date.now() };
       await this.desa();
       return new Response("ok");
     }
@@ -509,7 +509,7 @@ export class Partida {
     if (!j) return;
     this.envia(ws, {
       t: "estat", codi: est.codi, ll: est.ll, n: est.n, comprova: est.comprova, fase: est.fase, jo: k, torn: est.torn,
-      jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, punts: x.punts, fitxes: x.far.length, con: this.connectat(i) })),
+      jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, punts: x.punts, fitxes: x.far.length, con: this.connectat(i), pistes: x.pistes || 0 })), maxPistes: est.maxPistes == null ? -1 : est.maxPistes,
       taulell: est.taulell, bossa: est.bossa.length, hist: est.hist, darrera: est.darrera, far: j.far, sensePunts: est.sensePunts,
       temps: est.temps || 0, limit: est.limit || 0, ara: Date.now()
     });
@@ -542,6 +542,12 @@ export class Partida {
     if (est.fase !== "joc") return err("La partida no està en joc.");
     if (est.torn !== k) return err("No és el teu torn.");
 
+    if (msg.t === "pista") {   // compta les pistes de cada jugador (la jugada la busca el navegador)
+      const mx = est.maxPistes == null ? -1 : est.maxPistes;
+      if (mx >= 0 && (j.pistes || 0) >= mx) return err(mx === 0 ? "En aquesta partida no hi ha pistes." : "Ja has gastat totes les pistes d'aquesta partida.");
+      j.pistes = (j.pistes || 0) + 1;
+      await this.desa(); return this.difon();
+    }
     if (msg.t === "juga") {
       const posa = Array.isArray(msg.posa) ? msg.posa : [];
       if (!posa.length || posa.length > 7) return err("No has posat cap fitxa.");

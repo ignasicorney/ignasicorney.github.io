@@ -145,7 +145,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       </div>
       <details class="targeta"><summary>Com es juga</summary>
         <ul>
-          <li>«💡 Pista» busca les millors jugades amb les teves fitxes i les del taulell. Primer et diu quants punts val i per quina lletra comença; si demanes més pista, on va i quina paraula és, i al final te la pot posar al taulell.</li>
+          <li>«💡 Pista» (si en crear la partida s'han triat pistes; el número entre parèntesis és les que et queden) busca les millors jugades amb les teves fitxes i les del taulell. Primer et diu quants punts val i per quina lletra comença; si demanes més pista, on va i quina paraula és, i al final te la pot posar al taulell.</li>
           <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota de les teves fitxes pots comprovar qualsevol paraula, també mentre juga l'altre.</li>
           <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
@@ -341,6 +341,8 @@ async function buscaJugades() {
   const vistes = new Set();
   return millors.filter((m) => !vistes.has(m.w) && vistes.add(m.w)).slice(0, 5);
 }
+const maxPistes = () => (J.maxPistes == null ? -1 : J.maxPistes);
+const pistesQueden = () => { const mx = maxPistes(); if (mx < 0) return Infinity; const k = OL ? OL.jo : J.torn; return Math.max(0, mx - ((J.pistes || [])[k] || 0)); };
 let PISTA = null;   // { clau, llista, n, nivell }
 const clauPista = () => J ? J.hist.length + "|" + far().map((t) => t.id).sort().join(",") : "";
 function pintaPista() {
@@ -389,8 +391,12 @@ async function demanaPista() {
   if (!actiu() || modeCanvi) return;
   const clau = clauPista();
   if (PISTA && PISTA.clau === clau && !PISTA.carregant) { PISTA.nivell = 1; pintaPista(); return; }
+  if (pistesQueden() <= 0) return avis(maxPistes() === 0 ? "En aquesta partida no hi ha pistes." : "Ja has gastat totes les pistes d'aquesta partida.", "mal");
+  if (OL) { if (!enviaOL({ t: "pista" })) return; }
+  else { if (!J.pistes) J.pistes = Array(J.noms.length).fill(0); J.pistes[J.torn]++; desaJ(); }
+  PISTA = null;
   PISTA = { clau, carregant: true, llista: [], n: 0, nivell: 1 };
-  pintaPista();
+  pinta();
   await new Promise((r) => setTimeout(r, 30));
   try { PISTA.llista = await buscaJugades(); }
   catch (e) { PISTA = null; pintaPista(); return avis("No s'ha pogut consultar el diccionari. Torna-ho a provar.", "mal"); }
@@ -420,7 +426,7 @@ function novaPartida(cfg) {
   for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });
   for (let i = bossa.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
   const n = cfg.noms.length;
-  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [], temps: cfg.temps || 0, limit: 0 };
+  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [], temps: cfg.temps || 0, limit: 0, maxPistes: cfg.pistes == null ? -1 : cfg.pistes, pistes: Array(n).fill(0) };
   for (const f of J.faristols) while (f.length < 7 && J.bossa.length) f.push(J.bossa.pop());
   sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
@@ -495,7 +501,10 @@ function pinta() {
   $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
   $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ Juga";
   $("bProva").disabled = !a || modeCanvi || !pendents().length;
-  $("bPista").disabled = !a || modeCanvi;
+  const qp = pistesQueden();
+  $("bPista").style.display = maxPistes() === 0 ? "none" : "";
+  $("bPista").disabled = !a || modeCanvi || qp <= 0;
+  $("bPista").textContent = "💡 Pista" + (qp === Infinity ? "" : " (" + qp + ")");
   pintaPista();
   $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
@@ -803,7 +812,7 @@ function deServidor(m) {
   ol.jo = m.jo; ol.fase = m.fase; ol.n = m.n; ol.jugadors = m.jugadors; ol.desconnectat = false;
   if (canvia) ol.esperant = false;
   J = { ll: m.ll, noms: m.jugadors.map((x) => x.nom), comprova: m.comprova, amaga: false, taulell: m.taulell.map((t) => t ? { l: t.l, v: t.v, as: t.as } : null),
-    bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera, temps: m.temps || 0, limit: m.limit || 0 };
+    bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera, temps: m.temps || 0, limit: m.limit || 0, maxPistes: m.maxPistes == null ? -1 : m.maxPistes, pistes: m.jugadors.map((x) => x.pistes || 0) };
   if (m.ara) desfas = m.ara - Date.now();
   J.faristols[m.jo] = fa;
   for (const x of pend) {   // torna a posar al taulell les fitxes que encara no s'havien jugat
@@ -836,7 +845,7 @@ function deServidor(m) {
   pinta();
 }
 async function creaEnLinia(cfg) {
-  const r = await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/scrabble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ll: cfg.ll, n: cfg.n, comprova: cfg.comprova, temps: cfg.temps }) });
+  const r = await fetch((window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev") + "/api/scrabble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ll: cfg.ll, n: cfg.n, comprova: cfg.comprova, temps: cfg.temps, pistes: cfg.pistes }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.codi) throw new Error(d.error || "Error " + r.status);
   return d.codi;
@@ -861,19 +870,21 @@ function configuracio(modeInicial, codiInicial) {
   let mode = modeInicial || llegeix("scr-mode", "local");
   let ol = codiInicial ? "entra" : "crea";
   let temps = Number(llegeix("scr-temps", "0")) || 0;
+  let pistes = Number(llegeix("scr-pistes", "3")); if (![0, 1, 3, 5, -1].includes(pistes)) pistes = 3;
   let ll = ant.ll, n = Math.min(MAXJ, Math.max(2, ant.noms.length)), nOL = Number(llegeix("scr-n", "2")) || 2;
   const m = document.createElement("div"); m.className = "modal";
   const llengues = '<div class="et">Llengua</div><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ll) + '">' + v.nom + "</button>").join("") + "</div>";
   const quants = (id) => '<div class="et">Jugadors</div><div class="opc" role="group" id="' + id + '">' + [2, 3, 4].map((x) => '<button type="button" class="pastilla" data-n="' + x + '">' + x + "</button>").join("") + "</div>";
   const tempsHTML = '<div class="et">Temps per jugada</div><div class="opc" role="group" aria-label="Temps per jugada">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"]].map(([x, t]) => '<button type="button" class="pastilla" data-t="' + x + '">' + t + "</button>").join("") + "</div>";
+  const pistesHTML = '<div class="et">Pistes per jugador</div><div class="opc" role="group" aria-label="Pistes per jugador">' + [[0, "Cap"], [1, "1"], [3, "3"], [5, "5"], [-1, "Sense límit"]].map(([x, t]) => '<button type="button" class="pastilla" data-pi="' + x + '">' + t + "</button>").join("") + "</div>";
   m.innerHTML = '<div><h2>Partida nova</h2>' +
     '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
-    '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + tempsHTML + '<div id="noms"></div>' +
+    '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + tempsHTML + pistesHTML + '<div id="noms"></div>' +
       '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
       '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn</label>' +
       '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bCom">Comença</button></div></section>' +
     '<section id="sOnline"><div class="opc" role="group" aria-label="Crea o entra"><button type="button" class="pastilla" data-o="crea">Crea una partida</button><button type="button" class="pastilla" data-o="entra">Entra amb un codi</button></div>' +
-      '<div id="oCrea">' + llengues.replace(/data-ll/g, "data-llo") + quants("nOL") + tempsHTML +
+      '<div id="oCrea">' + llengues.replace(/data-ll/g, "data-llo") + quants("nOL") + tempsHTML + pistesHTML +
         '<label><input type="checkbox" id="chCO" checked> Comprova les paraules amb el diccionari</label></div>' +
       '<div id="oEntra"><label>Codi de la partida <input type="text" id="codiOL" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" value="' + esc(codiInicial || "") + '"></label></div>' +
       '<label>El teu nom <input type="text" id="nomOL" maxlength="30" value="' + esc(nomDefecte) + '"></label>' +
@@ -896,8 +907,10 @@ function configuracio(modeInicial, codiInicial) {
     m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
     m.querySelectorAll("#nOL [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === nOL)));
     m.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.t) === temps)));
+    m.querySelectorAll("[data-pi]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.pi) === pistes)));
   };
   m.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { temps = Number(b.dataset.t); refresca(); });
+  m.querySelectorAll("[data-pi]").forEach((b) => b.onclick = () => { pistes = Number(b.dataset.pi); refresca(); });
   m.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mode = b.dataset.m; refresca(); });
   m.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { ol = b.dataset.o; q("#errOL").textContent = ""; refresca(); });
   m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.onclick = () => { ll = b.dataset.lla || b.dataset.llo; refresca(); });
@@ -906,8 +919,8 @@ function configuracio(modeInicial, codiInicial) {
   pintaNoms(); refresca();
   q("#bCom").onclick = () => {
     const noms = [...m.querySelectorAll("#noms input")].map((x, k) => x.value.trim() || "Jugador " + (k + 1));
-    desa("scr-ll", ll); desa("scr-mode", "local"); desa("scr-temps", String(temps)); m.remove();
-    novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked, temps });
+    desa("scr-ll", ll); desa("scr-mode", "local"); desa("scr-temps", String(temps)); desa("scr-pistes", String(pistes)); m.remove();
+    novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked, temps, pistes });
   };
   q("#bComOL").onclick = async () => {
     const err = (t) => { q("#errOL").textContent = t; q("#errOL").className = "petit mal"; };
@@ -921,8 +934,8 @@ function configuracio(modeInicial, codiInicial) {
     }
     const b = q("#bComOL"); b.disabled = true; b.textContent = "Creant…";
     try {
-      const codi = await creaEnLinia({ ll, n: nOL, comprova: q("#chCO").checked, temps });
-      desa("scr-ll", ll); desa("scr-temps", String(temps)); desa("scr-n", String(nOL));
+      const codi = await creaEnLinia({ ll, n: nOL, comprova: q("#chCO").checked, temps, pistes });
+      desa("scr-ll", ll); desa("scr-temps", String(temps)); desa("scr-pistes", String(pistes)); desa("scr-n", String(nOL));
       m.remove(); entraEnLinia(codi, nom);
     } catch (e) {
       b.disabled = false; refresca();
