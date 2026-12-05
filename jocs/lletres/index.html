@@ -54,6 +54,19 @@ header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decora
 .trobades li.tuti{font-weight:700;color:var(--centre)}
 .trobades li.falta{color:#a3412b}
 .petit{font-size:.85rem;color:var(--suau)}
+.trobades li{cursor:pointer}
+.trobades li:hover{text-decoration:underline}
+.sig{background:var(--targeta);border:1px solid var(--linia);border-left:4px solid var(--centre);border-radius:14px;padding:12px 14px}
+.sig .cap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sig .cap b{font-size:1.15rem}
+.sig .cap .tanca{margin-left:auto;font:inherit;border:0;background:none;cursor:pointer;color:var(--suau);font-size:1.1rem}
+.sig ol{margin:6px 0 4px;padding-left:1.3em}
+.sig li{margin:3px 0}
+.sig .cat{font-size:.8rem;color:var(--suau);font-style:italic;margin-top:6px}
+.sig .enll{font-size:.85rem;display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.sig .enll a{color:var(--accent)}
+.interr{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;color:var(--suau);cursor:pointer}
+body.pissarra .sig{font-size:1.2rem}
 body.pissarra .cont{max-width:1400px}
 body.pissarra .flor{width:min(480px,62vh)}
 body.pissarra .escrit{font-size:2.6rem;max-width:520px}
@@ -78,6 +91,7 @@ body.pissarra .trobades ul{font-size:1.25rem}
     <button type="button" class="pastilla" data-m="dia">📅 Del dia</button>
     <button type="button" class="pastilla" data-m="lliure">♾️ Lliure</button>
     <button type="button" class="boto" id="bPissarra" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+    <label class="interr" title="En trobar una paraula, mostra'n el significat"><input type="checkbox" id="chSig"> 📖 Significats</label>
   </div>
   <div class="joc">
     <div class="esq">
@@ -85,17 +99,18 @@ body.pissarra .trobades ul{font-size:1.25rem}
       <div id="avis" aria-live="polite"></div>
       <div class="flor" id="flor"></div>
       <div class="botons">
-        <button type="button" class="boto" id="bEsb">⌫ Esborra</button>
+        <button type="button" class="boto" id="bEsb" title="Treu l'última lletra que has escrit (tecla ⌫)">⌫ Esborra</button>
         <button type="button" class="boto" id="bBar" title="Canvia l'ordre de les lletres">⟳ Barreja</button>
-        <button type="button" class="boto fort" id="bEnv">Introdueix</button>
+        <button type="button" class="boto fort" id="bEnv" title="Comprova la paraula que has escrit (tecla Retorn)">Introdueix</button>
       </div>
-      <p class="petit" style="text-align:center;max-width:360px">Paraules de 3 lletres o més, amb la lletra del mig. Les lletres es poden repetir. Sense plurals, sense formes verbals conjugades (només infinitius) i sense noms propis. Els accents no compten.</p>
+      <p class="petit" style="text-align:center;max-width:360px">Paraules de 3 lletres o més, amb la lletra del mig. Les lletres es poden repetir. Sense plurals, sense formes verbals conjugades (només infinitius) i sense noms propis. Els accents no compten.<br>Escriu tocant les lletres (o amb el teclat); <b>Esborra</b> treu l'última lletra i <b>Introdueix</b> comprova la paraula. Toca una paraula de la llista per veure'n el significat.</p>
     </div>
     <div class="dreta">
       <div class="marcador">
         <div class="rang"><b id="rang"></b><span><b id="punts">0</b> punts · <b id="nTrob">0</b> de <span id="nTot"></span> paraules · <span id="nTutis"></span></span></div>
         <div class="barra"><i id="barra"></i></div>
       </div>
+      <div class="sig" id="sig" hidden></div>
       <div class="trobades"><b>Paraules trobades</b><ul id="llista"></ul>
         <p class="petit" id="peuSol"></p>
         <button type="button" class="boto" id="bSol">Mostra les solucions</button>
@@ -162,6 +177,7 @@ async function comenca(nova) {
   joc = { ...est, clau, sol, centre: c, lletres: [...S], total: sol.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0), informat: est.trobades.length };
   ordre = joc.lletres.filter((x) => x !== c);
   escrit = "";
+  $("sig").hidden = true; sigActual = "";
   pintaFlor(); pinta();
 }
 function desaJoc() { const { clau, sol, centre, lletres, total, informat, ...e } = joc; desa(clau, JSON.stringify(e)); }
@@ -193,7 +209,7 @@ function pinta() {
   $("nTutis").textContent = joc.trobades.filter((n) => new Set(n).size === 7).length + "/" + tutis.length + " " + TXT[ll].tutis;
   $("barra").style.width = pct + "%";
   const mostra = joc.vist ? joc.sol : joc.trobades.slice().sort((a, b) => a.localeCompare(b, ll));
-  $("llista").innerHTML = mostra.map((n) => '<li class="' + (new Set(n).size === 7 ? "tuti " : "") + (joc.vist && !joc.trobades.includes(n) ? "falta" : "") + '">' + esc(DADES[ll].mapa.get(n)) + "</li>").join("");
+  $("llista").innerHTML = mostra.map((n) => '<li class="' + (new Set(n).size === 7 ? "tuti " : "") + (joc.vist && !joc.trobades.includes(n) ? "falta" : "") + '" data-n="' + esc(n) + '" title="Mostra el significat">' + esc(DADES[ll].mapa.get(n)) + "</li>").join("");
   $("peuSol").textContent = joc.vist ? (ll === "ca" ? "En vermell, les que no has trobat." : "En rojo, las que no has encontrado.") : "";
   $("bSol").hidden = joc.vist;
   $("bSol").textContent = "Mostra les solucions";
@@ -215,8 +231,100 @@ function envia() {
     const tuti = new Set(n).size === 7;
     avis(tuti ? "🎉 " + TXT[ll].tuti + " +" + punts(n, true) : DADES[ll].mapa.get(n) + " +" + punts(n, false), "ok");
     desaJoc();
+    if ($("chSig").checked) mostraSig(n);
   }
   pinta();
+}
+
+// =============================================================================
+// SIGNIFICATS (Viccionari en català, Wikcionario en castellà; CC BY-SA)
+// =============================================================================
+const DEF = new Map();
+let sigActual = "";
+function netejaWiki(t) {
+  t = t.replace(/<ref[^>]*\/>/g, "").replace(/<ref[\s\S]*?<\/ref>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const LINK = ["l", "l+", "e", "term", "terme", "enllaç", "lien", "link", "vegeu"];
+  for (let i = 0; i < 6 && /\{\{/.test(t); i++) {
+    t = t.replace(/\{\{([^{}]*)\}\}/g, (m, c) => {
+      const p = c.split("|").map((x) => x.trim());
+      const nom = p[0].toLowerCase();
+      const pos = p.slice(1).filter((x) => !/^[\w-]+=/.test(x));
+      if (nom === "plm") return pos[0] ? pos[0].charAt(0).toUpperCase() + pos[0].slice(1) : "";
+      if (LINK.includes(nom)) return pos.length ? pos[pos.length - 1] : "";
+      return "";
+    });
+  }
+  t = t.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1").replace(/\[https?:\/\/\S+\s*([^\]]*)\]/g, "$1").replace(/'{2,}/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  return t.replace(/^[\s.,;:()]+/, "").replace(/\(\s*\)/g, "").trim();
+}
+function extreuDefs(wt, llengua) {
+  const cap = llengua === "ca" ? /^==\s*\{\{-ca-\}\}\s*==\s*$/m : /^==\s*\{\{lengua\|es\}\}\s*==\s*$/m;
+  const m = cap.exec(wt);
+  if (!m) return [];
+  let sec = wt.slice(m.index + m[0].length);
+  const fi = /^==[^=]/m.exec(sec);
+  if (fi) sec = sec.slice(0, fi.index);
+  const out = [];
+  let cat = "";
+  for (const linia of sec.split("\n")) {
+    const h = /^===+\s*(.*?)\s*===+\s*$/.exec(linia);
+    if (h) {
+      const c = /\{\{-?([^|}]+?)-?(\|[^}]*)?\}\}/.exec(h[1]);
+      cat = (c ? c[1] : h[1]).replace(/^-|-$/g, "").trim();
+      continue;
+    }
+    let d = null;
+    if (llengua === "ca") { const x = /^#(?![:*#])\s*(.+)$/.exec(linia); if (x) d = x[1]; }
+    else { const x = /^;\s*\d+[^:]*:\s*(.+)$/.exec(linia); if (x) d = x[1]; }
+    if (!d) continue;
+    d = netejaWiki(d);
+    if (d.length > 2 && !/^(etimolog|pronunc|traducc|vegeu)/i.test(cat)) out.push({ cat, d: d.charAt(0).toUpperCase() + d.slice(1) });
+  }
+  return out;
+}
+function definicio(forma) {
+  const k = ll + ":" + forma;
+  if (!DEF.has(k)) {
+    const llengua = ll;
+    const host = llengua === "ca" ? "ca.wiktionary.org" : "es.wiktionary.org";
+    DEF.set(k, fetch("https://" + host + "/w/api.php?action=parse&format=json&formatversion=2&prop=wikitext&redirects=1&origin=*&page=" + encodeURIComponent(forma))
+      .then((r) => r.json())
+      .then((j) => (j && j.parse && j.parse.wikitext ? extreuDefs(j.parse.wikitext, llengua) : []))
+      .catch(() => { DEF.delete(k); return null; }));
+  }
+  return DEF.get(k);
+}
+async function mostraSig(n) {
+  const caixa = $("sig");
+  const formes = String(DADES[ll].mapa.get(n) || n).split(" / ");
+  sigActual = n;
+  const ca = ll === "ca";
+  const enllacos = () => '<div class="enll">' + formes.map((f) => ca
+    ? '<a href="https://dlc.iec.cat/Results?DecEntradaText=' + encodeURIComponent(f) + '" target="_blank" rel="noopener">DIEC: ' + esc(f) + " ↗</a>"
+    : '<a href="https://dle.rae.es/' + encodeURIComponent(f) + '" target="_blank" rel="noopener">DLE: ' + esc(f) + " ↗</a>").join("") + "</div>";
+  const capH = '<div class="cap"><b>' + esc(formes.join(" / ")) + '</b><button type="button" class="tanca" aria-label="Tanca" title="Tanca">✕</button></div>';
+  caixa.hidden = false;
+  caixa.innerHTML = capH + '<p class="petit">' + (ca ? "Buscant el significat…" : "Buscando el significado…") + "</p>";
+  caixa.querySelector(".tanca").onclick = () => { caixa.hidden = true; sigActual = ""; };
+  let defs = [];
+  let error = false;
+  for (const f of formes) {
+    const r = await definicio(f);
+    if (r === null) { error = true; continue; }
+    if (r.length) { defs = r; break; }
+  }
+  if (sigActual !== n) return;
+  let cos;
+  if (defs.length) {
+    const grups = [];
+    for (const x of defs.slice(0, 6)) { let g = grups.find((y) => y.cat === x.cat); if (!g) grups.push(g = { cat: x.cat, d: [] }); g.d.push(x.d); }
+    cos = grups.map((g) => (g.cat ? '<div class="cat">' + esc(g.cat) + "</div>" : "") + "<ol>" + g.d.map((d) => "<li>" + esc(d) + "</li>").join("") + "</ol>").join("") +
+      '<p class="petit" style="margin:4px 0 0">' + (ca ? "Font: Viccionari (CC BY-SA). Definició normativa completa:" : "Fuente: Wikcionario (CC BY-SA). Definición completa:") + "</p>";
+  } else {
+    cos = '<p class="petit">' + (error ? (ca ? "Ara no s'ha pogut consultar el diccionari." : "Ahora no se ha podido consultar el diccionario.") : (ca ? "No n'he trobat la definició al Viccionari." : "No he encontrado la definición en el Wikcionario.")) + (ca ? " Consulta-la al diccionari:" : " Consúltala en el diccionario:") + "</p>";
+  }
+  caixa.innerHTML = capH + cos + enllacos();
+  caixa.querySelector(".tanca").onclick = () => { caixa.hidden = true; sigActual = ""; };
 }
 function informa() {
   if (!window.Jocs || !joc || joc.trobades.length === joc.informat) return;
@@ -236,6 +344,9 @@ $("bSol").onclick = () => {
   segur = false; informa(); joc.vist = true; desaJoc(); pinta();
 };
 $("bNova").onclick = () => comenca(true);
+$("chSig").checked = llegeix("lle-sig", "1") === "1";
+$("chSig").onchange = () => { desa("lle-sig", $("chSig").checked ? "1" : "0"); if (!$("chSig").checked) $("sig").hidden = true; };
+$("llista").addEventListener("click", (e) => { const li = e.target.closest("li[data-n]"); if (li) mostraSig(li.dataset.n); });
 document.querySelectorAll("[data-ll]").forEach((b) => b.onclick = () => { informa(); ll = b.dataset.ll; desa("lle-ll", ll); comenca(false); });
 document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { informa(); mode = b.dataset.m; desa("lle-m", mode); comenca(false); });
 document.addEventListener("keydown", (e) => {

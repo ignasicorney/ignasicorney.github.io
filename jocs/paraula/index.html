@@ -37,12 +37,15 @@ header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decora
 @keyframes sacseja{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .casella{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;text-transform:uppercase;border:2px solid var(--linia);background:#fff;border-radius:5px;font-size:var(--lletra)}
 .casella.plena{border-color:#a9a59b}
+.casella.edit{cursor:pointer}
+.casella.cur{border-color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent)}
+.fila.dolenta .casella{border-color:var(--mal,#c33);color:var(--mal,#c33)}
 .casella.v,.casella.g,.casella.x{color:#fff;border-color:transparent}
 .casella.v{background:var(--verd)}.casella.g{background:var(--groc)}.casella.x{background:var(--gris)}
 .casella.anim{animation:gira .45s both}
 @keyframes gira{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 #avis{min-height:1.6em;text-align:center;font-weight:600}
-.teclat{display:grid;gap:6px;margin-top:6px;user-select:none;-webkit-user-select:none;touch-action:manipulation;max-width:560px;margin-left:auto;margin-right:auto}
+.teclat{display:grid;gap:6px;margin-top:6px;position:sticky;bottom:0;z-index:3;background:var(--fons);padding:6px 0 8px;box-shadow:0 -8px 10px -8px #0002;user-select:none;-webkit-user-select:none;touch-action:manipulation;max-width:560px;margin-left:auto;margin-right:auto}
 .trenglera{display:flex;gap:5px;justify-content:center}
 .tecla{font:inherit;font-weight:600;flex:1;max-width:46px;height:54px;border:0;border-radius:6px;background:var(--tecla);cursor:pointer;text-transform:uppercase;padding:0;position:relative;overflow:hidden;color:var(--text)}
 .tecla.ampla{max-width:72px;flex:1.5;font-size:.8rem}
@@ -92,7 +95,7 @@ body.pissarra .cont{max-width:1500px}
   <div id="avis" aria-live="polite"></div>
   <div id="final"></div>
   <div class="teclat" id="teclat"></div>
-  <p class="ajuda"><span style="background:var(--verd)"></span>lloc correcte <span style="background:var(--groc)"></span>hi és, en un altre lloc <span style="background:var(--gris)"></span>no hi és. Els accents no compten.</p>
+  <p class="ajuda"><span style="background:var(--verd)"></span>lloc correcte <span style="background:var(--groc)"></span>hi és, en un altre lloc <span style="background:var(--gris)"></span>no hi és. Els accents no compten.<br>La paraula que escrius va a tots els taulers alhora. Per canviar una lletra, toca-la (o mou-te amb ← →) i escriu-ne una altra; ⌫ esborra i <b>Envia</b> (o Retorn) la comprova.</p>
 </div>
 <script>
 "use strict";
@@ -102,8 +105,8 @@ const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const TECLES = { ca: ["qwertyuiop", "asdfghjklç", "↵zxcvbnm⌫"], es: ["qwertyuiop", "asdfghjklñ", "↵zxcvbnm⌫"] };
 const INTENTS = { 1: 6, 2: 7, 4: 9 };
 const TXT = {
-  ca: { curta: "Falten lletres", noval: "No és al diccionari", be: "Molt bé!", era: "Era", eren: "Eren", env: "Envia" },
-  es: { curta: "Faltan letras", noval: "No está en el diccionario", be: "¡Muy bien!", era: "Era", eren: "Eran", env: "Enviar" }
+  ca: { curta: "Falten lletres", noval: "No és al diccionari", canvia: "toca una lletra per canviar-la", be: "Molt bé!", era: "Era", eren: "Eren", env: "Envia" },
+  es: { curta: "Faltan letras", noval: "No está en el diccionario", canvia: "toca una letra para cambiarla", be: "¡Muy bien!", era: "Era", eren: "Eran", env: "Enviar" }
 };
 let ll = llegeix("par-ll", "ca"), mode = llegeix("par-m", "dia"), L = Number(llegeix("par-l", "5")), K = Number(llegeix("par-k", "1"));
 if (!TECLES[ll]) ll = "ca";
@@ -111,7 +114,8 @@ if (mode !== "dia" && mode !== "lliure") mode = "dia";
 if (![4, 5, 6, 7].includes(L)) L = 5;
 if (![1, 2, 4].includes(K)) K = 1;
 const DADES = {};
-let partida = null, actual = "", animaFila = -1;
+let partida = null, fila = [], cur = 0, dolenta = false, animaFila = -1;
+const buida = () => { fila = Array(L).fill(""); cur = 0; dolenta = false; };
 
 function norm(s) {
   const keep = ll === "ca" ? "ç" : "ñ";
@@ -156,7 +160,7 @@ async function comenca(nova) {
     est = { sols, intents: [], fi: false };
   }
   partida = { ...est, clau };
-  actual = ""; animaFila = -1;
+  buida(); animaFila = -1;
   pinta(); pintaFinal();
 }
 function desaPartida() { const { clau, ...e } = partida; desa(clau, JSON.stringify(e)); }
@@ -189,18 +193,21 @@ function pinta() {
     tau.className = "tauler" + (fet >= 0 ? " resolt" : "");
     tau.setAttribute("aria-label", "Paraula " + (b + 1));
     for (let f = 0; f < N; f++) {
-      const fila = document.createElement("div"); fila.className = "fila"; fila.style.gridTemplateColumns = "repeat(" + L + ",1fr)";
+      const fl = document.createElement("div"); fl.className = "fila"; fl.style.gridTemplateColumns = "repeat(" + L + ",1fr)";
       const enviada = f < partida.intents.length && (fet < 0 || f <= fet);
-      const paraula = enviada ? partida.intents[f] : (f === partida.intents.length && !partida.fi && fet < 0 ? actual : "");
+      const activa = !enviada && f === partida.intents.length && !partida.fi && fet < 0;
+      if (activa && dolenta) fl.classList.add("dolenta");
+      const paraula = enviada ? [...partida.intents[f]] : (activa ? fila : []);
       const cs = enviada ? colors(partida.intents[f], sol) : null;
       for (let i = 0; i < L; i++) {
         const c = document.createElement("div");
-        c.className = "casella" + (cs ? " " + cs[i] + (f === animaFila ? " anim" : "") : paraula[i] ? " plena" : "");
+        c.className = "casella" + (cs ? " " + cs[i] + (f === animaFila ? " anim" : "") : paraula[i] ? " plena" : "") + (activa ? " edit" + (i === cur ? " cur" : "") : "");
         if (cs && f === animaFila) c.style.animationDelay = (i * 0.12) + "s";
         c.textContent = paraula[i] || "";
-        fila.appendChild(c);
+        if (activa) c.addEventListener("click", () => { cur = i; animaFila = -1; pinta(); });
+        fl.appendChild(c);
       }
-      tau.appendChild(fila);
+      tau.appendChild(fl);
     }
     t.appendChild(tau);
   }
@@ -233,20 +240,35 @@ function pinta() {
   });
 }
 let avisT = null;
-function avis(t) { $("avis").textContent = t; clearTimeout(avisT); if (t) avisT = setTimeout(() => { if (!partida.fi) $("avis").textContent = ""; }, 1800); }
+function avis(t) { $("avis").textContent = t; clearTimeout(avisT); if (t) avisT = setTimeout(() => { if (!partida.fi) $("avis").textContent = ""; }, 3500); }
 function tecla(k) {
   if (!partida || partida.fi) return;
-  if (k === "⌫") { actual = actual.slice(0, -1); animaFila = -1; return pinta(); }
+  animaFila = -1;
+  if (k === "⌫") {
+    if (cur < L && fila[cur]) fila[cur] = "";
+    else if (cur > 0) { cur--; fila[cur] = ""; }
+    dolenta = false; return pinta();
+  }
+  if (k === "←") { cur = Math.max(0, cur - 1); return pinta(); }
+  if (k === "→") { cur = Math.min(L - 1, cur + 1); return pinta(); }
   if (k === "↵") return envia();
-  if (actual.length < L && /^[a-zçñ]$/.test(k)) { actual += k; animaFila = -1; pinta(); }
+  if (/^[a-zçñ]$/.test(k)) {
+    if (cur >= L) return;
+    fila[cur] = k; dolenta = false;
+    cur++;
+    if (cur < L && fila[cur]) { const b = fila.indexOf("", cur); if (b >= 0) cur = b; else { const a = fila.indexOf(""); cur = a >= 0 ? a : L; } }
+    pinta();
+  }
 }
 function sacseja() { document.querySelectorAll(".tauler").forEach((t, b) => { if (resoltA(b) >= 0) return; const f = t.children[partida.intents.length]; if (f) { f.classList.add("sacseja"); setTimeout(() => f.classList.remove("sacseja"), 400); } }); }
 function envia() {
   const d = DADES[ll + L];
-  if (actual.length < L) { avis(TXT[ll].curta); return sacseja(); }
-  if (!d.v.has(actual)) { avis(TXT[ll].noval); return sacseja(); }
+  const actual = fila.join("");
+  if (fila.some((x) => !x)) { avis(TXT[ll].curta); cur = fila.indexOf(""); pinta(); return sacseja(); }
+  if (!d.v.has(actual)) { dolenta = true; pinta(); avis(TXT[ll].noval + " · " + TXT[ll].canvia); return sacseja(); }
   partida.intents.push(actual);
-  actual = "";
+  buida();
+  avis("");
   animaFila = partida.intents.length - 1;
   const totes = partida.sols.every((s, b) => resoltA(b) >= 0);
   if (totes || partida.intents.length >= INTENTS[K]) {
@@ -275,7 +297,9 @@ function pintaFinal() {
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Enter") { e.preventDefault(); return tecla("↵"); }
-  if (e.key === "Backspace") { e.preventDefault(); return tecla("⌫"); }
+  if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); return tecla("⌫"); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); return tecla("←"); }
+  if (e.key === "ArrowRight") { e.preventDefault(); return tecla("→"); }
   const k = norm(e.key);
   if (k.length === 1 && /^[a-zçñ]$/.test(k)) tecla(k);
 });

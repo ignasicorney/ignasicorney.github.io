@@ -65,6 +65,8 @@ textarea{width:100%}
 .be{color:var(--ok)}.malament{color:var(--mal)}
 .final{text-align:center}
 .final .gran{font-size:2.6rem;font-weight:700;color:var(--accent)}
+.final .boto.gran{font-size:1.15rem;color:#fff}
+.jugadors .xip span{border:0;padding:0;background:none;border-radius:0}
 .errors{text-align:left;margin:12px 0 0;padding:10px 14px;background:#fff7e6;border:1px solid #f2d79a;border-radius:10px;font-size:.92rem}
 .errors li{margin:4px 0}
 .codi-gran{font-size:3.4rem;font-weight:800;letter-spacing:.12em;color:var(--accent);line-height:1}
@@ -83,6 +85,34 @@ textarea{width:100%}
 .avis-err{color:var(--mal)}
 .petit{font-size:.85rem;color:var(--suau)}
 .amagat{display:none!important}
+[hidden]{display:none!important}
+.crono{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;height:2.6em;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums;flex:none}
+.crono.urgent{background:var(--mal);animation:batec .5s infinite alternate}
+@keyframes batec{to{transform:scale(1.12)}}
+.temps i.urgent{background:var(--mal)}
+.cap-preg{display:flex;gap:14px;align-items:flex-start}
+.cap-preg .preg{flex:1}
+.avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}
+.avatars button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid var(--linia);background:#fff;cursor:pointer}
+.avatars button[aria-pressed="true"]{border-color:var(--accent);background:#fbe9e4;transform:scale(1.06)}
+.xip{font:inherit;background:#fff;border:1px solid var(--linia);border-radius:999px;padding:4px 12px;cursor:pointer;animation:entra .35s both}
+.xip .av{font-size:1.3rem;vertical-align:-3px}
+.xip.fora{border-color:var(--mal);color:var(--mal)}
+@keyframes entra{from{transform:scale(.4);opacity:0}}
+.class li .av{font-size:1.25rem;margin-right:6px}
+.class li .mes{color:var(--ok);font-size:.85rem;margin-left:8px}
+.ranq li{font-size:1.25rem;padding:10px 16px;animation:entra .4s both}
+.podi{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:18px auto 10px;max-width:640px}
+.grao{display:flex;flex-direction:column;align-items:center;width:31%;animation:puja .7s both}
+.grao .av{font-size:2.8rem;line-height:1.1}
+.grao .nm{font-weight:700;font-size:1.1rem;text-align:center;word-break:break-word}
+.grao .pt{color:var(--suau);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.grao .bloc{width:100%;border-radius:12px 12px 0 0;color:#fff;font-size:2.2rem;display:flex;justify-content:center;padding-top:8px}
+.grao.g1 .bloc{height:170px;background:#d9a21b}.grao.g2 .bloc{height:120px;background:#8f99a3}.grao.g3 .bloc{height:85px;background:#b87333}
+.grao.g3{animation-delay:.2s}.grao.g2{animation-delay:.9s}.grao.g1{animation-delay:1.7s}
+@keyframes puja{from{transform:translateY(60px);opacity:0}}
+body.pissarra .crono{font-size:2rem}
+body.pissarra .ranq li{font-size:1.6rem}
 body.pissarra .cont{max-width:1400px}
 body.pissarra .preg{font-size:2.2rem}
 body.pissarra .opcio{font-size:1.6rem;min-height:96px}
@@ -113,6 +143,103 @@ const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const FORMES = ["▲", "◆", "●", "■"];
 const params = new URLSearchParams(location.search);
 const app = () => $("app");
+
+// =============================================================================
+// MÚSICA (pròpia, generada al navegador; no és la de Kahoot!)
+// =============================================================================
+const Musica = (() => {
+  let ctx = null, mestre = null, timer = null, mode = "", clau = "pq-mus", perDefecte = "1";
+  const actiu = () => llegeix(clau, perDefecte) === "1";
+  function c() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!ctx) { ctx = new AC(); mestre = ctx.createGain(); mestre.gain.value = 0.2; mestre.connect(ctx.destination); }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    } catch (e) { return null; }
+    return ctx;
+  }
+  const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  function nota(n, t, dur, tipus, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipus; o.frequency.value = hz(n);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.05);
+  }
+  let brunzit = null;
+  function cop(t, vol) {
+    if (!brunzit) { brunzit = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate); const d = brunzit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const sr = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    sr.buffer = brunzit; f.type = "highpass"; f.frequency.value = 7000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    sr.connect(f); f.connect(g); g.connect(mestre); sr.start(t);
+  }
+  const ACORDS = {
+    pregunta: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]],
+    espera: [[48, 52, 55], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+  };
+  function bucle(tipus) {
+    if (mode === tipus && timer) return;
+    atura();
+    if (!actiu() || !c()) return;
+    mode = tipus;
+    const pas = 60 / (tipus === "pregunta" ? 132 : 98) / 4;
+    const prog = ACORDS[tipus];
+    let t = ctx.currentTime + 0.08, i = 0;
+    timer = setInterval(() => {
+      while (t < ctx.currentTime + 0.3) {
+        const ac = prog[Math.floor(i / 16) % prog.length], k = i % 16;
+        if (k % 4 === 0) nota(ac[0] - 12, t, pas * 3, "triangle", 0.45);
+        if (tipus === "pregunta") {
+          if (k % 2 === 0) cop(t, k % 4 === 2 ? 0.16 : 0.08);
+          nota(ac[[0, 1, 2, 1][k % 4]] + 12 + (k >= 12 ? 12 : 0), t, pas * 0.9, "square", 0.06);
+        } else if (k % 2 === 0) nota(ac[[0, 1, 2, 1, 0, 2, 1, 2][(k / 2) % 8]] + 12, t, pas * 1.9, "sine", 0.16);
+        t += pas; i++;
+      }
+    }, 70);
+  }
+  function atura() { if (timer) clearInterval(timer); timer = null; mode = ""; }
+  const so = (fn) => { if (actiu() && c()) fn(ctx.currentTime + 0.02); };
+  return {
+    usa(k, d) { clau = k; perDefecte = d; },
+    actiu, bucle, atura,
+    mode: () => mode,
+    posa(v) { desa(clau, v ? "1" : "0"); if (!v) atura(); },
+    tic: (fort) => so((t) => nota(fort ? 88 : 81, t, 0.07, "square", 0.22)),
+    gong: () => so((t) => [45, 52, 57, 64].forEach((n) => nota(n, t, 1.5, "triangle", 0.3))),
+    be: () => so((t) => [72, 76, 79].forEach((n, k) => nota(n, t + k * 0.08, 0.25, "triangle", 0.3))),
+    mal: () => so((t) => [62, 57].forEach((n, k) => nota(n, t + k * 0.14, 0.3, "sawtooth", 0.12))),
+    fanfara: () => so((t) => { [60, 64, 67, 72, 67, 72].forEach((n, k) => nota(n, t + k * 0.13, 0.22, "square", 0.12)); [60, 64, 67, 72].forEach((n) => nota(n, t + 0.85, 1.6, "triangle", 0.25)); })
+  };
+})();
+// Botó 🔊/🔇: en tornar-la a activar, crida refa() perquè soni el que toca
+function botoMusica(id, refa) {
+  const b = $(id); if (!b) return;
+  const pinta = () => { b.textContent = Musica.actiu() ? "🔊 Música" : "🔇 Música"; b.setAttribute("aria-pressed", String(Musica.actiu())); };
+  pinta();
+  b.onclick = () => { Musica.posa(!Musica.actiu()); pinta(); if (Musica.actiu() && refa) refa(); };
+}
+const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+const nomJ = (j) => (j.al || j.nom);
+const avJ = (j) => '<span class="av">' + esc(j.av || "🙂") + "</span>";
+function podi(c) {
+  return '<div class="podi">' + [1, 0, 2].filter((i) => c[i]).map((i) => '<div class="grao g' + (i + 1) + '"><div class="av">' + esc(c[i].av || "🙂") + '</div><div class="nm">' + esc(nomJ(c[i])) + '</div><div class="pt">' + c[i].punts + ' punts</div><div class="bloc">' + ["🥇", "🥈", "🥉"][i] + "</div></div>").join("") + "</div>";
+}
+// Compte enrere: barra + xifra; en els últims 5 segons, tic-tac
+function compteEnrere(fi, totalMs, alFinal) {
+  let ultim = -1;
+  const tic = () => {
+    const resta = fi - Date.now();
+    const s = Math.max(0, Math.ceil(resta / 1000));
+    const b = $("barra"); if (b) { b.style.width = Math.max(0, 100 * resta / totalMs) + "%"; b.classList.toggle("urgent", s <= 5); }
+    const x = $("segons"); if (x) { x.textContent = s; x.classList.toggle("urgent", s <= 5 && s > 0); }
+    if (s <= 5 && s > 0 && s !== ultim) { ultim = s; Musica.tic(s <= 3); }
+    if (resta <= 0) { aturaRellotge(); if (alFinal) alFinal(); }
+  };
+  aturaRellotge(); tic(); if (!rellotge && fi > Date.now()) rellotge = setInterval(tic, 100);
+}
 
 // =============================================================================
 // TEMES
@@ -242,21 +369,23 @@ async function preguntesVerbs(niv, n) {
 // =============================================================================
 let filtreLl = llegeix("pq-ll", "es");
 function inici() {
-  aturaRellotge();
+  aturaRellotge(); Musica.atura();
   $("jocs-jo").style.display = "";
   const h = [];
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
-  h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="petit"><input type="checkbox" id="chTemps"> Amb temps (20 s)</label></div>');
+  h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
   h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema"><h3>' + t.ic + " " + esc(t.titol) + '</h3><div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
   h.push('<p class="petit" style="margin-top:18px">Ets professor? <button class="boto clar" id="bProfe" type="button">👩‍🏫 Mode professor</button></p>');
   h.push('<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA).</p>');
   app().innerHTML = h.join("");
   document.querySelectorAll("[data-ll]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.ll === filtreLl)); b.onclick = () => { filtreLl = b.dataset.ll; desa("pq-ll", filtreLl); inici(); }; });
   $("selN").value = llegeix("pq-n", "10");
-  $("chTemps").checked = llegeix("pq-temps", "0") === "1";
+  $("selT").value = llegeix("pq-tsel", "20");
   $("selN").onchange = () => desa("pq-n", $("selN").value);
-  $("chTemps").onchange = () => desa("pq-temps", $("chTemps").checked ? "1" : "0");
-  document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => practica({ tema: b.dataset.t, nivell: Number(b.dataset.n), n: Number($("selN").value), temps: $("chTemps").checked ? 20 : 0 }));
+  $("selT").onchange = () => desa("pq-tsel", $("selT").value);
+  Musica.usa("pq-mus-p", "0"); Musica.atura();
+  botoMusica("bMusP");
+  document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => practica({ tema: b.dataset.t, nivell: Number(b.dataset.n), n: Number($("selN").value), temps: Number($("selT").value) }));
   $("bUnir").onclick = () => entraSala($("codiSala").value.trim());
   $("codiSala").onkeydown = (e) => { if (e.key === "Enter") entraSala($("codiSala").value.trim()); };
   $("bProfe").onclick = profe;
@@ -273,6 +402,7 @@ async function practica(cfg) {
   if (!t) { app().innerHTML = '<p class="avis-err">Aquest tema no existeix.</p>'; return; }
   app().innerHTML = '<p class="petit">Preparant les preguntes…</p>';
   const qs = await t.fes(cfg.nivell, cfg.n);
+  Musica.usa("pq-mus-p", "0");
   partida = { cfg, tema: t, qs, i: -1, encerts: 0, punts: 0, ratxa: 0, errors: [], inici: Date.now() };
   seguent();
 }
@@ -283,23 +413,19 @@ function seguent() {
   const q = partida.qs[partida.i];
   partida.resposta = null;
   partida.t0 = Date.now();
-  app().innerHTML = '<div class="marc"><span class="xifra"><b>' + (partida.i + 1) + "</b> <small>/ " + partida.qs.length + '</small></span><span class="xifra"><b id="nPunts">' + partida.punts + '</b> <small>punts</small></span><span class="xifra"><b>' + partida.encerts + '</b> <small>encerts</small></span><span class="petit">' + esc(partida.tema.titol) + " · " + esc(partida.tema.nivells[partida.cfg.nivell]) + "</span>" + (partida.cfg.tasca ? ' <span class="petit">· Tasca ' + esc(partida.cfg.tasca) + "</span>" : "") + '<span style="flex:1"></span><button class="boto clar" id="bSurt" type="button">✕ Surt</button></div>' +
+  app().innerHTML = '<div class="marc"><span class="xifra"><b>' + (partida.i + 1) + "</b> <small>/ " + partida.qs.length + '</small></span><span class="xifra"><b id="nPunts">' + partida.punts + '</b> <small>punts</small></span><span class="xifra"><b>' + partida.encerts + '</b> <small>encerts</small></span><span class="petit">' + esc(partida.tema.titol) + " · " + esc(partida.tema.nivells[partida.cfg.nivell]) + "</span>" + (partida.cfg.tasca ? ' <span class="petit">· Tasca ' + esc(partida.cfg.tasca) + "</span>" : "") + '<span style="flex:1"></span><button class="pastilla" id="bMusP" type="button"></button><button class="boto clar" id="bSurt" type="button">✕ Surt</button></div>' +
     (partida.cfg.temps ? '<div class="temps"><i id="barra" style="width:100%"></i></div>' : "") +
-    '<div class="carta"><div class="preg">' + esc(q.p) + '</div><div class="opcions">' + q.o.map((o, i) => '<button type="button" class="opcio o' + i + '" data-i="' + i + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></button>").join("") + '</div><div id="extra"></div><div class="peu"><span id="avis"></span><button type="button" class="boto" id="bSeg" hidden>Següent →</button></div></div>';
+    '<div class="carta"><div class="cap-preg"><div class="preg">' + esc(q.p) + "</div>" + (partida.cfg.temps ? '<span class="crono" id="segons">' + partida.cfg.temps + "</span>" : "") + '</div><div class="opcions">' + q.o.map((o, i) => '<button type="button" class="opcio o' + i + '" data-i="' + i + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></button>").join("") + '</div><div id="extra"></div><div class="peu"><span id="avis"></span><button type="button" class="boto" id="bSeg" hidden>Següent →</button></div></div>';
   document.querySelectorAll(".opcio").forEach((b) => b.onclick = () => respon(Number(b.dataset.i)));
   $("bSeg").onclick = seguent;
-  $("bSurt").onclick = () => { aturaRellotge(); inici(); };
-  if (partida.cfg.temps) {
-    rellotge = setInterval(() => {
-      const resta = partida.cfg.temps * 1000 - (Date.now() - partida.t0);
-      const b = $("barra"); if (b) b.style.width = Math.max(0, 100 * resta / (partida.cfg.temps * 1000)) + "%";
-      if (resta <= 0) respon(-1);
-    }, 200);
-  }
+  $("bSurt").onclick = () => { aturaRellotge(); Musica.atura(); inici(); };
+  botoMusica("bMusP", () => { if (partida.resposta === null) Musica.bucle("pregunta"); });
+  Musica.bucle("pregunta");
+  if (partida.cfg.temps) compteEnrere(partida.t0 + partida.cfg.temps * 1000, partida.cfg.temps * 1000, () => respon(-1));
 }
 function respon(i) {
   if (partida.resposta !== null) return;
-  aturaRellotge();
+  aturaRellotge(); Musica.atura();
   const q = partida.qs[partida.i];
   partida.resposta = i;
   const be = i === q.c;
@@ -307,11 +433,16 @@ function respon(i) {
   let guany = 0;
   if (be) {
     partida.encerts++; partida.ratxa++;
-    guany = partida.cfg.temps ? Math.round(1000 * (1 - Math.min(ms, partida.cfg.temps * 1000) / (partida.cfg.temps * 1000) / 2)) : 1000;
+    // Com al Kahoot!: 1.000 punts si respons a l'instant i 500 si respons a l'últim moment.
+    // Sense límit de temps, la referència és de 30 segons.
+    const T = (partida.cfg.temps || 30) * 1000;
+    guany = Math.round(1000 * (1 - Math.min(ms, T) / T / 2));
     partida.punts += guany;
-  } else { partida.ratxa = 0; partida.errors.push(q); }
+    Musica.be();
+  } else { partida.ratxa = 0; partida.errors.push(q); if (i < 0) Musica.gong(); else Musica.mal(); }
   document.querySelectorAll(".opcio").forEach((b, k) => { b.disabled = true; if (k === q.c) b.classList.add("ok"); else b.classList.add("apagada"); if (k === i && !be) b.classList.add("triada"); });
-  $("avis").innerHTML = be ? '<span class="be">✔ Correcte! +' + guany + "</span>" : '<span class="malament">' + (i < 0 ? "⏱ S'ha acabat el temps" : "✘ No és aquesta") + "</span>";
+  const seg = (ms / 1000).toFixed(1).replace(".", ",");
+  $("avis").innerHTML = be ? '<span class="be">✔ Correcte! +' + guany + ' punts</span> <span class="petit">(' + seg + " s)</span>" : '<span class="malament">' + (i < 0 ? "⏱ S'ha acabat el temps" : "✘ No és aquesta") + "</span>";
   if (q.e) $("extra").innerHTML = '<div class="expl">' + esc(q.e) + "</div>";
   $("nPunts").textContent = partida.punts;
   $("bSeg").hidden = false; $("bSeg").focus();
@@ -321,6 +452,7 @@ async function finalPractica() {
   const p = partida;
   const pct = Math.round(100 * p.encerts / p.qs.length);
   const frase = pct === 100 ? "Perfecte!" : pct >= 80 ? "Molt bé!" : pct >= 50 ? "Prou bé!" : "Cal practicar-ho més.";
+  aturaRellotge(); Musica.atura(); if (pct >= 80) Musica.fanfara();
   app().innerHTML = '<div class="carta final"><h2>' + frase + '</h2><div class="gran">' + p.encerts + " / " + p.qs.length + '</div><p>' + p.punts + ' punts</p><p id="desat" class="petit"></p><div class="fila" style="justify-content:center"><button class="boto" id="bAltra" type="button">↻ Una altra partida</button><button class="boto clar" id="bInici" type="button">Tria un altre tema</button></div>' +
     (p.errors.length ? '<div class="errors"><b>Per repassar</b><ul>' + p.errors.map((q) => "<li>" + esc(q.p) + " → <b>" + esc(q.o[q.c]) + "</b>" + (q.e ? '<br><span class="petit">' + esc(q.e) + "</span>" : "") + "</li>").join("") + "</ul></div>" : "") + "</div>";
   $("bAltra").onclick = () => practica(p.cfg);
@@ -328,7 +460,7 @@ async function finalPractica() {
   const jo = Jocs.jo();
   if (jo && jo.alumne) {
     $("desat").textContent = "Desant el resultat…";
-    const r = await Jocs.registra({ joc: "preguntes", tema: p.tema.titol + " · " + p.tema.nivells[p.cfg.nivell], nivell: p.cfg.nivell + 1, encerts: p.encerts, total: p.qs.length, punts: p.punts, tasca: p.cfg.tasca || "" });
+    const r = await Jocs.registra({ joc: "preguntes", tema: p.tema.titol + " · " + p.tema.nivells[p.cfg.nivell], nivell: p.cfg.nivell + 1, encerts: p.encerts, total: p.qs.length, punts: p.punts, tasca: p.cfg.tasca || "", detall: p.cfg.temps ? p.cfg.temps + " s per pregunta" : "sense límit de temps" });
     $("desat").textContent = r.enviat ? "✔ Resultat desat: el professor el podrà veure." : "No s'ha pogut enviar ara; s'enviarà la propera vegada que juguis amb connexió.";
   } else {
     $("desat").innerHTML = 'Si t\'identifiques (a dalt de tot), el professor podrà veure els teus resultats.';
@@ -352,7 +484,7 @@ async function obreTasca(codi) {
     }
     app().innerHTML = h + "</div>";
     document.querySelectorAll("[data-nom]").forEach((b) => b.onclick = () => { Jocs.posaJo({ classe: t.classe, classeNom: t.classeNom, alumne: b.dataset.nom }); obreTasca(codi); });
-    const b = $("bCom"); if (b) b.onclick = () => practica({ tema: t.tema, nivell: t.nivell, n: t.n, temps: 0, tasca: t.codi });
+    const b = $("bCom"); if (b) b.onclick = () => practica({ tema: t.tema, nivell: t.nivell, n: t.n, temps: Number(llegeix("pq-tsel", "20")), tasca: t.codi });
   } catch (e) {
     app().innerHTML = '<div class="carta"><p class="avis-err">' + esc(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + '</p><button class="boto clar" id="bInici" type="button">Torna a l\'inici</button></div>';
     $("bInici").onclick = () => { history.replaceState(null, "", location.pathname); inici(); };
@@ -363,38 +495,53 @@ async function obreTasca(codi) {
 // DIRECTE: ALUMNE
 // =============================================================================
 let ws = null, wsTancatAposta = false;
-function urlWs(codi, rol, nom) {
+function urlWs(codi, rol, nom, av, al) {
   const base = Jocs.SERVIDOR.replace(/^http/, "ws");
-  return base + "/ws/sala/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
+  return base + "/ws/sala/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (al ? "&al=" + encodeURIComponent(al) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
 }
 function tancaWs() { wsTancatAposta = true; if (ws) try { ws.close(); } catch (e) {} ws = null; }
 
 function entraSala(codi) {
   if (!/^\d{6}$/.test(codi)) { const a = $("avisUnir"); if (a) a.textContent = "El codi té sis xifres."; return; }
   const jo = Jocs.jo();
-  if (jo && jo.alumne) return connectaAlumne(codi, jo.alumne);
-  app().innerHTML = '<div class="carta"><h2 style="margin-top:0">Partida ' + esc(codi) + '</h2><p>Com et dius? (Si t\'identifiques amb el codi de classe, a dalt, el resultat es desarà amb el teu nom.)</p><div class="fila"><input type="text" id="nomSala" maxlength="40" placeholder="El teu nom" autocomplete="off"><button class="boto" id="bEntra" type="button">Entra</button></div></div>';
-  const go = () => { const n = $("nomSala").value.trim(); if (n) connectaAlumne(codi, n); };
-  $("bEntra").onclick = go; $("nomSala").onkeydown = (e) => { if (e.key === "Enter") go(); };
-  $("nomSala").focus();
+  let av = llegeix("pq-av", "");
+  if (!AVATARS.includes(av)) av = tria(AVATARS);
+  app().innerHTML = '<div class="carta"><h2 style="margin-top:0">Partida ' + esc(codi) + "</h2>" +
+    (jo && jo.alumne ? "<p>Jugues com a <b>" + esc(jo.alumne) + "</b> (" + esc(jo.classeNom || "") + ").</p>" : '<p>Com et dius? (Si t\'identifiques amb el codi de classe, a dalt, el resultat es desarà amb el teu nom.)</p><div class="fila"><input type="text" id="nomSala" maxlength="40" placeholder="El teu nom" autocomplete="off"></div>') +
+    '<p style="margin:14px 0 4px"><b>Tria el teu avatar</b></p><div class="avatars" id="avs">' + AVATARS.map((a) => '<button type="button" data-av="' + a + '" aria-pressed="' + (a === av) + '">' + a + "</button>").join("") + "</div>" +
+    '<p style="margin:14px 0 4px"><b>Nom de joc</b> <span class="petit">(opcional; si el professor ho permet, sortirà a la pantalla en lloc del teu nom)</span></p><div class="fila"><input type="text" id="aliesSala" maxlength="20" placeholder="Per exemple: Llamp" autocomplete="off" value="' + esc(llegeix("pq-al", "")) + '"></div>' +
+    '<p style="margin-top:14px"><button class="boto gran" id="bEntra" type="button">Entra ▶</button> <span id="avisEntra" class="avis-err"></span></p></div>';
+  document.querySelectorAll("[data-av]").forEach((b) => b.onclick = () => { av = b.dataset.av; document.querySelectorAll("[data-av]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  const go = () => {
+    const nom = jo && jo.alumne ? jo.alumne : $("nomSala").value.trim();
+    if (!nom) { $("avisEntra").textContent = "Escriu el teu nom."; $("nomSala").focus(); return; }
+    const al = $("aliesSala").value.trim();
+    desa("pq-av", av); desa("pq-al", al);
+    connectaAlumne(codi, nom, av, al);
+  };
+  $("bEntra").onclick = go;
+  document.querySelectorAll("#nomSala,#aliesSala").forEach((x) => x.onkeydown = (e) => { if (e.key === "Enter") go(); });
+  const n = $("nomSala"); if (n) n.focus();
 }
-function connectaAlumne(codi, nom) {
+function connectaAlumne(codi, nom, av, al) {
   tancaWs(); wsTancatAposta = false;
+  Musica.usa("pq-mus-p", "0"); Musica.atura();
   app().innerHTML = '<div class="carta"><p>Connectant…</p></div>';
-  const s = new WebSocket(urlWs(codi, "alumne", nom));
+  const s = new WebSocket(urlWs(codi, "alumne", nom, av, al));
   ws = s;
   let estatAnterior = null;
   s.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.t === "estat") { estatAnterior = m; pintaAlumne(m, codi); } else if (m.t === "rebuda") { const a = $("avisAl"); if (a) a.textContent = "✔ Resposta enviada. Esperant els altres…"; } };
-  s.onclose = () => { if (ws === s && !wsTancatAposta) { if (estatAnterior && estatAnterior.fase === "final") return; app().innerHTML = '<div class="carta"><p class="avis-err">S\'ha perdut la connexió.</p><button class="boto" id="bTorna" type="button">Torna a connectar</button></div>'; $("bTorna").onclick = () => connectaAlumne(codi, nom); } };
+  s.onclose = () => { aturaRellotge(); if (ws === s && !wsTancatAposta) { if (estatAnterior && estatAnterior.fase === "final") return; app().innerHTML = '<div class="carta"><p class="avis-err">S\'ha perdut la connexió' + (estatAnterior ? "" : " (comprova el codi de la partida)") + '.</p><button class="boto" id="bTorna" type="button">Torna a connectar</button></div>'; $("bTorna").onclick = () => connectaAlumne(codi, nom, av, al); } };
   s.onerror = () => {};
 }
 function pintaAlumne(m, codi) {
+  aturaRellotge();
   const jo = m.jo;
-  const cap = '<div class="marc"><span class="xifra">🎮 <b>' + esc(codi) + "</b></span>" + (jo ? '<span class="xifra">👤 <b>' + esc(jo.nom) + '</b></span><span class="xifra"><b>' + jo.punts + "</b> <small>punts</small></span>" + (jo.posicio ? '<span class="xifra"><b>' + jo.posicio + "</b> <small>posició</small></span>" : "") : "") + "</div>";
-  if (m.fase === "espera") { app().innerHTML = cap + '<div class="carta final"><h2>Ja hi ets!</h2><p>' + esc(m.tema) + "</p><p>Esperant que el professor comenci la partida…</p><p class=\"petit\">" + m.jugadors.length + " jugadors connectats</p></div>"; return; }
+  const cap = '<div class="marc"><span class="xifra">🎮 <b>' + esc(codi) + "</b></span>" + (jo ? '<span class="xifra">' + avJ(jo) + " <b>" + esc(nomJ(jo)) + '</b></span><span class="xifra"><b>' + jo.punts + "</b> <small>punts</small></span>" + (jo.posicio && m.fase !== "espera" ? '<span class="xifra"><b>' + jo.posicio + "</b> <small>de " + m.jugadors.length + "</small></span>" : "") + (jo.ratxa >= 2 ? '<span class="xifra">🔥 <b>' + jo.ratxa + "</b> <small>seguides</small></span>" : "") : "") + "</div>";
+  if (m.fase === "espera") { app().innerHTML = cap + '<div class="carta final"><h2>Ja hi ets!</h2><div style="font-size:4rem">' + esc((jo && jo.av) || "🙂") + "</div><p><b>" + esc(jo ? nomJ(jo) : "") + "</b></p><p>" + esc(m.tema) + "</p><p>Esperant que el professor comenci la partida…</p><p class=\"petit\">" + m.jugadors.length + " jugadors connectats</p></div>"; return; }
   if (m.fase === "final") {
     const pos = jo ? jo.posicio : 0;
-    app().innerHTML = cap + '<div class="carta final"><h2>' + (pos === 1 ? "🏆 Has guanyat!" : pos && pos <= 3 ? "🥈 Al podi!" : "Partida acabada") + '</h2><div class="gran">' + (jo ? jo.punts : 0) + '</div><p>punts · ' + (jo ? jo.encerts : 0) + " encerts de " + m.n + "</p>" + (pos ? "<p>Posició: <b>" + pos + "</b> de " + m.jugadors.length + "</p>" : "") + '<button class="boto clar" id="bInici" type="button">Surt</button></div>';
+    app().innerHTML = cap + '<div class="carta final"><h2>' + (pos === 1 ? "🏆 Has guanyat!" : pos && pos <= 3 ? "🎉 Al podi!" : "Partida acabada") + "</h2>" + podi(m.classificacio || []) + '<div class="gran">' + (jo ? jo.punts : 0) + '</div><p>punts · ' + (jo ? jo.encerts : 0) + " encerts de " + m.n + "</p>" + (pos ? "<p>Posició: <b>" + pos + "</b> de " + m.jugadors.length + "</p>" : "") + '<button class="boto clar" id="bInici" type="button">Surt</button></div>';
     $("bInici").onclick = () => { tancaWs(); history.replaceState(null, "", location.pathname); inici(); };
     return;
   }
@@ -402,7 +549,8 @@ function pintaAlumne(m, codi) {
   if (!q) return;
   const sol = m.fase === "solucio";
   const r = m.resposta;
-  let h = cap + '<div class="carta"><div class="preg-et">Pregunta ' + q.n + " de " + q.total + '</div><div class="preg">' + esc(q.p) + '</div><div class="opcions">' +
+  let h = cap + (sol ? "" : '<div class="temps"><i id="barra" style="width:' + (100 * q.resta / (q.temps * 1000)) + '%"></i></div>') +
+    '<div class="carta"><div class="preg-et">Pregunta ' + q.n + " de " + q.total + '</div><div class="cap-preg"><div class="preg">' + esc(q.p) + "</div>" + (sol ? "" : '<span class="crono" id="segons"></span>') + '</div><div class="opcions">' +
     q.o.map((o, i) => {
       let cls = "opcio o" + i;
       if (sol) cls += i === q.c ? " ok" : " apagada";
@@ -412,8 +560,9 @@ function pintaAlumne(m, codi) {
     }).join("") + '</div><p id="avisAl" style="font-weight:600;margin:12px 0 0">';
   if (sol) h += r ? (r.o === q.c ? '<span class="be">✔ Correcte! +' + (r.punts || 0) + " punts</span>" : '<span class="malament">✘ No és aquesta</span>') : '<span class="malament">⏱ No has respost a temps</span>';
   else if (r) h += "✔ Resposta enviada. Esperant els altres…";
-  h += "</p>" + (sol && q.e ? '<div class="expl">' + esc(q.e) + "</div>" : "") + "</div>";
+  h += "</p>" + (sol && jo && jo.posicio ? '<p class="petit">Vas ' + jo.posicio + (jo.posicio === 1 ? "r" : jo.posicio === 2 ? "n" : jo.posicio === 3 ? "r" : jo.posicio === 4 ? "t" : "è") + " de " + m.jugadors.length + ".</p>" : "") + (sol && q.e ? '<div class="expl">' + esc(q.e) + "</div>" : "") + "</div>";
   app().innerHTML = h;
+  if (!sol) compteEnrere(Date.now() + q.resta, q.temps * 1000);
   if (!sol && !r) document.querySelectorAll(".opcio").forEach((b) => b.onclick = () => {
     if (!ws || ws.readyState !== 1) return;
     ws.send(JSON.stringify({ t: "resposta", o: Number(b.dataset.i) }));
@@ -426,7 +575,7 @@ function pintaAlumne(m, codi) {
 // MODE PROFESSOR
 // =============================================================================
 async function profe() {
-  aturaRellotge(); tancaWs();
+  aturaRellotge(); tancaWs(); Musica.atura();
   $("jocs-jo").style.display = "none";
   if (!Jocs.clauProfe()) return demanaClau();
   try { await Jocs.api("/api/profe", { profe: true }); }
@@ -453,20 +602,28 @@ const optsTema = () => TEMES.map((t) => '<optgroup label="' + esc(t.ic + " " + t
 const optsClasse = (amb) => (amb ? '<option value="">Sense desar resultats</option>' : "") + CLASSES.map((c) => '<option value="' + c.codi + '">' + esc(c.nom) + " (" + c.codi + ")</option>").join("");
 
 function pDirecte() {
-  $("pcos").innerHTML = '<div class="carta"><h2 style="margin-top:0">Nova partida en directe</h2><p class="petit">Els alumnes entren a <b>' + esc(location.host + location.pathname) + "</b> amb el codi que sortirà a la pantalla.</p>" +
-    '<div class="fila" style="margin:8px 0"><label>Tema <select id="dTema">' + optsTema() + '</select></label></div><div class="fila"><label>Preguntes <select id="dN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Temps per pregunta <select id="dT"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select> s</label><label>Classe <select id="dC">' + optsClasse(true) + '</select></label></div><p class="petit">Si tries una classe, els resultats es desen amb el nom de cada alumne (cal que entrin identificats o amb el nom tal com és a la llista).</p><button class="boto gran" id="bCrea" type="button">Crea la partida</button> <span id="dAvis" class="avis-err"></span></div>';
+  $("pcos").innerHTML = '<div class="carta"><h2 style="margin-top:0">Nova partida en directe</h2><p class="petit">Els alumnes entren a <b>' + esc(location.host + location.pathname) + "</b> amb el codi que sortirà a la pantalla, i hi trien un avatar.</p>" +
+    '<div class="fila" style="margin:8px 0"><label>Tema <select id="dTema">' + optsTema() + '</select></label></div><div class="fila"><label>Preguntes <select id="dN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></label><label>Temps per pregunta <select id="dT"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select> s</label><label>Classe <select id="dC">' + optsClasse(true) + '</select></label></div>' +
+    '<div class="fila" style="margin-top:8px"><label><input type="checkbox" id="dAl"> Els alumnes es poden posar un nom de joc (àlies)</label><label><input type="checkbox" id="dMus"> 🎵 Música a la pantalla</label></div>' +
+    '<p class="petit">Puntuació com al Kahoot!: fins a 1.000 punts per encert, menys com més triguen (500 si responen a l\'últim moment). Cada 5 preguntes es pot ensenyar la classificació, i al final surt el podi.<br>Si tries una classe, els resultats es desen amb el nom de cada alumne (cal que entrin identificats o amb el nom tal com és a la llista; el nom de joc només surt a la pantalla).</p><button class="boto gran" id="bCrea" type="button">Crea la partida</button> <span id="dAvis" class="avis-err"></span></div>';
   $("dTema").value = llegeix("pq-dtema", $("dTema").value);
   $("dC").value = llegeix("pq-dclasse", "");
+  $("dN").value = llegeix("pq-dn", "10");
+  $("dT").value = llegeix("pq-dt", "20");
+  $("dAl").checked = llegeix("pq-dal", "1") === "1";
+  $("dMus").checked = llegeix("pq-mus", "1") === "1";
   $("bCrea").onclick = async () => {
     const [id, niv] = $("dTema").value.split("|");
-    desa("pq-dtema", $("dTema").value); desa("pq-dclasse", $("dC").value);
+    desa("pq-dtema", $("dTema").value); desa("pq-dclasse", $("dC").value); desa("pq-dn", $("dN").value); desa("pq-dt", $("dT").value); desa("pq-dal", $("dAl").checked ? "1" : "0"); desa("pq-mus", $("dMus").checked ? "1" : "0");
+    Musica.usa("pq-mus", "1");
+    if ($("dMus").checked) Musica.tic(false);   // desbloqueja l'àudio del navegador amb aquest clic
     const t = tema(id);
     $("bCrea").disabled = true; $("dAvis").textContent = "";
     try {
       const qs = await t.fes(Number(niv), Number($("dN").value));
-      const r = await Jocs.api("/api/sala", { profe: true, body: { preguntes: qs, temps: Number($("dT").value), tema: t.titol + " · " + t.nivells[niv], nivell: Number(niv) + 1, classe: $("dC").value } });
+      const r = await Jocs.api("/api/sala", { profe: true, body: { preguntes: qs, temps: Number($("dT").value), tema: t.titol + " · " + t.nivells[niv], nivell: Number(niv) + 1, classe: $("dC").value, alies: $("dAl").checked } });
       projector(r.codi);
-    } catch (e) { $("dAvis").textContent = e.message; $("bCrea").disabled = false; }
+    } catch (e) { $("dAvis").textContent = e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor dels jocs." : e.message; $("bCrea").disabled = false; }
   };
 }
 
@@ -474,56 +631,73 @@ function pDirecte() {
 let proj = null;
 function projector(codi) {
   tancaWs(); wsTancatAposta = false;
-  proj = { codi, estat: null, compte: null };
+  Musica.usa("pq-mus", "1");
+  proj = { codi, estat: null, ranq: 0, fora: "" };
   const s = new WebSocket(urlWs(codi, "profe"));
   ws = s;
   s.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.t === "estat") { const abans = proj.estat; proj.estat = m; pintaProjector(abans); } };
-  s.onclose = () => { if (ws === s && !wsTancatAposta) { $("app").insertAdjacentHTML("afterbegin", '<p class="avis-err">S\'ha perdut la connexió. <button class="boto clar" id="bRecon" type="button">Torna a connectar</button></p>'); $("bRecon").onclick = () => projector(codi); } };
+  s.onclose = () => { if (ws === s && !wsTancatAposta) { Musica.atura(); aturaRellotge(); $("app").insertAdjacentHTML("afterbegin", '<p class="avis-err">S\'ha perdut la connexió. <button class="boto clar" id="bRecon" type="button">Torna a connectar</button></p>'); $("bRecon").onclick = () => projector(codi); } };
 }
 function enviaProfe(t, extra) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(Object.assign({ t }, extra || {}))); }
+function llistaClass(c, n, ambMes, des) {
+  des = des || 0;
+  return c.slice(des, n).map((x, k) => { const i = k + des; return "<li style=\"animation-delay:" + (i * 0.08) + "s\"><span>" + (i < 3 ? ["🥇", "🥈", "🥉"][i] : (i + 1) + ".") + " " + avJ(x) + esc(nomJ(x)) + (ambMes && x.ultim ? '<span class="mes">+' + x.ultim + "</span>" : "") + "</span><b>" + x.punts + "</b></li>"; }).join("");
+}
 function pintaProjector(abans) {
   const m = proj.estat;
   aturaRellotge();
   const enllac = location.host + location.pathname;
-  const barraSup = '<div class="marc"><span class="xifra">🎮 <b>' + esc(m.codi) + '</b></span><span class="xifra">👥 <b>' + m.jugadors.length + "</b></span><span class=\"petit\">" + esc(m.tema) + '</span><span style="flex:1"></span><button class="boto clar" id="bPiss" type="button">⛶ Pissarra</button><button class="boto clar" id="bAcaba" type="button">Acaba</button></div>';
-  if (m.fase === "espera") {
-    app().innerHTML = barraSup + '<div class="carta final"><p>Entreu a <b>' + esc(enllac) + '</b> i escriviu el codi:</p><div class="codi-gran">' + esc(m.codi) + '</div><p class="petit">o obriu directament ' + esc(enllac + "?sala=" + m.codi) + '</p><div class="jugadors">' + m.jugadors.map((j) => "<span>" + esc(j) + "</span>").join("") + '</div><p style="margin-top:16px"><button class="boto gran" id="bComenca" type="button"' + (m.jugadors.length ? "" : " disabled") + ">Comença ▶</button></p></div>";
+  const barraSup = '<div class="marc"><span class="xifra">🎮 <b>' + esc(m.codi) + '</b></span><span class="xifra">👥 <b>' + m.jugadors.length + "</b></span><span class=\"petit\">" + esc(m.tema) + '</span><span style="flex:1"></span><button class="pastilla" id="bMus" type="button"></button><button class="boto clar" id="bPiss" type="button">⛶ Pissarra</button><button class="boto clar" id="bAcaba" type="button">Acaba</button></div>';
+  const fase = m.fase;
+  const canvi = !abans || abans.fase !== fase || (abans.pregunta && m.pregunta && abans.pregunta.n !== m.pregunta.n);
+  if (fase === "espera") {
+    Musica.bucle("espera");
+    app().innerHTML = barraSup + '<div class="carta final"><p>Entreu a <b>' + esc(enllac) + '</b> i escriviu el codi:</p><div class="codi-gran">' + esc(m.codi) + '</div><p class="petit">o obriu directament ' + esc(enllac + "?sala=" + m.codi) + '</p><div class="jugadors">' + m.jugadors.map((j) => '<button type="button" class="xip' + (proj.fora === j.nom ? " fora" : "") + '" data-exp="' + esc(j.nom) + '" title="' + esc(j.nom) + (proj.fora === j.nom ? " · torna-hi a clicar per treure'l" : " · clica per treure'l de la partida") + '">' + avJ(j) + " " + esc(nomJ(j)) + (proj.fora === j.nom ? " ✕" : "") + "</button>").join("") + '</div><p style="margin-top:16px"><button class="boto gran" id="bComenca" type="button"' + (m.jugadors.length ? "" : " disabled") + ">Comença ▶</button></p>" + (m.jugadors.length ? '<p class="petit">Per treure algú (o un nom de joc inadequat), clica-hi dues vegades.</p>' : "") + "</div>";
     $("bComenca").onclick = () => enviaProfe("seguent");
-  } else if (m.fase === "pregunta" || m.fase === "solucio") {
-    const q = m.pregunta, sol = m.fase === "solucio";
-    let h = barraSup + (sol ? "" : '<div class="temps"><i id="barra" style="width:' + (100 * q.resta / (q.temps * 1000)) + '%"></i></div>') +
-      '<div class="carta"><div class="preg-et">Pregunta ' + q.n + " de " + q.total + (sol ? "" : ' · <span id="segons"></span> s · <b>' + m.respostes + "</b> de " + m.jugadors.length + " han respost") + '</div><div class="preg">' + esc(q.p) + '</div><div class="opcions">' +
-      q.o.map((o, i) => '<div class="opcio o' + i + (sol ? (i === q.c ? " ok" : " apagada") : "") + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></div>").join("") + "</div>";
-    if (sol) {
-      const d = m.distribucio, mx = Math.max(1, ...d);
-      h += '<div class="distr">' + d.map((x, i) => '<div style="height:' + (14 + 86 * x / mx) + "%;background:var(--o" + i + ")" + (i === q.c ? ";outline:3px solid var(--ok)" : "") + '">' + FORMES[i] + " " + x + "</div>").join("") + "</div>" +
-        (q.e ? '<div class="expl">' + esc(q.e) + "</div>" : "") +
-        '<h2>Classificació</h2><ol class="class">' + m.classificacio.slice(0, 5).map((c) => "<li><span>" + esc(c.nom) + "</span><b>" + c.punts + "</b></li>").join("") + "</ol>" +
-        '<div class="peu"><span></span><button class="boto gran" id="bSeg" type="button">' + (q.n >= q.total ? "Classificació final 🏆" : "Següent pregunta →") + "</button></div>";
-    } else {
-      h += '<div class="peu"><span></span><button class="boto clar" id="bRevela" type="button">Mostra la solució</button></div>';
-    }
+    document.querySelectorAll("[data-exp]").forEach((b) => b.onclick = () => {
+      if (proj.fora === b.dataset.exp) { proj.fora = ""; enviaProfe("expulsa", { nom: b.dataset.exp }); }
+      else { proj.fora = b.dataset.exp; pintaProjector(m); }
+    });
+  } else if (fase === "pregunta") {
+    proj.ranq = 0;
+    Musica.bucle("pregunta");
+    const q = m.pregunta;
+    let h = barraSup + '<div class="temps"><i id="barra" style="width:' + (100 * q.resta / (q.temps * 1000)) + '%"></i></div>' +
+      '<div class="carta"><div class="preg-et">Pregunta ' + q.n + " de " + q.total + " · <b>" + m.respostes + "</b> de " + m.jugadors.length + ' han respost</div><div class="cap-preg"><div class="preg">' + esc(q.p) + '</div><span class="crono" id="segons"></span></div><div class="opcions">' +
+      q.o.map((o, i) => '<div class="opcio o' + i + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></div>").join("") + "</div>" +
+      '<div class="peu"><span></span><button class="boto clar" id="bRevela" type="button">Mostra la solució</button></div>';
     app().innerHTML = h + "</div>";
-    if (sol) $("bSeg").onclick = () => enviaProfe("seguent");
-    else {
-      $("bRevela").onclick = () => enviaProfe("revela");
-      const fi = Date.now() + q.resta;
-      const tic = () => {
-        const resta = fi - Date.now();
-        const b = $("barra"); if (b) b.style.width = Math.max(0, 100 * resta / (q.temps * 1000)) + "%";
-        const s = $("segons"); if (s) s.textContent = Math.max(0, Math.ceil(resta / 1000));
-        if (resta <= 0 || (m.jugadors.length && m.respostes >= m.jugadors.length)) { aturaRellotge(); enviaProfe("revela"); }
-      };
-      tic(); rellotge = setInterval(tic, 200);
+    $("bRevela").onclick = () => { aturaRellotge(); enviaProfe("revela"); };
+    if (m.jugadors.length && m.respostes >= m.jugadors.length) enviaProfe("revela");
+    else compteEnrere(Date.now() + q.resta, q.temps * 1000, () => enviaProfe("revela"));
+  } else if (fase === "solucio") {
+    const q = m.pregunta;
+    if (canvi) { Musica.atura(); Musica.gong(); }
+    const intermedi = q.n % 5 === 0 && q.n < q.total;
+    if (proj.ranq === q.n) {
+      // Classificació intermèdia (cada 5 preguntes)
+      app().innerHTML = barraSup + '<div class="carta final"><h2>📊 Classificació després de ' + q.n + " preguntes</h2>" + podi(m.classificacio) + '<ol class="class ranq" style="max-width:640px;margin:0 auto;text-align:left">' + llistaClass(m.classificacio, 10, false, 3) + '</ol><div class="peu"><span class="petit">Queden ' + (q.total - q.n) + ' preguntes</span><button class="boto gran" id="bSeg" type="button">Següent pregunta →</button></div></div>';
+      $("bSeg").onclick = () => enviaProfe("seguent");
+    } else {
+      const d = m.distribucio, mx = Math.max(1, ...d);
+      app().innerHTML = barraSup + '<div class="carta"><div class="preg-et">Pregunta ' + q.n + " de " + q.total + '</div><div class="preg">' + esc(q.p) + '</div><div class="opcions">' +
+        q.o.map((o, i) => '<div class="opcio o' + i + (i === q.c ? " ok" : " apagada") + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></div>").join("") + "</div>" +
+        '<div class="distr">' + d.map((x, i) => '<div style="height:' + (14 + 86 * x / mx) + "%;background:var(--o" + i + ")" + (i === q.c ? ";outline:3px solid var(--ok)" : "") + '">' + FORMES[i] + " " + x + "</div>").join("") + "</div>" +
+        (q.e ? '<div class="expl">' + esc(q.e) + "</div>" : "") +
+        '<h2>Els cinc primers</h2><ol class="class">' + llistaClass(m.classificacio, 5, true) + "</ol>" +
+        '<div class="peu"><span></span><button class="boto gran" id="bSeg" type="button">' + (q.n >= q.total ? "Classificació final 🏆" : intermedi ? "📊 Classificació →" : "Següent pregunta →") + "</button></div></div>";
+      $("bSeg").onclick = () => { if (intermedi) { proj.ranq = q.n; pintaProjector(m); } else enviaProfe("seguent"); };
     }
-  } else if (m.fase === "final") {
+  } else if (fase === "final") {
+    if (canvi) { Musica.atura(); Musica.fanfara(); }
     const c = m.classificacio || [];
-    app().innerHTML = barraSup + '<div class="carta final"><h2>🏆 Classificació final</h2><ol class="class" style="max-width:560px;margin:0 auto">' + c.map((x, i) => "<li><span>" + (i < 3 ? ["🥇", "🥈", "🥉"][i] + " " : (i + 1) + ". ") + esc(x.nom) + "</span><b>" + x.punts + " · " + x.encerts + "/" + m.n + "</b></li>").join("") + '</ol><div class="fila" style="justify-content:center;margin-top:12px"><button class="boto clar" id="bCsv" type="button">⬇ Descarrega (CSV)</button><button class="boto" id="bNova" type="button">Nova partida</button></div><p class="petit">' + (llegeix("pq-dclasse", "") ? "Els resultats de la classe s'han desat a «Resultats»." : "No s'ha triat cap classe: els resultats no s'han desat.") + "</p></div>";
-    $("bCsv").onclick = () => baixaCsv("partida-" + m.codi + ".csv", [["Posició", "Nom", "Punts", "Encerts", "Preguntes"]].concat(c.map((x, i) => [i + 1, x.nom, x.punts, x.encerts, m.n])));
-    $("bNova").onclick = () => { tancaWs(); panellProfe("directe"); };
+    app().innerHTML = barraSup + '<div class="carta final"><h2>🏆 Classificació final</h2>' + podi(c) + '<ol class="class" style="max-width:640px;margin:0 auto;text-align:left">' + c.map((x, i) => "<li><span>" + (i < 3 ? ["🥇", "🥈", "🥉"][i] : (i + 1) + ".") + " " + avJ(x) + esc(nomJ(x)) + (x.al ? ' <span class="petit">(' + esc(x.nom) + ")</span>" : "") + "</span><b>" + x.punts + " · " + x.encerts + "/" + m.n + "</b></li>").join("") + '</ol><div class="fila" style="justify-content:center;margin-top:12px"><button class="boto clar" id="bCsv" type="button">⬇ Descarrega (CSV)</button><button class="boto" id="bNova" type="button">Nova partida</button></div><p class="petit">' + (llegeix("pq-dclasse", "") ? "Els resultats de la classe s'han desat a «Resultats»." : "No s'ha triat cap classe: els resultats no s'han desat.") + "</p></div>";
+    $("bCsv").onclick = () => baixaCsv("partida-" + m.codi + ".csv", [["Posició", "Nom", "Nom de joc", "Punts", "Encerts", "Preguntes"]].concat(c.map((x, i) => [i + 1, x.nom, x.al || "", x.punts, x.encerts, m.n])));
+    $("bNova").onclick = () => { tancaWs(); Musica.atura(); panellProfe("directe"); };
   }
+  botoMusica("bMus", () => { const f = proj.estat && proj.estat.fase; if (f === "espera") Musica.bucle("espera"); else if (f === "pregunta") Musica.bucle("pregunta"); });
   const bp = $("bPiss"); if (bp) bp.onclick = pissarra;
-  const ba = $("bAcaba"); if (ba) ba.onclick = () => { if (m.fase === "final") { tancaWs(); panellProfe("directe"); } else enviaProfe("acaba"); };
+  const ba = $("bAcaba"); if (ba) ba.onclick = () => { if (m.fase === "final") { tancaWs(); Musica.atura(); panellProfe("directe"); } else enviaProfe("acaba"); };
 }
 function pissarra() {
   const on = document.body.classList.toggle("pissarra");

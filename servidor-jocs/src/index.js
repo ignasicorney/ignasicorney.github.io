@@ -205,7 +205,7 @@ export class Sala {
       const cos = await req.json();
       const preguntes = (cos.preguntes || []).slice(0, 60).map((q) => ({ p: textNet(q.p, 400), o: (q.o || []).slice(0, 4).map((x) => textNet(x, 200)), c: Number(q.c) | 0, e: textNet(q.e, 400) }));
       if (!preguntes.length) return new Response("sense preguntes", { status: 400 });
-      this.est = { codi: cos.codi, preguntes, temps: Math.max(5, Math.min(120, Number(cos.temps) || 20)), tema: textNet(cos.tema, 80), nivell: Number(cos.nivell) || 0, classe: textNet(cos.classe, 4), fase: "espera", i: -1, inici: 0, jugadors: {}, respostes: {}, creat: Date.now() };
+      this.est = { codi: cos.codi, preguntes, temps: Math.max(5, Math.min(120, Number(cos.temps) || 20)), tema: textNet(cos.tema, 80), nivell: Number(cos.nivell) || 0, classe: textNet(cos.classe, 4), alies: cos.alies !== false, fase: "espera", i: -1, inici: 0, jugadors: {}, respostes: {}, creat: Date.now() };
       await this.desa();
       await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000);   // la sala s'esborra al cap de 6 hores
       return new Response("ok");
@@ -215,11 +215,17 @@ export class Sala {
     const rol = url.searchParams.get("rol") === "profe" ? "profe" : "alumne";
     const nom = textNet(url.searchParams.get("nom"), 40);
     if (rol === "alumne" && !nom) return new Response("Falta el nom", { status: 400 });
+    const av = textNet(url.searchParams.get("av"), 16);
+    const al = est.alies ? textNet(url.searchParams.get("al"), 20) : "";
     const parell = new WebSocketPair();
     this.ctx.acceptWebSocket(parell[1], [rol, rol === "alumne" ? "a:" + nom : "profe"]);
     if (rol === "alumne" && !est.jugadors[nom]) {
       if (est.fase === "final") { /* ja s'ha acabat: només mira */ }
-      else { est.jugadors[nom] = { punts: 0, encerts: 0, ratxa: 0 }; await this.desa(); }
+      else { est.jugadors[nom] = { punts: 0, encerts: 0, ratxa: 0, av, al }; await this.desa(); }
+    } else if (rol === "alumne" && est.jugadors[nom] && (av || al)) {
+      if (av) est.jugadors[nom].av = av;
+      if (al) est.jugadors[nom].al = al;
+      await this.desa();
     }
     queueMicrotask(() => { this.enviaEstat(parell[1], rol, nom); this.avisaProfe(); });
     return new Response(null, { status: 101, webSocket: parell[0] });
@@ -231,7 +237,7 @@ export class Sala {
   envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
 
   classificacio() {
-    return Object.entries(this.est.jugadors).map(([nom, j]) => ({ nom, punts: j.punts, encerts: j.encerts })).sort((a, b) => b.punts - a.punts || a.nom.localeCompare(b.nom));
+    return Object.entries(this.est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ultim: j.ultim || 0 })).sort((a, b) => b.punts - a.punts || a.nom.localeCompare(b.nom));
   }
   vistaPregunta(perProfe) {
     const q = this.est.preguntes[this.est.i];
@@ -242,20 +248,20 @@ export class Sala {
   }
   enviaEstat(ws, rol, nom) {
     const est = this.est;
-    const base = { t: "estat", fase: est.fase, codi: est.codi, tema: est.tema, n: est.preguntes.length, jugadors: Object.keys(est.jugadors).sort((a, b) => a.localeCompare(b)) };
+    const base = { t: "estat", fase: est.fase, codi: est.codi, tema: est.tema, n: est.preguntes.length, alies: !!est.alies, jugadors: Object.entries(est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "" })).sort((a, b) => a.nom.localeCompare(b.nom)) };
     if (rol === "profe") {
       base.pregunta = this.vistaPregunta(true);
       base.respostes = Object.keys(est.respostes).length;
       if (est.fase !== "pregunta") { base.classificacio = this.classificacio(); base.distribucio = this.distribucio(); }
     } else {
       const j = est.jugadors[nom];
-      base.jo = j ? { nom, punts: j.punts, encerts: j.encerts, posicio: this.classificacio().findIndex((x) => x.nom === nom) + 1 } : null;
+      base.jo = j ? { nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ratxa: j.ratxa || 0, posicio: this.classificacio().findIndex((x) => x.nom === nom) + 1 } : null;
       if (est.fase === "pregunta" || est.fase === "solucio") {
         base.pregunta = this.vistaPregunta(false);
         const r = est.respostes[nom];
         base.resposta = r ? { o: r.o, punts: est.fase === "solucio" ? r.punts : undefined } : null;
       }
-      if (est.fase === "final") base.classificacio = this.classificacio().slice(0, 10);
+      if (est.fase === "final" || est.fase === "solucio") base.classificacio = this.classificacio().slice(0, est.fase === "final" ? 10 : 3);
     }
     this.envia(ws, base);
   }
@@ -293,7 +299,7 @@ export class Sala {
       const q = est.preguntes[est.i];
       for (const [n, j] of Object.entries(est.jugadors)) {
         const r = est.respostes[n];
-        if (r && r.o === q.c) { j.encerts++; j.ratxa++; j.punts += r.punts; } else j.ratxa = 0;
+        if (r && r.o === q.c) { j.encerts++; j.ratxa++; j.punts += r.punts; j.ultim = r.punts; } else { j.ratxa = 0; j.ultim = 0; }
       }
       est.fase = "solucio";
       await this.desa(); this.difon();
