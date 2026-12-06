@@ -66,7 +66,7 @@ body.pissarra .vers{font-size:1.6rem}
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const N = 5;
+let N = 5;
 let ll = llegeix("poe-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
 let P = null;
@@ -126,9 +126,9 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "poema", nom: "Reconstrueix el poema", temps: 600,
+  joc: "poema", nom: "Reconstrueix el poema", temps: 600, quantitat: { et: "Poemes", v: [3, 5, 8, 12], def: 5 },
   tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" })[ll],
-  prepara: () => { nova(); return { ll, titols: P.poemes.map((p) => p.titol) }; },
+  prepara: (n) => { N = n || 5; nova(); return { ll, titols: P.poemes.map((p) => p.titol) }; },
   juga: (d) => { ll = d.ll; const poemes = d.titols.map((t) => POEMES.find((p) => p.titol === t)).filter(Boolean); P = { poemes, i: 0, punts: 0, max: 0, res: [], fi: false }; $("nTotal").textContent = poemes.length; ronda(); }
 });
 </script>

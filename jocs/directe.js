@@ -3,8 +3,10 @@
 // portàtil, i el professor veu la classificació a la pissarra.
 //
 // Cada joc hi posa:
-//   Directe.configura({ joc, nom, tema(), prepara(), juga(dades), temps })
-//     · prepara(): el contingut d'una partida nova amb les opcions triades (professor)
+//   Directe.configura({ joc, nom, tema(), prepara(n), juga(dades), temps, quantitat })
+//     · prepara(n): el contingut d'una partida nova amb les opcions triades (professor);
+//       n és la quantitat triada (preguntes, paraules, rondes…) si el joc en dona a triar
+//     · quantitat: { et: "Paraules", v: [5, 10, 15], def: 5 } (opcional)
 //     · juga(dades): comença aquesta partida (alumne)
 //   Directe.progres({ punts, encerts, total, fet, detall }) a mesura que l'alumne juga.
 // Mentre l'alumne és en una sala, els resultats no s'envien pel camí habitual:
@@ -97,7 +99,19 @@
     if (!opcions || !opcions.fixa) d.addEventListener("click", (e) => { if (e.target === d) tanca(); });
     return d;
   }
-  function tanca() { const d = $("drFinestra"); if (d) d.remove(); }
+  let retorna = null;   // torna les opcions del joc al seu lloc
+  function tanca() { if (retorna) { retorna(); retorna = null; } const d = $("drFinestra"); if (d) d.remove(); }
+  // Porta les opcions del joc (llengua, tema, nivell…) dins de la finestra, i en tancar-la les torna on eren.
+  function portaOpcions(dins, refresca) {
+    const els = [...document.querySelectorAll(C.opcions || ".tria")].filter((e) => !dins.contains(e));
+    if (!els.length) return false;
+    const marques = els.map((e) => { const m = document.createComment("dr"); e.parentNode.insertBefore(m, e); return m; });
+    els.forEach((e) => dins.appendChild(e));
+    const escolta = () => setTimeout(refresca, 60);
+    dins.addEventListener("click", escolta); dins.addEventListener("change", escolta);
+    retorna = () => { els.forEach((e, k) => { marques[k].parentNode.insertBefore(e, marques[k]); marques[k].remove(); }); };
+    return true;
+  }
 
   // ---------------------------------------------------------------- alumne
   async function dialegCodi(codiInicial) {
@@ -223,20 +237,25 @@
     const llegeix = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
     const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const tDef = String(C.temps != null ? C.temps : 0);
-    finestra("<h2>📡 " + esc(C.nom) + " en directe</h2><p>Tota la classe jugarà la mateixa partida, cadascú al seu portàtil: <b>" + esc(C.tema ? C.tema() : "") + "</b>. Per canviar-ho, tanca i tria les opcions del joc.</p>" +
+    finestra("<h2>📡 " + esc(C.nom) + " en directe</h2><p>Tota la classe jugarà la mateixa partida, cadascú al seu portàtil: <b id=\"drTema\">" + esc(C.tema ? C.tema() : "") + "</b>.</p>" +
+      '<div class="dr-opc" id="drOpc"></div>' +
       '<label class="dr-l">Classe <select id="drCl"><option value="">Sense desar resultats</option>' + classes.map((c) => '<option value="' + c.codi + '">' + esc(c.nom) + "</option>").join("") + "</select></label>" +
+      (C.quantitat ? '<label class="dr-l">' + esc(C.quantitat.et) + ' <select id="drQ">' + C.quantitat.v.map((v) => '<option value="' + v + '">' + v + "</option>").join("") + "</select></label>" : "") +
       '<label class="dr-l">Temps <select id="drT">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"], [420, "7 min"], [600, "10 min"], [900, "15 min"], [1200, "20 min"]].map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("") + "</select></label>" +
       '<p class="dr-suau">Si tries una classe, cada alumne tria el seu nom de la llista i, en acabar, el resultat es desa amb el seu nom (el trobaràs a «Notes dels jocs»).</p><p class="dr-avis" id="drAvis"></p>' +
       '<div class="dr-peu"><button type="button" class="dr-b" id="drTanca">Tanca</button><button type="button" class="dr-b dr-pri" id="drCrea">Crea la sala</button></div>');
+    if (!portaOpcions($("drOpc"), () => { const t = $("drTema"); if (t && C.tema) t.textContent = C.tema(); })) $("drOpc").remove();
     $("drCl").value = llegeix("dr-classe", "");
     $("drT").value = llegeix("dr-temps-" + C.joc, tDef);
     if (!$("drT").value) $("drT").value = tDef;
+    if (C.quantitat) { $("drQ").value = llegeix("dr-q-" + C.joc, String(C.quantitat.def)); if (!$("drQ").value) $("drQ").value = String(C.quantitat.def); }
     $("drTanca").addEventListener("click", tanca);
     $("drCrea").addEventListener("click", async () => {
       $("drCrea").disabled = true; $("drAvis").textContent = "Preparant la partida…";
       desa("dr-classe", $("drCl").value); desa("dr-temps-" + C.joc, $("drT").value);
+      if (C.quantitat) desa("dr-q-" + C.joc, $("drQ").value);
       try {
-        const dades = await C.prepara();
+        const dades = await C.prepara(C.quantitat ? Number($("drQ").value) : undefined);
         const r = await Jocs.api("/api/cursa", { profe: true, body: { joc: C.joc, nom: C.nom, tema: C.tema ? C.tema() : "", classe: $("drCl").value, temps: Number($("drT").value), dades } });
         obreProfe(r.codi);
       } catch (e) { $("drCrea").disabled = false; $("drAvis").textContent = e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message; }
@@ -295,6 +314,7 @@
       ".dr-fons{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:2000;padding:12px}" +
       ".dr-caixa{background:#fff;color:#1d1d1b;border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:92vh;overflow:auto;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}" +
       ".dr-caixa h2{margin:0 0 8px;font-size:1.25rem}.dr-l{display:block;margin:10px 0}.dr-l input,.dr-l select{font:inherit;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px;margin-left:6px;max-width:100%}" +
+      ".dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
       ".dr-codi{font-size:1.5rem!important;letter-spacing:.15em;width:8em}.dr-avis{color:#c33;min-height:1.2em}.dr-suau{color:#6b6b66;font-size:.92rem}.dr-gran{font-size:2rem;font-weight:700;color:#b4462c;margin:4px 0}" +
       ".dr-peu{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px}" +
       ".dr-llista{display:grid;gap:6px;grid-template-columns:1fr 1fr}.dr-nom{font:inherit;text-align:left;padding:8px 10px;border:1px solid #e3e1db;border-radius:10px;background:#f6f5f2;cursor:pointer}.dr-nom:hover,.dr-nom.dr-jo{border-color:#b4462c}" +

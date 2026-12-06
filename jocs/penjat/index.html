@@ -115,7 +115,7 @@ const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMN
 
 // En directe: tothom té les mateixes paraules, una rere l'altra.
 let DIR = null;
-const N_DIRECTE = 5;
+let N_DIRECTE = 5;
 function nova() {
   if (DIR) {
     if (DIR.i >= DIR.v.length) return;
@@ -177,9 +177,10 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "penjat", nom: "El penjat", temps: 420,
-  tema: () => ({ ca: "Català", es: "Castellano", tot: "Català i castellano" })[ll] + " · " + nomTema() + " · " + N_DIRECTE + " paraules",
-  prepara: async () => {
+  joc: "penjat", nom: "El penjat", temps: 420, quantitat: { et: "Paraules", v: [5, 10, 15, 20, 30], def: 10 },
+  tema: () => ({ ca: "Català", es: "Castellano", tot: "Català i castellano" })[ll] + " · " + nomTema(),
+  prepara: async (n) => {
+    N_DIRECTE = n || 10;
     if (tema === "atzar" && !ATZAR) await carregaAtzar;
     const v = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w)))).slice(0, N_DIRECTE);
     return { ll, tema, v };

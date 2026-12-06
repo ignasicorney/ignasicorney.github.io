@@ -133,9 +133,9 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "temps", nom: "Línia del temps", temps: 300,
+  joc: "temps", nom: "Línia del temps", temps: 300, quantitat: { et: "Cartes", v: [10, 15, 20, 30, 40], def: 15 },
   tema: () => { const o = { obres: "Obres", autors: "Autors" }[tema] + " · literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]; return o; },
-  prepara: () => { nova(); return { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt) }; },
+  prepara: (n) => { nova(); return { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt).slice(0, (n || 15) + 1) }; },
   juga: (d) => { ll = d.ll; tema = d.tema; const munt = d.cartes.slice(); P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null }; P.ara = P.munt.shift(); pinta(); }
 });
 </script>

@@ -723,7 +723,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
 
   // En directe: «Escriu-los» o «On és?», amb el mateix territori (i els mateixos municipis) per a tothom.
   if (window.Directe) Directe.configura({
-    joc: "municipis", nom: "Quants municipis saps?", temps: 300,
+    joc: "municipis", nom: "Quants municipis saps?", temps: 300, opcions: "#opcJoc, #selTerr, #opcRondes",
     tema: () => (joc === "loc" ? "On és?" : joc === "escriu" ? "Escriu-los" : "Aprèn (no es pot jugar en directe)") + " · " + (terr || "tot Catalunya"),
     prepara: () => {
       if (joc === "apren") throw new Error("«Aprèn» no es pot jugar en directe: tria «Escriu-los» o «On és?».");

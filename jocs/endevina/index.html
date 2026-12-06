@@ -45,7 +45,7 @@ body.pissarra .pistes li{font-size:1.6rem}
   </div>
 
   <div class="marc">
-    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
     <span class="xifra"><b id="nPunts">0</b> <small>punts</small></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
@@ -60,7 +60,7 @@ body.pissarra .pistes li{font-size:1.6rem}
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa, norm } = E;
-const N = 10;
+let N = 10;
 let ll = llegeix("end-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
 let P = null;
@@ -147,11 +147,11 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "endevina", nom: "Endevina l'autor", temps: 600,
+  joc: "endevina", nom: "Endevina l'autor", temps: 600, quantitat: { et: "Autors", v: [5, 10, 15, 20], def: 10 },
   tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
-  prepara: () => { nova(); return { ll, noms: P.autors.map((a) => a.nom), pistes: P.autors.map((a) => pistes(a)) }; },
+  prepara: (n) => { N = n || 10; nova(); N = P.autors.length; $("nN").textContent = N; return { ll, n: N, noms: P.autors.map((a) => a.nom), pistes: P.autors.map((a) => pistes(a)) }; },
   juga: (d) => {
-    ll = d.ll;
+    ll = d.ll; N = d.n || d.noms.length; $("nN").textContent = N;
     $("noms").innerHTML = grup().map((a) => '<option value="' + esc(a.nom.replace(/ \(.*\)$/, "")) + '">').join("");
     P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)), pistesFixes: d.pistes, i: 0, punts: 0, fi: false, res: [] };
     ronda();

@@ -51,7 +51,7 @@ body.pissarra .qui .nom{font-size:2rem}
   </div>
 
   <div class="marc">
-    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
     <span class="xifra"><b id="nPunts">0</b> <small>punts</small></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
@@ -69,7 +69,7 @@ body.pissarra .qui .nom{font-size:2rem}
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const N = 10, VISTA = [[35.6, -9.6], [44.2, 4.4]];
+let N = 10; const VISTA = [[35.6, -9.6], [44.2, 4.4]];
 let ll = llegeix("map-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
 let P = null, capa = null;
@@ -193,10 +193,10 @@ document.addEventListener("fullscreenchange", () => setTimeout(() => mapa.invali
 $("bPissarra").addEventListener("click", () => setTimeout(() => mapa.invalidateSize(), 300));
 nova();
 Directe.configura({
-  joc: "mapa", nom: "Mapa literari", temps: 420,
+  joc: "mapa", nom: "Mapa literari", temps: 420, quantitat: { et: "Autors", v: [5, 10, 15, 20], def: 10 },
   tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
-  prepara: () => { nova(); return { ll, noms: P.autors.map((a) => a.nom) }; },
-  juga: (d) => { ll = d.ll; P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false }; ronda(); setTimeout(() => mapa.invalidateSize(), 200); }
+  prepara: (n) => { N = n || 10; nova(); $("nN").textContent = P.autors.length; return { ll, noms: P.autors.map((a) => a.nom) }; },
+  juga: (d) => { ll = d.ll; N = d.noms.length; $("nN").textContent = N; P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false }; ronda(); setTimeout(() => mapa.invalidateSize(), 200); }
 });
 </script>
 </body>

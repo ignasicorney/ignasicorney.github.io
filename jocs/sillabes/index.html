@@ -43,7 +43,7 @@ body.pissarra .nums .opcio{font-size:2rem;min-width:96px}
   </div>
 
   <div class="marc">
-    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
     <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
@@ -58,7 +58,7 @@ body.pissarra .nums .opcio{font-size:2rem;min-width:96px}
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const N = 10;
+let N = 10;
 const REGLA = {
   ca: "<b>En català</b> es compta fins a l'última síl·laba tònica del vers (la resta no compta). La vocal final d'una paraula i la inicial de la següent s'ajunten en una sola síl·laba (sinalefa).",
   es: "<b>En castellano</b> se cuentan las sílabas fonéticas con sinalefa (vocal final + vocal inicial = una sílaba). Si el verso acaba en palabra aguda se suma 1; si acaba en esdrújula se resta 1."
@@ -108,10 +108,10 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "sillabes", nom: "Compta les síl·labes", temps: 300,
+  joc: "sillabes", nom: "Compta les síl·labes", temps: 300, quantitat: { et: "Versos", v: [5, 10, 15, 20], def: 10 },
   tema: () => ll === "ca" ? "Mètrica catalana" : "Métrica castellana",
-  prepara: () => { nova(); return { ll, qs: P.qs.map((q) => ({ t: q.t, m: q.m, titol: q.p.titol })) }; },
-  juga: (d) => { ll = d.ll; $("regla").innerHTML = REGLA[ll]; P = { qs: d.qs.map((q) => ({ t: q.t, m: q.m, p: POEMES.find((p) => p.titol === q.titol) })), i: 0, punts: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => { N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { ll, qs: P.qs.map((q) => ({ t: q.t, m: q.m, titol: q.p.titol })) }; },
+  juga: (d) => { ll = d.ll; N = d.qs.length; $("nN").textContent = N; $("regla").innerHTML = REGLA[ll]; P = { qs: d.qs.map((q) => ({ t: q.t, m: q.m, p: POEMES.find((p) => p.titol === q.titol) })), i: 0, punts: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 </body>

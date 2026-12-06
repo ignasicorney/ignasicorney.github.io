@@ -96,7 +96,7 @@ body.pissarra .xifra b{font-size:2rem}
   </div>
 
   <div class="marc">
-    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
     <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
     <span class="xifra" title="Encerts seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
@@ -231,7 +231,7 @@ const ORDRE_EPOQUES = {
 };
 const aObj = (ll) => (a) => ({ ll, nom: a[0], neix: a[1], dates: a[3], ep: a[4], obres: a[5] });
 const AUTORS = CA.map(aObj("ca")).concat(ES.map(aObj("es")));
-const N_PREG = 10;
+let N_PREG = 10;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -411,10 +411,11 @@ novaPartida();
 // En directe: tothom respon les mateixes deu preguntes.
 const perNom = (n) => AUTORS.find((a) => a.nom === n);
 Directe.configura({
-  joc: "literatura", nom: "Autors i obres", temps: 300,
+  joc: "literatura", nom: "Autors i obres", temps: 300, quantitat: { et: "Preguntes", v: [5, 10, 15, 20, 30], def: 10 },
   tema: () => ({ autor: "Qui l'ha escrit?", obra: "Què va escriure?", epoca: "De quina època és?", ordre: "Ordena'ls" })[mode] + " · literatura " + ({ ca: "catalana", es: "castellana", tot: "catalana i castellana" })[ll],
-  prepara: () => {
+  prepara: (n) => {
     const usats = new Set(), v = [];
+    N_PREG = n || 10;
     for (let k = 0; k < N_PREG; k++) {
       const q = fesPregunta(usats);
       v.push(q.tipus === "ordre" ? { tipus: "ordre", autors: q.autors.map((a) => a.nom) } : { tipus: "tria", et: q.et, text: q.text, bona: q.bona, opcions: q.opcions, cor: q.cor.nom, italica: !!q.italica });
@@ -422,7 +423,7 @@ Directe.configura({
     return { ll, mode, preguntes: v };
   },
   juga: (d) => {
-    ll = d.ll; mode = d.mode; pintaTria();
+    ll = d.ll; mode = d.mode; pintaTria(); N_PREG = d.preguntes.length; $("nN").textContent = N_PREG;
     const fix = d.preguntes.map((q) => q.tipus === "ordre" ? { tipus: "ordre", autors: q.autors.map(perNom), triats: [] } : Object.assign({}, q, { cor: perNom(q.cor) }));
     partida = { n: 0, punts: 0, ratxa: 0, usats: new Set(), errors: [], preg: null, respost: false, fix };
     seguent();

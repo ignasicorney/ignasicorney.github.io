@@ -82,7 +82,7 @@ body.pissarra .cel{font-size:1.8rem}
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const MIDA = 12, NP = 8;
+const MIDA = 12; let NP = 8;
 let ll = llegeix("sopa-ll", "ca"), tema = llegeix("sopa-tema", "termes"), niv = llegeix("sopa-niv", "1");
 if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["termes", "autors", "gramatica"].includes(tema)) tema = "termes"; if (!["1", "2"].includes(niv)) niv = "1";
 let S = null, rellotge = null;
@@ -173,9 +173,9 @@ $("bSol").addEventListener("click", () => { S.sol = !S.sol; pinta(); });
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "sopa", nom: "Sopa de lletres", temps: 420,
+  joc: "sopa", nom: "Sopa de lletres", temps: 420, quantitat: { et: "Paraules a la sopa", v: [6, 8, 10, 12], def: 8 },
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil"),
-  prepara: () => { nova(); return { ll, tema, niv, g: S.g, paraules: S.paraules.map((p) => ({ w: p.w, t: p.t, cel: p.cel })) }; },
+  prepara: (n) => { NP = n || 8; nova(); NP = 8; return { ll, tema, niv, g: S.g, paraules: S.paraules.map((p) => ({ w: p.w, t: p.t, cel: p.cel })) }; },
   juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv; S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false }; $("rellotge").textContent = "0:00"; rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); pinta(); }
 });
 </script>

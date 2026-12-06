@@ -283,7 +283,13 @@ function envia() {
     if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: encertades, total: K, punts: totes ? INTENTS[K] + 1 - partida.intents.length : 0, detall: (totes ? "Resolt en " + partida.intents.length + " intents" : "No resolt") + ": " + partida.sols.map((x) => x[0]).join(", ") });
   }
   desaPartida();
-  if (window.Directe) { const enc = partida.sols.filter((x, b) => resoltA(b) >= 0).length, totes = enc === K; Directe.progres({ punts: enc * 10 + (totes ? INTENTS[K] + 1 - partida.intents.length : 0), encerts: enc, total: K, fet: partida.fi, detall: partida.intents.length + " intents" }); }
+  if (window.Directe && DIRW) {
+    const enc = partida.sols.filter((x, b) => resoltA(b) >= 0).length, totes = enc === K, ara = enc * 10 + (totes ? INTENTS[K] + 1 - partida.intents.length : 0);
+    const ultim = DIRW.i >= DIRW.rondes.length - 1;
+    if (partida.fi) { DIRW.punts += ara; DIRW.enc += enc; }
+    Directe.progres({ punts: DIRW.punts + (partida.fi ? 0 : ara), encerts: DIRW.enc + (partida.fi ? 0 : enc), total: K * DIRW.rondes.length, fet: partida.fi && ultim, detall: "ronda " + (DIRW.i + 1) + " de " + DIRW.rondes.length });
+    if (partida.fi && !ultim) setTimeout(() => rondaW(DIRW.i + 1), 3500);
+  }
   pinta();
   if (partida.fi) setTimeout(pintaFinal, 900);
 }
@@ -323,21 +329,33 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 function errCarrega() { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; }
 comenca(false).catch(errCarrega);
 
-// En directe: tothom busca les mateixes paraules.
+// En directe: tothom busca les mateixes paraules, ronda rere ronda.
+var DIRW = null;
+function rondaW(i) {
+  DIRW.i = i;
+  partida = { sols: DIRW.rondes[i], intents: [], fi: false, clau: "par2-directe" };
+  buida(); animaFila = -1; pinta(); pintaFinal();
+  if (DIRW.rondes.length > 1) avis("Ronda " + (i + 1) + " de " + DIRW.rondes.length);
+}
 Directe.configura({
   joc: "paraula", nom: "Endevina la paraula", temps: 300, lloc: ".tria:has(#bPissarra)",
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules"),
-  prepara: async () => {
-    const d = await dades(), sols = [];
-    while (sols.length < K) { const x = d.s[Math.floor(Math.random() * d.s.length)]; if (!sols.some((y) => y[1] === x[1])) sols.push(x); }
-    return { ll, L, K, sols };
+  quantitat: { et: "Rondes", v: [1, 2, 3, 5, 10], def: 3 },
+  prepara: async (n) => {
+    const d = await dades(), usades = new Set(), rondes = [];
+    for (let r = 0; r < (n || 1); r++) {
+      const sols = [];
+      while (sols.length < K) { const x = d.s[Math.floor(Math.random() * d.s.length)]; if (!usades.has(x[1])) { usades.add(x[1]); sols.push(x); } }
+      rondes.push(sols);
+    }
+    return { ll, L, K, rondes };
   },
   juga: async (d) => {
     ll = d.ll; L = d.L; K = d.K;
     await dades();
-    partida = { sols: d.sols, intents: [], fi: false, clau: "par2-directe" };
-    buida(); animaFila = -1; pinta(); pintaFinal();
-    Directe.progres({ punts: 0, encerts: 0, total: K });
+    DIRW = { rondes: d.rondes || [d.sols], i: 0, punts: 0, enc: 0 };
+    rondaW(0);
+    Directe.progres({ punts: 0, encerts: 0, total: K * DIRW.rondes.length });
   }
 });
 </script>

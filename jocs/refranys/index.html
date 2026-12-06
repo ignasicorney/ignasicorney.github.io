@@ -38,7 +38,7 @@ permalink: /jocs/refranys/
   </div>
 
   <div class="marc">
-    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
     <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
     <span class="xifra" title="Encerts seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
@@ -53,7 +53,7 @@ permalink: /jocs/refranys/
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const N = 10;
+let N = 10;
 const REFRANYS = [
   ["Qui no plora no mama.", "El que no llora no mama."],
   ["Més val un ocell a la mà que cent volant.", "Más vale pájaro en mano que ciento volando."],
@@ -171,10 +171,10 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 Directe.configura({
-  joc: "refranys", nom: "Refranys i falsos amics", temps: 300,
+  joc: "refranys", nom: "Refranys i falsos amics", temps: 300, quantitat: { et: "Preguntes", v: [5, 10, 15, 20], def: 10 },
   tema: () => ({ refranys: "Refranys", frases: "Frases fetes", falsos: "Falsos amics" })[tema] + (tema === "falsos" ? "" : dir === "ca" ? " · català → castellà" : " · castellà → català"),
-  prepara: () => { nova(); return { tema, dir, qs: P.qs }; },
-  juga: (d) => { tema = d.tema; dir = d.dir; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => { N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { tema, dir, qs: P.qs }; },
+  juga: (d) => { tema = d.tema; dir = d.dir; N = d.qs.length; $("nN").textContent = N; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 </body>

@@ -106,12 +106,18 @@ function pinta(avis) {
   }));
   $("vides").innerHTML = "Errors: " + [0, 1, 2, 3].map((i) => '<span class="vida' + (i < P.errors ? " perduda" : "") + '"></span>').join("");
   const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
-  if (window.Directe) { const fets = P.fi && P.errors >= 4 ? (P.encertats || 0) : P.resolts.length; Directe.progres({ punts: Math.max(0, fets * 100 - P.errors * 25), encerts: fets, total: 4, fet: P.fi, detall: P.errors + " errors" }); }
+  if (window.Directe && DIRC) {
+    const fets = P.fi && P.errors >= 4 ? (P.encertats || 0) : P.resolts.length, ara = Math.max(0, fets * 100 - P.errors * 25);
+    if (P.fi && !P.comptat) { P.comptat = true; DIRC.punts += ara; DIRC.enc += fets; DIRC.err += P.errors; }
+    const ultim = DIRC.i >= DIRC.puz.length - 1;
+    Directe.progres({ punts: DIRC.punts + (P.comptat ? 0 : ara), encerts: DIRC.enc + (P.comptat ? 0 : fets), total: 4 * DIRC.puz.length, fet: P.fi && ultim, detall: (DIRC.err + (P.comptat ? 0 : P.errors)) + " errors" });
+  }
   const ac = $("accions");
   if (P.fi) {
     const guanya = P.resolts.length === 4 && P.errors < 4;
     ac.innerHTML = '<div class="final" style="width:100%"><h2>' + (guanya ? (P.errors ? "Molt bé!" : "🏆 Perfecte!") : "S'han acabat els intents") + "</h2><p>" + (guanya ? "Resolt amb " + P.errors + (P.errors === 1 ? " error" : " errors") + "." : "Aquí tens els grups.") + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></div>';
     $("bTorna").addEventListener("click", nova);
+    if (DIRC && DIRC.i < DIRC.puz.length - 1) { $("bTorna").insertAdjacentHTML("afterend", '<button type="button" class="boto" id="bSegC">Següent connexió (' + (DIRC.i + 2) + " de " + DIRC.puz.length + ") →</button>"); $("bSegC").addEventListener("click", () => carregaC(DIRC.i + 1)); }
   } else {
     ac.innerHTML = '<button type="button" class="boto clar" id="bBarreja">🔀 Barreja</button><button type="button" class="boto clar" id="bTreu"' + (P.sel.size ? "" : " disabled") + '>Desmarca</button><button type="button" class="boto" id="bComprova"' + (P.sel.size === 4 ? "" : " disabled") + ">Comprova</button>";
     $("bBarreja").addEventListener("click", () => { P.peces = barreja(P.peces); pinta(); });
@@ -149,11 +155,18 @@ E.pastilles("tema", tema, (v) => { tema = v; desa("con-tema", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+var DIRC = null;
+function carregaC(i) {
+  DIRC.i = i;
+  const d = DIRC.puz[i];
+  P = { grups: d.grups, peces: d.ordre.map((p) => ({ p, g: d.grups.findIndex((g) => g.paraules.includes(p)) })), sel: new Set(), resolts: [], errors: 0, intents: [], fi: false };
+  pinta(); window.scrollTo(0, 0);
+}
 Directe.configura({
-  joc: "connexions", nom: "Connexions", temps: 300,
+  joc: "connexions", nom: "Connexions", temps: 300, quantitat: { et: "Connexions seguides", v: [1, 2, 3, 5], def: 1 },
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + { lit: "autors per èpoques", llengua: "llengua i literatura", barreja: "barreja" }[tema],
-  prepara: () => { nova(); return { ll, tema, grups: P.grups, ordre: P.peces.map((x) => x.p) }; },
-  juga: (d) => { ll = d.ll; tema = d.tema; P = { grups: d.grups, peces: d.ordre.map((p) => ({ p, g: d.grups.findIndex((g) => g.paraules.includes(p)) })), sel: new Set(), resolts: [], errors: 0, intents: [], fi: false }; pinta(); }
+  prepara: (n) => { const puz = []; for (let k = 0; k < (n || 1); k++) { nova(); puz.push({ grups: P.grups, ordre: P.peces.map((x) => x.p) }); } return { ll, tema, puz }; },
+  juga: (d) => { ll = d.ll; tema = d.tema; DIRC = { puz: d.puz, i: 0, punts: 0, enc: 0, err: 0 }; carregaC(0); }
 });
 </script>
 </body>
