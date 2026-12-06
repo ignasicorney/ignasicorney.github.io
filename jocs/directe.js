@@ -74,10 +74,15 @@
     const caixa = document.createElement("div");
     caixa.className = "dr-baix";
     caixa.setAttribute("data-no-directe", "");
-    caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button></div></div>' +
-      '<p class="dr-suau">Ets professor? <button type="button" class="dr-b" id="drProfe">👩‍🏫 Mode professor</button></p>';
+    caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button></div></div>';
     const peu = [...cont.children].find((x) => x.tagName === "FOOTER");
     if (peu) cont.insertBefore(caixa, peu); else cont.appendChild(caixa);
+    // El mode professor, a dalt a la dreta (al costat de «← Jocs»).
+    const bp = document.createElement("button");
+    bp.type = "button"; bp.id = "drProfe"; bp.className = "dr-hprofe"; bp.setAttribute("data-no-directe", "");
+    bp.textContent = "👩‍🏫 Mode professor";
+    const cap = document.querySelector("header");
+    if (cap) cap.appendChild(bp); else document.body.prepend(bp);
     const unir = () => { const v = $("drCodiIn").value.replace(/\D/g, ""); if (v.length === 6) dialegCodi(v); else $("drCodiIn").focus(); };
     $("drUnir").addEventListener("click", unir);
     $("drCodiIn").addEventListener("keydown", (e) => { if (e.key === "Enter") unir(); });
@@ -491,6 +496,7 @@
       ".dr-fons{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:2000;padding:12px}" +
       ".dr-caixa{background:#fff;color:#1d1d1b;border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:92vh;overflow:auto;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}" +
       ".dr-caixa h2{margin:0 0 8px;font-size:1.25rem}.dr-l{display:block;margin:10px 0}.dr-l input,.dr-l select{font:inherit;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px;margin-left:6px;max-width:100%}" +
+      "header{position:relative}.dr-hprofe{font:inherit;font-size:.85rem;color:#b4462c;background:#fff;border:1px solid #e3e1db;border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto;white-space:nowrap}header .tornar~.dr-hprofe{margin-left:6px}@media(max-width:600px){header .dr-hprofe,header .tornar~.dr-hprofe{margin-left:auto}}.dr-hprofe:hover{border-color:#b4462c}" +
       ".dr-opc [data-grup=temps]{display:none}.dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
       ".dr-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}.dr-avs button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid #e3e1db;background:#fff;cursor:pointer}.dr-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4;transform:scale(1.06)}" +
       ".dr-av{margin-right:6px;font-size:1.2em}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +

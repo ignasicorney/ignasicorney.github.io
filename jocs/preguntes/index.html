@@ -120,6 +120,7 @@ body.pissarra .cont{max-width:1400px}
 body.pissarra .preg{font-size:2.2rem}
 body.pissarra .opcio{font-size:1.6rem;min-height:96px}
 @media (max-width:600px){header h1{font-size:1.25rem}.preg{font-size:1.15rem}.codi-gran{font-size:2.4rem}}
+.hprofe{font:inherit;font-size:.85rem;color:var(--accent);background:#fff;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto;white-space:nowrap}header .tornar~.hprofe{margin-left:6px}@media(max-width:600px){header .hprofe,header .tornar~.hprofe{margin-left:auto}}
 </style>
 <script src="../comu.js"></script>
 </head>
@@ -130,6 +131,7 @@ body.pissarra .opcio{font-size:1.6rem;min-height:96px}
     <p class="sub">Llengua i literatura</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
+    <button type="button" class="hprofe" id="bProfeCap">👩‍🏫 Mode professor</button>
   </header>
   <div id="jocs-jo"></div>
   <main id="app"></main>
@@ -378,7 +380,6 @@ function inici() {
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
   h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
   h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema"><h3>' + t.ic + " " + esc(t.titol) + '</h3><div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
-  h.push('<p class="petit" style="margin-top:18px">Ets professor? <button class="boto clar" id="bProfe" type="button">👩‍🏫 Mode professor</button></p>');
   h.push('<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA).</p>');
   app().innerHTML = h.join("");
   document.querySelectorAll("[data-ll]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.ll === filtreLl)); b.onclick = () => { filtreLl = b.dataset.ll; desa("pq-ll", filtreLl); inici(); }; });
@@ -391,7 +392,6 @@ function inici() {
   document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => practica({ tema: b.dataset.t, nivell: Number(b.dataset.n), n: Number($("selN").value), temps: Number($("selT").value) }));
   $("bUnir").onclick = () => entraSala($("codiSala").value.trim());
   $("codiSala").onkeydown = (e) => { if (e.key === "Enter") entraSala($("codiSala").value.trim()); };
-  $("bProfe").onclick = profe;
 }
 
 // =============================================================================
@@ -891,6 +891,7 @@ document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) return;
   if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll("button.opcio")[Number(e.key) - 1]; if (b && !b.disabled) b.click(); }
 });
+$("bProfeCap").onclick = () => profe();
 carregaTemes().then(() => {
   if (params.get("sala")) entraSala(params.get("sala"));
   else if (params.get("tasca")) obreTasca(params.get("tasca"));
