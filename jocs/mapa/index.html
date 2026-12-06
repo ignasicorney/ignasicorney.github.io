@@ -14,7 +14,8 @@ permalink: /jocs/mapa/
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="stylesheet" href="../estil.css">
 <style>
-#mapa{height:min(62vh,560px);border-radius:12px;border:1px solid var(--linia);background:#dfe9f0;cursor:crosshair}
+#mapa{height:min(62vh,560px);border-radius:12px;border:1px solid var(--linia);background:#d6e6f0;cursor:crosshair}
+#mapa.leaflet-container{background:#d6e6f0}
 .qui{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .qui .nom{font-size:1.35rem;font-weight:700}
 .qui .det{color:var(--suau);font-size:.92rem}
@@ -23,6 +24,7 @@ body.pissarra #mapa{height:72vh}
 body.pissarra .qui .nom{font-size:2rem}
 </style>
 <script src="leaflet/leaflet.js"></script>
+<script src="leaflet/topojson-client.min.js"></script>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
 <script src="../dades/literatura.js"></script>
@@ -56,7 +58,7 @@ body.pissarra .qui .nom{font-size:2rem}
     <div id="mapa"></div>
   </div>
 
-  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Mapa: © OpenStreetMap, © CARTO.</footer>
+  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Contorns: Natural Earth i Instituto Geográfico Nacional.</footer>
 </div>
 
 <script>
@@ -67,9 +69,15 @@ let ll = llegeix("map-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
 let P = null, capa = null;
 
-const mapa = L.map("mapa", { worldCopyJump: true, zoomSnap: 0.5 });
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 12, attribution: "© OpenStreetMap, © CARTO" }).addTo(mapa);
+// Mapa sense noms: contorns dels països (Natural Earth) i de les províncies d'Espanya (IGN), desats a la mateixa web.
+const mapa = L.map("mapa", { zoomSnap: 0.5, minZoom: 2, maxZoom: 10, preferCanvas: true, attributionControl: true });
+mapa.attributionControl.setPrefix(false).addAttribution("Natural Earth · IGN");
 mapa.fitBounds(VISTA);
+Promise.all([fetch("dades/paisos.json").then((r) => r.json()), fetch("dades/provincies.json").then((r) => r.json())]).then(([w, es]) => {
+  L.geoJSON(topojson.feature(w, w.objects.countries), { style: { color: "#a9a397", weight: 1, fillColor: "#fbfaf6", fillOpacity: 1 }, interactive: false }).addTo(mapa);
+  L.geoJSON(topojson.mesh(es, es.objects.provinces, (a, b) => a !== b), { style: { color: "#cfc9bd", weight: 0.8 }, interactive: false }).addTo(mapa);
+  capa.eachLayer((l) => l.bringToFront && l.bringToFront());
+}).catch(() => { $("mapa").insertAdjacentHTML("beforeend", '<p style="position:absolute;z-index:500;margin:10px;background:#fff;padding:6px 10px;border-radius:8px">No s\'ha pogut carregar el mapa.</p>'); });
 capa = L.layerGroup().addTo(mapa);
 
 function km(a, b) {
