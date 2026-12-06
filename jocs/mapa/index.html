@@ -19,6 +19,9 @@ permalink: /jocs/mapa/
 .qui{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .qui .nom{font-size:1.35rem;font-weight:700}
 .qui .det{color:var(--suau);font-size:.92rem}
+.escriu{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.escriu .camp{flex:1 1 200px;font-size:1rem;padding:6px 10px}
+.escriu .o{color:var(--suau);font-size:.9rem}
 .etiqueta{background:#fff;border:1px solid var(--linia);border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
 body.pissarra #mapa{height:72vh}
 body.pissarra .qui .nom{font-size:2rem}
@@ -55,10 +58,11 @@ body.pissarra .qui .nom{font-size:2rem}
 
   <div class="carta">
     <div class="qui" id="qui"></div>
+    <form class="escriu" id="fEscriu" autocomplete="off"><span class="o">Si ho saps, escriu-ne el lloc:</span><input class="camp" id="iLloc" placeholder="Municipi o ciutat…" spellcheck="false"><button class="boto clar" type="submit">Respon</button><span class="o">o toca el mapa.</span></form>
     <div id="mapa"></div>
   </div>
 
-  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Mapa: © OpenStreetMap (si no carrega, surten els contorns de Natural Earth i de l’IGN).</footer>
+  <footer>Escriu el municipi o la ciutat on va néixer (100 punts si l'encertes; tens un sol intent) o toca el mapa i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Mapa: © OpenStreetMap (si no carrega, surten els contorns de Natural Earth i de l’IGN).</footer>
 </div>
 
 <script>
@@ -113,9 +117,13 @@ function pinta(avis) {
     const { nou, rec } = E.record("mapa-" + ll, P.punts);
     q.innerHTML = '<div><div class="nom">Fi de la partida: ' + P.punts + " punts</div><div class=\"det\">" + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec) + " · " + P.res.map((x) => esc(x.nom) + " " + x.km + " km").join(" · ") + '</div></div><button type="button" class="boto" id="bTorna">↻ Una altra partida</button>';
     $("bTorna").addEventListener("click", nova);
+    $("fEscriu").style.display = "none";
     return;
   }
-  const a = P.r.a;
+  const a = P.r.a, f = $("fEscriu");
+  f.style.display = P.r.fet ? "none" : "";
+  $("iLloc").disabled = !!P.r.escrit; f.querySelector("button").disabled = !!P.r.escrit;
+  if (!P.r.escrit && !avis) $("iLloc").value = "";
   q.innerHTML = '<div><div class="nom">' + esc(a.nom) + '</div><div class="det">' + esc(a.dates) + " · " + esc(a.ep[0]) + " · «" + esc(a.obres[0].replace(/ \((poema|oda|article|artículo)\)$/, "")) + "»</div>" + (avis ? '<div class="avis ' + avis[0] + '">' + avis[1] + "</div>" : "") + "</div>" +
     (P.r.fet ? '<button type="button" class="boto" id="bSeg">' + (P.i + 1 < P.autors.length ? "Següent →" : "Resultat") + "</button>" : '<button type="button" class="boto" id="bConf"' + (P.r.clic ? "" : " disabled") + ">Confirma</button>");
   const bc = $("bConf"); if (bc) bc.addEventListener("click", confirma);
@@ -137,6 +145,42 @@ function confirma() {
   mapa.fitBounds(L.latLngBounds([r.clic, bo]), { padding: [50, 50], maxZoom: 12 });
   pinta([p >= 70 ? "ok" : p > 0 ? "" : "mal", "Va néixer a <b>" + esc(r.a.lloc[0]) + "</b>: t'has quedat a " + d.toLocaleString("ca") + " km · +" + p + " punts"]);
 }
+// Altres noms acceptats quan s'escriu el lloc (a més del nom del joc, sense article ni parèntesi).
+const ALTRES = {
+  "Sarrià (Barcelona)": ["Barcelona"], "L'Aranyó (Els Plans de Sió)": ["Els Plans de Sió"], "Iria Flavia (Padrón)": ["Padrón"],
+  "Metapa (Nicaragua)": ["Ciudad Darío"], "Sant Sebastià": ["San Sebastián", "Donostia"], "Monòver": ["Monóvar"], "Oriola": ["Orihuela"],
+  "Brussel·les": ["Bruselas", "Brussel·les", "Bruxelles"], "A Coruña": ["La Coruña", "La Corunya", "Corunya"], "Larraix (Marroc)": ["Larache"],
+  "València": ["Valencia"], "Cádiz": ["Cadis"], "Córdoba": ["Còrdova"], "Santiago de Compostela": ["Santiago"], "Bilbao": ["Bilbo"],
+  "Las Palmas de Gran Canaria": ["Las Palmas", "Les Palmes de Gran Canària"], "Santa Cruz de Tenerife": ["Santa Cruz", "Santa Creu de Tenerife"],
+  "Montpeller": ["Montpellier"], "Vilanova de Arousa": ["Villanueva de Arosa"], "Palma": ["Palma de Mallorca", "Ciutat de Mallorca"],
+  "Ávila": ["Àvila"], "Sevilla": [], "Lima": [], "Roma": ["Rome"], "Fuente Vaqueros": [], "Alcalá de Henares": ["Alcalà d'Henares"]
+};
+const nomLloc = (t) => E.norm(t).replace(/\s*\(.*$/, "").replace(/^(l'|el |la |els |les |los |las |a |o )/, "").replace(/\s+/g, " ").trim();
+function llocsBons(lloc) { return [lloc].concat(ALTRES[lloc] || []).map(nomLloc); }
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function escriu(txt) {
+  const r = P.r; if (r.fet || r.escrit) return;
+  const t = nomLloc(txt); if (!t) return;
+  const bons = llocsBons(r.a.lloc[0]);
+  const be = bons.some((b) => b === t || (b.length >= 6 && lev(b, t) <= 1));
+  if (be) {
+    const bo = [r.a.lloc[1], r.a.lloc[2]];
+    r.fet = true; P.punts += 100; P.res.push({ nom: r.a.nom.replace(/ \(.*\)$/, ""), km: 0, p: 100 });
+    capa.clearLayers();
+    L.circleMarker(bo, { radius: 9, color: "#2f8f5b", fillColor: "#2f8f5b", fillOpacity: .9 }).addTo(capa)
+      .bindTooltip(esc(r.a.lloc[0]), { permanent: true, direction: "top", className: "etiqueta", offset: [0, -8] });
+    mapa.setView(bo, 9);
+    return pinta(["ok", "✔ Exacte: va néixer a <b>" + esc(r.a.lloc[0]) + "</b> · +100 punts"]);
+  }
+  r.escrit = txt.trim();
+  pinta(["mal", "✘ No és «" + esc(r.escrit) + "». Ara toca el mapa on creus que és."]);
+}
+$("fEscriu").addEventListener("submit", (e) => { e.preventDefault(); escriu($("iLloc").value); });
 function acaba() {
   E.registra({ joc: "mapa", tema: "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll], encerts: P.res.filter((x) => x.p >= 70).length, total: P.res.length, punts: P.punts, detall: P.res.map((x) => x.nom + " " + x.km + " km").join(", ") });
 }
