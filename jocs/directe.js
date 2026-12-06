@@ -291,6 +291,7 @@
     pestanya = pest || pestanya || "directe";
     try { CLASSES = await Jocs.api("/api/classes", { profe: true }); }
     catch (e) { if (/Clau/.test(e.message)) { Jocs.posaClauProfe(null); return modeProfe(pest, "Clau incorrecta."); } CLASSES = []; }
+    try { await sincronitza(false); } catch (e) {}
     const pests = [["directe", "🎮 Partida en directe"], ["resultats", "📊 Resultats"], ["classes", "👥 Classes"]];
     d.innerHTML = '<div class="dr-pcap"><h2>👩‍🏫 Mode professor · ' + esc(C.nom) + '</h2><span style="flex:1"></span><button type="button" class="dr-b" id="drSurtP">Surt del mode professor</button><button type="button" class="dr-b" id="drTornaJoc">← Torna al joc</button></div>' +
       '<div class="dr-pests" id="drPests">' + pests.map(([k, t]) => '<button type="button" class="dr-pest" data-p="' + k + '" aria-pressed="' + (k === pestanya) + '">' + t + "</button>").join("") + '</div><div id="drPCos"></div>';
@@ -389,6 +390,37 @@
     const m = net.match(/^([^,]+),\s*(.+)$/);
     return m ? (m[2].trim() + " " + m[1].trim().split(/\s+/)[0]).trim() : net;
   }
+  // 06.12.2026: els grups de la Bitàcola passen sols a classes dels jocs, amb els correus.
+  // Classe nova per a cada grup que no en tingui; a les que ja hi són, s'hi posen els correus i s'hi afegeixen els alumnes nous (no se n'esborra cap).
+  async function sincronitza(forca) {
+    if (!forca && sessionStorage.getItem("dr-sinc")) return null;
+    const gs = await grupsBitacola();
+    if (!gs || !gs.length) return null;
+    sessionStorage.setItem("dr-sinc", "1");
+    let noves = 0, posats = 0;
+    for (const g of gs) {
+      const curts = g.alumnes.map((a) => nomJoc(a, "curt"));
+      const nomDe = (a, i) => (curts.filter((x) => x === curts[i]).length > 1 ? nomJoc(a, "complet") : curts[i]);
+      const c = CLASSES.find((x) => x.nom === g.nom);
+      if (!c) {
+        const alumnes = g.alumnes.map(nomDe), correus = {};
+        g.alumnes.forEach((a, i) => { if (g.correus[a]) correus[alumnes[i]] = String(g.correus[a]).toLowerCase(); });
+        try { await Jocs.api("/api/classe", { profe: true, body: { nom: g.nom, alumnes, correus } }); noves++; posats += Object.keys(correus).length; } catch (e) {}
+        continue;
+      }
+      const alumnes = c.alumnes.slice(), correus = Object.assign({}, c.correus || {});
+      let canvi = false;
+      g.alumnes.forEach((a, i) => {
+        let nom = alumnes.find((x) => x === nomJoc(a, "curt") || x === nomJoc(a, "complet") || x === senseMarques(a));
+        if (!nom) { nom = nomDe(a, i); alumnes.push(nom); canvi = true; }
+        const co = String(g.correus[a] || "").toLowerCase();
+        if (co && correus[nom] !== co) { correus[nom] = co; canvi = true; posats++; }
+      });
+      if (canvi) { try { await Jocs.api("/api/classe/" + c.codi, { profe: true, method: "PUT", body: { nom: c.nom, alumnes, correus } }); } catch (e) {} }
+    }
+    try { CLASSES = await Jocs.api("/api/classes", { profe: true }); } catch (e) {}
+    return { noves, posats };
+  }
   // «Anna Puig ; anna.puig@ieslabisbal.cat» → { nom, correu }
   function llegeixLinia(l) {
     const m = String(l).match(/[^\s;,<>]+@[^\s;,<>]+\.[a-z]{2,}/i);
@@ -420,8 +452,15 @@
     const nc = (c) => Object.keys(c.correus || {}).length;
     $("drPCos").innerHTML = '<div class="dr-pcarta" id="drCfgCorreu"><p class="dr-suau">Comprovant l\'enviament dels codis…</p></div>' +
       '<div class="dr-pcarta"><h3>Les teves classes</h3>' + (CLASSES.length ? '<div class="dr-tcont"><table class="dr-t2"><tr><th>Classe</th><th>Alumnes</th><th>Amb correu</th><th>Codi antic</th><th></th></tr>' + CLASSES.map((c) => "<tr><td>" + esc(c.nom) + "</td><td>" + c.alumnes.length + "</td><td>" + (nc(c) === c.alumnes.length && nc(c) ? "✔ " + nc(c) : '<span class="' + (nc(c) ? "" : "dr-mal") + '">' + nc(c) + " de " + c.alumnes.length + "</span>") + '</td><td class="dr-suau">' + c.codi + '</td><td><button type="button" class="dr-b" data-ed="' + c.codi + '">Edita</button></td></tr>').join("") + "</table></div>" : "<p>Encara no n'hi ha cap.</p>") +
-      '<p class="dr-suau">Cada alumne s\'identifica una sola vegada amb el seu correu: rep un codi de 6 xifres al correu i ja queda identificat en aquell ordinador. Per això cal que cada alumne tingui el correu posat a la classe. Les classes són les mateixes a tots els jocs (i a les Preguntes). El «codi antic» només serveix per a les classes que encara no tenen correus.</p></div><div class="dr-pcarta" id="drEdicio"></div>';
+      '<div class="dr-fila"><button type="button" class="dr-b" id="cSinc">🔄 Porta els grups de la Bitàcola</button><span id="cSincAv" class="dr-suau"></span></div>' +
+      '<p class="dr-suau">Els grups de la Bitàcola passen sols a classes, amb els correus dels alumnes, cada vegada que obres el mode professor. Cada alumne s\'identifica una sola vegada amb el seu correu: rep un codi de 6 xifres al correu i ja queda identificat en aquell ordinador. Per això cal que cada alumne tingui el correu posat a la classe. Les classes són les mateixes a tots els jocs (i a les Preguntes). El «codi antic» només serveix per a les classes que encara no tenen correus.</p></div><div class="dr-pcarta" id="drEdicio"></div>';
     pintaCfgCorreu();
+    $("cSinc").addEventListener("click", async () => {
+      $("cSincAv").textContent = "Portant els grups…"; BITACOLA = null;
+      const r = await sincronitza(true).catch(() => null);
+      if (!r) { $("cSincAv").textContent = "No trobo els grups: obre abans la Bitàcola en aquest navegador."; return; }
+      modeProfe("classes");
+    });
     document.querySelectorAll("[data-ed]").forEach((b) => b.addEventListener("click", () => editaClasse(CLASSES.find((c) => c.codi === b.dataset.ed))));
     editaClasse(null);
   }
