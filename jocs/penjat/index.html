@@ -36,6 +36,7 @@ body.pissarra .tecla{font-size:1.4rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 <script src="../dades/temes.js"></script>
@@ -112,7 +113,15 @@ const base = (c) => { c = c.toLowerCase(); if (c === "ç" || c === "ñ") return 
 const esLletra = (c) => /[a-zà-ÿñç]/i.test(c);
 const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split(""), tot: "ABCÇDEFGHIJKLMNÑOPQRSTUVWXYZ".split("") };
 
+// En directe: tothom té les mateixes paraules, una rere l'altra.
+let DIR = null;
+const N_DIRECTE = 5;
 function nova() {
+  if (DIR) {
+    if (DIR.i >= DIR.v.length) return;
+    P = { w: DIR.v[DIR.i++], dites: new Set(), errors: 0, fi: false, pista: false };
+    return pinta();
+  }
   if (tema === "atzar" && !ATZAR) { carregaAtzar.then(nova); return; }
   if (!munt.length) munt = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w))));
   const w = munt.pop();
@@ -131,7 +140,7 @@ function pinta() {
   $("pista").innerHTML = (ll === "tot" ? "<b>" + NOM_LL[P.w.ll] + "</b> · " : "") + (!P.w.pista ? "Paraula de " + [...P.w.p].length + " lletres" : P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>');
   const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; pinta(); });
   const a = $("avis");
-  if (P.fi) { a.className = "avis " + (falten.length ? "mal" : "ok"); a.innerHTML = (falten.length ? "✘ Penjat! " : "✔ Molt bé! ") + '<button type="button" class="boto" id="bSeg">Una altra →</button>'; $("bSeg").addEventListener("click", nova); }
+  if (P.fi) { a.className = "avis " + (falten.length ? "mal" : "ok"); a.innerHTML = (falten.length ? "✘ Penjat! " : "✔ Molt bé! ") + (DIR && DIR.i >= DIR.v.length ? "Has acabat les " + DIR.v.length + " paraules." : '<button type="button" class="boto" id="bSeg">Una altra →</button>'); const bs = $("bSeg"); if (bs) bs.addEventListener("click", nova); }
   else { a.className = "avis"; a.textContent = "Errors: " + P.errors + " / " + MAX; }
   $("teclat").innerHTML = ALFA[ll].map((L) => {
     const l = L.toLowerCase(), dita = P.dites.has(l), hi = lletres.some((c) => base(c) === l);
@@ -148,6 +157,10 @@ function juga(l) {
   if (!falten.length || P.errors >= MAX) {
     P.fi = true;
     if (!falten.length) guany++; else perd++;
+    if (DIR) {
+      if (!falten.length) { DIR.encerts++; DIR.punts += MAX + 1 - P.errors; }
+      Directe.progres({ punts: DIR.punts, encerts: DIR.encerts, total: DIR.v.length, fet: DIR.i >= DIR.v.length });
+    }
     E.registra({ joc: "penjat", tema: { ca: "Català", es: "Castellano", tot: "Català i castellano" }[ll] + " · " + nomTema(), encerts: falten.length ? 0 : 1, total: 1, punts: falten.length ? 0 : MAX - P.errors, detall: P.w.p + " · " + P.errors + " errors" + (P.pista ? " · amb pista" : "") });
   }
   pinta();
@@ -163,6 +176,16 @@ E.pastilles("tema", tema, (v) => { tema = v; munt = []; nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "penjat", nom: "El penjat", temps: 420,
+  tema: () => ({ ca: "Català", es: "Castellano", tot: "Català i castellano" })[ll] + " · " + nomTema() + " · " + N_DIRECTE + " paraules",
+  prepara: async () => {
+    if (tema === "atzar" && !ATZAR) await carregaAtzar;
+    const v = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w)))).slice(0, N_DIRECTE);
+    return { ll, tema, v };
+  },
+  juga: (d) => { ll = d.ll; tema = d.tema; DIR = { v: d.v, i: 0, punts: 0, encerts: 0 }; Directe.progres({ punts: 0, encerts: 0, total: d.v.length }); nova(); }
+});
 </script>
 </body>
 </html>

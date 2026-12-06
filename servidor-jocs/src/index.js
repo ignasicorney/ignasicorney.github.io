@@ -6,6 +6,8 @@
 //   · Sala: una partida en directe (estil Kahoot!) per codi, amb WebSockets.
 //   · Partida: una partida de Paraules encreuades de 2 a 4 jugadors, cadascú
 //     al seu dispositiu, per codi, amb WebSockets.
+//   · Cursa: qualsevol dels altres jocs en directe (Rosco, Connexions, Mapa…):
+//     tots els alumnes juguen la mateixa partida alhora i es veu la classificació.
 // El professorat s'identifica amb la clau PROFE_CLAU (secret del Worker).
 // =============================================================================
 
@@ -53,6 +55,29 @@ export default {
         if (rol === "profe" && !esProfe(req, env)) return error("Clau incorrecta", 401);
         const sala = env.SALA.get(env.SALA.idFromName(mSala[1]));
         return sala.fetch(req);
+      }
+
+      // --- curses en directe (Rosco, Connexions, Mapa… cadascú al seu portàtil)
+      if (p === "/api/cursa" && req.method === "POST") {
+        if (!esProfe(req, env)) return error("Clau incorrecta", 401);
+        const cos = await req.text();
+        if (cos.length > 400000) return error("La partida és massa gran");
+        for (let intent = 0; intent < 8; intent++) {
+          const codi = codiNou(6);
+          const cursa = env.CURSA.get(env.CURSA.idFromName(codi));
+          const r = await cursa.fetch("https://cursa/crea?codi=" + codi, { method: "POST", body: cos });
+          if (r.status === 200) return json({ codi });
+          if (r.status === 400) return error(await r.text());
+        }
+        return error("No s'ha pogut crear la sala", 500);
+      }
+      const mInfo = p.match(/^\/api\/cursa\/(\d{6})$/);
+      if (mInfo) return env.CURSA.get(env.CURSA.idFromName(mInfo[1])).fetch("https://cursa/info");
+      const mCursa = p.match(/^\/ws\/cursa\/(\d{6})$/);
+      if (mCursa) {
+        if (req.headers.get("Upgrade") !== "websocket") return error("Cal WebSocket", 426);
+        if (url.searchParams.get("rol") === "profe" && !esProfe(req, env)) return error("Clau incorrecta", 401);
+        return env.CURSA.get(env.CURSA.idFromName(mCursa[1])).fetch(req);
       }
 
       // --- clau pública per als avisos al mòbil
@@ -199,8 +224,8 @@ export class Registre {
       if (!c) return json({ ok: false });
       for (const r of cos.resultats || []) {
         if (!c.alumnes.includes(r.alumne)) continue;
-        this.sql.exec("INSERT INTO resultats (classe, alumne, joc, tema, nivell, encerts, total, punts, tasca, detall, quan) VALUES (?, ?, 'directe', ?, ?, ?, ?, ?, NULL, ?, ?)",
-          c.codi, r.alumne, textNet(cos.tema, 80), Number(cos.nivell) || 0, r.encerts | 0, r.total | 0, r.punts | 0, "Posició " + r.posicio + " de " + cos.resultats.length, Date.now());
+        this.sql.exec("INSERT INTO resultats (classe, alumne, joc, tema, nivell, encerts, total, punts, tasca, detall, quan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)",
+          c.codi, r.alumne, textNet(cos.joc, 30) || "directe", textNet(cos.tema, 80), Number(cos.nivell) || 0, r.encerts | 0, r.total | 0, r.punts | 0, (cos.joc ? "En directe · " : "") + "Posició " + r.posicio + " de " + cos.resultats.length + (r.detall ? " · " + textNet(r.detall, 200) : ""), Date.now());
       }
       return json({ ok: true });
     }
@@ -724,5 +749,128 @@ export class Partida {
     est.fase = "final";
   }
   async webSocketClose(ws) { try { ws.close(); } catch (e) {} if (await this.carrega()) this.difon(); }
+  async webSocketError() {}
+}
+
+// =============================================================================
+// CURSA EN DIRECTE: qualsevol joc, tots alhora
+// =============================================================================
+// El professor crea la sala amb el contingut de la partida (el genera el joc mateix) i la comença;
+// cada alumne la juga al seu portàtil i va enviant el progrés. La classificació: punts i, si hi ha
+// empat, qui ha acabat abans.
+// Estat: { codi, joc, nom, tema, classe, temps (s, 0 = sense límit), dades, fase:"espera"|"joc"|"final", inici,
+//          jugadors:{ nom:{ punts, encerts, total, fet, ms, detall } } }
+export class Cursa {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.est = null; this.dades = null; }
+  async carrega() { if (!this.est) { this.est = (await this.ctx.storage.get("est")) || null; this.dades = (await this.ctx.storage.get("dades")) || null; } return this.est; }
+  async desa() { await this.ctx.storage.put("est", this.est); }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/crea") {
+      if (await this.carrega()) return new Response("ocupada", { status: 409 });
+      let cos; try { cos = await req.json(); } catch (e) { return new Response("Dades incorrectes", { status: 400 }); }
+      if (!cos || !cos.dades || !cos.joc) return new Response("Falta el contingut de la partida", { status: 400 });
+      this.est = { codi: url.searchParams.get("codi"), joc: textNet(cos.joc, 30), nom: textNet(cos.nom, 60), tema: textNet(cos.tema, 120), classe: textNet(cos.classe, 4),
+        temps: Math.max(0, Math.min(3600, Number(cos.temps) || 0)), fase: "espera", inici: 0, jugadors: {}, creat: Date.now() };
+      this.dades = cos.dades;
+      await this.ctx.storage.put("dades", this.dades);
+      await this.desa();
+      await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000);
+      return new Response("ok");
+    }
+    const est = await this.carrega();
+    if (url.pathname === "/info") return est ? json({ codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, classe: est.classe, fase: est.fase }) : error("No hi ha cap partida amb aquest codi", 404);
+    if (!est) return new Response("No hi ha cap partida amb aquest codi", { status: 404 });
+    const rol = url.searchParams.get("rol") === "profe" ? "profe" : "alumne";
+    const nom = textNet(url.searchParams.get("nom"), 60);
+    if (rol === "alumne" && !nom) return new Response("Falta el nom", { status: 400 });
+    const parell = new WebSocketPair();
+    this.ctx.acceptWebSocket(parell[1], [rol, rol === "alumne" ? "a:" + nom : "profe"]);
+    if (rol === "alumne" && !est.jugadors[nom] && est.fase !== "final") { est.jugadors[nom] = { punts: 0, encerts: 0, total: 0, fet: false, ms: 0, detall: "" }; await this.desa(); }
+    queueMicrotask(() => { this.enviaEstat(parell[1], rol, nom); this.avisaProfe(); });
+    return new Response(null, { status: 101, webSocket: parell[0] });
+  }
+
+  async alarm() {
+    const est = await this.carrega();
+    if (est && est.fase === "joc") { await this.acaba(); await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000); return; }
+    await this.ctx.storage.deleteAll(); this.est = null; this.dades = null;
+    for (const ws of this.ctx.getWebSockets()) { try { ws.close(1000, "Sala tancada"); } catch (e) {} }
+  }
+  rolDe(ws) { const t = this.ctx.getTags(ws); return { rol: t.includes("profe") ? "profe" : "alumne", nom: (t.find((x) => x.startsWith("a:")) || "a:").slice(2) }; }
+  envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
+  connectats() { const s = new Set(); for (const ws of this.ctx.getWebSockets("alumne")) s.add(this.rolDe(ws).nom); return s; }
+  classificacio() {
+    const con = this.connectats();
+    return Object.entries(this.est.jugadors).map(([nom, j]) => ({ nom, punts: j.punts, encerts: j.encerts, total: j.total, fet: j.fet, ms: j.ms, detall: j.detall, on: con.has(nom) }))
+      .sort((a, b) => b.punts - a.punts || (a.fet === b.fet ? (a.fet ? a.ms - b.ms : 0) : a.fet ? -1 : 1) || a.nom.localeCompare(b.nom));
+  }
+  enviaEstat(ws, rol, nom) {
+    const est = this.est;
+    const m = { t: "estat", fase: est.fase, codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, temps: est.temps, classe: est.classe, ara: Date.now(), inici: est.inici, n: Object.keys(est.jugadors).length };
+    const cl = this.classificacio();
+    if (rol === "profe") { m.classificacio = cl; m.dades = this.dades; }
+    else {
+      if (est.fase !== "espera") m.dades = this.dades;
+      const k = cl.findIndex((x) => x.nom === nom);
+      m.jo = k >= 0 ? Object.assign({ posicio: k + 1 }, cl[k]) : null;
+      if (est.fase === "final") m.classificacio = cl.slice(0, 10);
+    }
+    this.envia(ws, m);
+  }
+  difon() { for (const ws of this.ctx.getWebSockets()) { const { rol, nom } = this.rolDe(ws); this.enviaEstat(ws, rol, nom); } }
+  avisaProfe() { for (const ws of this.ctx.getWebSockets("profe")) this.enviaEstat(ws, "profe", ""); }
+
+  async webSocketMessage(ws, data) {
+    const est = await this.carrega();
+    if (!est) return;
+    let msg; try { msg = JSON.parse(data); } catch (e) { return; }
+    const { rol, nom } = this.rolDe(ws);
+    if (rol === "alumne") {
+      if (msg.t === "progres" && est.fase === "joc") {
+        const j = est.jugadors[nom] || (est.jugadors[nom] = { punts: 0, encerts: 0, total: 0, fet: false, ms: 0, detall: "" });
+        if (j.fet) return;
+        const n = (x) => Math.max(0, Math.min(1000000, Math.round(Number(x) || 0)));
+        // Si l'alumne recarrega la pàgina i torna a començar, es queda el millor que havia fet.
+        if (n(msg.punts) >= j.punts) { j.punts = n(msg.punts); j.encerts = n(msg.encerts); j.total = n(msg.total); j.detall = textNet(msg.detall, 200); }
+        if (msg.fet) { j.fet = true; j.ms = Date.now() - est.inici; }
+        await this.desa();
+        this.avisaProfe();
+        this.enviaEstat(ws, "alumne", nom);
+        if (Object.values(est.jugadors).length && Object.values(est.jugadors).every((x) => x.fet)) await this.acaba();
+      }
+      return;
+    }
+    if (msg.t === "comenca" && est.fase === "espera") {
+      est.fase = "joc"; est.inici = Date.now();
+      await this.desa();
+      if (est.temps) await this.ctx.storage.setAlarm(est.inici + est.temps * 1000 + 1500);
+      this.difon();
+    } else if (msg.t === "acaba") {
+      await this.acaba();
+    } else if (msg.t === "expulsa") {
+      const qui = textNet(msg.nom, 60);
+      delete est.jugadors[qui];
+      await this.desa();
+      for (const w of this.ctx.getWebSockets("a:" + qui)) { this.envia(w, { t: "expulsat" }); try { w.close(1000, "Expulsat"); } catch (e) {} }
+      this.avisaProfe();
+    }
+  }
+  async acaba() {
+    const est = this.est;
+    if (!est || est.fase === "final") return;
+    est.fase = "final";
+    await this.desa();
+    await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000);
+    this.difon();
+    if (est.classe) {
+      const cl = this.classificacio();
+      const resultats = cl.map((x, k) => ({ alumne: x.nom, punts: x.punts, encerts: x.encerts, total: x.total, posicio: k + 1, detall: x.detall }));
+      const reg = this.env.REGISTRE.get(this.env.REGISTRE.idFromName("registre"));
+      await reg.fetch(new Request("https://registre/api/resultats-sala", { method: "POST", headers: { "X-Es-Profe": "1" }, body: JSON.stringify({ classe: est.classe, joc: est.joc, tema: est.nom + (est.tema ? " · " + est.tema : ""), nivell: 0, resultats }) }));
+    }
+  }
+  async webSocketClose(ws) { try { ws.close(); } catch (e) {} if (await this.carrega()) this.avisaProfe(); }
   async webSocketError() {}
 }

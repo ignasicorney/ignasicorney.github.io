@@ -120,6 +120,8 @@ body.jugant .barra{position:sticky;top:0}
 .inici select{width:100%}
 .inici .boto{width:100%;padding:11px 14px;font-size:1.05rem}}
 </style>
+<script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -522,7 +524,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     pintaComarques(); textInici(); mostraRecord(); vistaTerr();
   }
 
-  let cua = [], obj = null, intents = 0, punts = 0, bloq = false;
+  let cua = [], obj = null, intents = 0, punts = 0, bloq = false, cuaFixa = null;
   const fallats = [];
   function comença() {
     M.forEach(m => { m.tr = false; classe(m, ""); });
@@ -531,7 +533,8 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     if (joc === "apren") return obreApren();
     posaNoms(false); $("bNoms").hidden = true;
     $("form").hidden = joc !== "escriu"; $("pregunta").hidden = joc !== "loc";
-    if (joc === "loc") {
+    if (joc === "loc" && cuaFixa) cua = cuaFixa.map(id => M.find(m => m.id === id)).filter(Boolean);
+    else if (joc === "loc") {
       cua = J.slice();
       for (let i = cua.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [cua[i], cua[k]] = [cua[k], cua[i]]; }
       if (rondes) cua = cua.slice(0, rondes);
@@ -608,6 +611,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     } else $("rellotge").textContent = fmt(pas);
   }
   function marcador() {
+    if (window.Directe) Directe.progres({ punts: joc === "loc" ? punts : nTr, encerts: joc === "loc" ? nTr - fallats.length : nTr, total: TOTJ, fet: acabat });
     $("nTr").textContent = nTr;
     const pc = joc === "loc" ? (nTr ? punts / (3 * nTr) : 0) : nTr / TOTJ;
     $("pct").textContent = (Math.round(1000 * pc) / 10).toLocaleString("ca");
@@ -649,7 +653,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
 
   function acaba() {
     if (!enJoc) return;
-    enJoc = false; acabat = true; clearInterval(tic); document.body.classList.remove("jugant");
+    enJoc = false; acabat = true; clearInterval(tic); document.body.classList.remove("jugant"); marcador();
     $("ent").disabled = true; $("bAcaba").disabled = true;
     $("pregunta").hidden = true; $("bNoms").hidden = false; obj = null;
     if (joc === "loc") return acabaLoc();
@@ -716,6 +720,24 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   posaJoc(joc);
   marcador();
   window.addEventListener("resize", midaNoms);
+
+  // En directe: «Escriu-los» o «On és?», amb el mateix territori (i els mateixos municipis) per a tothom.
+  if (window.Directe) Directe.configura({
+    joc: "municipis", nom: "Quants municipis saps?", temps: 300,
+    tema: () => (joc === "loc" ? "On és?" : joc === "escriu" ? "Escriu-los" : "Aprèn (no es pot jugar en directe)") + " · " + (terr || "tot Catalunya"),
+    prepara: () => {
+      if (joc === "apren") throw new Error("«Aprèn» no es pot jugar en directe: tria «Escriu-los» o «On és?».");
+      const d = { joc, terr };
+      if (joc === "loc") {
+        let c = J.slice();
+        for (let i = c.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [c[i], c[k]] = [c[k], c[i]]; }
+        if (rondes) c = c.slice(0, rondes);
+        d.cua = c.map(m => m.id);
+      }
+      return d;
+    },
+    juga: (d) => { posaTerr(d.terr || ""); posaJoc(d.joc); cuaFixa = d.cua || null; durada = 0; comença(); }
+  });
 })();
 </script>
 </body>

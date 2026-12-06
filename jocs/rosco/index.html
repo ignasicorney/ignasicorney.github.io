@@ -39,6 +39,7 @@ body.pissarra .roda{width:min(44vw,560px)}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 </head>
@@ -134,6 +135,7 @@ function pintaRoda() {
   });
   $("nOk").textContent = R.preg.filter((p) => p.estat === "ok").length;
   $("nMal").textContent = R.preg.filter((p) => p.estat === "mal").length;
+  if (window.Directe) { const ok = R.preg.filter((p) => p.estat === "ok").length; Directe.progres({ punts: ok, encerts: ok, total: R.preg.length, fet: R.acabat }); }
 }
 function pintaTemps() {
   const t = $("temps");
@@ -212,6 +214,13 @@ $("bComenca").addEventListener("click", comenca);
 $("bNova").addEventListener("click", nouRosco);
 E.pissarra($("bPissarra"));
 nouRosco();
+// En directe: tothom té el mateix rosco; el temps el porta la sala.
+Directe.configura({
+  joc: "rosco", nom: "El Rosco", temps: 300,
+  tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema],
+  prepara: () => { nouRosco(); return { ll, tema, preg: R.preg.map((p) => ({ L: p.L, mode: p.mode, el: p.el })) }; },
+  juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; R = { preg: d.preg.map((p) => Object.assign({}, p, { estat: "" })), i: 0, temps: 0, queda: 0, comencat: false, acabat: false }; pintaTemps(); comenca(); }
+});
 </script>
 </body>
 </html>

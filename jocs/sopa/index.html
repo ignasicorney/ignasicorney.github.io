@@ -31,6 +31,7 @@ body.pissarra .cel{font-size:1.8rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 <script src="../dades/temes.js"></script>
@@ -64,7 +65,7 @@ body.pissarra .cel{font-size:1.8rem}
     <span class="xifra"><b id="nFetes">0</b> <small>/ <span id="nTotal">8</span></small></span>
     <span class="xifra"><b id="rellotge">0:00</b></span>
     <button class="boto clar" id="bNova" type="button">↻ Nova sopa</button>
-    <button class="boto clar" id="bSol" type="button">👁 Solucions</button>
+    <button class="boto clar" id="bSol" type="button" data-no-directe>👁 Solucions</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
   </div>
 
@@ -141,6 +142,7 @@ function pinta(avis) {
   $("llista").innerHTML = S.paraules.map((p) => '<li class="' + (p.feta ? "feta" : "") + '">' + esc(p.w.p) + (tema === "gramatica" ? "<small>" + esc(p.w.pista) + "</small>" : "") + "</li>").join("");
   const fetes = S.paraules.filter((p) => p.feta).length;
   $("nFetes").textContent = fetes; $("nTotal").textContent = S.paraules.length;
+  if (window.Directe) Directe.progres({ punts: fetes, encerts: fetes, total: S.paraules.length, fet: S.fi });
   const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
 }
 function toca(r, c) {
@@ -170,6 +172,12 @@ $("bNova").addEventListener("click", nova);
 $("bSol").addEventListener("click", () => { S.sol = !S.sol; pinta(); });
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "sopa", nom: "Sopa de lletres", temps: 420,
+  tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil"),
+  prepara: () => { nova(); return { ll, tema, niv, g: S.g, paraules: S.paraules.map((p) => ({ w: p.w, t: p.t, cel: p.cel })) }; },
+  juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv; S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false }; $("rellotge").textContent = "0:00"; rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); pinta(); }
+});
 </script>
 </body>
 </html>

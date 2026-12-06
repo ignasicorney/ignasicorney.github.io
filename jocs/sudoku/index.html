@@ -63,6 +63,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{font-size:1.2rem;padding:8px 0}}
 </style>
 <script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -74,11 +75,11 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
   </header>
   <div id="jocs-jo"></div>
 
-  <div class="tria" role="group" aria-label="Nivell">
-    <button type="button" class="pastilla" data-niv="facil">Fàcil</button>
-    <button type="button" class="pastilla" data-niv="mitja">Mitjà</button>
-    <button type="button" class="pastilla" data-niv="dificil">Difícil</button>
-    <button type="button" class="pastilla" data-niv="expert">Expert</button>
+  <div class="tria" role="group" aria-label="Nivell" data-dr-visible>
+    <button type="button" class="pastilla" data-niv="facil" data-no-directe>Fàcil</button>
+    <button type="button" class="pastilla" data-niv="mitja" data-no-directe>Mitjà</button>
+    <button type="button" class="pastilla" data-niv="dificil" data-no-directe>Difícil</button>
+    <button type="button" class="pastilla" data-niv="expert" data-no-directe>Expert</button>
     <span class="xifra" title="Temps">⏱ <b id="temps">0:00</b></span>
     <span class="xifra" title="Errors">✘ <b id="nErr">0</b></span>
   </div>
@@ -91,10 +92,10 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
         <button class="boto clar" id="bNotes" type="button" aria-pressed="false" title="Escriu notes petites (N)">✏️ Notes</button>
         <button class="boto clar" id="bEsborra" type="button" title="Esborra la casella (Supr)">⌫ Esborra</button>
         <button class="boto clar" id="bDesfes" type="button" title="Desfés (Ctrl+Z)">↶ Desfés</button>
-        <button class="boto clar" id="bPista" type="button" title="Omple una casella">💡 Pista</button>
+        <button class="boto clar" id="bPista" type="button" title="Omple una casella" data-no-directe>💡 Pista</button>
       </div>
       <div class="eines">
-        <button class="boto" id="bNou" type="button">↻ Sudoku nou</button>
+        <button class="boto" id="bNou" type="button" data-no-directe>↻ Sudoku nou</button>
         <button class="boto clar" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
       </div>
       <label class="ajuda"><input type="checkbox" id="chErr" checked> Marca en vermell els números que no hi van</label>
@@ -173,7 +174,7 @@ function nouJoc(niv) {
   est = { niv, sol: g.sol, puzle: g.puzle, val: g.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] };
   sel = -1; desaEst(); pinta(); avis("");
 }
-function desaEst() { if (est) desa("sudoku-est", JSON.stringify(est)); }
+function desaEst() { if (est && !(window.Directe && Directe.actiu)) desa("sudoku-est", JSON.stringify(est)); }
 function carrega() {
   try { const e = JSON.parse(llegeix("sudoku-est", "")); if (e && e.sol && e.val && e.val.length === 81) { est = e; est.hist = est.hist || []; return true; } } catch (e) {}
   return false;
@@ -221,6 +222,7 @@ function pinta() {
     b.classList.toggle("fet", queden <= 0);
   });
   $("nErr").textContent = est.errors;
+  if (window.Directe) { let bones = 0, buides = 0; for (let i = 0; i < 81; i++) if (!est.puzle[i]) { buides++; if (est.val[i] === est.sol[i]) bones++; } Directe.progres({ punts: bones, encerts: bones, total: buides, fet: est.acabat, detall: est.errors + " errors" }); }
   $("bNotes").setAttribute("aria-pressed", String(notesOn));
   $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
 }
@@ -303,6 +305,14 @@ rellotge = setInterval(() => {
   est.segons++; $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
   if (est.segons % 10 === 0) desaEst();
 }, 1000);
+
+// En directe: tothom resol el mateix sudoku; guanya qui l'acaba primer.
+Directe.configura({
+  joc: "sudoku", nom: "Sudoku", temps: 900, lloc: ".eines:has(#bPissarra)",
+  tema: () => ({ facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" })[est.niv],
+  prepara: () => { const g = genera(est.niv); return { niv: est.niv, sol: g.sol, puzle: g.puzle }; },
+  juga: (d) => { est = { niv: d.niv, sol: d.sol, puzle: d.puzle, val: d.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] }; sel = -1; notesOn = false; avis(""); pinta(); }
+});
 </script>
 </body>
 </html>

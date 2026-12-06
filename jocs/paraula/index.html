@@ -68,6 +68,7 @@ body.pissarra .cont{max-width:1500px}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{height:50px}}
 </style>
 <script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -273,13 +274,16 @@ function envia() {
   const totes = partida.sols.every((s, b) => resoltA(b) >= 0);
   if (totes || partida.intents.length >= INTENTS[K]) {
     partida.fi = true; partida.guanya = totes;
+    if (window.Directe && Directe.actiu) { /* en directe no compta per a les estadístiques personals */ } else {
     const k = "par2-stat-" + ll + "-" + L + "-" + K, s = JSON.parse(llegeix(k, '{"j":0,"g":0,"r":0,"m":0}'));
     s.j++; if (totes) { s.g++; s.r++; s.m = Math.max(s.m, s.r); } else s.r = 0;
     desa(k, JSON.stringify(s));
+    }
     const encertades = partida.sols.filter((x, b) => resoltA(b) >= 0).length;
     if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: encertades, total: K, punts: totes ? INTENTS[K] + 1 - partida.intents.length : 0, detall: (totes ? "Resolt en " + partida.intents.length + " intents" : "No resolt") + ": " + partida.sols.map((x) => x[0]).join(", ") });
   }
   desaPartida();
+  if (window.Directe) { const enc = partida.sols.filter((x, b) => resoltA(b) >= 0).length, totes = enc === K; Directe.progres({ punts: enc * 10 + (totes ? INTENTS[K] + 1 - partida.intents.length : 0), encerts: enc, total: K, fet: partida.fi, detall: partida.intents.length + " intents" }); }
   pinta();
   if (partida.fi) setTimeout(pintaFinal, 900);
 }
@@ -318,6 +322,24 @@ $("bPissarra").onclick = () => {
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
 function errCarrega() { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; }
 comenca(false).catch(errCarrega);
+
+// En directe: tothom busca les mateixes paraules.
+Directe.configura({
+  joc: "paraula", nom: "Endevina la paraula", temps: 300, lloc: ".tria:has(#bPissarra)",
+  tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules"),
+  prepara: async () => {
+    const d = await dades(), sols = [];
+    while (sols.length < K) { const x = d.s[Math.floor(Math.random() * d.s.length)]; if (!sols.some((y) => y[1] === x[1])) sols.push(x); }
+    return { ll, L, K, sols };
+  },
+  juga: async (d) => {
+    ll = d.ll; L = d.L; K = d.K;
+    await dades();
+    partida = { sols: d.sols, intents: [], fi: false, clau: "par2-directe" };
+    buida(); animaFila = -1; pinta(); pintaFinal();
+    Directe.progres({ punts: 0, encerts: 0, total: K });
+  }
+});
 </script>
 </body>
 </html>

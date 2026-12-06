@@ -28,6 +28,7 @@ body.pissarra .frase{font-size:2.3rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -168,6 +169,7 @@ function nova() {
 }
 function pinta() {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: N, fet: P.fi, detall: P.trobades + " de " + P.totals + " faltes" });
   const c = $("carta");
   if (P.fi) {
     const { nou, rec } = E.record("errors-" + ll, P.punts);
@@ -207,6 +209,12 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("err-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "errors", nom: "Caçador d'errors", temps: 300,
+  tema: () => ll === "ca" ? "Ortografia catalana" : "Ortografía castellana",
+  prepara: () => { nova(); return { ll, frases: P.qs.map((q) => q.f) }; },
+  juga: (d) => { ll = d.ll; P = { qs: d.frases.map((f) => ({ f, peces: analitza(f) })), i: 0, punts: 0, trobades: 0, totals: 0, fi: false }; pinta(); }
+});
 </script>
 </body>
 </html>

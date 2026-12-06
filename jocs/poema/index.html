@@ -31,6 +31,7 @@ body.pissarra .vers{font-size:1.6rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/poemes.js"></script>
 </head>
 <body>
@@ -85,6 +86,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPoema").textContent = Math.min(P.i + 1, P.poemes.length); $("nPunts").textContent = P.punts;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.poemes.reduce((s, p) => s + p.versos.length, 0), fet: P.fi });
   if (P.fi) return final();
   const r = P.r, p = r.p;
   const vers = (k, j, cls) => '<button type="button" class="vers' + (cls ? " " + cls : "") + '" data-k="' + k + '">' + (j != null ? '<span class="n">' + (j + 1) + "</span>" : "") + "<span>" + esc(p.versos[k]) + "</span></button>";
@@ -123,6 +125,12 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("poe-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "poema", nom: "Reconstrueix el poema", temps: 600,
+  tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" })[ll],
+  prepara: () => { nova(); return { ll, titols: P.poemes.map((p) => p.titol) }; },
+  juga: (d) => { ll = d.ll; const poemes = d.titols.map((t) => POEMES.find((p) => p.titol === t)).filter(Boolean); P = { poemes, i: 0, punts: 0, max: 0, res: [], fi: false }; $("nTotal").textContent = poemes.length; ronda(); }
+});
 </script>
 </body>
 </html>

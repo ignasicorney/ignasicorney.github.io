@@ -33,6 +33,7 @@ body.pissarra .forat{font-size:1.1rem;padding:8px}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/obres.js"></script>
 </head>
@@ -93,6 +94,7 @@ function nova() {
 function pinta(avis) {
   $("nPunts").textContent = P.punts;
   $("vides").textContent = "❤️".repeat(P.vides) + "🤍".repeat(VIDES - P.vides);
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.punts + VIDES - P.vides, fet: P.fi });
   const carta = (c, cls) => '<div class="targeta' + (cls ? " " + cls : "") + '"><span class="any">' + c.any + '</span><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + "</div></div>";
   const ara = $("ara");
   if (P.fi) {
@@ -130,6 +132,12 @@ E.pastilles("tema", tema, (v) => { tema = v; desa("tmp-tema", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "temps", nom: "Línia del temps", temps: 300,
+  tema: () => { const o = { obres: "Obres", autors: "Autors" }[tema] + " · literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]; return o; },
+  prepara: () => { nova(); return { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt) }; },
+  juga: (d) => { ll = d.ll; tema = d.tema; const munt = d.cartes.slice(); P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null }; P.ara = P.munt.shift(); pinta(); }
+});
 </script>
 </body>
 </html>

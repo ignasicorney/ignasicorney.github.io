@@ -33,6 +33,7 @@ body.pissarra .grup{min-height:110px;font-size:1.3rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 </head>
@@ -105,6 +106,7 @@ function pinta(avis) {
   }));
   $("vides").innerHTML = "Errors: " + [0, 1, 2, 3].map((i) => '<span class="vida' + (i < P.errors ? " perduda" : "") + '"></span>').join("");
   const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
+  if (window.Directe) { const fets = P.fi && P.errors >= 4 ? (P.encertats || 0) : P.resolts.length; Directe.progres({ punts: Math.max(0, fets * 100 - P.errors * 25), encerts: fets, total: 4, fet: P.fi, detall: P.errors + " errors" }); }
   const ac = $("accions");
   if (P.fi) {
     const guanya = P.resolts.length === 4 && P.errors < 4;
@@ -147,6 +149,12 @@ E.pastilles("tema", tema, (v) => { tema = v; desa("con-tema", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "connexions", nom: "Connexions", temps: 300,
+  tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + { lit: "autors per èpoques", llengua: "llengua i literatura", barreja: "barreja" }[tema],
+  prepara: () => { nova(); return { ll, tema, grups: P.grups, ordre: P.peces.map((x) => x.p) }; },
+  juga: (d) => { ll = d.ll; tema = d.tema; P = { grups: d.grups, peces: d.ordre.map((p) => ({ p, g: d.grups.findIndex((g) => g.paraules.includes(p)) })), sel: new Set(), resolts: [], errors: 0, intents: [], fi: false }; pinta(); }
+});
 </script>
 </body>
 </html>

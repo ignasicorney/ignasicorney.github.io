@@ -24,6 +24,7 @@ body.pissarra .pistes li{font-size:1.6rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 </head>
 <body>
@@ -90,11 +91,12 @@ function nova() {
 }
 function ronda() {
   const a = P.autors[P.i];
-  P.r = { a, pistes: pistes(a), vistes: 1, intents: [], fet: false };
+  P.r = { a, pistes: (P.pistesFixes && P.pistesFixes[P.i]) || pistes(a), vistes: 1, intents: [], fet: false };
   pinta();
 }
 function pinta(avis) {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.res.filter((x) => x.p > 0).length, total: N, fet: P.fi });
   const c = $("carta");
   if (P.fi) return final();
   const r = P.r;
@@ -144,6 +146,17 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("end-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+Directe.configura({
+  joc: "endevina", nom: "Endevina l'autor", temps: 600,
+  tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
+  prepara: () => { nova(); return { ll, noms: P.autors.map((a) => a.nom), pistes: P.autors.map((a) => pistes(a)) }; },
+  juga: (d) => {
+    ll = d.ll;
+    $("noms").innerHTML = grup().map((a) => '<option value="' + esc(a.nom.replace(/ \(.*\)$/, "")) + '">').join("");
+    P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)), pistesFixes: d.pistes, i: 0, punts: 0, fi: false, res: [] };
+    ronda();
+  }
+});
 </script>
 </body>
 </html>

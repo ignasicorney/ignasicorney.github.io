@@ -15,6 +15,10 @@ class_name = "Sala"
 name = "PARTIDA"
 class_name = "Partida"
 
+[[durable_objects.bindings]]
+name = "CURSA"
+class_name = "Cursa"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Registre", "Sala"]
@@ -22,3 +26,7 @@ new_sqlite_classes = ["Registre", "Sala"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Partida"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Cursa"]

@@ -30,6 +30,7 @@ body.pissarra .qui .nom{font-size:2rem}
 <script src="leaflet/topojson-client.min.js"></script>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
 </head>
 <body>
@@ -112,6 +113,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPreg").textContent = Math.min(P.i + 1, P.autors.length); $("nPunts").textContent = P.punts;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.res.filter((x) => x.p >= 70).length, total: P.autors.length, fet: P.fi });
   const q = $("qui");
   if (P.fi) {
     const { nou, rec } = E.record("mapa-" + ll, P.punts);
@@ -190,6 +192,12 @@ E.pissarra($("bPissarra"));
 document.addEventListener("fullscreenchange", () => setTimeout(() => mapa.invalidateSize(), 200));
 $("bPissarra").addEventListener("click", () => setTimeout(() => mapa.invalidateSize(), 300));
 nova();
+Directe.configura({
+  joc: "mapa", nom: "Mapa literari", temps: 420,
+  tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
+  prepara: () => { nova(); return { ll, noms: P.autors.map((a) => a.nom) }; },
+  juga: (d) => { ll = d.ll; P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false }; ronda(); setTimeout(() => mapa.invalidateSize(), 200); }
+});
 </script>
 </body>
 </html>

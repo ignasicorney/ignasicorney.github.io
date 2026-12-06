@@ -68,6 +68,7 @@ body.pissarra .xifra b{font-size:2rem}
 @media (max-width:600px){header h1{font-size:1.25rem}.preg{font-size:1.15rem}.tria .et{min-width:0;width:100%}#bPissarra{display:none}.carta{padding:12px}}
 </style>
 <script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -298,7 +299,7 @@ function novaPartida() {
 function seguent() {
   if (partida.n >= N_PREG) return pintaFinal();
   partida.n++;
-  partida.preg = fesPregunta(partida.usats);
+  partida.preg = partida.fix ? partida.fix[partida.n - 1] : fesPregunta(partida.usats);
   partida.respost = false;
   pinta();
 }
@@ -307,6 +308,7 @@ function marcador() {
   $("nPreg").textContent = Math.min(partida.n, N_PREG);
   $("nPunts").textContent = partida.punts;
   $("nRatxa").textContent = partida.ratxa;
+  if (window.Directe) Directe.progres({ punts: partida.punts, encerts: partida.punts, total: N_PREG, fet: !!partida.fi });
 }
 
 function pinta() {
@@ -364,6 +366,7 @@ function resol(be, resum) {
 }
 
 function pintaFinal() {
+  partida.fi = true; marcador();
   const clau = "lit-rec-" + mode + "-" + ll;
   const rec = Number(llegeix(clau, "0")) || 0;
   const nou = partida.punts > rec;
@@ -404,6 +407,27 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 
 pintaTria();
 novaPartida();
+
+// En directe: tothom respon les mateixes deu preguntes.
+const perNom = (n) => AUTORS.find((a) => a.nom === n);
+Directe.configura({
+  joc: "literatura", nom: "Autors i obres", temps: 300,
+  tema: () => ({ autor: "Qui l'ha escrit?", obra: "Què va escriure?", epoca: "De quina època és?", ordre: "Ordena'ls" })[mode] + " · literatura " + ({ ca: "catalana", es: "castellana", tot: "catalana i castellana" })[ll],
+  prepara: () => {
+    const usats = new Set(), v = [];
+    for (let k = 0; k < N_PREG; k++) {
+      const q = fesPregunta(usats);
+      v.push(q.tipus === "ordre" ? { tipus: "ordre", autors: q.autors.map((a) => a.nom) } : { tipus: "tria", et: q.et, text: q.text, bona: q.bona, opcions: q.opcions, cor: q.cor.nom, italica: !!q.italica });
+    }
+    return { ll, mode, preguntes: v };
+  },
+  juga: (d) => {
+    ll = d.ll; mode = d.mode; pintaTria();
+    const fix = d.preguntes.map((q) => q.tipus === "ordre" ? { tipus: "ordre", autors: q.autors.map(perNom), triats: [] } : Object.assign({}, q, { cor: perNom(q.cor) }));
+    partida = { n: 0, punts: 0, ratxa: 0, usats: new Set(), errors: [], preg: null, respost: false, fix };
+    seguent();
+  }
+});
 </script>
 </body>
 </html>

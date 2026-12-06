@@ -74,6 +74,7 @@ body.pissarra .trobades ul{font-size:1.25rem}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}}
 </style>
 <script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -113,7 +114,7 @@ body.pissarra .trobades ul{font-size:1.25rem}
       <div class="sig" id="sig" hidden></div>
       <div class="trobades"><b>Paraules trobades</b><ul id="llista"></ul>
         <p class="petit" id="peuSol"></p>
-        <button type="button" class="boto" id="bSol">Mostra les solucions</button>
+        <button type="button" class="boto" id="bSol" data-no-directe>Mostra les solucions</button>
         <button type="button" class="boto fort" id="bNova" hidden>↻ Un altre joc</button>
       </div>
     </div>
@@ -208,6 +209,7 @@ function pinta() {
   const tutis = joc.sol.filter((n) => new Set(n).size === 7);
   $("nTutis").textContent = joc.trobades.filter((n) => new Set(n).size === 7).length + "/" + tutis.length + " " + TXT[ll].tutis;
   $("barra").style.width = pct + "%";
+  if (window.Directe) Directe.progres({ punts: p, encerts: joc.trobades.length, total: joc.sol.length, fet: joc.trobades.length === joc.sol.length, detall: r });
   const mostra = joc.vist ? joc.sol : joc.trobades.slice().sort((a, b) => a.localeCompare(b, ll));
   $("llista").innerHTML = mostra.map((n) => '<li class="' + (new Set(n).size === 7 ? "tuti " : "") + (joc.vist && !joc.trobades.includes(n) ? "falta" : "") + '" data-n="' + esc(n) + '" title="Mostra el significat">' + esc(DADES[ll].mapa.get(n)) + "</li>").join("");
   $("peuSol").textContent = joc.vist ? (ll === "ca" ? "En vermell, les que no has trobat." : "En rojo, las que no has encontrado.") : "";
@@ -366,6 +368,24 @@ $("bPissarra").onclick = () => {
 };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("pissarra"); });
 comenca(false).catch(() => { $("avis").textContent = "No s'ha pogut carregar el diccionari. Torna-ho a provar."; });
+
+// En directe: tothom té les mateixes set lletres; s'acaba quan s'acaba el temps de la sala.
+Directe.configura({
+  joc: "lletres", nom: "Set lletres", temps: 300, lloc: ".tria",
+  tema: () => (ll === "ca" ? "Català" : "Castellano"),
+  prepara: async () => { const d = await dades(); return { ll, z: d.z[Math.floor(Math.random() * d.z.length)] }; },
+  juga: async (dd) => {
+    ll = dd.ll;
+    const d = await dades();
+    const S = new Set(dd.z), c = dd.z[0], sol = [];
+    for (const [n] of d.mapa) if (n.includes(c) && [...n].every((x) => S.has(x))) sol.push(n);
+    sol.sort((a, b) => a.localeCompare(b, ll));
+    joc = { z: dd.z, trobades: [], vist: false, clau: "lle-directe", sol, centre: c, lletres: [...S], total: sol.reduce((t, n) => t + punts(n, new Set(n).size === 7), 0), informat: 0 };
+    ordre = joc.lletres.filter((x) => x !== c);
+    escrit = ""; $("sig").hidden = true; sigActual = "";
+    pintaFlor(); pinta();
+  }
+});
 </script>
 </body>
 </html>
