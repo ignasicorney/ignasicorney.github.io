@@ -426,7 +426,7 @@
         return res;
       }
     }
-    let inf = null;
+    let inf = null, drm = false;
     for (const brut of t.split(/\r?\n/)) {
       const l = brut.trim(); if (!l) continue;
       if (/^#EXTINF/i.test(l)) {
@@ -435,11 +435,11 @@
         inf = { n: (coma >= 0 ? l.slice(coma + 1).trim() : "") || at["tvg-name"] || "", l: at["tvg-logo"] || "", g: at["group-title"] || "", drm: false };
         continue;
       }
-      if (/^#KODIPROP:inputstream\.adaptive\.license/i.test(l)) { if (inf) inf.drm = true; continue; }
+      if (/^#KODIPROP:inputstream\.adaptive\.license/i.test(l)) { drm = true; continue; }
       if (/^#EXTGRP:/i.test(l)) { if (inf && !inf.g) inf.g = l.slice(8).trim(); continue; }
       if (l.startsWith("#")) continue;
-      if (/^https?:\/\//i.test(l) && !(inf && inf.drm)) res.push({ n: (inf && inf.n) || l, u: l.split("|")[0], l: (inf && inf.l) || "", g: (inf && inf.g) || "" });
-      inf = null;
+      if (/^https?:\/\//i.test(l) && !drm) res.push({ n: (inf && inf.n) || l, u: l.split("|")[0], l: (inf && inf.l) || "", g: (inf && inf.g) || "" });
+      inf = null; drm = false;
     }
     return res;
   }
