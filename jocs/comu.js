@@ -27,18 +27,21 @@
   const Jocs = {
     SERVIDOR,
     api,
-    jo() { return llegeix("jocs-jo"); },                        // { classe, classeNom, alumne }
+    jo() { return llegeix("jocs-jo"); },                        // { correu, token, classe, classeNom, alumne, classes } (o, sense correu: { classe, classeNom, alumne })
     posaJo(v) { desa("jocs-jo", v); Jocs.pintaJo(); },
     clauProfe() { const c = llegeix("jocs-profe"); return c || ""; },
     posaClauProfe(c) { desa("jocs-profe", c || null); },
+    cosResultat(r) { const jo = Jocs.jo(); return Object.assign(jo.token ? { token: jo.token, classe: jo.classe } : { classe: jo.classe, alumne: jo.alumne }, r); },
     async registra(r) {
       const jo = Jocs.jo();
       if (!jo || !jo.classe || !jo.alumne) return { enviat: false };
-      try { await api("/api/resultat", { body: Object.assign({ classe: jo.classe, alumne: jo.alumne }, r) }); return { enviat: true }; }
+      const cos = Jocs.cosResultat(r);
+      try { await api("/api/resultat", { body: cos }); return { enviat: true }; }
       catch (e) {
+        if (/identifica/.test(e.message)) { Jocs.posaJo(null); return { enviat: false, error: e.message }; }
         // Si no hi ha connexió, es guarda i s'envia la propera vegada.
         const cua = llegeix("jocs-cua") || [];
-        cua.push(Object.assign({ classe: jo.classe, alumne: jo.alumne }, r));
+        cua.push(cos);
         desa("jocs-cua", cua.slice(-50));
         return { enviat: false, error: e.message };
       }
@@ -47,7 +50,7 @@
       const cua = llegeix("jocs-cua") || [];
       if (!cua.length) return;
       const resta = [];
-      for (const r of cua) { try { await api("/api/resultat", { body: r }); } catch (e) { if (!/llista|desconeguda/.test(e.message)) resta.push(r); } }
+      for (const r of cua) { try { await api("/api/resultat", { body: r }); } catch (e) { if (!/llista|desconeguda|identifica/.test(e.message)) resta.push(r); } }
       desa("jocs-cua", resta);
     },
     // Caixa petita «Jugues com a …» per a qualsevol joc: <div id="jocs-jo"></div>
@@ -57,42 +60,80 @@
       const jo = Jocs.jo();
       el.className = "jocs-jo";
       el.innerHTML = jo && jo.alumne
-        ? '👤 <b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + ' <button type="button" data-jo="canvia">Canvia</button>'
+        ? '👤 <b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + (jo.correu ? ' <span class="jd-cor">(' + esc(jo.correu) + ")</span>" : "") + ' <button type="button" data-jo="canvia">Canvia</button>'
         : '👤 Si vols que el professor vegi els teus resultats, <button type="button" data-jo="entra">identifica\'t</button>';
-      el.querySelector("button").addEventListener("click", Jocs.dialegJo);
+      el.querySelector("button").addEventListener("click", () => Jocs.dialegJo());
     },
-    dialegJo() {
+    // Identificació amb el correu de l'institut: s'hi envia un codi de 6 xifres.
+    // opcions.fet(jo): es crida quan l'alumne ja s'ha identificat.
+    dialegJo(opcions) {
+      opcions = opcions || {};
       let d = document.getElementById("jocs-dialeg");
       if (d) d.remove();
       d = document.createElement("div");
       d.id = "jocs-dialeg";
-      d.innerHTML = '<div class="jd-caixa" role="dialog" aria-modal="true" aria-label="Identifica\'t">' +
-        '<h2>Qui ets?</h2><p>Escriu el codi de la teva classe (te\'l dona el professor) i tria el teu nom.</p>' +
-        '<label>Codi de la classe <input id="jdCodi" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label>' +
-        '<div id="jdNoms"></div><p id="jdAvis" class="jd-avis"></p>' +
-        '<div class="jd-botons">' + (Jocs.jo() ? '<button type="button" id="jdSurt">Deixa de jugar identificat</button>' : "") + '<button type="button" id="jdTanca">Tanca</button></div></div>';
-      document.body.appendChild(d);
-      const codi = d.querySelector("#jdCodi");
       const jo = Jocs.jo();
-      if (jo && jo.classe) codi.value = jo.classe;
-      const carrega = async () => {
-        const v = codi.value.trim();
-        d.querySelector("#jdNoms").innerHTML = ""; d.querySelector("#jdAvis").textContent = "";
+      d.innerHTML = '<div class="jd-caixa" role="dialog" aria-modal="true" aria-label="Identifica\'t">' +
+        "<h2>Qui ets?</h2>" + (opcions.motiu ? "<p><b>" + esc(opcions.motiu) + "</b></p>" : "") +
+        '<div id="jdPas1"><p>Escriu el teu correu de l\'institut. T\'hi enviarem un codi de 6 xifres.</p>' +
+        '<label>Correu <input id="jdCorreu" type="email" autocomplete="email" placeholder="nom.cognom@ieslabisbal.cat" value="' + esc(jo && jo.correu ? jo.correu : "") + '"></label>' +
+        '<div class="jd-botons"><button type="button" class="jd-pri" id="jdEnvia">Envia\'m el codi</button></div></div>' +
+        '<div id="jdPas2" hidden><p>T\'hem enviat un codi a <b id="jdA"></b>. Mira el correu (també el correu brossa) i escriu-lo aquí:</p>' +
+        '<label>Codi <input id="jdCodiC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>' +
+        '<div class="jd-botons"><button type="button" id="jdTorna">← Un altre correu</button><button type="button" class="jd-pri" id="jdConf">Confirma</button></div></div>' +
+        '<div id="jdTria" hidden></div>' +
+        '<p id="jdAvis" class="jd-avis"></p>' +
+        '<details class="jd-antic"><summary>La meva classe encara no té correus</summary><p>Escriu el codi de la teva classe (te\'l dona el professor) i tria el teu nom.</p><label>Codi de la classe <input id="jdCodi" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label><div id="jdNoms"></div></details>' +
+        '<div class="jd-botons">' + (jo ? '<button type="button" id="jdSurt">Deixa de jugar identificat</button>' : "") + '<button type="button" id="jdTanca">Tanca</button></div></div>';
+      document.body.appendChild(d);
+      const avis = (t) => { d.querySelector("#jdAvis").textContent = t || ""; };
+      const err = (e) => e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message;
+      const acaba = (v) => { Jocs.posaJo(v); d.remove(); Jocs.buidaCua(); if (opcions.fet) opcions.fet(v); };
+      let correu = "";
+      const envia = async () => {
+        correu = d.querySelector("#jdCorreu").value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(correu)) { avis("Escriu bé el teu correu."); return; }
+        const b = d.querySelector("#jdEnvia"); b.disabled = true; avis("Enviant el codi…");
+        try { await api("/api/identifica", { body: { correu } }); avis(""); d.querySelector("#jdPas1").hidden = true; d.querySelector("#jdPas2").hidden = false; d.querySelector("#jdA").textContent = correu; setTimeout(() => d.querySelector("#jdCodiC").focus(), 30); }
+        catch (e) { avis(err(e)); }
+        b.disabled = false;
+      };
+      const confirma = async () => {
+        const codi = d.querySelector("#jdCodiC").value.replace(/\D/g, "");
+        if (codi.length !== 6) { avis("El codi té 6 xifres."); return; }
+        avis("Comprovant…");
+        try {
+          const r = await api("/api/verifica", { body: { correu, codi } });
+          const fes = (k) => acaba({ correu: r.correu, token: r.token, classe: k.codi, classeNom: k.nom, alumne: k.alumne, classes: r.classes });
+          if (r.classes.length === 1 || opcions.classe) return fes(r.classes.find((k) => k.codi === opcions.classe) || r.classes[0]);
+          // És a més d'una classe: tria amb quina juga.
+          d.querySelector("#jdPas2").hidden = true; avis("");
+          const t = d.querySelector("#jdTria"); t.hidden = false;
+          t.innerHTML = "<p>Ets a més d'una classe. Amb quina jugues ara?</p>" + '<div class="jd-llista">' + r.classes.map((k, i) => '<button type="button" class="jd-nom" data-k="' + i + '">' + esc(k.nom) + "</button>").join("") + "</div>";
+          t.querySelectorAll(".jd-nom").forEach((b) => b.addEventListener("click", () => fes(r.classes[Number(b.dataset.k)])));
+        } catch (e) { avis(err(e)); }
+      };
+      d.querySelector("#jdEnvia").addEventListener("click", envia);
+      d.querySelector("#jdCorreu").addEventListener("keydown", (e) => { if (e.key === "Enter") envia(); });
+      d.querySelector("#jdConf").addEventListener("click", confirma);
+      d.querySelector("#jdCodiC").addEventListener("keydown", (e) => { if (e.key === "Enter") confirma(); });
+      d.querySelector("#jdTorna").addEventListener("click", () => { d.querySelector("#jdPas2").hidden = true; d.querySelector("#jdPas1").hidden = false; avis(""); });
+      // Camí antic (classes sense correus): codi de classe i nom de la llista
+      const codiC = d.querySelector("#jdCodi");
+      codiC.addEventListener("input", async () => {
+        const v = codiC.value.trim(); d.querySelector("#jdNoms").innerHTML = ""; avis("");
         if (!/^\d{4}$/.test(v)) return;
-        d.querySelector("#jdAvis").textContent = "Buscant la classe…";
         try {
           const c = await api("/api/classe/" + v);
-          d.querySelector("#jdAvis").textContent = "";
+          if (c.ambCorreu) { avis("Aquesta classe ja va amb correu: identifica't amb el teu correu, a dalt."); return; }
           d.querySelector("#jdNoms").innerHTML = "<p><b>" + esc(c.nom) + "</b>: tria el teu nom</p>" + '<div class="jd-llista">' + c.alumnes.map((a) => '<button type="button" class="jd-nom">' + esc(a) + "</button>").join("") + "</div>";
-          d.querySelectorAll(".jd-nom").forEach((b) => b.addEventListener("click", () => { Jocs.posaJo({ classe: c.codi, classeNom: c.nom, alumne: b.textContent }); d.remove(); Jocs.buidaCua(); }));
-        } catch (e) { d.querySelector("#jdAvis").textContent = e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message; }
-      };
-      codi.addEventListener("input", carrega);
-      if (codi.value) carrega();
+          d.querySelectorAll("#jdNoms .jd-nom").forEach((b) => b.addEventListener("click", () => acaba({ classe: c.codi, classeNom: c.nom, alumne: b.textContent })));
+        } catch (e) { avis(err(e)); }
+      });
       d.querySelector("#jdTanca").addEventListener("click", () => d.remove());
-      const s = d.querySelector("#jdSurt"); if (s) s.addEventListener("click", () => { Jocs.posaJo(null); d.remove(); });
+      const s2 = d.querySelector("#jdSurt"); if (s2) s2.addEventListener("click", () => { Jocs.posaJo(null); d.remove(); });
       d.addEventListener("click", (e) => { if (e.target === d) d.remove(); });
-      setTimeout(() => codi.focus(), 30);
+      setTimeout(() => d.querySelector("#jdCorreu").focus(), 30);
     }
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -103,7 +144,7 @@
     ".jd-caixa{background:#fff;border-radius:14px;padding:18px 20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#1d1d1b}" +
     ".jd-caixa h2{margin:0 0 6px;font-size:1.2rem}.jd-caixa label{display:block;margin:8px 0}.jd-caixa input{font:inherit;font-size:1.3rem;letter-spacing:.2em;width:7em;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px;margin-left:6px}" +
     ".jd-llista{display:grid;gap:6px;grid-template-columns:1fr 1fr}.jd-nom{font:inherit;text-align:left;padding:8px 10px;border:1px solid #e3e1db;border-radius:10px;background:#f6f5f2;cursor:pointer}.jd-nom:hover{border-color:#b4462c}" +
-    ".jd-avis{color:#c33;min-height:1em}.jd-botons{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}@media(max-width:480px){.jd-llista{grid-template-columns:1fr}}";
+    ".jd-avis{color:#c33;min-height:1em}.jd-caixa input[type=email]{font:inherit;font-size:1rem;letter-spacing:0;margin-left:0;width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #e3e1db;border-radius:10px;margin-top:4px}.jd-pri{background:#b4462c!important;color:#fff!important;border-color:#b4462c!important;padding:6px 14px!important}.jd-antic{margin-top:10px;font-size:.9rem;color:#6b6b66}.jd-cor{color:#6b6b66;font-size:.8rem}"+".jd-botons{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}@media(max-width:480px){.jd-llista{grid-template-columns:1fr}}";
   document.head.appendChild(estil);
   window.Jocs = Jocs;
   document.addEventListener("DOMContentLoaded", () => { Jocs.pintaJo(); Jocs.buidaCua(); });

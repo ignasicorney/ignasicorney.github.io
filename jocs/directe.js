@@ -18,7 +18,8 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SERV = () => (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev");
   const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
-  const wsUrl = (codi, rol, nom, av) => SERV().replace(/^http/, "ws") + "/ws/cursa/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
+  const tokenJo = () => { const jo = window.Jocs && Jocs.jo(); return jo && jo.token ? jo.token : ""; };
+  const wsUrl = (codi, rol, nom, av) => SERV().replace(/^http/, "ws") + "/ws/cursa/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (rol === "alumne" && tokenJo() ? "&tok=" + encodeURIComponent(tokenJo()) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
   const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const ordinal = (n) => n + (n === 1 || n === 3 ? "r" : n === 2 ? "n" : n === 4 ? "t" : "è");
   const codiBonic = (c) => String(c).slice(0, 3) + " " + String(c).slice(3);
@@ -147,6 +148,16 @@
       }
       if (info.fase === "final") { $("drAvis").textContent = "Aquesta partida ja s'ha acabat."; return; }
       $("drAvis").textContent = "";
+      // Classe amb correu: l'alumne entra amb el seu correu (verificat), no tria el nom.
+      if (info.ambCorreu) {
+        const jo = window.Jocs && Jocs.jo();
+        const k = jo && jo.token && (jo.classes || []).find((x) => x.codi === info.classe);
+        if (k) { triaAvatar(v, k.alumne); return; }
+        $("drNoms").innerHTML = "<p><b>" + esc(info.nom) + "</b>" + (info.tema ? " · " + esc(info.tema) : "") + "</p><p>Per jugar aquesta partida, identifica't amb el teu correu de l'institut (només cal fer-ho una vegada).</p>" +
+          '<div class="dr-peu"><button type="button" class="dr-b dr-pri" id="drIdent">✉️ Identifica\'m amb el correu</button></div>';
+        $("drIdent").addEventListener("click", () => { tanca(); Jocs.dialegJo({ classe: info.classe, motiu: "Per jugar a «" + info.nom + "»", fet: () => dialegCodi(v) }); });
+        return;
+      }
       let noms = null;
       if (info.classe) { try { const r = await fetch(SERV() + "/api/classe/" + info.classe); const c = await r.json(); if (r.ok) noms = c.alumnes; } catch (e) {} }
       if (noms && noms.length) {
@@ -368,7 +379,7 @@
     if (!d) { try { d = JSON.parse(llegeixL("tauler.dades", "null")); } catch (e) { d = null; } }
     const grups = d && d.qualificacions && Array.isArray(d.qualificacions.grups) ? d.qualificacions.grups : null;
     if (!grups) return null;
-    BITACOLA = grups.map((g) => { const noms = []; (g.fulls || []).forEach((f) => (f.files || []).forEach((r) => { if (r && r.nom && !noms.includes(r.nom)) noms.push(r.nom); })); return { nom: String(g.nom || ""), alumnes: noms }; }).filter((g) => g.nom && g.alumnes.length);
+    BITACOLA = grups.map((g) => { const noms = []; (g.fulls || []).forEach((f) => (f.files || []).forEach((r) => { if (r && r.nom && !noms.includes(r.nom)) noms.push(r.nom); })); return { nom: String(g.nom || ""), alumnes: noms, correus: g.correus || {} }; }).filter((g) => g.nom && g.alumnes.length);
     return BITACOLA;
   }
   const senseMarques = (n) => String(n).replace(/\s+(DIS|PSI)\b/gi, "").replace(/\s{2,}/g, " ").trim();
@@ -378,19 +389,49 @@
     const m = net.match(/^([^,]+),\s*(.+)$/);
     return m ? (m[2].trim() + " " + m[1].trim().split(/\s+/)[0]).trim() : net;
   }
+  // «Anna Puig ; anna.puig@ieslabisbal.cat» → { nom, correu }
+  function llegeixLinia(l) {
+    const m = String(l).match(/[^\s;,<>]+@[^\s;,<>]+\.[a-z]{2,}/i);
+    const correu = m ? m[0].toLowerCase() : "";
+    const nom = senseMarques(String(l).replace(m ? m[0] : "", "").replace(/[;,<>\t]+/g, " ").replace(/\s{2,}/g, " ").trim());
+    return { nom, correu };
+  }
+  // Enviament dels codis: es fa amb l'Apps Script del correu d'ieslabisbal.cat que ja fa servir la Bitàcola.
+  async function pintaCfgCorreu() {
+    const el = $("drCfgCorreu"); if (!el) return;
+    let st = null; try { st = await Jocs.api("/api/config-correu", { profe: true }); } catch (e) {}
+    let comptes = [];
+    try { const d = JSON.parse(llegeixL("tauler.dades", "null")); comptes = ((d && d.correu && d.correu.comptes) || []).filter((c) => c && c.url); } catch (e) {}
+    const clau = llegeixL("tauler.clau", "");
+    const ins = comptes.find((c) => /ieslabisbal/i.test((c.nom || "") + " " + (c.url || ""))) || null;
+    let h = "<h3>✉️ Enviament dels codis als alumnes</h3>" + (st && st.connectat ? '<p>✔ Connectat: els codis surten de <b>' + esc(st.nom || "el compte de l'institut") + "</b>.</p>" : '<p class="dr-mal">Encara no està connectat: sense això els alumnes no poden rebre el codi.</p>');
+    if (comptes.length && clau) {
+      h += '<div class="dr-fila"><label class="dr-l">Compte <select id="cfgC">' + comptes.map((c, i) => '<option value="' + i + '"' + (c === ins ? " selected" : "") + ">" + esc(c.nom || c.url) + "</option>").join("") + '</select></label><button type="button" class="dr-b' + (st && st.connectat ? "" : " dr-pri") + '" id="cfgOk">' + (st && st.connectat ? "Torna a connectar" : "🔗 Connecta") + '</button><span class="dr-suau" id="cfgAv"></span></div>' +
+        '<p class="dr-suau">Es fa servir el mateix Apps Script de correu que ja tens a la Bitàcola (el de l\'ieslabisbal.cat), i la seva clau queda desada al servidor dels jocs.</p>';
+    } else h += '<p class="dr-suau">Per connectar-lo, obre abans la Bitàcola en aquest mateix navegador (amb el compte de correu de l\'ieslabisbal.cat configurat al bloc Correu) i torna aquí.</p>';
+    el.innerHTML = h;
+    const b = $("cfgOk"); if (b) b.addEventListener("click", async () => {
+      const c = comptes[Number($("cfgC").value)];
+      try { await Jocs.api("/api/config-correu", { profe: true, body: { url: c.url, pin: clau, nom: c.nom || "" } }); pintaCfgCorreu(); }
+      catch (e) { $("cfgAv").textContent = e.message; }
+    });
+  }
   function pClasses() {
-    $("drPCos").innerHTML = '<div class="dr-pcarta"><h3>Les teves classes</h3>' + (CLASSES.length ? '<div class="dr-tcont"><table class="dr-t2"><tr><th>Classe</th><th>Codi</th><th>Alumnes</th><th></th></tr>' + CLASSES.map((c) => "<tr><td>" + esc(c.nom) + "</td><td><b>" + c.codi + "</b></td><td>" + c.alumnes.length + '</td><td><button type="button" class="dr-b" data-ed="' + c.codi + '">Edita</button></td></tr>').join("") + "</table></div>" : "<p>Encara no n'hi ha cap.</p>") +
-      '<p class="dr-suau">Les classes són les mateixes a tots els jocs (i a les Preguntes).</p></div><div class="dr-pcarta" id="drEdicio"></div>';
+    const nc = (c) => Object.keys(c.correus || {}).length;
+    $("drPCos").innerHTML = '<div class="dr-pcarta" id="drCfgCorreu"><p class="dr-suau">Comprovant l\'enviament dels codis…</p></div>' +
+      '<div class="dr-pcarta"><h3>Les teves classes</h3>' + (CLASSES.length ? '<div class="dr-tcont"><table class="dr-t2"><tr><th>Classe</th><th>Alumnes</th><th>Amb correu</th><th>Codi antic</th><th></th></tr>' + CLASSES.map((c) => "<tr><td>" + esc(c.nom) + "</td><td>" + c.alumnes.length + "</td><td>" + (nc(c) === c.alumnes.length && nc(c) ? "✔ " + nc(c) : '<span class="' + (nc(c) ? "" : "dr-mal") + '">' + nc(c) + " de " + c.alumnes.length + "</span>") + '</td><td class="dr-suau">' + c.codi + '</td><td><button type="button" class="dr-b" data-ed="' + c.codi + '">Edita</button></td></tr>').join("") + "</table></div>" : "<p>Encara no n'hi ha cap.</p>") +
+      '<p class="dr-suau">Cada alumne s\'identifica una sola vegada amb el seu correu: rep un codi de 6 xifres al correu i ja queda identificat en aquell ordinador. Per això cal que cada alumne tingui el correu posat a la classe. Les classes són les mateixes a tots els jocs (i a les Preguntes). El «codi antic» només serveix per a les classes que encara no tenen correus.</p></div><div class="dr-pcarta" id="drEdicio"></div>';
+    pintaCfgCorreu();
     document.querySelectorAll("[data-ed]").forEach((b) => b.addEventListener("click", () => editaClasse(CLASSES.find((c) => c.codi === b.dataset.ed))));
     editaClasse(null);
   }
   function editaClasse(c) {
     $("drEdicio").innerHTML = "<h3>" + (c ? "Edita " + esc(c.nom) + " (codi " + c.codi + ")" : "Nova classe") + "</h3>" +
       '<div class="dr-fila"><label class="dr-l">📋 Grup de la Bitàcola <select id="cGrup"><option value="">Carregant…</option></select></label><label class="dr-l" id="cFormatL" hidden>Com surt el nom <select id="cFormat"><option value="curt">Nom i primer cognom</option><option value="complet">Nom complet</option></select></label></div><div id="cTria"></div>' +
-      '<label class="dr-l">Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label><p class="dr-suau">Alumnes: un per línia, tal com vols que surtin. Si tries un grup de la Bitàcola a dalt, la llista s\'omple sola amb els alumnes que hi marquis.</p><textarea id="cAl" rows="10" class="dr-text">' + esc(c ? c.alumnes.join("\n") : "") + "</textarea>" +
+      '<label class="dr-l">Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label><p class="dr-suau">Alumnes: un per línia, amb el nom tal com vols que surti i el seu correu de l\'institut separat amb punt i coma (Anna Puig ; anna.puig@ieslabisbal.cat). Si tries un grup de la Bitàcola a dalt, la llista s\'omple sola, amb els correus, amb els alumnes que hi marquis.</p><textarea id="cAl" rows="10" class="dr-text">' + esc(c ? c.alumnes.map((a) => a + (c.correus && c.correus[a] ? " ; " + c.correus[a] : "")).join("\n") : "") + "</textarea>" +
       '<div class="dr-peu" style="justify-content:flex-start"><button type="button" class="dr-b dr-pri" id="cDesa">Desa</button>' + (c ? '<button type="button" class="dr-b" id="cNoua">Nova classe</button><span style="flex:1"></span><button type="button" class="dr-b" id="cEsb">Esborra la classe</button>' : "") + '<span id="cAvis" class="dr-suau"></span></div>';
     let grup = null;
-    const omple = () => { const fmt = $("cFormat").value; $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => nomJoc(grup.alumnes[Number(x.dataset.i)], fmt)).join("\n"); };
+    const omple = () => { const fmt = $("cFormat").value; $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => { const a = grup.alumnes[Number(x.dataset.i)], co = (grup.correus || {})[a]; return nomJoc(a, fmt) + (co ? " ; " + co : ""); }).join("\n"); };
     const pintaTria = (marcats) => {
       if (!grup) { $("cTria").innerHTML = ""; return; }
       const fmt = $("cFormat").value;
@@ -412,7 +453,7 @@
       $("cFormatL").hidden = !teComa;
       $("cFormat").value = teComa ? llegeixL("pq-cformat", "curt") : "complet";
       if (!$("cNom").value.trim() || (BITACOLA || []).some((g) => g.nom === $("cNom").value.trim())) $("cNom").value = grup.nom;
-      const ja = $("cAl").value.split("\n").map((x) => x.trim()).filter(Boolean);
+      const ja = $("cAl").value.split("\n").map((x) => llegeixLinia(x).nom).filter(Boolean);
       pintaTria(ja.length && grup.alumnes.some((a) => ja.includes(nomJoc(a, $("cFormat").value))) ? ja : null);
     });
     grupsBitacola().then((gs) => {
@@ -422,7 +463,9 @@
       if (c && gs.some((g) => g.nom === c.nom)) { $("cGrup").value = c.nom; $("cGrup").dispatchEvent(new Event("change")); }
     });
     $("cDesa").addEventListener("click", async () => {
-      const cos = { nom: $("cNom").value.trim(), alumnes: $("cAl").value.split("\n").map((x) => senseMarques(x)).filter(Boolean) };
+      const linies = $("cAl").value.split("\n").map(llegeixLinia).filter((x) => x.nom);
+      const cos = { nom: $("cNom").value.trim(), alumnes: linies.map((x) => x.nom), correus: {} };
+      linies.forEach((x) => { if (x.correu) cos.correus[x.nom] = x.correu; });
       if (!cos.nom) { $("cAvis").textContent = "Falta el nom."; return; }
       try { await Jocs.api(c ? "/api/classe/" + c.codi : "/api/classe", { profe: true, method: c ? "PUT" : "POST", body: cos }); modeProfe("classes"); }
       catch (e) { $("cAvis").textContent = e.message; }

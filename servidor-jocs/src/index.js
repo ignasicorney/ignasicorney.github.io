@@ -130,9 +130,34 @@ export class Registre {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tasques (codi TEXT PRIMARY KEY, classe TEXT NOT NULL, titol TEXT, joc TEXT, tema TEXT NOT NULL, nivell INTEGER NOT NULL, n INTEGER NOT NULL, fins TEXT, creat INTEGER NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS resultats (id INTEGER PRIMARY KEY AUTOINCREMENT, classe TEXT NOT NULL, alumne TEXT NOT NULL, joc TEXT NOT NULL, tema TEXT, nivell INTEGER, encerts INTEGER, total INTEGER, punts INTEGER, tasca TEXT, detall TEXT, quan INTEGER NOT NULL)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS r_classe ON resultats (classe, quan)`);
+    // 06.12.2026: identificació amb el correu de l'institut (codi de 6 xifres que arriba al correu)
+    try { this.sql.exec(`ALTER TABLE classes ADD COLUMN correus TEXT`); } catch (e) {}
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS codis (correu TEXT PRIMARY KEY, codi TEXT NOT NULL, caduca INTEGER NOT NULL, intents INTEGER NOT NULL, enviats TEXT NOT NULL)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tokens (token TEXT PRIMARY KEY, correu TEXT NOT NULL, creat INTEGER NOT NULL)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS config (clau TEXT PRIMARY KEY, valor TEXT NOT NULL)`);
   }
   files(cursor) { return [...cursor]; }
-  classe(codi) { const r = this.files(this.sql.exec("SELECT * FROM classes WHERE codi = ?", codi)); return r[0] ? { ...r[0], alumnes: JSON.parse(r[0].alumnes) } : null; }
+  classe(codi) { const r = this.files(this.sql.exec("SELECT * FROM classes WHERE codi = ?", codi)); return r[0] ? { ...r[0], alumnes: JSON.parse(r[0].alumnes), correus: JSON.parse(r[0].correus || "{}") } : null; }
+  // Les classes on surt aquest correu: [{ codi, nom, alumne }]
+  classesDe(correu) {
+    const c = String(correu || "").trim().toLowerCase(), out = [];
+    if (!c) return out;
+    for (const r of this.files(this.sql.exec("SELECT codi, nom, alumnes, correus FROM classes ORDER BY creat DESC"))) {
+      const m = JSON.parse(r.correus || "{}"), al = JSON.parse(r.alumnes);
+      for (const [nom, co] of Object.entries(m)) if (String(co).toLowerCase() === c && al.includes(nom)) out.push({ codi: r.codi, nom: r.nom, alumne: nom });
+    }
+    return out;
+  }
+  qui(token) {
+    const t = this.files(this.sql.exec("SELECT correu FROM tokens WHERE token = ?", String(token || "")))[0];
+    return t ? { correu: t.correu, classes: this.classesDe(t.correu) } : null;
+  }
+  config(clau) { const r = this.files(this.sql.exec("SELECT valor FROM config WHERE clau = ?", clau))[0]; return r ? JSON.parse(r.valor) : null; }
+  netCorreus(cos, alumnes) {
+    const m = {};
+    for (const [nom, co] of Object.entries(cos || {})) { const c = String(co || "").trim().toLowerCase(); if (alumnes.includes(nom) && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(c)) m[nom] = c; }
+    return m;
+  }
 
   async fetch(req) {
     const url = new URL(req.url);
@@ -144,7 +169,7 @@ export class Registre {
     // Classes
     if (p === "/api/classes" && req.method === "GET") {
       if (!profe) return nomesProfe();
-      return json(this.files(this.sql.exec("SELECT * FROM classes ORDER BY nom")).map((c) => ({ ...c, alumnes: JSON.parse(c.alumnes) })));
+      return json(this.files(this.sql.exec("SELECT * FROM classes ORDER BY nom")).map((c) => ({ ...c, alumnes: JSON.parse(c.alumnes), correus: JSON.parse(c.correus || "{}") })));
     }
     if (p === "/api/classe" && req.method === "POST") {
       if (!profe) return nomesProfe();
@@ -153,20 +178,22 @@ export class Registre {
       if (!nom) return error("Falta el nom de la classe");
       let codi;
       do { codi = codiNou(4); } while (this.classe(codi));
-      this.sql.exec("INSERT INTO classes (codi, nom, alumnes, creat) VALUES (?, ?, ?, ?)", codi, nom, JSON.stringify(alumnes), Date.now());
-      return json({ codi, nom, alumnes });
+      const correus = this.netCorreus(cos.correus, alumnes);
+      this.sql.exec("INSERT INTO classes (codi, nom, alumnes, creat, correus) VALUES (?, ?, ?, ?, ?)", codi, nom, JSON.stringify(alumnes), Date.now(), JSON.stringify(correus));
+      return json({ codi, nom, alumnes, correus });
     }
     let m = p.match(/^\/api\/classe\/(\d{4})$/);
     if (m) {
       const c = this.classe(m[1]);
       if (!c) return error("No hi ha cap classe amb aquest codi", 404);
-      if (req.method === "GET") return json({ codi: c.codi, nom: c.nom, alumnes: c.alumnes });
+      if (req.method === "GET") return json({ codi: c.codi, nom: c.nom, alumnes: c.alumnes, ambCorreu: Object.keys(c.correus).length > 0 });
       if (!profe) return nomesProfe();
       if (req.method === "PUT") {
         const nom = textNet(cos.nom || c.nom, 60);
         const alumnes = [...new Set((cos.alumnes || c.alumnes).map((a) => textNet(a, 80)).filter(Boolean))];
-        this.sql.exec("UPDATE classes SET nom = ?, alumnes = ? WHERE codi = ?", nom, JSON.stringify(alumnes), c.codi);
-        return json({ codi: c.codi, nom, alumnes });
+        const correus = this.netCorreus(cos.correus !== undefined ? cos.correus : c.correus, alumnes);
+        this.sql.exec("UPDATE classes SET nom = ?, alumnes = ?, correus = ? WHERE codi = ?", nom, JSON.stringify(alumnes), JSON.stringify(correus), c.codi);
+        return json({ codi: c.codi, nom, alumnes, correus });
       }
       if (req.method === "DELETE") {
         this.sql.exec("DELETE FROM classes WHERE codi = ?", c.codi);
@@ -191,7 +218,7 @@ export class Registre {
     if (m) {
       const t = this.files(this.sql.exec("SELECT * FROM tasques WHERE codi = ?", m[1]))[0];
       if (!t) return error("No hi ha cap tasca amb aquest codi", 404);
-      if (req.method === "GET") { const c = this.classe(t.classe); return json({ ...t, classeNom: c ? c.nom : "", alumnes: c ? c.alumnes : [] }); }
+      if (req.method === "GET") { const c = this.classe(t.classe); return json({ ...t, classeNom: c ? c.nom : "", alumnes: c ? c.alumnes : [], ambCorreu: !!(c && Object.keys(c.correus).length) }); }
       if (req.method === "DELETE") { if (!profe) return nomesProfe(); this.sql.exec("DELETE FROM tasques WHERE codi = ?", t.codi); return json({ ok: true }); }
     }
     if (p === "/api/tasques" && req.method === "GET") {
@@ -200,12 +227,71 @@ export class Registre {
       return json(classe ? this.files(this.sql.exec("SELECT * FROM tasques WHERE classe = ? ORDER BY creat DESC", classe)) : this.files(this.sql.exec("SELECT * FROM tasques ORDER BY creat DESC")));
     }
 
+    // Identificació amb el correu
+    if (p === "/api/config-correu") {
+      if (!profe) return nomesProfe();
+      if (req.method === "POST") {
+        const url = String(cos.url || "").trim(), pin = String(cos.pin || "");
+        if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !pin) return error("Falten l'adreça de l'Apps Script o la clau");
+        this.sql.exec("INSERT OR REPLACE INTO config (clau, valor) VALUES ('correu', ?)", JSON.stringify({ url, pin, nom: textNet(cos.nom, 80) }));
+        return json({ ok: true });
+      }
+      const cf = this.config("correu");
+      return json({ connectat: !!cf, nom: cf ? cf.nom : "" });
+    }
+    if (p === "/api/identifica" && req.method === "POST") {
+      const correu = String(cos.correu || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(correu)) return error("Escriu bé el teu correu.");
+      const cls = this.classesDe(correu);
+      if (!cls.length) return error("Aquest correu no és a cap classe. Demana al professor que te l'hi afegeixi.", 404);
+      const cf = this.config("correu");
+      if (!cf) return error("El professor encara no ha activat l'enviament dels codis.", 503);
+      const ara = Date.now();
+      const ant = this.files(this.sql.exec("SELECT * FROM codis WHERE correu = ?", correu))[0];
+      const enviats = (ant ? JSON.parse(ant.enviats) : []).filter((t) => ara - t < 3600000);
+      if (enviats.length && ara - enviats[enviats.length - 1] < 45000) return error("Ja t'hem enviat un codi fa un moment: mira el correu (també el correu brossa).", 429);
+      if (enviats.length >= 5) return error("Ja s'han enviat massa codis aquesta hora. Torna-ho a provar més tard.", 429);
+      const codi = codiNou(6);
+      const r = await fetch(cf.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow",
+        body: JSON.stringify({ pin: cf.pin, accio: "envia", a: correu, assumpte: "Codi per als jocs: " + codi,
+          cos: "Hola, " + cls[0].alumne + ":\n\nEl teu codi per identificar-te als jocs de llengua i literatura és:\n\n    " + codi + "\n\nEscriu-lo al joc. Caduca d'aquí a 15 minuts.\n\nSi no l'has demanat tu, no cal que facis res.\n\nIgnasi Corney Oller · INS la Bisbal" }) }).catch(() => null);
+      let ok = false; try { const d = r ? await r.json() : null; ok = !!(d && d.ok); } catch (e) {}
+      if (!ok) return error("Ara no s'ha pogut enviar el correu. Torna-ho a provar d'aquí a una estona.", 502);
+      enviats.push(ara);
+      this.sql.exec("INSERT OR REPLACE INTO codis (correu, codi, caduca, intents, enviats) VALUES (?, ?, ?, 0, ?)", correu, codi, ara + 15 * 60000, JSON.stringify(enviats));
+      return json({ ok: true });
+    }
+    if (p === "/api/verifica" && req.method === "POST") {
+      const correu = String(cos.correu || "").trim().toLowerCase(), codi = String(cos.codi || "").replace(/\D/g, "");
+      const c = this.files(this.sql.exec("SELECT * FROM codis WHERE correu = ?", correu))[0];
+      if (!c || c.caduca < Date.now()) return error("El codi ha caducat. Demana'n un altre.", 410);
+      if (c.intents >= 5) return error("Massa intents. Demana un codi nou.", 429);
+      if (c.codi !== codi) { this.sql.exec("UPDATE codis SET intents = intents + 1 WHERE correu = ?", correu); return error("El codi no és correcte.", 401); }
+      this.sql.exec("UPDATE codis SET caduca = 0 WHERE correu = ?", correu);
+      const token = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      this.sql.exec("INSERT INTO tokens (token, correu, creat) VALUES (?, ?, ?)", token, correu, Date.now());
+      return json({ token, correu, classes: this.classesDe(correu) });
+    }
+    if (p === "/api/qui" && req.method === "POST") {
+      const q = this.qui(cos.token);
+      return q ? json(q) : error("Cal tornar-te a identificar amb el correu.", 401);
+    }
+
     // Resultats
     if (p === "/api/resultat" && req.method === "POST") {
-      const c = this.classe(String(cos.classe));
-      if (!c) return error("Classe desconeguda", 404);
-      const alumne = textNet(cos.alumne, 80);
-      if (!c.alumnes.includes(alumne)) return error("Aquest nom no és a la llista de la classe", 404);
+      let c = null, alumne = "";
+      if (cos.token) {
+        const q = this.qui(cos.token);
+        if (!q || !q.classes.length) return error("Cal tornar-te a identificar amb el correu.", 401);
+        const k = q.classes.find((x) => x.codi === String(cos.classe)) || q.classes[0];
+        c = this.classe(k.codi); alumne = k.alumne;
+      } else {
+        c = this.classe(String(cos.classe));
+        if (!c) return error("Classe desconeguda", 404);
+        if (Object.keys(c.correus).length) return error("Cal tornar-te a identificar amb el correu.", 401);
+        alumne = textNet(cos.alumne, 80);
+        if (!c.alumnes.includes(alumne)) return error("Aquest nom no és a la llista de la classe", 404);
+      }
       const n = (x, max) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
       this.sql.exec("INSERT INTO resultats (classe, alumne, joc, tema, nivell, encerts, total, punts, tasca, detall, quan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         c.codi, alumne, textNet(cos.joc, 30) || "joc", textNet(cos.tema, 80), n(cos.nivell, 9), n(cos.encerts, 1000), n(cos.total, 1000), n(cos.punts, 1000000), textNet(cos.tasca, 5) || null, textNet(cos.detall, 2000) || null, Date.now());
@@ -233,6 +319,22 @@ export class Registre {
   }
 }
 
+
+// Si la classe va amb correu, l'alumne entra amb el seu token i el nom surt de la llista (no el pot triar).
+async function classeAmbCorreu(env, codi) {
+  if (!codi) return false;
+  const r = await env.REGISTRE.get(env.REGISTRE.idFromName("registre")).fetch(new Request("https://registre/api/classe/" + codi));
+  if (!r.ok) return false;
+  const d = await r.json(); return !!d.ambCorreu;
+}
+async function nomDelToken(env, token, classe) {
+  if (!token) return null;
+  const r = await env.REGISTRE.get(env.REGISTRE.idFromName("registre")).fetch(new Request("https://registre/api/qui", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) }));
+  if (!r.ok) return null;
+  const d = await r.json(); const k = (d.classes || []).find((x) => x.codi === classe);
+  return k ? k.alumne : null;
+}
+
 // =============================================================================
 // SALA EN DIRECTE
 // =============================================================================
@@ -255,6 +357,7 @@ export class Sala {
       const preguntes = (cos.preguntes || []).slice(0, 60).map((q) => ({ p: textNet(q.p, 400), o: (q.o || []).slice(0, 4).map((x) => textNet(x, 200)), c: Number(q.c) | 0, e: textNet(q.e, 400) }));
       if (!preguntes.length) return new Response("sense preguntes", { status: 400 });
       this.est = { codi: cos.codi, preguntes, temps: Math.max(5, Math.min(120, Number(cos.temps) || 20)), tema: textNet(cos.tema, 80), nivell: Number(cos.nivell) || 0, classe: textNet(cos.classe, 4), alies: cos.alies !== false, fase: "espera", i: -1, inici: 0, jugadors: {}, respostes: {}, creat: Date.now() };
+      this.est.ambCorreu = await classeAmbCorreu(this.env, this.est.classe);
       await this.desa();
       await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000);   // la sala s'esborra al cap de 6 hores
       return new Response("ok");
@@ -262,7 +365,11 @@ export class Sala {
     const est = await this.carrega();
     if (!est) return new Response("No hi ha cap partida amb aquest codi", { status: 404 });
     const rol = url.searchParams.get("rol") === "profe" ? "profe" : "alumne";
-    const nom = textNet(url.searchParams.get("nom"), 40);
+    let nom = textNet(url.searchParams.get("nom"), 40);
+    if (rol === "alumne" && est.ambCorreu) {
+      nom = await nomDelToken(this.env, url.searchParams.get("tok"), est.classe);
+      if (!nom) return new Response("Identifica't amb el teu correu de l'institut per jugar aquesta partida.", { status: 403 });
+    }
     if (rol === "alumne" && !nom) return new Response("Falta el nom", { status: 400 });
     const av = textNet(url.searchParams.get("av"), 16);
     const al = est.alies ? textNet(url.searchParams.get("al"), 20) : "";
@@ -773,6 +880,7 @@ export class Cursa {
       if (!cos || !cos.dades || !cos.joc) return new Response("Falta el contingut de la partida", { status: 400 });
       this.est = { codi: url.searchParams.get("codi"), joc: textNet(cos.joc, 30), nom: textNet(cos.nom, 60), tema: textNet(cos.tema, 120), classe: textNet(cos.classe, 4),
         temps: Math.max(0, Math.min(3600, Number(cos.temps) || 0)), fase: "espera", inici: 0, jugadors: {}, creat: Date.now() };
+      this.est.ambCorreu = await classeAmbCorreu(this.env, this.est.classe);
       this.dades = cos.dades;
       await this.ctx.storage.put("dades", this.dades);
       await this.desa();
@@ -780,11 +888,15 @@ export class Cursa {
       return new Response("ok");
     }
     const est = await this.carrega();
-    if (url.pathname === "/info") return est ? json({ codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, classe: est.classe, fase: est.fase }) : error("No hi ha cap partida amb aquest codi", 404);
+    if (url.pathname === "/info") return est ? json({ codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, classe: est.classe, fase: est.fase, ambCorreu: !!est.ambCorreu }) : error("No hi ha cap partida amb aquest codi", 404);
     if (!est) return new Response("No hi ha cap partida amb aquest codi", { status: 404 });
     const rol = url.searchParams.get("rol") === "profe" ? "profe" : "alumne";
-    const nom = textNet(url.searchParams.get("nom"), 60);
+    let nom = textNet(url.searchParams.get("nom"), 60);
     const av = textNet(url.searchParams.get("av"), 16);
+    if (rol === "alumne" && est.ambCorreu) {
+      nom = await nomDelToken(this.env, url.searchParams.get("tok"), est.classe);
+      if (!nom) return new Response("Identifica't amb el teu correu de l'institut per jugar aquesta partida.", { status: 403 });
+    }
     if (rol === "alumne" && !nom) return new Response("Falta el nom", { status: 400 });
     const parell = new WebSocketPair();
     this.ctx.acceptWebSocket(parell[1], [rol, rol === "alumne" ? "a:" + nom : "profe"]);

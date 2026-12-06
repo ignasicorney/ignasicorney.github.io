@@ -480,13 +480,18 @@ async function obreTasca(codi) {
     const caducada = t.fins && t.fins < new Date().toISOString().slice(0, 10);
     let h = '<div class="carta"><h2 style="margin-top:0">📝 ' + esc(t.titol || "Tasca") + "</h2><p>" + tm.ic + " " + esc(tm.titol) + " · " + esc(tm.nivells[t.nivell] || "") + " · " + t.n + " preguntes" + (t.fins ? " · fins al " + esc(t.fins.split("-").reverse().join(".")) : "") + "</p>";
     if (caducada) h += '<p class="avis-err">El termini d\'aquesta tasca ja ha passat, però encara la pots fer.</p>';
-    if (!jo || jo.classe !== t.classe) {
+    const kc = jo && jo.token && (jo.classes || []).find((x) => x.codi === t.classe);
+    if (t.ambCorreu && kc && jo.classe !== t.classe) { Jocs.posaJo(Object.assign({}, jo, { classe: kc.codi, classeNom: kc.nom, alumne: kc.alumne })); return obreTasca(codi); }
+    if (t.ambCorreu && !kc) {
+      h += "<p><b>" + esc(t.classeNom) + "</b>: per fer la tasca, identifica't amb el teu correu de l'institut (només cal fer-ho una vegada).</p><button class=\"boto\" id=\"bIdent\" type=\"button\">✉️ Identifica'm amb el correu</button>";
+    } else if (!jo || jo.classe !== t.classe) {
       h += "<p><b>" + esc(t.classeNom) + "</b>: tria el teu nom per començar.</p><div class=\"temes\" style=\"grid-template-columns:repeat(auto-fill,minmax(180px,1fr))\">" + t.alumnes.map((a) => '<button type="button" class="pastilla" data-nom="' + esc(a) + '">' + esc(a) + "</button>").join("") + "</div>";
     } else {
       h += "<p>Jugues com a <b>" + esc(jo.alumne) + '</b>.</p><button class="boto gran" id="bCom" type="button">Comença</button>';
     }
     app().innerHTML = h + "</div>";
     document.querySelectorAll("[data-nom]").forEach((b) => b.onclick = () => { Jocs.posaJo({ classe: t.classe, classeNom: t.classeNom, alumne: b.dataset.nom }); obreTasca(codi); });
+    const bi = $("bIdent"); if (bi) bi.onclick = () => Jocs.dialegJo({ classe: t.classe, fet: () => obreTasca(codi) });
     const b = $("bCom"); if (b) b.onclick = () => practica({ tema: t.tema, nivell: t.nivell, n: t.n, temps: Number(llegeix("pq-tsel", "20")), tasca: t.codi });
   } catch (e) {
     app().innerHTML = '<div class="carta"><p class="avis-err">' + esc(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + '</p><button class="boto clar" id="bInici" type="button">Torna a l\'inici</button></div>';
@@ -500,7 +505,7 @@ async function obreTasca(codi) {
 let ws = null, wsTancatAposta = false;
 function urlWs(codi, rol, nom, av, al) {
   const base = Jocs.SERVIDOR.replace(/^http/, "ws");
-  return base + "/ws/sala/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (al ? "&al=" + encodeURIComponent(al) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
+  return base + "/ws/sala/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (al ? "&al=" + encodeURIComponent(al) : "") + (rol === "alumne" && Jocs.jo() && Jocs.jo().token ? "&tok=" + encodeURIComponent(Jocs.jo().token) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
 }
 function tancaWs() { wsTancatAposta = true; if (ws) try { ws.close(); } catch (e) {} ws = null; }
 
@@ -535,7 +540,9 @@ function connectaAlumne(codi, nom, av, al) {
   let estatAnterior = null;
   s.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.t === "estat") { estatAnterior = m; pintaAlumne(m, codi); } else if (m.t === "rebuda") { const a = $("avisAl"); if (a) a.textContent = "✔ Resposta enviada. Esperant els altres…"; }
     else if (m.t === "rebutjada") { if (estatAnterior) pintaAlumne(estatAnterior, codi); const a = $("avisAl"); if (a) a.innerHTML = '<span class="malament">' + esc(m.motiu || "No s'ha pogut enviar la resposta.") + "</span>"; } };
-  s.onclose = () => { aturaRellotge(); if (ws === s && !wsTancatAposta) { if (estatAnterior && estatAnterior.fase === "final") return; app().innerHTML = '<div class="carta"><p class="avis-err">S\'ha perdut la connexió' + (estatAnterior ? "" : " (comprova el codi de la partida)") + '.</p><button class="boto" id="bTorna" type="button">Torna a connectar</button></div>'; $("bTorna").onclick = () => connectaAlumne(codi, nom, av, al); } };
+  s.onclose = () => { aturaRellotge(); if (ws === s && !wsTancatAposta) { if (estatAnterior && estatAnterior.fase === "final") return;
+    if (!estatAnterior) { const jo = Jocs.jo(); if (!jo || !jo.token) { app().innerHTML = '<div class="carta"><p>Per jugar aquesta partida, identifica\'t amb el teu correu de l\'institut (només cal fer-ho una vegada).</p><button class="boto" id="bIdent" type="button">✉️ Identifica\'m amb el correu</button></div>'; $("bIdent").onclick = () => Jocs.dialegJo({ fet: () => entraSala(codi) }); return; } }
+    app().innerHTML = '<div class="carta"><p class="avis-err">S\'ha perdut la connexió' + (estatAnterior ? "" : " (comprova el codi de la partida)") + '.</p><button class="boto" id="bTorna" type="button">Torna a connectar</button></div>'; $("bTorna").onclick = () => connectaAlumne(codi, nom, av, al); } };
   s.onerror = () => {};
 }
 function pintaAlumne(m, codi) {
