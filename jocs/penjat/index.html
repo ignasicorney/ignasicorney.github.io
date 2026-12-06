@@ -97,7 +97,7 @@ body.pissarra .tecla{font-size:1.4rem}
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
 const MAX = 6;
-let ll = llegeix("pen-ll", "ca"), tema = llegeix("pen-tema", "atzar");
+let ll = llegeix("pen-ll", "ca"), tema = "atzar"; // sempre comença amb paraules a l'atzar
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["atzar", "termes", "autors", "gramatica"].includes(tema)) tema = "atzar";
 // Paraules a l'atzar: les paraules comunes de l'«Endevina la paraula» (de 5 a 7 lletres).
 let ATZAR = null;
@@ -159,7 +159,7 @@ document.addEventListener("keydown", (e) => {
   if (k.length === 1 && ALFA[ll].includes(k.toUpperCase())) juga(k);
 });
 E.pastilles("ll", ll, (v) => { ll = v; desa("pen-ll", v); munt = []; nova(); });
-E.pastilles("tema", tema, (v) => { tema = v; desa("pen-tema", v); munt = []; nova(); });
+E.pastilles("tema", tema, (v) => { tema = v; munt = []; nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
