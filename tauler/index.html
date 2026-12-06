@@ -829,7 +829,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         </div>
         <form class="f1-form" id="f1Form">
           <input type="text" id="f1Nom" placeholder="Nom del senyal" maxlength="60">
-          <input type="url" id="f1Url" placeholder="Enllaç: .m3u8, .mp4, YouTube, Twitch o pàgina d'inserció">
+          <input type="url" id="f1Url" placeholder="Enllaç: .m3u8, .mp4, YouTube, Twitch, pàgina d'inserció o llista de canals (M3U, EMix, Dropbox)">
           <button type="submit" class="boto">▶ Reprodueix</button>
           <button type="button" class="boto clar" id="f1Desa">⭐ Desa'l</button>
         </form>
@@ -9029,7 +9029,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const b = document.getElementById("f1Boto"); if (!b) return;
   const carrega = ev => {
     ev.stopImmediatePropagation(); b.removeEventListener("click", carrega, true); b.disabled = true;
-    const sc = document.createElement("script"); sc.src = "f1.js?v=4";
+    const sc = document.createElement("script"); sc.src = "f1.js?v=5";
     sc.onload = () => { b.disabled = false; b.click(); };
     sc.onerror = () => { b.disabled = false; b.addEventListener("click", carrega, true); alert("No s'ha pogut carregar la Fórmula 1. Torna-ho a provar."); };
     document.body.appendChild(sc);

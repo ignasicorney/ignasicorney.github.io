@@ -97,6 +97,17 @@
 .f1-fonts button{font:inherit;font-size:.85rem;border:0;background:none;padding:3px 10px;cursor:pointer;color:var(--text)}
 .f1-fonts button.treu{padding:3px 8px;color:var(--suau);border-left:1px solid var(--linia)}
 .f1-fonts button:hover{color:var(--accent)}
+.f1-ll{margin-top:10px;border:1px solid var(--linia);border-radius:10px;padding:8px;background:var(--targeta)}
+.f1-ll-cap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+.f1-ll-cap b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.f1-ll-cap input,.f1-ll-cap select{font:inherit;font-size:.88rem;padding:4px 8px;border:1px solid var(--linia);border-radius:8px;min-width:0;max-width:100%}
+.f1-ll-cap input{flex:2 1 160px}.f1-ll-cap select{flex:1 1 140px}
+.f1-ll-cap button{font:inherit;font-size:.85rem;padding:3px 9px;border:1px solid var(--linia);border-radius:8px;background:none;cursor:pointer;color:var(--text)}
+.f1-ll-canals{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch}
+.f1-ll-canals button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:.86rem;padding:5px 8px;border:1px solid var(--linia);border-radius:8px;background:#fbfaf7;cursor:pointer;color:var(--text)}
+.f1-ll-canals button.actiu{border-color:var(--accent);color:var(--accent)}
+.f1-ll-canals img{width:34px;height:22px;object-fit:contain;flex:none}
+.f1-ll-canals small{display:block;color:var(--suau);font-size:.75rem}
 `;
   document.head.appendChild(css);
 
@@ -339,8 +350,8 @@
     document.head.appendChild(s);
   }));
 
-  async function posa(nom, url) {
-    const t = tipus(url || "");
+  async function posa(nom, url, forcaHls) {
+    const t = forcaHls && /^https?:\/\//i.test(url || "") ? { t: "hls", src: url.trim() } : tipus(url || "");
     if (!t) { avis("L'enllaç no és vàlid: ha de començar per https://"); return; }
     atura();
     avis("");
@@ -382,7 +393,114 @@
     if (p) { const f = l[+p.dataset.p]; if (f) { $("f1Nom").value = f.nom || ""; $("f1Url").value = f.url; posa(f.nom, f.url); } }
     if (x) { const f = l[+x.dataset.x]; if (f && confirm("Vols treure «" + (f.nom || f.url) + "» de la llista?")) { l.splice(+x.dataset.x, 1); ls.set("tauler.f1.fonts", l); pintaFonts(); } }
   });
-  $("f1Form").addEventListener("submit", e => { e.preventDefault(); posa($("f1Nom").value.trim(), $("f1Url").value); });
+  $("f1Form").addEventListener("submit", e => {
+    e.preventDefault();
+    const url = $("f1Url").value.trim();
+    if (esLlista(url)) { carregaLlista(url); return; }
+    posa($("f1Nom").value.trim(), url);
+  });
+
+  // ---------------- Llista de canals (06.12.2026) ----------------
+  // Si l'enllaç és una llista (M3U, o JSON com l'EMix; també Dropbox), se'n mostren els canals per triar-ne un.
+  // La llista es desa en aquest aparell i es torna a llegir cada cop que s'obre la F1.
+  const esLlista = u => { try { const x = new URL(u); return /\.(m3u|txt|json)$/i.test(x.pathname) || /(^|\.)dropbox(usercontent)?\.com$/i.test(x.hostname) || (/\.m3u8$/i.test(x.pathname) && /(list|llista|playlist|iptv|canals|channels)/i.test(x.pathname)); } catch (e) { return false; } };
+  const directa = u => { try { const x = new URL(u); if (/(^|\.)dropbox\.com$/i.test(x.hostname)) { x.hostname = "dl.dropboxusercontent.com"; x.searchParams.delete("dl"); x.searchParams.delete("raw"); } return x.href; } catch (e) { return u; } };
+  function llegeixLlista(text) {
+    const res = [], t = text.replace(/^﻿/, "").trim();
+    if (/^[\[{]/.test(t)) {
+      let d = null; try { d = JSON.parse(t); } catch (e) { }
+      if (d) {
+        const camp = (o, ks) => { for (const k of ks) if (typeof o[k] === "string" && o[k].trim()) return o[k].trim(); return ""; };
+        const DRM = o => ["key", "kid", "keys", "drm", "drm_scheme", "drm_license_uri", "license"].some(k => o[k]);
+        const recorre = (n, grup, prof) => {
+          if (!n || prof > 7) return;
+          if (Array.isArray(n)) { n.forEach(x => recorre(x, grup, prof + 1)); return; }
+          if (typeof n !== "object") return;
+          if (Array.isArray(n.o) && n.n) { n.o.forEach(o => o && o.u && res.push({ n: n.n, u: o.u, l: n.l || "", g: grup })); return; }
+          const u = camp(n, ["uri", "url", "u", "link", "stream", "src"]);
+          if (/^https?:\/\//i.test(u)) { if (!DRM(n)) res.push({ n: camp(n, ["name", "n", "title", "nom"]) || u, u, l: camp(n, ["logo", "l", "icon", "image", "tvg-logo"]), g: camp(n, ["group", "group-title", "category"]) || grup }); return; }
+          const g = camp(n, ["name", "n", "title", "nom"]) || grup;
+          Object.values(n).forEach(v => { if (v && typeof v === "object") recorre(v, g, prof + 1); });
+        };
+        recorre(d, "", 0);
+        return res;
+      }
+    }
+    let inf = null;
+    for (const brut of t.split(/\r?\n/)) {
+      const l = brut.trim(); if (!l) continue;
+      if (/^#EXTINF/i.test(l)) {
+        const coma = l.search(/,(?=[^"]*$)/), at = {};
+        for (const m of (coma >= 0 ? l.slice(0, coma) : l).matchAll(/([\w-]+)="([^"]*)"/g)) at[m[1].toLowerCase()] = m[2];
+        inf = { n: (coma >= 0 ? l.slice(coma + 1).trim() : "") || at["tvg-name"] || "", l: at["tvg-logo"] || "", g: at["group-title"] || "", drm: false };
+        continue;
+      }
+      if (/^#KODIPROP:inputstream\.adaptive\.license/i.test(l)) { if (inf) inf.drm = true; continue; }
+      if (/^#EXTGRP:/i.test(l)) { if (inf && !inf.g) inf.g = l.slice(8).trim(); continue; }
+      if (l.startsWith("#")) continue;
+      if (/^https?:\/\//i.test(l) && !(inf && inf.drm)) res.push({ n: (inf && inf.n) || l, u: l.split("|")[0], l: (inf && inf.l) || "", g: (inf && inf.g) || "" });
+      inf = null;
+    }
+    return res;
+  }
+  // Noms de grup amb lletres d'emoji o d'amplada completa (ＤＯＣ, 🇹🇩🇹) → lletres normals.
+  const netGrup = g => String(g || "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 65)).normalize("NFKC").replace(/\s+/g, " ").trim() || "Sense grup";
+  const reproduible = u => !/\.(mpd|avi)(\?|$)/i.test(u.split("#")[0]);
+  let LL = null;   // {url, canals: [{n, u, l, g}]}
+  const capsa = document.createElement("div"); capsa.className = "f1-ll"; capsa.hidden = true;
+  $("f1Fonts").after(capsa);
+  async function carregaLlista(url) {
+    capsa.hidden = false; capsa.innerHTML = '<p class="buit" style="margin:0">⏳ Llegint la llista…</p>';
+    let text = null;
+    try { const r = await fetch(directa(url), { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) { }
+    if (text == null) {
+      try { const r = await fetch("https://latdg-senyal.ignasicorney.workers.dev/?llista=1&u=" + encodeURIComponent(directa(url)), { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) { }
+    }
+    if (text == null) { capsa.innerHTML = '<p class="buit" style="margin:0">❌ No s\'ha pogut baixar la llista. Comprova l\'enllaç.</p>'; return; }
+    const vistos = new Set();
+    const canals = llegeixLlista(text).filter(c => reproduible(c.u) && !vistos.has(c.u) && vistos.add(c.u)).map(c => ({ ...c, g: netGrup(c.g) }));
+    if (!canals.length) { capsa.innerHTML = '<p class="buit" style="margin:0">❌ La llista s\'ha baixat però no s\'hi ha trobat cap canal que es pugui veure aquí.</p>'; return; }
+    LL = { url, canals };
+    ls.set("tauler.f1.llista", url);
+    $("f1Url").value = "";
+    pintaLlista();
+  }
+  function pintaLlista() {
+    if (!LL) return;
+    const grups = [...new Set(LL.canals.map(c => c.g))];
+    const gAbans = capsa.querySelector("select") ? capsa.querySelector("select").value : (ls.get("tauler.f1.llistaGrup", "") || "");
+    const qAbans = capsa.querySelector("input") ? capsa.querySelector("input").value : "";
+    capsa.innerHTML = '<div class="f1-ll-cap"><b>📋 Canals de la llista (' + LL.canals.length + ')</b>' +
+      '<input type="search" placeholder="Cerca un canal (p. ex. F1)" value="' + esc(qAbans) + '">' +
+      '<select><option value="">Tots els grups</option>' + grups.map(g => '<option' + (g === gAbans ? " selected" : "") + ' value="' + esc(g) + '">' + esc(g) + " (" + LL.canals.filter(c => c.g === g).length + ")</option>").join("") + "</select>" +
+      '<button type="button" data-ll="torna" title="Torna a llegir la llista">↻</button><button type="button" data-ll="treu" title="Treu la llista">✕</button></div><ul class="f1-ll-canals"></ul>';
+    const inp = capsa.querySelector("input"), sel = capsa.querySelector("select");
+    inp.oninput = pintaCanals; sel.onchange = () => { ls.set("tauler.f1.llistaGrup", sel.value); pintaCanals(); };
+    pintaCanals();
+  }
+  function pintaCanals() {
+    const ul = capsa.querySelector(".f1-ll-canals"); if (!ul || !LL) return;
+    const net = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const q = net(capsa.querySelector("input").value.trim()), g = capsa.querySelector("select").value;
+    const l = LL.canals.map((c, i) => [c, i]).filter(([c]) => (!g || c.g === g) && (!q || net(c.n + " " + c.g).includes(q)));
+    ul.innerHTML = l.slice(0, 300).map(([c, i]) => '<li><button type="button" data-c="' + i + '"' + (c.u === actual ? ' class="actiu"' : "") + ' title="' + esc(c.u) + '">' +
+      (c.l ? '<img src="' + esc(c.l) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      "<span>" + esc(c.n) + "<small>" + esc(c.g) + "</small></span></button></li>").join("") +
+      (l.length > 300 ? '<li class="buit" style="grid-column:1/-1">… i ' + (l.length - 300) + " més: afina la cerca.</li>" : "") +
+      (!l.length ? '<li class="buit" style="grid-column:1/-1">Cap canal amb aquest nom.</li>' : "");
+  }
+  capsa.addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"), a = e.target.closest("[data-ll]");
+    if (b && LL) {
+      const c = LL.canals[+b.dataset.c];
+      $("f1Nom").value = c.n; $("f1Url").value = c.u;
+      posa(c.n, c.u, !/(youtube\.com|youtu\.be|twitch\.tv)\//i.test(c.u) && !/\.(mp4|webm|mov|mkv)(\?|$)/i.test(c.u)).then(pintaCanals);
+      $("f1Pantalla").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (a && a.dataset.ll === "torna" && LL) carregaLlista(LL.url);
+    if (a && a.dataset.ll === "treu" && confirm("Vols treure la llista de canals?")) { LL = null; ls.set("tauler.f1.llista", ""); capsa.hidden = true; capsa.innerHTML = ""; }
+  });
+  { const u = ls.get("tauler.f1.llista", ""); if (u) carregaLlista(u); }
   $("f1Desa").addEventListener("click", () => {
     const nom = $("f1Nom").value.trim(), url = $("f1Url").value.trim();
     if (!tipus(url)) { avis("Escriu primer un enllaç vàlid (https://…)."); return; }
