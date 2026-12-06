@@ -58,7 +58,7 @@ body.pissarra .qui .nom{font-size:2rem}
     <div id="mapa"></div>
   </div>
 
-  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Contorns: Natural Earth i Instituto Geográfico Nacional.</footer>
+  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Mapa: © OpenStreetMap (si no carrega, surten els contorns de Natural Earth i de l’IGN).</footer>
 </div>
 
 <script>
@@ -69,15 +69,22 @@ let ll = llegeix("map-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
 let P = null, capa = null;
 
-// Mapa sense noms: contorns dels països (Natural Earth) i de les províncies d'Espanya (IGN), desats a la mateixa web.
-const mapa = L.map("mapa", { zoomSnap: 0.5, minZoom: 2, maxZoom: 10, preferCanvas: true, attributionControl: true });
-mapa.attributionControl.setPrefix(false).addAttribution("Natural Earth · IGN");
+// Mapa d'OpenStreetMap, amb poblacions i carrers. Si no es pot carregar, surten els contorns desats a la web.
+const mapa = L.map("mapa", { zoomSnap: 0.5, minZoom: 2, maxZoom: 19 });
+mapa.attributionControl.setPrefix(false);
 mapa.fitBounds(VISTA);
-Promise.all([fetch("dades/paisos.json").then((r) => r.json()), fetch("dades/provincies.json").then((r) => r.json())]).then(([w, es]) => {
-  L.geoJSON(topojson.feature(w, w.objects.countries), { style: { color: "#a9a397", weight: 1, fillColor: "#fbfaf6", fillOpacity: 1 }, interactive: false }).addTo(mapa);
-  L.geoJSON(topojson.mesh(es, es.objects.provinces, (a, b) => a !== b), { style: { color: "#cfc9bd", weight: 0.8 }, interactive: false }).addTo(mapa);
-  capa.eachLayer((l) => l.bringToFront && l.bringToFront());
-}).catch(() => { $("mapa").insertAdjacentHTML("beforeend", '<p style="position:absolute;z-index:500;margin:10px;background:#fff;padding:6px 10px;border-radius:8px">No s\'ha pogut carregar el mapa.</p>'); });
+let contorns = false;
+const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
+osm.on("tileerror", () => {
+  if (contorns) return; contorns = true;
+  mapa.removeLayer(osm);
+  mapa.attributionControl.addAttribution("Natural Earth · IGN");
+  Promise.all([fetch("dades/paisos.json").then((r) => r.json()), fetch("dades/provincies.json").then((r) => r.json())]).then(([w, es]) => {
+    L.geoJSON(topojson.feature(w, w.objects.countries), { style: { color: "#a9a397", weight: 1, fillColor: "#fbfaf6", fillOpacity: 1 }, interactive: false }).addTo(mapa);
+    L.geoJSON(topojson.mesh(es, es.objects.provinces, (a, b) => a !== b), { style: { color: "#cfc9bd", weight: 0.8 }, interactive: false }).addTo(mapa);
+    capa.eachLayer((l) => l.bringToFront && l.bringToFront());
+  }).catch(() => {});
+});
 capa = L.layerGroup().addTo(mapa);
 
 function km(a, b) {
@@ -127,7 +134,7 @@ function confirma() {
   L.circleMarker(bo, { radius: 9, color: "#2f8f5b", fillColor: "#2f8f5b", fillOpacity: .9 }).addTo(capa)
     .bindTooltip(esc(r.a.lloc[0]), { permanent: true, direction: "top", className: "etiqueta", offset: [0, -8] });
   L.polyline([r.clic, bo], { color: "#6b6b66", dashArray: "6 6", weight: 2 }).addTo(capa);
-  mapa.fitBounds(L.latLngBounds([r.clic, bo]), { padding: [50, 50], maxZoom: 8 });
+  mapa.fitBounds(L.latLngBounds([r.clic, bo]), { padding: [50, 50], maxZoom: 12 });
   pinta([p >= 70 ? "ok" : p > 0 ? "" : "mal", "Va néixer a <b>" + esc(r.a.lloc[0]) + "</b>: t'has quedat a " + d.toLocaleString("ca") + " km · +" + p + " punts"]);
 }
 function acaba() {
