@@ -17,7 +17,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SERV = () => (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev");
-  const wsUrl = (codi, rol, nom) => SERV().replace(/^http/, "ws") + "/ws/cursa/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
+  const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+  const wsUrl = (codi, rol, nom, av) => SERV().replace(/^http/, "ws") + "/ws/cursa/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
   const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const ordinal = (n) => n + (n === 1 || n === 3 ? "r" : n === 2 ? "n" : n === 4 ? "t" : "è");
   const codiBonic = (c) => String(c).slice(0, 3) + " " + String(c).slice(3);
@@ -68,24 +69,29 @@
   function munta() {
     tapaRegistre();
     estil();
-    const lloc = (C.lloc && document.querySelector(C.lloc)) || document.querySelector(".marc");
-    const caixa = document.createElement("span");
-    caixa.className = "dr-botons";
-    caixa.innerHTML = '<button type="button" class="dr-b" id="drCodi" title="Entra a una partida en directe amb el codi que et dona el professor">🔢 Tinc un codi</button>' +
-      '<button type="button" class="dr-b" id="drProfe" title="Professorat: tota la classe juga aquesta partida alhora">📡 En directe</button>';
-    if (lloc) lloc.appendChild(caixa);
-    else { const j = $("jocs-jo") || document.querySelector("header"); j.insertAdjacentElement("afterend", caixa); }
-    $("drCodi").addEventListener("click", () => dialegCodi());
-    $("drProfe").addEventListener("click", () => dialegProfe());
-    // Enllaç directe: …/?sala=123456
-    const q = new URLSearchParams(location.search).get("sala");
+    // A baix de tot, com a les Preguntes: entrar amb un codi (alumnes) i el mode professor.
+    const cont = document.querySelector(".cont") || document.body;
+    const caixa = document.createElement("div");
+    caixa.className = "dr-baix";
+    caixa.setAttribute("data-no-directe", "");
+    caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button></div></div>' +
+      '<p class="dr-suau">Ets professor? <button type="button" class="dr-b" id="drProfe">👩‍🏫 Mode professor</button></p>';
+    const peu = [...cont.children].find((x) => x.tagName === "FOOTER");
+    if (peu) cont.insertBefore(caixa, peu); else cont.appendChild(caixa);
+    const unir = () => { const v = $("drCodiIn").value.replace(/\D/g, ""); if (v.length === 6) dialegCodi(v); else $("drCodiIn").focus(); };
+    $("drUnir").addEventListener("click", unir);
+    $("drCodiIn").addEventListener("keydown", (e) => { if (e.key === "Enter") unir(); });
+    $("drProfe").addEventListener("click", () => modeProfe());
+    // Enllaç directe: …/?sala=123456 (alumnes) o …/?profe (professor)
+    const qs = new URLSearchParams(location.search);
+    const q = qs.get("sala");
     const s = ssLleg("dr-sala");
     if (q && /^\d{6}$/.test(q)) {
-      if (s && s.codi === q && s.nom) entra(q, s.nom); else dialegCodi(q);
+      if (s && s.codi === q && s.nom) entra(q, s.nom, s.av); else dialegCodi(q);
     } else if (s && s.joc === C.joc && s.nom) {
       // Si s'ha recarregat la pàgina, torna a la sala (si encara existeix).
-      fetch(SERV() + "/api/cursa/" + s.codi).then((r) => r.ok ? r.json() : null).then((i) => { if (i && i.fase !== "final") entra(s.codi, s.nom); else ssDesa("dr-sala", null); }).catch(() => {});
-    }
+      fetch(SERV() + "/api/cursa/" + s.codi).then((r) => r.ok ? r.json() : null).then((i) => { if (i && i.fase !== "final") entra(s.codi, s.nom, s.av); else ssDesa("dr-sala", null); }).catch(() => {});
+    } else if (qs.has("profe")) modeProfe();
   }
 
   // ---------------------------------------------------------------- finestres
@@ -140,10 +146,10 @@
       if (info.classe) { try { const r = await fetch(SERV() + "/api/classe/" + info.classe); const c = await r.json(); if (r.ok) noms = c.alumnes; } catch (e) {} }
       if (noms && noms.length) {
         $("drNoms").innerHTML = "<p><b>" + esc(info.nom) + "</b>" + (info.tema ? " · " + esc(info.tema) : "") + "<br>Tria el teu nom:</p>" + '<div class="dr-llista">' + noms.map((n) => '<button type="button" class="dr-nom' + (jo && jo.alumne === n ? " dr-jo" : "") + '">' + esc(n) + "</button>").join("") + "</div>";
-        $("drNoms").querySelectorAll(".dr-nom").forEach((b) => b.addEventListener("click", () => entra(v, b.textContent)));
+        $("drNoms").querySelectorAll(".dr-nom").forEach((b) => b.addEventListener("click", () => triaAvatar(v, b.textContent)));
       } else {
         $("drNoms").innerHTML = "<p><b>" + esc(info.nom) + "</b>" + (info.tema ? " · " + esc(info.tema) : "") + '</p><label class="dr-l">El teu nom <input id="drN" maxlength="40" autocomplete="off" value="' + esc(jo && jo.alumne ? jo.alumne : "") + '"></label><div class="dr-peu"><button type="button" class="dr-b dr-pri" id="drEntra">Entra</button></div>';
-        const go = () => { const n = $("drN").value.trim(); if (n) entra(v, n); };
+        const go = () => { const n = $("drN").value.trim(); if (n) triaAvatar(v, n); };
         $("drEntra").addEventListener("click", go);
         $("drN").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
         $("drN").focus();
@@ -154,15 +160,28 @@
     setTimeout(() => inp.focus(), 30);
   }
 
-  function entra(codi, nom) {
+  function triaAvatar(codi, nom) {
+    let av = "";
+    try { av = localStorage.getItem("dr-avatar") || ""; } catch (e) {}
+    if (!AVATARS.includes(av)) av = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    finestra("<h2>Hola, " + esc(nom) + "!</h2><p>Tria el teu avatar:</p>" +
+      '<div class="dr-avs">' + AVATARS.map((a) => '<button type="button" data-av="' + a + '" aria-pressed="' + (a === av) + '">' + a + "</button>").join("") + "</div>" +
+      '<div class="dr-peu"><button type="button" class="dr-b dr-pri dr-gran-b" id="drEntra">Entra a la partida</button></div>', { fixa: true });
+    document.querySelectorAll(".dr-avs button").forEach((b) => b.addEventListener("click", () => {
+      av = b.dataset.av;
+      document.querySelectorAll(".dr-avs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    $("drEntra").addEventListener("click", () => { try { localStorage.setItem("dr-avatar", av); } catch (e) {} entra(codi, nom, av); });
+  }
+  function entra(codi, nom, av) {
     tanca();
-    A = { codi, nom, est: null, jugant: false, fet: false, darrer: null };
+    A = { codi, nom, av: av || "", est: null, jugant: false, fet: false, darrer: null };
     Directe.actiu = true;
-    ssDesa("dr-sala", { codi, nom, joc: C.joc });
+    ssDesa("dr-sala", { codi, nom, av: A.av, joc: C.joc });
     document.body.classList.add("dr-alumne");
     if (!$("drBarra")) { const b = document.createElement("div"); b.id = "drBarra"; b.className = "dr-barra"; document.body.prepend(b); }
     barra();
-    connecta(wsUrl(codi, "alumne", nom), estatAlumne);
+    connecta(wsUrl(codi, "alumne", nom, A.av), estatAlumne);
     clearInterval(rellotge); rellotge = setInterval(barra, 1000);
   }
   function surt() {
@@ -178,8 +197,7 @@
     m.desfas = Date.now() - m.ara;
     A.est = m;
     if (m.fase === "espera") {
-      finestra('<h2>📡 Ja hi ets, ' + esc(A.nom) + "!</h2><p><b>" + esc(m.nom) + "</b>" + (m.tema ? " · " + esc(m.tema) : "") + "</p><p>Esperant que el professor comenci la partida… (" + m.n + (m.n === 1 ? " jugador" : " jugadors") + ')</p><div class="dr-peu"><button type="button" class="dr-b" id="drSurt">Surt</button></div>', { fixa: true });
-      $("drSurt").addEventListener("click", surt);
+      finestra('<div style="font-size:3rem;text-align:center;line-height:1.1">' + esc(A.av || "📡") + '</div><h2 style="text-align:center">Ja hi ets, ' + esc(A.nom) + '!</h2><p style="text-align:center"><b>' + esc(m.nom) + "</b>" + (m.tema ? " · " + esc(m.tema) : "") + '</p><p style="text-align:center">Esperant que el professor comenci la partida… (' + m.n + (m.n === 1 ? " jugador" : " jugadors") + ")</p>", { fixa: true });
     } else if (m.fase === "joc") {
       if (!A.jugant) {
         A.jugant = true; tanca();
@@ -194,7 +212,7 @@
   function barra() {
     const b = $("drBarra"); if (!b || !A) return;
     const m = A.est;
-    let h = '<span>📡 <b>' + esc(C.nom) + "</b> · sala " + codiBonic(A.codi) + " · " + esc(A.nom) + "</span>";
+    let h = '<span>📡 <b>' + esc(C.nom) + "</b> · sala " + codiBonic(A.codi) + " · " + esc(A.av ? A.av + " " : "") + esc(A.nom) + "</span>";
     if (m && m.fase === "joc") {
       if (m.temps) { const resta = m.inici + m.temps * 1000 - (Date.now() - m.desfas); h += '<span class="dr-t' + (resta < 30000 ? " poc" : "") + '">⏱ ' + mmss(resta) + "</span>"; }
       else h += '<span class="dr-t">⏱ ' + mmss(Date.now() - m.desfas - m.inici) + "</span>";
@@ -215,45 +233,75 @@
   function taula(cl, jo, profe) {
     if (!cl.length) return '<p class="dr-suau">Encara no hi ha ningú.</p>';
     const max = Math.max(1, ...cl.map((x) => x.punts));
-    return '<table class="dr-taula"><tbody>' + cl.map((x, k) => '<tr class="' + (x.nom === jo ? "dr-jo" : "") + '"><td class="dr-pos">' + (k < 3 && x.punts > 0 ? ["🥇", "🥈", "🥉"][k] : k + 1) + "</td><td>" + (profe ? '<span class="dr-on' + (x.on ? "" : " off") + '"></span>' : "") + esc(x.nom) + (x.fet ? ' <span class="dr-fet">✔ ' + mmss(x.ms) + "</span>" : "") + '</td><td class="dr-barres"><span style="width:' + Math.round(100 * x.punts / max) + '%"></span></td><td class="dr-p"><b>' + x.punts + "</b>" + (x.total ? ' <small>' + x.encerts + "/" + x.total + "</small>" : "") + "</td></tr>").join("") + "</tbody></table>";
+    return '<table class="dr-taula"><tbody>' + cl.map((x, k) => '<tr class="' + (x.nom === jo ? "dr-jo" : "") + '"><td class="dr-pos">' + (k < 3 && x.punts > 0 ? ["🥇", "🥈", "🥉"][k] : k + 1) + "</td><td>" + (profe ? '<span class="dr-on' + (x.on ? "" : " off") + '"></span>' : "") + (x.av ? '<span class="dr-av">' + esc(x.av) + "</span>" : "") + esc(x.nom) + (x.fet ? ' <span class="dr-fet">✔ ' + mmss(x.ms) + "</span>" : "") + '</td><td class="dr-barres"><span style="width:' + Math.round(100 * x.punts / max) + '%"></span></td><td class="dr-p"><b>' + x.punts + "</b>" + (x.total ? ' <small>' + x.encerts + "/" + x.total + "</small>" : "") + "</td></tr>").join("") + "</tbody></table>";
   }
 
   // ---------------------------------------------------------------- professor
-  async function dialegProfe(avis) {
+  const llegeixL = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const desaL = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const dosD = (n) => String(n).padStart(2, "0");
+  const dataHora = (ms) => { const d = new Date(ms); return dosD(d.getDate()) + "." + dosD(d.getMonth() + 1) + "." + d.getFullYear() + " " + dosD(d.getHours()) + ":" + dosD(d.getMinutes()); };
+  const NOMS_JOCS = { preguntes: "Preguntes", directe: "En directe", literatura: "Autors i obres", paraula: "Endevina la paraula", sudoku: "Sudoku", lletres: "Set lletres", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?",
+    rosco: "El Rosco", connexions: "Connexions", temps: "Línia del temps", mapa: "Mapa literari", endevina: "Endevina l'autor", poema: "Reconstrueix el poema", sillabes: "Compta les síl·labes", errors: "Caçador d'errors", refranys: "Refranys i falsos amics", penjat: "El penjat", sopa: "Sopa de lletres" };
+  let CLASSES = [], pestanya = "directe";
+  function panell() {
+    let d = $("drProfePanell");
+    if (!d) { d = document.createElement("div"); d.id = "drProfePanell"; d.className = "dr-panell"; document.body.appendChild(d); }
+    document.body.classList.add("dr-profe");
+    return d;
+  }
+  function tancaPanell() {
+    if (retorna) { retorna(); retorna = null; }
+    desconnecta(); clearInterval(rellotge); PR = null;
+    const d = $("drProfePanell"); if (d) d.remove();
+    document.body.classList.remove("dr-profe");
+  }
+  async function modeProfe(pest, avis) {
     if (!window.Jocs) return;
+    if (retorna) { retorna(); retorna = null; }
+    const d = panell();
     if (!Jocs.clauProfe()) {
-      finestra('<h2>👩‍🏫 Partida en directe</h2><p>Escriu la clau del professor (la mateixa de les Preguntes).</p><label class="dr-l">Clau <input id="drK" type="password" autocomplete="off"></label><p class="dr-avis">' + esc(avis || "") + '</p><div class="dr-peu"><button type="button" class="dr-b" id="drTanca">Tanca</button><button type="button" class="dr-b dr-pri" id="drOk">Entra</button></div>');
+      d.innerHTML = '<div class="dr-pcap"><h2>👩‍🏫 Mode professor · ' + esc(C.nom) + '</h2><button type="button" class="dr-b" id="drTornaJoc">← Torna al joc</button></div>' +
+        '<div class="dr-pcarta"><p>Escriu la clau del professor (la mateixa a tots els jocs).</p><label class="dr-l">Clau <input id="drK" type="password" autocomplete="off"></label><p class="dr-avis">' + esc(avis || "") + '</p><button type="button" class="dr-b dr-pri" id="drOk">Entra</button></div>';
       const go = async () => {
         const k = $("drK").value.trim(); if (!k) return;
         Jocs.posaClauProfe(k);
-        try { await Jocs.api("/api/profe", { profe: true }); dialegProfe(); } catch (e) { Jocs.posaClauProfe(null); dialegProfe(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : "Clau incorrecta."); }
+        try { await Jocs.api("/api/profe", { profe: true }); modeProfe(pest); } catch (e) { Jocs.posaClauProfe(null); modeProfe(pest, e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : "Clau incorrecta."); }
       };
       $("drOk").addEventListener("click", go); $("drK").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      $("drTanca").addEventListener("click", tanca); $("drK").focus();
+      $("drTornaJoc").addEventListener("click", tancaPanell); $("drK").focus();
       return;
     }
-    let classes = [];
-    try { classes = await Jocs.api("/api/classes", { profe: true }); } catch (e) { if (/Clau/.test(e.message)) { Jocs.posaClauProfe(null); return dialegProfe("Clau incorrecta."); } }
-    const llegeix = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
-    const desa = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    pestanya = pest || pestanya || "directe";
+    try { CLASSES = await Jocs.api("/api/classes", { profe: true }); }
+    catch (e) { if (/Clau/.test(e.message)) { Jocs.posaClauProfe(null); return modeProfe(pest, "Clau incorrecta."); } CLASSES = []; }
+    const pests = [["directe", "🎮 Partida en directe"], ["resultats", "📊 Resultats"], ["classes", "👥 Classes"]];
+    d.innerHTML = '<div class="dr-pcap"><h2>👩‍🏫 Mode professor · ' + esc(C.nom) + '</h2><span style="flex:1"></span><button type="button" class="dr-b" id="drSurtP">Surt del mode professor</button><button type="button" class="dr-b" id="drTornaJoc">← Torna al joc</button></div>' +
+      '<div class="dr-pests" id="drPests">' + pests.map(([k, t]) => '<button type="button" class="dr-pest" data-p="' + k + '" aria-pressed="' + (k === pestanya) + '">' + t + "</button>").join("") + '</div><div id="drPCos"></div>';
+    d.querySelectorAll(".dr-pest").forEach((b) => b.addEventListener("click", () => modeProfe(b.dataset.p)));
+    $("drSurtP").addEventListener("click", () => { Jocs.posaClauProfe(null); tancaPanell(); });
+    $("drTornaJoc").addEventListener("click", tancaPanell);
+    ({ directe: pDirecte, resultats: pResultats, classes: pClasses })[pestanya]();
+  }
+  const optsClasse = (amb) => (amb ? '<option value="">Sense desar resultats</option>' : "") + CLASSES.map((c) => '<option value="' + c.codi + '">' + esc(c.nom) + " (" + c.codi + ")</option>").join("");
+
+  // --- partida en directe
+  function pDirecte() {
     const tDef = String(C.temps != null ? C.temps : 0);
-    finestra("<h2>📡 " + esc(C.nom) + " en directe</h2><p>Tota la classe jugarà la mateixa partida, cadascú al seu portàtil: <b id=\"drTema\">" + esc(C.tema ? C.tema() : "") + "</b>.</p>" +
-      '<div class="dr-opc" id="drOpc"></div>' +
-      '<label class="dr-l">Classe <select id="drCl"><option value="">Sense desar resultats</option>' + classes.map((c) => '<option value="' + c.codi + '">' + esc(c.nom) + "</option>").join("") + "</select></label>" +
+    $("drPCos").innerHTML = '<div class="dr-pcarta"><h3>Com serà la partida</h3><div class="dr-opc" id="drOpc"></div><p>Tota la classe jugarà: <b id="drTema">' + esc(C.tema ? C.tema() : "") + "</b></p>" +
+      '<div class="dr-fila"><label class="dr-l">Classe <select id="drCl">' + optsClasse(true) + "</select></label>" +
       (C.quantitat ? '<label class="dr-l">' + esc(C.quantitat.et) + ' <select id="drQ">' + C.quantitat.v.map((v) => '<option value="' + v + '">' + v + "</option>").join("") + "</select></label>" : "") +
-      '<label class="dr-l">Temps <select id="drT">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"], [420, "7 min"], [600, "10 min"], [900, "15 min"], [1200, "20 min"]].map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("") + "</select></label>" +
-      '<p class="dr-suau">Si tries una classe, cada alumne tria el seu nom de la llista i, en acabar, el resultat es desa amb el seu nom (el trobaràs a «Notes dels jocs»).</p><p class="dr-avis" id="drAvis"></p>' +
-      '<div class="dr-peu"><button type="button" class="dr-b" id="drTanca">Tanca</button><button type="button" class="dr-b dr-pri" id="drCrea">Crea la sala</button></div>');
+      '<label class="dr-l">Temps <select id="drT">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"], [420, "7 min"], [600, "10 min"], [900, "15 min"], [1200, "20 min"]].map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("") + "</select></label></div>" +
+      '<p class="dr-suau">Els alumnes entren al joc i escriuen el codi que sortirà a la pantalla (o els envies l\'enllaç per WhatsApp). Si tries una classe, cada alumne tria el seu nom de la llista i el resultat es desa amb el seu nom: el trobaràs a «📊 Resultats» i a la Bitàcola, a «Notes dels jocs».' + (CLASSES.length ? "" : " Encara no tens cap classe: crea-la a «👥 Classes».") + '</p><p class="dr-avis" id="drAvis"></p>' +
+      '<button type="button" class="dr-b dr-pri dr-gran-b" id="drCrea">Crea la partida</button></div>';
     if (!portaOpcions($("drOpc"), () => { const t = $("drTema"); if (t && C.tema) t.textContent = C.tema(); })) $("drOpc").remove();
-    $("drCl").value = llegeix("dr-classe", "");
-    $("drT").value = llegeix("dr-temps-" + C.joc, tDef);
-    if (!$("drT").value) $("drT").value = tDef;
-    if (C.quantitat) { $("drQ").value = llegeix("dr-q-" + C.joc, String(C.quantitat.def)); if (!$("drQ").value) $("drQ").value = String(C.quantitat.def); }
-    $("drTanca").addEventListener("click", tanca);
+    $("drCl").value = llegeixL("dr-classe", ""); if ($("drCl").value === undefined) $("drCl").value = "";
+    $("drT").value = llegeixL("dr-temps-" + C.joc, tDef); if (!$("drT").value) $("drT").value = tDef;
+    if (C.quantitat) { $("drQ").value = llegeixL("dr-q-" + C.joc, String(C.quantitat.def)); if (!$("drQ").value) $("drQ").value = String(C.quantitat.def); }
     $("drCrea").addEventListener("click", async () => {
       $("drCrea").disabled = true; $("drAvis").textContent = "Preparant la partida…";
-      desa("dr-classe", $("drCl").value); desa("dr-temps-" + C.joc, $("drT").value);
-      if (C.quantitat) desa("dr-q-" + C.joc, $("drQ").value);
+      desaL("dr-classe", $("drCl").value); desaL("dr-temps-" + C.joc, $("drT").value);
+      if (C.quantitat) desaL("dr-q-" + C.joc, $("drQ").value);
       try {
         const dades = await C.prepara(C.quantitat ? Number($("drQ").value) : undefined);
         const r = await Jocs.api("/api/cursa", { profe: true, body: { joc: C.joc, nom: C.nom, tema: C.tema ? C.tema() : "", classe: $("drCl").value, temps: Number($("drT").value), dades } });
@@ -261,13 +309,136 @@
       } catch (e) { $("drCrea").disabled = false; $("drAvis").textContent = e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message; }
     });
   }
+
+  // --- resultats
+  let RES = [];
+  function pResultats() {
+    if (!CLASSES.length) { $("drPCos").innerHTML = '<div class="dr-pcarta"><p>Primer crea una classe a «👥 Classes».</p></div>'; return; }
+    $("drPCos").innerHTML = '<div class="dr-pcarta"><div class="dr-fila"><label class="dr-l">Classe <select id="rC">' + optsClasse(false) + '</select></label><label class="dr-l">Des del <input type="date" id="rDes"></label><label class="dr-l"><input type="checkbox" id="rAquest"' + (llegeixL("dr-r-aquest", "1") === "1" ? " checked" : "") + "> Només " + esc(C.nom) + '</label><button type="button" class="dr-b" id="rCsv">⬇ Descarrega (CSV)</button></div><div id="rCos"><p class="dr-suau">Carregant…</p></div></div>';
+    $("rC").value = llegeixL("dr-rclasse", CLASSES[0].codi); if (!$("rC").value) $("rC").value = CLASSES[0].codi;
+    $("rC").addEventListener("change", () => { desaL("dr-rclasse", $("rC").value); mostraResultats(); });
+    $("rDes").addEventListener("change", mostraResultats);
+    $("rAquest").addEventListener("change", () => { desaL("dr-r-aquest", $("rAquest").checked ? "1" : "0"); mostraResultats(); });
+    mostraResultats();
+  }
+  const esDAquest = (r) => r.joc === C.joc || (r.joc === "directe" && String(r.tema || "").startsWith(C.nom));
+  async function mostraResultats() {
+    const cl = $("rC").value, des = $("rDes").value ? new Date($("rDes").value + "T00:00").getTime() : 0;
+    try {
+      const tots = await Jocs.api("/api/resultats?classe=" + cl + "&des=" + des, { profe: true });
+      RES = $("rAquest").checked ? tots.filter(esDAquest) : tots;
+      const c = CLASSES.find((x) => x.codi === cl);
+      const per = {};
+      for (const a of c.alumnes) per[a] = [];
+      for (const r of RES) (per[r.alumne] = per[r.alumne] || []).push(r);
+      const nom = (r) => NOMS_JOCS[r.joc] || r.joc;
+      $("rCos").innerHTML = '<h3>Resum per alumne</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th></tr>' +
+        Object.entries(per).map(([a, rs]) => {
+          const amb = rs.filter((r) => r.total > 0);
+          const mitj = amb.length ? Math.round(100 * amb.reduce((s, r) => s + r.encerts / r.total, 0) / amb.length) + " %" : "—";
+          return "<tr><td>" + esc(a) + "</td><td>" + (rs.length || '<span class="dr-mal">0</span>') + "</td><td>" + mitj + "</td><td>" + (rs.length ? dataHora(rs[0].quan) : "—") + "</td></tr>";
+        }).join("") + '</table></div><h3>Totes les partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th></tr>' +
+        (RES.length ? RES.map((r) => "<tr><td>" + dataHora(r.quan) + "</td><td>" + esc(r.alumne) + "</td><td>" + esc(nom(r)) + "</td><td>" + esc(r.tema || "") + (r.detall ? '<br><span class="dr-suau">' + esc(r.detall) + "</span>" : "") + "</td><td>" + (r.total ? r.encerts + "/" + r.total : "") + "</td><td>" + (r.punts || "") + "</td></tr>").join("") : '<tr><td colspan="6" class="dr-suau">Encara no hi ha cap partida.</td></tr>') + "</table></div>";
+      $("rCsv").onclick = () => {
+        const files = [["Data", "Alumne", "Joc", "Tema", "Encerts", "Total", "Punts", "Detall"]].concat(RES.map((r) => [dataHora(r.quan), r.alumne, nom(r), r.tema, r.encerts, r.total, r.punts, r.detall]));
+        const csv = "﻿" + files.map((f) => f.map((x) => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "resultats-" + (c ? c.nom : cl).replace(/[^\wàèéíòóúïüç·-]+/gi, "_") + ".csv"; a.click();
+      };
+    } catch (e) { $("rCos").innerHTML = '<p class="dr-avis">' + esc(e.message) + "</p>"; }
+  }
+
+  // --- classes (com a les Preguntes, també des dels grups de la Bitàcola)
+  let BITACOLA = null;
+  async function grupsBitacola() {
+    if (BITACOLA) return BITACOLA;
+    let d = null;
+    const clau = llegeixL("tauler.clau", "");
+    if (clau) {
+      try {
+        const r = await fetch("https://latdg-agenda.ignasicorney.workers.dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: clau, accio: "institut-llegeix" }) });
+        const j = await r.json(); if (r.ok && j.ok) d = j.dades;
+      } catch (e) {}
+    }
+    if (!d) { try { d = JSON.parse(llegeixL("tauler.dades", "null")); } catch (e) { d = null; } }
+    const grups = d && d.qualificacions && Array.isArray(d.qualificacions.grups) ? d.qualificacions.grups : null;
+    if (!grups) return null;
+    BITACOLA = grups.map((g) => { const noms = []; (g.fulls || []).forEach((f) => (f.files || []).forEach((r) => { if (r && r.nom && !noms.includes(r.nom)) noms.push(r.nom); })); return { nom: String(g.nom || ""), alumnes: noms }; }).filter((g) => g.nom && g.alumnes.length);
+    return BITACOLA;
+  }
+  const senseMarques = (n) => String(n).replace(/\s+(DIS|PSI)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+  function nomJoc(n, format) {
+    const net = senseMarques(n);
+    if (format !== "curt") return net;
+    const m = net.match(/^([^,]+),\s*(.+)$/);
+    return m ? (m[2].trim() + " " + m[1].trim().split(/\s+/)[0]).trim() : net;
+  }
+  function pClasses() {
+    $("drPCos").innerHTML = '<div class="dr-pcarta"><h3>Les teves classes</h3>' + (CLASSES.length ? '<div class="dr-tcont"><table class="dr-t2"><tr><th>Classe</th><th>Codi</th><th>Alumnes</th><th></th></tr>' + CLASSES.map((c) => "<tr><td>" + esc(c.nom) + "</td><td><b>" + c.codi + "</b></td><td>" + c.alumnes.length + '</td><td><button type="button" class="dr-b" data-ed="' + c.codi + '">Edita</button></td></tr>').join("") + "</table></div>" : "<p>Encara no n'hi ha cap.</p>") +
+      '<p class="dr-suau">Les classes són les mateixes a tots els jocs (i a les Preguntes).</p></div><div class="dr-pcarta" id="drEdicio"></div>';
+    document.querySelectorAll("[data-ed]").forEach((b) => b.addEventListener("click", () => editaClasse(CLASSES.find((c) => c.codi === b.dataset.ed))));
+    editaClasse(null);
+  }
+  function editaClasse(c) {
+    $("drEdicio").innerHTML = "<h3>" + (c ? "Edita " + esc(c.nom) + " (codi " + c.codi + ")" : "Nova classe") + "</h3>" +
+      '<div class="dr-fila"><label class="dr-l">📋 Grup de la Bitàcola <select id="cGrup"><option value="">Carregant…</option></select></label><label class="dr-l" id="cFormatL" hidden>Com surt el nom <select id="cFormat"><option value="curt">Nom i primer cognom</option><option value="complet">Nom complet</option></select></label></div><div id="cTria"></div>' +
+      '<label class="dr-l">Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label><p class="dr-suau">Alumnes: un per línia, tal com vols que surtin. Si tries un grup de la Bitàcola a dalt, la llista s\'omple sola amb els alumnes que hi marquis.</p><textarea id="cAl" rows="10" class="dr-text">' + esc(c ? c.alumnes.join("\n") : "") + "</textarea>" +
+      '<div class="dr-peu" style="justify-content:flex-start"><button type="button" class="dr-b dr-pri" id="cDesa">Desa</button>' + (c ? '<button type="button" class="dr-b" id="cNoua">Nova classe</button><span style="flex:1"></span><button type="button" class="dr-b" id="cEsb">Esborra la classe</button>' : "") + '<span id="cAvis" class="dr-suau"></span></div>';
+    let grup = null;
+    const omple = () => { const fmt = $("cFormat").value; $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => nomJoc(grup.alumnes[Number(x.dataset.i)], fmt)).join("\n"); };
+    const pintaTria = (marcats) => {
+      if (!grup) { $("cTria").innerHTML = ""; return; }
+      const fmt = $("cFormat").value;
+      $("cTria").innerHTML = '<div class="dr-tria-al"><div class="dr-fila"><b>' + esc(grup.nom) + "</b> · " + grup.alumnes.length + ' alumnes <button type="button" class="dr-b" data-tots="1">Tots</button><button type="button" class="dr-b" data-tots="0">Cap</button></div>' +
+        '<div class="dr-tria-llista">' + grup.alumnes.map((a, i) => '<label><input type="checkbox" data-i="' + i + '"' + (!marcats || marcats.includes(nomJoc(a, fmt)) ? " checked" : "") + "> " + esc(nomJoc(a, fmt)) + "</label>").join("") + "</div></div>";
+      omple();
+    };
+    $("cTria").addEventListener("change", (e) => { if (e.target.matches("[data-i]")) omple(); });
+    $("cTria").addEventListener("click", (e) => { const b = e.target.closest("[data-tots]"); if (!b) return; document.querySelectorAll("#cTria [data-i]").forEach((x) => { x.checked = b.dataset.tots === "1"; }); omple(); });
+    $("cFormat").addEventListener("change", () => {
+      desaL("pq-cformat", $("cFormat").value);
+      const idx = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => Number(x.dataset.i));
+      pintaTria(grup ? idx.map((i) => nomJoc(grup.alumnes[i], $("cFormat").value)) : null);
+    });
+    $("cGrup").addEventListener("change", () => {
+      grup = (BITACOLA || []).find((g) => g.nom === $("cGrup").value) || null;
+      if (!grup) { pintaTria(); return; }
+      const teComa = grup.alumnes.some((a) => a.includes(","));
+      $("cFormatL").hidden = !teComa;
+      $("cFormat").value = teComa ? llegeixL("pq-cformat", "curt") : "complet";
+      if (!$("cNom").value.trim() || (BITACOLA || []).some((g) => g.nom === $("cNom").value.trim())) $("cNom").value = grup.nom;
+      const ja = $("cAl").value.split("\n").map((x) => x.trim()).filter(Boolean);
+      pintaTria(ja.length && grup.alumnes.some((a) => ja.includes(nomJoc(a, $("cFormat").value))) ? ja : null);
+    });
+    grupsBitacola().then((gs) => {
+      if (!$("cGrup")) return;
+      if (!gs || !gs.length) { $("cGrup").innerHTML = '<option value="">No hi ha grups (obre abans la Bitàcola en aquest navegador)</option>'; $("cGrup").disabled = true; return; }
+      $("cGrup").innerHTML = '<option value="">— Tria un grup —</option>' + gs.map((g) => '<option value="' + esc(g.nom) + '">' + esc(g.nom) + " (" + g.alumnes.length + ")</option>").join("");
+      if (c && gs.some((g) => g.nom === c.nom)) { $("cGrup").value = c.nom; $("cGrup").dispatchEvent(new Event("change")); }
+    });
+    $("cDesa").addEventListener("click", async () => {
+      const cos = { nom: $("cNom").value.trim(), alumnes: $("cAl").value.split("\n").map((x) => senseMarques(x)).filter(Boolean) };
+      if (!cos.nom) { $("cAvis").textContent = "Falta el nom."; return; }
+      try { await Jocs.api(c ? "/api/classe/" + c.codi : "/api/classe", { profe: true, method: c ? "PUT" : "POST", body: cos }); modeProfe("classes"); }
+      catch (e) { $("cAvis").textContent = e.message; }
+    });
+    if (c) {
+      $("cNoua").addEventListener("click", () => editaClasse(null));
+      let segur = false;
+      $("cEsb").addEventListener("click", async () => {
+        if (!segur) { segur = true; $("cEsb").textContent = "Segur? També s'esborraran els seus resultats"; return; }
+        try { await Jocs.api("/api/classe/" + c.codi, { profe: true, method: "DELETE" }); modeProfe("classes"); } catch (e) { $("cAvis").textContent = e.message; }
+      });
+    }
+  }
+
+  // --- sala en directe (dins del panell)
   function obreProfe(codi) {
-    tanca();
+    if (retorna) { retorna(); retorna = null; }
     PR = { codi, est: null };
-    let d = $("drProfePanell");
-    if (!d) { d = document.createElement("div"); d.id = "drProfePanell"; d.className = "dr-panell"; document.body.appendChild(d); }
-    document.body.classList.add("dr-profe");
-    d.innerHTML = '<p class="dr-suau">Connectant…</p>';
+    panell();
+    const pe = $("drPests"); if (pe) pe.hidden = true;
+    $("drPCos").innerHTML = '<p class="dr-suau">Connectant…</p>';
     connecta(wsUrl(codi, "profe"), (m) => { if (m.t === "estat") { m.desfas = Date.now() - m.ara; PR.est = m; pintaProfe(); } });
     clearInterval(rellotge); rellotge = setInterval(() => { if (PR && PR.est && PR.est.fase === "joc") pintaRellotge(); }, 1000);
   }
@@ -277,20 +448,21 @@
     else el.textContent = mmss(Date.now() - m.desfas - m.inici);
   }
   function pintaProfe() {
-    const m = PR.est, d = $("drProfePanell");
+    const m = PR.est, d = $("drPCos"); if (!d) return;
     const adreca = location.host + location.pathname.replace(/index\.html$/, "");
     let h = '<div class="dr-cap"><div><div class="dr-suau">📡 ' + esc(m.nom) + (m.tema ? " · " + esc(m.tema) : "") + "</div>";
     if (m.fase === "espera") {
-      h += '<div class="dr-instr">Entreu a <b>' + esc(adreca) + '</b>, premeu «🔢 Tinc un codi» i escriviu:</div></div><div class="dr-codigran">' + codiBonic(m.codi) + "</div></div>";
+      h += '<div class="dr-instr">Entreu a <b>' + esc(adreca) + '</b> i, a baix de tot, a «Uneix-te a una partida en directe», escriviu:</div></div><div class="dr-codigran">' + codiBonic(m.codi) + "</div></div>";
       const cl = m.classificacio || [];
-      h += '<div class="dr-xips">' + (cl.length ? cl.map((x) => '<button type="button" class="dr-xip' + (x.on ? "" : " off") + '" data-nom="' + esc(x.nom) + '" title="Treu-lo de la sala">' + esc(x.nom) + "</button>").join("") : '<span class="dr-suau">Encara no ha entrat ningú.</span>') + "</div>";
+      h += '<div class="dr-xips">' + (cl.length ? cl.map((x) => '<button type="button" class="dr-xip' + (x.on ? "" : " off") + '" data-nom="' + esc(x.nom) + '" title="Treu-lo de la sala">' + esc(x.av ? x.av + " " : "") + esc(x.nom) + "</button>").join("") : '<span class="dr-suau">Encara no ha entrat ningú.</span>') + "</div>";
+      h += '<div class="dr-comp"><button type="button" class="dr-b" id="drWa">🟢 Envia per WhatsApp</button><button type="button" class="dr-b" id="drComp">📲 Comparteix</button><button type="button" class="dr-b" id="drCopia">🔗 Copia l\'enllaç</button><span class="dr-suau" id="drCopiat"></span></div>';
       h += '<div class="dr-peu"><span class="dr-suau">' + cl.length + (cl.length === 1 ? " jugador" : " jugadors") + '</span><button type="button" class="dr-b" id="drTancaP">Tanca la sala</button><button type="button" class="dr-b dr-pri dr-gran-b" id="drCom"' + (cl.length ? "" : " disabled") + ">▶ Comença</button></div>";
     } else {
       const cl = m.classificacio || [];
       const fets = cl.filter((x) => x.fet).length;
       h += '<div class="dr-instr">Sala <b>' + codiBonic(m.codi) + "</b> · " + (m.fase === "final" ? "partida acabada" : fets + " de " + cl.length + " han acabat") + "</div></div>" +
         (m.fase === "joc" ? '<div class="dr-codigran" id="drRel"></div>' : '<div class="dr-codigran">🏁</div>') + "</div>";
-      if (m.fase === "final" && cl.length) h += '<div class="dr-podi">' + cl.slice(0, 3).map((x, k) => '<div class="dr-p' + k + '"><div>' + ["🥇", "🥈", "🥉"][k] + "</div><b>" + esc(x.nom) + "</b><span>" + x.punts + " punts</span></div>").join("") + "</div>";
+      if (m.fase === "final" && cl.length) h += '<div class="dr-podi">' + cl.slice(0, 3).map((x, k) => '<div class="dr-p' + k + '"><div>' + ["🥇", "🥈", "🥉"][k] + (x.av ? " " + esc(x.av) : "") + "</div><b>" + esc(x.nom) + "</b><span>" + x.punts + " punts</span></div>").join("") + "</div>";
       h += taula(cl, "", true);
       h += '<div class="dr-peu">' + (m.fase === "final" ? (m.classe ? '<span class="dr-suau">✔ Resultats desats a la classe.</span>' : "") + '<button type="button" class="dr-b dr-pri" id="drTancaP">Tanca</button>' : '<button type="button" class="dr-b" id="drAcaba">⏹ Acaba la partida</button>') + "</div>";
     }
@@ -298,8 +470,13 @@
     if (m.fase === "joc") pintaRellotge();
     d.querySelectorAll(".dr-xip").forEach((b) => b.addEventListener("click", () => { if (confirm("Vols treure «" + b.dataset.nom + "» de la sala?")) envia({ t: "expulsa", nom: b.dataset.nom }); }));
     const bc = $("drCom"); if (bc) bc.addEventListener("click", () => envia({ t: "comenca" }));
+    const enllac = location.origin + location.pathname.replace(/index\.html$/, "") + "?sala=" + m.codi;
+    const text = "Juguem a «" + m.nom + "»! Entra a " + enllac + " (codi " + codiBonic(m.codi) + ")";
+    const bw = $("drWa"); if (bw) bw.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"));
+    const bs = $("drComp"); if (bs) { if (!navigator.share) bs.remove(); else bs.addEventListener("click", () => navigator.share({ title: m.nom, text: "Juguem a «" + m.nom + "»! Codi " + codiBonic(m.codi), url: enllac }).catch(() => {})); }
+    const bk = $("drCopia"); if (bk) bk.addEventListener("click", async () => { try { await navigator.clipboard.writeText(enllac); $("drCopiat").textContent = "✔ Copiat"; } catch (e) { $("drCopiat").textContent = enllac; } });
     const ba = $("drAcaba"); if (ba) ba.addEventListener("click", () => { if (confirm("Vols acabar la partida ara?")) envia({ t: "acaba" }); });
-    const bt = $("drTancaP"); if (bt) bt.addEventListener("click", () => { if (m.fase === "espera" && !confirm("Vols tancar la sala?")) return; desconnecta(); clearInterval(rellotge); PR = null; d.remove(); document.body.classList.remove("dr-profe"); });
+    const bt = $("drTancaP"); if (bt) bt.addEventListener("click", () => { if (m.fase === "espera" && !confirm("Vols tancar la sala?")) return; desconnecta(); clearInterval(rellotge); PR = null; modeProfe(m.fase === "final" && m.classe ? "resultats" : "directe"); });
   }
 
   // ---------------------------------------------------------------- estil
@@ -314,7 +491,15 @@
       ".dr-fons{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:2000;padding:12px}" +
       ".dr-caixa{background:#fff;color:#1d1d1b;border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:92vh;overflow:auto;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}" +
       ".dr-caixa h2{margin:0 0 8px;font-size:1.25rem}.dr-l{display:block;margin:10px 0}.dr-l input,.dr-l select{font:inherit;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px;margin-left:6px;max-width:100%}" +
-      ".dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
+      ".dr-opc [data-grup=temps]{display:none}.dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
+      ".dr-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}.dr-avs button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid #e3e1db;background:#fff;cursor:pointer}.dr-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4;transform:scale(1.06)}" +
+      ".dr-av{margin-right:6px;font-size:1.2em}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +
+      ".dr-baix{margin:22px 0 10px;display:grid;gap:10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 16px}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.dr-unir-f .dr-codi{font:inherit;font-size:1.4rem;letter-spacing:.15em;width:8em;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px}" +
+      ".dr-pcap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dr-pcap h2{margin:0;font-size:1.35rem}" +
+      ".dr-pests{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-pest{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #e3e1db;background:#fff;cursor:pointer}.dr-pest[aria-pressed=true]{background:#b4462c;border-color:#b4462c;color:#fff}" +
+      ".dr-pcarta{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 18px;margin-bottom:12px}.dr-pcarta h3{margin:0 0 8px;font-size:1.15rem}.dr-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}" +
+      ".dr-tcont{overflow-x:auto}.dr-t2{width:100%;border-collapse:collapse;font-size:.95rem}.dr-t2 th{text-align:left;background:#f3f1ec;padding:6px 8px}.dr-t2 td{padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}.dr-mal{color:#c33;font-weight:700}" +
+      ".dr-text{width:100%;font:inherit;padding:8px;border:2px solid #e3e1db;border-radius:10px;box-sizing:border-box}.dr-tria-al{background:#f6f5f2;border-radius:10px;padding:8px 10px;margin:8px 0}.dr-tria-llista{columns:3 180px;font-size:.92rem}.dr-tria-llista label{display:block}" +
       ".dr-codi{font-size:1.5rem!important;letter-spacing:.15em;width:8em}.dr-avis{color:#c33;min-height:1.2em}.dr-suau{color:#6b6b66;font-size:.92rem}.dr-gran{font-size:2rem;font-weight:700;color:#b4462c;margin:4px 0}" +
       ".dr-peu{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px}" +
       ".dr-llista{display:grid;gap:6px;grid-template-columns:1fr 1fr}.dr-nom{font:inherit;text-align:left;padding:8px 10px;border:1px solid #e3e1db;border-radius:10px;background:#f6f5f2;cursor:pointer}.dr-nom:hover,.dr-nom.dr-jo{border-color:#b4462c}" +

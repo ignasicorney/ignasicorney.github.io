@@ -2475,7 +2475,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const jnDMA = t => { const d = new Date(t), z = x => String(x).padStart(2, "0"); return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear(); };
   const jnHora = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   const jnISOaDMA = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s.split("-").reverse().join(".") : (s || "");
-  const JN_JOCS = { preguntes: "Preguntes (pràctica lliure)", literatura: "Autors i obres", lletres: "Set lletres", paraula: "Endevina la paraula", sudoku: "Sudoku", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?" };
+  const JN_JOCS = { preguntes: "Preguntes (pràctica lliure)", literatura: "Autors i obres", lletres: "Set lletres", paraula: "Endevina la paraula", sudoku: "Sudoku", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?", rosco: "El Rosco", connexions: "Connexions", temps: "Línia del temps", mapa: "Mapa literari", endevina: "Endevina l'autor", poema: "Reconstrueix el poema", sillabes: "Compta les síl·labes", errors: "Caçador d'errors", refranys: "Refranys i falsos amics", penjat: "El penjat", sopa: "Sopa de lletres" };
   let jn = { classes: null, cl: "", tasques: [], res: [], que: "", des: "", valor: "millor", escala: "10", buits: "res", g: null, f: null, col: "", auto: true, msg: "", err: "", carregant: false };
   // Partides en directe: les files d'una mateixa partida es desen alhora (mateix tema, mateix minut)
   function jnPartides(res) {

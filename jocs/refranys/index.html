@@ -86,7 +86,31 @@ const REFRANYS = [
   ["A la tercera va la vençuda.", "A la tercera va la vencida."],
   ["Aigua passada no mou molí.", "Agua pasada no mueve molino."],
   ["Una oreneta no fa estiu.", "Una golondrina no hace verano."],
-  ["Ningú no és profeta a la seva terra.", "Nadie es profeta en su tierra."]
+  ["Ningú no és profeta a la seva terra.", "Nadie es profeta en su tierra."],
+  ["Qui té un ofici té un benefici.", "Quien tiene oficio tiene beneficio."],
+  ["Fes bé i no miris a qui.", "Haz el bien y no mires a quién."],
+  ["Mal de molts, consol de ximples.", "Mal de muchos, consuelo de tontos."],
+  ["De tal pal, tal estella.", "De tal palo, tal astilla."],
+  ["Qui no té cap, que tingui peus.", "El que no tiene cabeza, que tenga pies."],
+  ["No es pot estar a missa i repicant.", "No se puede estar en misa y repicando."],
+  ["Les parets hi senten.", "Las paredes oyen."],
+  ["Qui té fam somia truites.", "Quien tiene hambre, con pan sueña."],
+  ["Arribar i moldre.", "Llegar y besar el santo."],
+  ["Qui no corre, vola.", "El que no corre, vuela."],
+  ["A l'abril, cada gota en val mil.", "En abril, aguas mil."],
+  ["Una imatge val més que mil paraules.", "Una imagen vale más que mil palabras."],
+  ["No hi ha dos sense tres.", "No hay dos sin tres."],
+  ["Ull per ull, dent per dent.", "Ojo por ojo, diente por diente."],
+  ["Cada mestre té el seu llibret.", "Cada maestrillo tiene su librillo."],
+  ["El temps és or.", "El tiempo es oro."],
+  ["Qui algo vol, algo li costa.", "Quien algo quiere, algo le cuesta."],
+  ["A Déu pregant i amb el mall donant.", "A Dios rogando y con el mazo dando."],
+  ["Qui avisa no és traïdor.", "Quien avisa no es traidor."],
+  ["Quan el riu sona, aigua porta.", "Cuando el río suena, agua lleva."],
+  ["A cada porc li arriba el seu Sant Martí.", "A cada cerdo le llega su San Martín."],
+  ["El peix gros es menja el petit.", "El pez grande se come al chico."],
+  ["Més val prevenir que curar.", "Más vale prevenir que curar."],
+  ["La curiositat va matar el gat.", "La curiosidad mató al gato."]
 ];
 const FRASES = [
   ["Fer-se l'orni", "Hacerse el sueco"],
@@ -110,7 +134,25 @@ const FRASES = [
   ["Tenir pa per estona", "Tener para rato"],
   ["Quedar-se de pedra", "Quedarse de piedra"],
   ["Tirar la tovallola", "Tirar la toalla"],
-  ["Donar gat per llebre", "Dar gato por liebre"]
+  ["Donar gat per llebre", "Dar gato por liebre"],
+  ["Fer el ronso", "Hacerse el remolón"],
+  ["Tenir la paella pel mànec", "Tener la sartén por el mango"],
+  ["Anar a la seva", "Ir a lo suyo"],
+  ["Fer-ne cinc cèntims", "Contarlo en pocas palabras"],
+  ["Estar fet pols", "Estar hecho polvo"],
+  ["Ficar-se en camisa d'onze vares", "Meterse en camisa de once varas"],
+  ["Posar els punts sobre les is", "Poner los puntos sobre las íes"],
+  ["Ser la gota que fa vessar el got", "Ser la gota que colma el vaso"],
+  ["Fer el préssec", "Hacer el primo"],
+  ["No tenir pèls a la llengua", "No tener pelos en la lengua"],
+  ["Dormir com un tronc", "Dormir como un tronco"],
+  ["Estar entre l'espasa i la paret", "Estar entre la espada y la pared"],
+  ["Tallar el bacallà", "Cortar el bacalao"],
+  ["Agafar el toro per les banyes", "Coger el toro por los cuernos"],
+  ["Ser l'últim mono", "Ser el último mono"],
+  ["Fer-se la boca aigua", "Hacerse la boca agua"],
+  ["Ploure sobre mullat", "Llover sobre mojado"],
+  ["Fer cara de pomes agres", "Poner cara de pocos amigos"]
 ];
 // [paraula catalana, sentit en castellà, paraula castellana semblant (el parany)]
 const FALSOS = [
@@ -119,7 +161,9 @@ const FALSOS = [
   ["escombrar", "barrer", "escombrar"], ["estimar", "querer", "estimar"], ["falda", "regazo", "falda"], ["brut", "sucio", "bruto"],
   ["pinta", "peine", "pinta"], ["sortir", "salir", "surtir"], ["tornar", "volver", "tornar"], ["acostar-se", "acercarse", "acostarse"],
   ["vaga", "huelga", "vaga"], ["gana", "hambre", "gana"], ["llevar", "quitar", "llevar"], ["dur", "llevar", "duro"],
-  ["trucar", "llamar por teléfono", "trucar"], ["cuidar", "estar a punto de", "cuidar"], ["carrer", "calle", "carrera"], ["sopar", "cenar", "sopa"]
+  ["trucar", "llamar por teléfono", "trucar"], ["cuidar", "estar a punto de", "cuidar"], ["carrer", "calle", "carrera"], ["sopar", "cenar", "sopa"],
+  ["posar", "poner", "posar"], ["cap", "cabeza", "cabo"], ["tarda", "tarde", "tarda"], ["escala", "escalera", "escala"],
+  ["brossa", "basura", "broza"], ["escoltar", "escuchar", "escoltar"]
 ];
 let tema = llegeix("ref-tema", "refranys"), dir = llegeix("ref-dir", "ca");
 if (!["refranys", "frases", "falsos"].includes(tema)) tema = "refranys"; if (!["ca", "es"].includes(dir)) dir = "ca";
