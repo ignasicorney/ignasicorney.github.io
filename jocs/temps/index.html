@@ -1,0 +1,135 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/temps/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Línia del temps · Literatura</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:14px}
+@media (min-width:760px){.joc{grid-template-columns:300px 1fr;align-items:start}.ara{position:sticky;top:10px}}
+.ara .targeta{border-color:var(--accent);border-width:2px}
+.targeta{background:#fff;border:1px solid var(--linia);border-radius:12px;padding:10px 14px}
+.targeta .t{font-weight:700;font-size:1.1rem;line-height:1.25}
+.targeta .a{color:var(--suau);font-size:.92rem}
+.targeta .any{font-weight:700;color:var(--accent);font-size:1.15rem;font-variant-numeric:tabular-nums;float:right;margin-left:10px}
+.targeta.nova{animation:llum 1.2s}
+.targeta.malament{border-color:var(--mal);background:var(--mal2)}
+.targeta.be{border-color:var(--ok);background:var(--ok2)}
+@keyframes llum{from{box-shadow:0 0 0 4px var(--groc)}to{box-shadow:0 0 0 0 transparent}}
+.linia{display:flex;flex-direction:column;gap:4px}
+.forat{all:unset;box-sizing:border-box;border:2px dashed var(--linia);border-radius:10px;text-align:center;padding:4px;color:var(--suau);font-size:.85rem;cursor:pointer}
+.forat:hover,.forat:focus-visible{border-color:var(--accent);color:var(--accent);background:#fff}
+.vides{font-size:1.2rem;letter-spacing:2px}
+body.pissarra .targeta .t{font-size:1.5rem}
+body.pissarra .forat{font-size:1.1rem;padding:8px}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+<script src="../dades/obres.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>⏳ Línia del temps</h1>
+    <p class="sub">Posa cada carta al seu lloc</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Literatura</span>
+      <button type="button" class="pastilla" data-v="ca">Catalana</button>
+      <button type="button" class="pastilla" data-v="es">Castellana</button>
+      <button type="button" class="pastilla" data-v="tot">Totes dues</button>
+    </div>
+    <div class="fila" data-grup="tema"><span class="et">Cartes</span>
+      <button type="button" class="pastilla" data-v="obres">📚 Obres (any de publicació)</button>
+      <button type="button" class="pastilla" data-v="autors">✍️ Autors (any de naixement)</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPunts">0</b> <small>ben posades</small></span>
+    <span class="xifra vides" id="vides" title="Errors que queden"></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="joc">
+    <div class="ara carta" id="ara"></div>
+    <div class="carta"><div class="linia" id="linia"></div></div>
+  </div>
+
+  <footer>Les cartes més antigues van a dalt. Tria el forat on va la carta nova; si dues tenen el mateix any, qualsevol ordre és bo. Tens tres errors. Les obres porten l'any de publicació o d'estrena; les medievals, el de composició.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const VIDES = 3;
+let ll = llegeix("tmp-ll", "ca"), tema = llegeix("tmp-tema", "obres");
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["obres", "autors"].includes(tema)) tema = "obres";
+let P = null;
+
+function cartes() {
+  if (tema === "obres") return OBRES.filter((o) => ll === "tot" || o[3] === ll).map((o) => ({ t: o[0], a: o[1], any: o[2] }));
+  return LIT.autors.filter((a) => ll === "tot" || a.ll === ll).map((a) => ({ t: a.nom, a: a.ep[0] + (a.dates.startsWith("c.") ? " · data aproximada" : ""), any: a.neix }));
+}
+function nova() {
+  const munt = barreja(cartes());
+  P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null };
+  P.ara = P.munt.shift();
+  pinta();
+}
+function pinta(avis) {
+  $("nPunts").textContent = P.punts;
+  $("vides").textContent = "❤️".repeat(P.vides) + "🤍".repeat(VIDES - P.vides);
+  const carta = (c, cls) => '<div class="targeta' + (cls ? " " + cls : "") + '"><span class="any">' + c.any + '</span><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + "</div></div>";
+  const ara = $("ara");
+  if (P.fi) {
+    const { nou, rec } = E.record("temps-" + ll + "-" + tema, P.punts);
+    ara.innerHTML = '<div class="final"><h2>' + (P.munt.length || P.ara ? "Fi de la partida" : "🏆 Totes posades!") + '</h2><div class="gran">' + P.punts + '</div><p>cartes ben posades</p><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec) + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></div>';
+    $("bTorna").addEventListener("click", nova);
+  } else {
+    ara.innerHTML = '<div class="preg-et">On va aquesta carta?</div><div class="targeta" style="margin-top:6px"><div class="t">' + esc(P.ara.t) + '</div><div class="a">' + esc(P.ara.a) + '</div></div><p class="avis' + (avis ? " " + avis[0] : "") + '">' + (avis ? avis[1] : "") + "</p>";
+  }
+  let h = "";
+  P.linia.forEach((c, i) => {
+    if (!P.fi) h += '<button type="button" class="forat" data-i="' + i + '">⬇ Aquí</button>';
+    h += carta(c, c === P.darrera ? (P.darreraBe ? "be nova" : "malament nova") : "");
+  });
+  if (!P.fi) h += '<button type="button" class="forat" data-i="' + P.linia.length + '">⬇ Aquí</button>';
+  $("linia").innerHTML = h;
+  $("linia").querySelectorAll(".forat").forEach((b) => b.addEventListener("click", () => posa(Number(b.dataset.i))));
+}
+function posa(i) {
+  const c = P.ara, abans = P.linia[i - 1], despres = P.linia[i];
+  const be = (!abans || abans.any <= c.any) && (!despres || c.any <= despres.any);
+  let on = i;
+  if (!be) { on = P.linia.findIndex((x) => x.any > c.any); if (on < 0) on = P.linia.length; P.vides--; } else P.punts++;
+  P.linia.splice(on, 0, c);
+  P.darrera = c; P.darreraBe = be;
+  P.ara = P.munt.shift() || null;
+  if (P.vides <= 0 || !P.ara) { P.fi = true; acaba(); }
+  pinta(be ? ["ok", "✔ Ben posada: " + c.any] : ["mal", "✘ Era del " + c.any + "."]);
+}
+function acaba() {
+  E.registra({ joc: "temps", tema: { obres: "Obres", autors: "Autors" }[tema] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll], encerts: P.punts, total: P.punts + (VIDES - P.vides), punts: P.punts, detall: P.punts + " cartes ben posades amb " + (VIDES - P.vides) + " errors" });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("tmp-ll", v); nova(); });
+E.pastilles("tema", tema, (v) => { tema = v; desa("tmp-tema", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

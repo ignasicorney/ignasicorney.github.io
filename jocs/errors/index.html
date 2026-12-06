@@ -1,0 +1,212 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/errors/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Caçador d'errors · Ortografia</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.frase{font-size:1.45rem;line-height:2.2;margin:8px 0 6px}
+.mot{all:unset;cursor:pointer;padding:2px 2px;margin:0 -2px;border-radius:6px;border-bottom:2px solid transparent}
+.mot:hover{background:#f0ede6}
+.mot:focus-visible{outline:2px solid var(--accent)}
+.mot.marcat{background:var(--groc2);border-bottom-color:var(--groc)}
+.mot.ok{background:var(--ok2);border-bottom-color:var(--ok)}
+.mot.mal{background:var(--mal2);border-bottom-color:var(--mal);text-decoration:line-through}
+.mot.falta{background:#ffe2c4;border-bottom-color:#e07b1c}
+.mot[disabled]{cursor:default}
+.corr{display:inline-block;font-size:.95rem;font-weight:700;color:var(--ok);margin-left:4px}
+.compta{color:var(--suau);font-size:.92rem}
+body.pissarra .frase{font-size:2.3rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🔍 Caçador d'errors</h1>
+    <p class="sub">Troba les faltes de cada frase</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>frases perfectes</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>Toca les paraules que estan mal escrites (accents, ortografia o barbarismes) i prem «Comprova». Cada frase té una o dues faltes. En català, s'hi segueix la normativa de l'IEC (2017).</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const N = 10;
+// {incorrecte|correcte}: la part incorrecta és la que es veu a la frase.
+const FRASES = {
+  ca: [
+    "La Marta {vé|ve} cada dia a l'institut amb bicicleta.",
+    "No sé {perque|per què} no m'ha trucat.",
+    "Ens hem quedat a casa {per què|perquè} plovia molt.",
+    "{Bueno|Bé}, ja en parlarem demà.",
+    "{Vale|D'acord}, t'espero a la plaça.",
+    "El meu germà {tè|té} quinze anys.",
+    "Ahir hi va {haber|haver} un accident a la carretera.",
+    "{Tens que estudiar|Has d'estudiar} més per a l'examen.",
+    "{Dons|Doncs} no ho sabia, la veritat.",
+    "Aquesta pel·lícula és molt {aburrida|avorrida}.",
+    "M'agrada molt aquesta {cançò|cançó}.",
+    "{Mès|Més} val tard que mai.",
+    "{Desde|Des de} la finestra es veu el mar.",
+    "La {jent|gent} omplia la plaça del poble.",
+    "Hem de {recullir|recollir} els papers del terra.",
+    "Avui fa {molt calor|molta calor} a la classe.",
+    "Els {examens|exàmens} són la setmana que ve.",
+    "{Ademés|A més}, no tenim gaire temps.",
+    "M'encanta {el xocolata|la xocolata} desfeta.",
+    "L'{havió|avió} surt a les vuit del matí.",
+    "Els nens {jugen|juguen} a futbol al pati.",
+    "És un llibre molt {interesant|interessant}.",
+    "{Ojalà|Tant de bo} vinguis a la festa.",
+    "El {reloj|rellotge} de la cuina s'ha aturat.",
+    "{Quedan|Queden} tres dies per a les vacances.",
+    "{Sinó|Si no} estudies, no aprovaràs.",
+    "No és vermell, {si no|sinó} blau.",
+    "He comprat {pà|pa} i formatge.",
+    "{Enseguida|De seguida} vinc, espera'm.",
+    "La professora ens {dóna|dona} els deures cada divendres.",
+    "{Sóc|Soc} de la Bisbal d'Empordà.",
+    "{Véns|Vens} a sopar a casa avui?",
+    "{Bueno|Bé}, {dons|doncs} anem-hi.",
+    "Vam anar a la platja i vam {nadar|nedar} tota la tarda.",
+    "{Tinc que|He de} fer la redacció i {acavar|acabar} els deures."
+  ],
+  es: [
+    "No sé {porque|por qué} no ha venido.",
+    "Llegué tarde {por que|porque} perdí el autobús.",
+    "Voy {haber|a ver} si lo encuentro.",
+    "Mañana va a {a ver|haber} un examen.",
+    "{Haber|A ver}, ¿qué te pasa?",
+    "Se me {calló|cayó} el móvil al suelo.",
+    "{Hechó|Echó} la carta al buzón.",
+    "Ayer {fuistes|fuiste} al cine sin mí.",
+    "Me {dijistes|dijiste} que vendrías.",
+    "{Habían|Había} muchas personas en la plaza.",
+    "{Sobretodo|Sobre todo} me gusta leer novelas.",
+    "{Tu|Tú} tienes toda la razón.",
+    "Dale el libro a {el|él}.",
+    "{Si|Sí}, ya lo sé.",
+    "No sé {que|qué} hacer.",
+    "Hemos {bisto|visto} la película dos veces.",
+    "Mi primo {tubo|tuvo} mucha suerte.",
+    "La {jente|gente} aplaudió al final.",
+    "Ya he {echo|hecho} los deberes.",
+    "Espero que {halla|haya} sitio para todos.",
+    "{Asín|Así} no se hace.",
+    "Me {dió|dio} un regalo precioso.",
+    "El autobús {vá|va} lleno.",
+    "{Ojala|Ojalá} llueva mañana.",
+    "{Enserio|En serio}, no lo sabía.",
+    "{A parte|Aparte} de eso, todo va bien.",
+    "{Hay|Ahí} está tu mochila.",
+    "{Sino|Si no} vienes, me enfado.",
+    "No es rojo, {si no|sino} azul.",
+    "{Este|Esta} agua está muy fría.",
+    "Los {jovenes|jóvenes} salieron temprano.",
+    "Vimos una {pelicula|película} de miedo.",
+    "{Haber|A ver} si {hechas|echas} una mano.",
+    "Ayer {fuistes|fuiste} a la {vivlioteca|biblioteca}.",
+    "{Tu|Tú} no sabes {porque|por qué} lo hizo."
+  ]
+};
+
+let ll = llegeix("err-ll", "ca");
+if (!["ca", "es"].includes(ll)) ll = "ca";
+let P = null;
+
+function analitza(f) {
+  // Retorna una llista de peces: { t: text visible, c: correcció si és falta } i separadors.
+  const peces = [];
+  const re = /\{([^|}]+)\|([^}]+)\}|([^\s{]+)|(\s+)/g;
+  let m;
+  while ((m = re.exec(f))) {
+    if (m[1] !== undefined) peces.push({ t: m[1], c: m[1] === m[2] ? null : m[2] });
+    else if (m[3] !== undefined) {
+      // La puntuació enganxada a la paraula queda fora del botó.
+      const mm = m[3].match(/^([¿¡«"(]*)(.*?)([.,;:!?»")]*)$/);
+      if (mm[1]) peces.push({ s: mm[1] });
+      if (mm[2]) peces.push({ t: mm[2], c: null });
+      if (mm[3]) peces.push({ s: mm[3] });
+    } else peces.push({ s: " " });
+  }
+  // Puntuació enganxada darrere d'una falta: «{X|Y},» → la coma surt sola.
+  return peces;
+}
+function nova() {
+  const qs = barreja(FRASES[ll]).slice(0, N).map((f) => ({ f, peces: analitza(f) }));
+  P = { qs, i: 0, punts: 0, trobades: 0, totals: 0, fi: false };
+  pinta();
+}
+function pinta() {
+  $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
+  const c = $("carta");
+  if (P.fi) {
+    const { nou, rec } = E.record("errors-" + ll, P.punts);
+    c.innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.punts + " / " + N + '</div><p>frases perfectes · ' + P.trobades + " de " + P.totals + ' faltes trobades</p><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + N) + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></div>';
+    $("bTorna").addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i], fet = !!q.fet;
+  let h = '<div class="preg-et">Toca les paraules mal escrites</div><div class="frase">';
+  q.peces.forEach((p, k) => {
+    if (p.s !== undefined) { h += esc(p.s); return; }
+    let cls = "mot";
+    if (fet) cls += p.c && p.marcat ? " ok" : p.c ? " falta" : p.marcat ? " mal" : "";
+    else if (p.marcat) cls += " marcat";
+    h += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (fet ? " disabled" : "") + ">" + esc(p.t) + "</button>" + (fet && p.c ? '<span class="corr">→ ' + esc(p.c) + "</span>" : "");
+  });
+  h += "</div>";
+  const nf = q.peces.filter((p) => p.c).length;
+  if (!fet) h += '<div class="peu"><span class="compta">Aquesta frase té ' + nf + (nf === 1 ? " falta" : " faltes") + '.</span><button type="button" class="boto" id="bComprova">Comprova</button></div>';
+  else {
+    const bones = q.peces.filter((p) => p.c && p.marcat).length, males = q.peces.filter((p) => !p.c && p.marcat).length;
+    const perfecta = bones === nf && !males;
+    h += '<div class="peu"><span class="avis ' + (perfecta ? "ok" : "mal") + '">' + (perfecta ? "✔ Perfecte!" : "Has trobat " + bones + " de " + nf + (males ? " i n'has marcat " + males + " de més" : "")) + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < N ? "Següent →" : "Resultat") + "</button></div>";
+  }
+  c.innerHTML = h;
+  c.querySelectorAll(".mot:not([disabled])").forEach((b) => b.addEventListener("click", () => { const p = q.peces[Number(b.dataset.k)]; p.marcat = !p.marcat; pinta(); }));
+  const bc = $("bComprova"); if (bc) bc.addEventListener("click", () => {
+    q.fet = true;
+    const bones = q.peces.filter((p) => p.c && p.marcat).length, males = q.peces.filter((p) => !p.c && p.marcat).length;
+    P.trobades += bones; P.totals += nf;
+    if (bones === nf && !males) P.punts++;
+    pinta();
+  });
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= N) { P.fi = true; E.registra({ joc: "errors", tema: ll === "ca" ? "Ortografia catalana" : "Ortografía castellana", encerts: P.punts, total: N, punts: P.trobades, detall: P.trobades + " de " + P.totals + " faltes trobades" }); } pinta(); });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("err-ll", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

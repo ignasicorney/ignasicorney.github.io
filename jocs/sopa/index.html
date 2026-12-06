@@ -1,0 +1,175 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/sopa/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Sopa de lletres · Lèxic de llengua i literatura</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.joc{grid-template-columns:minmax(0,520px) 1fr;align-items:start}}
+.graella{display:grid;gap:2px;width:100%;max-width:520px;user-select:none;touch-action:manipulation}
+.cel{all:unset;box-sizing:border-box;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:clamp(.8rem,3.6vw,1.25rem);border-radius:6px;cursor:pointer;background:#fff}
+.cel:hover{background:#f0ede6}
+.cel.inici{background:var(--accent);color:#fff}
+.cel.trobada{background:var(--ok2)}
+.cel.solucio{background:var(--groc2)}
+.llista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.llista li{padding:4px 8px;border-radius:8px;background:#f3f1ec}
+.llista li.feta{background:var(--ok2);text-decoration:line-through;color:var(--suau)}
+.llista li small{display:block;color:var(--suau);font-size:.8rem;text-decoration:none}
+.ajuda{color:var(--suau);font-size:.9rem}
+body.pissarra .graella{width:min(60vw,760px)}
+body.pissarra .cel{font-size:1.8rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+<script src="../dades/termes.js"></script>
+<script src="../dades/temes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🔡 Sopa de lletres</h1>
+    <p class="sub">Lèxic de llengua i literatura</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+    </div>
+    <div class="fila" data-grup="tema"><span class="et">Tema</span>
+      <button type="button" class="pastilla" data-v="termes">📖 Termes literaris</button>
+      <button type="button" class="pastilla" data-v="autors">✍️ Autors</button>
+      <button type="button" class="pastilla" data-v="gramatica">✏️ Gramàtica i retòrica</button>
+    </div>
+    <div class="fila" data-grup="niv"><span class="et">Nivell</span>
+      <button type="button" class="pastilla" data-v="1">Fàcil</button>
+      <button type="button" class="pastilla" data-v="2">Difícil</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nFetes">0</b> <small>/ <span id="nTotal">8</span></small></span>
+    <span class="xifra"><b id="rellotge">0:00</b></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova sopa</button>
+    <button class="boto clar" id="bSol" type="button">👁 Solucions</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="joc">
+      <div class="graella" id="graella"></div>
+      <div><p class="ajuda">Toca la primera lletra d'una paraula i després l'última.</p><ul class="llista" id="llista"></ul><p class="avis" id="avis"></p></div>
+    </div>
+  </div>
+
+  <footer>Fàcil: paraules en horitzontal, en vertical i en diagonal. Difícil: també del revés. Les paraules surten sense accents, guions ni espais.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const MIDA = 12, NP = 8;
+let ll = llegeix("sopa-ll", "ca"), tema = llegeix("sopa-tema", "termes"), niv = llegeix("sopa-niv", "1");
+if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["termes", "autors", "gramatica"].includes(tema)) tema = "termes"; if (!["1", "2"].includes(niv)) niv = "1";
+let S = null, rellotge = null;
+
+const neta = (p) => { let t = p.toUpperCase().replace(/Ç/g, "\u0001").replace(/Ñ/g, "\u0002").normalize("NFD").replace(/[̀-ͯ]/g, ""); return t.replace(/\u0001/g, "Ç").replace(/\u0002/g, "Ñ").replace(/[^A-ZÇÑ]/g, ""); };
+const ALFA = { ca: "AAAAABCCDEEEEEFGHIIIJLLLMMNNOOOOPQRRRSSSSTTTUUUVXZ", es: "AAAAABCCDEEEEEFGHIIIJLLMMNNÑOOOOPQRRRSSSSTTTUUUVYZ" };
+
+function genera() {
+  const dirs = niv === "2" ? [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]] : [[0, 1], [1, 0], [1, 1]];
+  for (let prova = 0; prova < 40; prova++) {
+    const g = Array.from({ length: MIDA }, () => Array(MIDA).fill(""));
+    const cands = barreja(TEMES_LEXIC[ll][tema].v).filter((w) => { const n = neta(w.p).length; return n >= 3 && n <= MIDA; });
+    const posades = [], vistes = new Set();
+    for (const w of cands) {
+      if (posades.length === NP) break;
+      const t = neta(w.p); if (vistes.has(t)) continue;
+      let feta = false;
+      for (let i = 0; i < 120 && !feta; i++) {
+        const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+        const r0 = Math.floor(Math.random() * MIDA), c0 = Math.floor(Math.random() * MIDA);
+        const r1 = r0 + dr * (t.length - 1), c1 = c0 + dc * (t.length - 1);
+        if (r1 < 0 || r1 >= MIDA || c1 < 0 || c1 >= MIDA) continue;
+        let cap = true;
+        for (let k = 0; k < t.length; k++) { const x = g[r0 + dr * k][c0 + dc * k]; if (x && x !== t[k]) { cap = false; break; } }
+        if (!cap) continue;
+        const cel = [];
+        for (let k = 0; k < t.length; k++) { g[r0 + dr * k][c0 + dc * k] = t[k]; cel.push([r0 + dr * k, c0 + dc * k]); }
+        posades.push({ w, t, cel, feta: false }); vistes.add(t); feta = true;
+      }
+    }
+    if (posades.length < Math.min(NP, 5)) continue;
+    for (let r = 0; r < MIDA; r++) for (let c = 0; c < MIDA; c++) if (!g[r][c]) g[r][c] = ALFA[ll][Math.floor(Math.random() * ALFA[ll].length)];
+    return { g, paraules: posades };
+  }
+  return null;
+}
+function nova() {
+  clearInterval(rellotge);
+  const s = genera();
+  S = Object.assign(s, { inici: null, sel: null, t0: Date.now(), fi: false, sol: false });
+  rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000);
+  $("rellotge").textContent = "0:00";
+  pinta();
+}
+function pinta(avis) {
+  const trobades = new Set(), sol = new Set();
+  S.paraules.forEach((p) => p.cel.forEach(([r, c]) => (p.feta ? trobades : S.sol ? sol : new Set()).add(r + "," + c)));
+  const gr = $("graella");
+  gr.style.gridTemplateColumns = "repeat(" + MIDA + ",1fr)";
+  let h = "";
+  for (let r = 0; r < MIDA; r++) for (let c = 0; c < MIDA; c++) {
+    const k = r + "," + c;
+    h += '<button type="button" class="cel' + (S.sel && S.sel[0] === r && S.sel[1] === c ? " inici" : trobades.has(k) ? " trobada" : sol.has(k) ? " solucio" : "") + '" data-r="' + r + '" data-c="' + c + '">' + S.g[r][c] + "</button>";
+  }
+  gr.innerHTML = h;
+  gr.querySelectorAll(".cel").forEach((b) => b.addEventListener("click", () => toca(Number(b.dataset.r), Number(b.dataset.c))));
+  $("llista").innerHTML = S.paraules.map((p) => '<li class="' + (p.feta ? "feta" : "") + '">' + esc(p.w.p) + (tema === "gramatica" ? "<small>" + esc(p.w.pista) + "</small>" : "") + "</li>").join("");
+  const fetes = S.paraules.filter((p) => p.feta).length;
+  $("nFetes").textContent = fetes; $("nTotal").textContent = S.paraules.length;
+  const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
+}
+function toca(r, c) {
+  if (S.fi) return;
+  if (!S.sel) { S.sel = [r, c]; return pinta(); }
+  const [r0, c0] = S.sel; S.sel = null;
+  const dr = Math.sign(r - r0), dc = Math.sign(c - c0), n = Math.max(Math.abs(r - r0), Math.abs(c - c0)) + 1;
+  if ((r0 === r && c0 === c) || !(r0 === r || c0 === c || Math.abs(r - r0) === Math.abs(c - c0))) return pinta();
+  let t = ""; const cel = [];
+  for (let k = 0; k < n; k++) { t += S.g[r0 + dr * k][c0 + dc * k]; cel.push((r0 + dr * k) + "," + (c0 + dc * k)); }
+  const p = S.paraules.find((x) => !x.feta && x.cel.length === n && (x.cel.map((q) => q.join(",")).join("|") === cel.join("|") || x.cel.map((q) => q.join(",")).reverse().join("|") === cel.join("|")));
+  if (!p) return pinta(["mal", "No hi ha cap paraula aquí."]);
+  p.feta = true;
+  if (S.paraules.every((x) => x.feta)) {
+    S.fi = true;
+    const t = Math.round((Date.now() - S.t0) / 1000);
+    const { nou, rec } = S.sol ? { nou: false, rec: Number(E.llegeix("rec-sopa-" + ll + "-" + tema + "-" + niv, "")) || null } : E.record("sopa-" + ll + "-" + tema + "-" + niv, t, true);
+    E.registra({ joc: "sopa", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil"), encerts: S.paraules.length, total: S.paraules.length, punts: S.sol ? 0 : S.paraules.length, detall: "Resolta en " + Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") + (S.sol ? " (amb solucions)" : "") });
+    return pinta(["ok", "🏆 Totes trobades en " + Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") + (nou && !S.sol ? " · nou rècord!" : rec ? " · rècord: " + Math.floor(rec / 60) + ":" + String(rec % 60).padStart(2, "0") : "")]);
+  }
+  pinta(["ok", "✔ " + esc(p.w.p)]);
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("sopa-ll", v); nova(); });
+E.pastilles("tema", tema, (v) => { tema = v; desa("sopa-tema", v); nova(); });
+E.pastilles("niv", niv, (v) => { niv = v; desa("sopa-niv", v); nova(); });
+$("bNova").addEventListener("click", nova);
+$("bSol").addEventListener("click", () => { S.sol = !S.sol; pinta(); });
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

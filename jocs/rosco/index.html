@@ -1,0 +1,217 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/rosco/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>El Rosco · Literatura de la A a la Z</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:760px){.joc{grid-template-columns:minmax(280px,380px) 1fr;align-items:start}}
+.roda{position:relative;width:min(88vw,380px);aspect-ratio:1;margin:0 auto}
+.lletra{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(.75rem,3.2vw,1.05rem);background:var(--blau);color:#fff;transform:translate(-50%,-50%);transition:background .2s,box-shadow .2s;user-select:none}
+.lletra.ok{background:var(--ok)}
+.lletra.mal{background:var(--mal)}
+.lletra.passa{background:var(--groc);color:#1d1d1b}
+.lletra.ara{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--accent)}
+.centre{position:absolute;inset:22%;border-radius:50%;background:var(--targeta);border:1px solid var(--linia);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.centre .temps{font-size:clamp(1.6rem,8vw,2.6rem);font-weight:700;font-variant-numeric:tabular-nums}
+.centre .temps.poc{color:var(--mal)}
+.centre .comptes{font-size:.9rem;color:var(--suau)}
+.centre .comptes b.o{color:var(--ok)} .centre .comptes b.m{color:var(--mal)}
+.pista{font-size:.85rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em}
+.pista b{font-size:1.4rem;color:var(--accent);text-transform:none}
+.def{font-size:1.3rem;font-weight:600;margin:6px 0 14px;min-height:3em}
+.resposta{display:flex;gap:8px;flex-wrap:wrap}
+.resposta .camp{flex:1 1 200px}
+.solucions{columns:2;column-gap:20px;font-size:.92rem;margin:10px 0 0;padding-left:18px}
+@media (max-width:600px){.solucions{columns:1}}
+body.pissarra .def{font-size:2rem}
+body.pissarra .roda{width:min(44vw,560px)}
+@media (min-width:760px){body.pissarra .joc{grid-template-columns:minmax(380px,560px) 1fr}}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+<script src="../dades/termes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🔠 El Rosco</h1>
+    <p class="sub">Literatura de la A a la Z</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+    </div>
+    <div class="fila" data-grup="tema"><span class="et">Preguntes</span>
+      <button type="button" class="pastilla" data-v="tot">Autors i termes</button>
+      <button type="button" class="pastilla" data-v="autors">Només autors</button>
+      <button type="button" class="pastilla" data-v="termes">Només termes literaris</button>
+    </div>
+    <div class="fila" data-grup="temps"><span class="et">Temps</span>
+      <button type="button" class="pastilla" data-v="180">3 min</button>
+      <button type="button" class="pastilla" data-v="300">5 min</button>
+      <button type="button" class="pastilla" data-v="0">Sense límit</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <button class="boto" id="bComenca" type="button">▶ Comença</button>
+    <button class="boto clar" id="bNova" type="button">↻ Nou rosco</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="joc">
+    <div class="roda" id="roda"><div class="centre"><div class="temps" id="temps">3:00</div><div class="comptes"><b class="o" id="nOk">0</b> ✔ · <b class="m" id="nMal">0</b> ✘</div></div></div>
+    <div class="carta" id="carta"></div>
+  </div>
+
+  <footer>Les respostes es poden escriure sense accents. Dels autors, n'hi ha prou amb el cognom o el nom amb què se'ls coneix. «Passa» deixa la lletra per a la volta següent.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa, norm } = E;
+const LLETRES = { ca: "ABCDEFGHIJLMNOPQRSTUVXZ".split(""), es: "ABCDEFGHIJLMNÑOPQRSTUVXYZ".split("") };
+const TXT = {
+  ca: { comenca: "Comença per", conte: "Conté la", escriu: "va escriure", passa: "Passa", respon: "Respon", buit: "Escriu la resposta…" },
+  es: { comenca: "Empieza por", conte: "Contiene la", escriu: "escribió", passa: "Pasapalabra", respon: "Responder", buit: "Escribe la respuesta…" }
+};
+let ll = llegeix("rosco-ll", "ca"), tema = llegeix("rosco-tema", "tot"), temps = Number(llegeix("rosco-temps", "180"));
+if (!LLETRES[ll]) ll = "ca"; if (!["tot", "autors", "termes"].includes(tema)) tema = "tot"; if (![0, 180, 300].includes(temps)) temps = 180;
+let R = null, rellotge = null;
+
+function elements() {
+  const v = [];
+  if (tema !== "autors") TERMES[ll].forEach((t) => v.push({ resp: t[0], def: t[1], acc: [t[0]].concat(t[2] || []), tipus: "terme" }));
+  if (tema !== "termes") LIT.autors.filter((a) => a.ll === ll && a.clau).forEach((a) => {
+    const obra = barreja(a.obres)[0].replace(/ \((poema|oda|article|artículo)\)$/, "");
+    v.push({ resp: a.clau[0], def: (ll === "ca" ? "Autor" + (a.dona ? "a" : "") + " que " : (a.dona ? "Autora" : "Autor") + " que ") + TXT[ll].escriu + " «" + obra + "».", acc: a.clau.concat([a.nom]), tipus: "autor", nom: a.nom });
+  });
+  return v;
+}
+const lletraDe = (s) => norm(s, true).replace(/^(el|la|los|las|l') ?/, "");
+
+function nouRosco() {
+  clearInterval(rellotge); rellotge = null;
+  const pool = barreja(elements()), usats = new Set(), preg = [];
+  for (const L of LLETRES[ll]) {
+    const l = L.toLowerCase();
+    let c = pool.find((x) => !usats.has(x) && norm(x.resp, true).charAt(0) === l);
+    let mode = "comenca";
+    if (!c) { c = pool.find((x) => !usats.has(x) && norm(x.resp, true).includes(l)); mode = "conte"; }
+    if (!c) continue;
+    usats.add(c); preg.push({ L, mode, el: c, estat: "" });
+  }
+  R = { preg, i: 0, temps, queda: temps, comencat: false, acabat: false };
+  pintaRoda(); pintaCarta(); pintaTemps();
+}
+
+function pintaRoda() {
+  const roda = $("roda");
+  roda.querySelectorAll(".lletra").forEach((x) => x.remove());
+  const n = R.preg.length;
+  R.preg.forEach((p, k) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * k) / n;
+    const d = document.createElement("div");
+    d.className = "lletra" + (p.estat ? " " + p.estat : "") + (R.comencat && !R.acabat && k === R.i ? " ara" : "");
+    d.style.left = (50 + 44 * Math.cos(a)) + "%"; d.style.top = (50 + 44 * Math.sin(a)) + "%";
+    d.textContent = p.L;
+    roda.appendChild(d);
+  });
+  $("nOk").textContent = R.preg.filter((p) => p.estat === "ok").length;
+  $("nMal").textContent = R.preg.filter((p) => p.estat === "mal").length;
+}
+function pintaTemps() {
+  const t = $("temps");
+  if (!R.temps) { t.textContent = "∞"; t.classList.remove("poc"); return; }
+  const s = Math.max(0, R.queda);
+  t.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  t.classList.toggle("poc", s <= 20);
+}
+
+function pintaCarta(avis) {
+  const c = $("carta"), T = TXT[ll];
+  if (R.acabat) return pintaFinal();
+  if (!R.comencat) {
+    c.innerHTML = '<p class="preg">' + R.preg.length + ' lletres, una definició per a cadascuna.</p><p>Quan comenci el rellotge, escriu la resposta i prem <b>Intro</b>. Si no la saps, «' + T.passa + '» i hi tornaràs a la volta següent.</p><button type="button" class="boto" id="bCom2">▶ Comença</button>';
+    $("bCom2").addEventListener("click", comenca);
+    return;
+  }
+  const p = R.preg[R.i];
+  c.innerHTML = '<div class="pista">' + T[p.mode] + ' <b>' + p.L + "</b></div>" +
+    '<p class="def">' + esc(p.el.def) + "</p>" +
+    '<form class="resposta" id="fResp" autocomplete="off"><input class="camp" id="iResp" placeholder="' + T.buit + '" autocapitalize="off" spellcheck="false"><button class="boto" type="submit">' + T.respon + '</button><button class="boto clar" type="button" id="bPassa">' + T.passa + "</button></form>" +
+    '<p class="avis' + (avis ? " " + avis[0] : "") + '" id="avis">' + (avis ? avis[1] : "") + "</p>";
+  $("fResp").addEventListener("submit", (e) => { e.preventDefault(); respon($("iResp").value); });
+  $("bPassa").addEventListener("click", passa);
+  setTimeout(() => { const i = $("iResp"); if (i) i.focus(); }, 20);
+}
+
+function comenca() {
+  if (R.comencat) return;
+  R.comencat = true; R.inici = Date.now();
+  if (R.temps) rellotge = setInterval(() => { R.queda--; pintaTemps(); if (R.queda <= 0) acaba(); }, 1000);
+  pintaRoda(); pintaCarta();
+}
+function seguent() {
+  const n = R.preg.length;
+  for (let k = 1; k <= n; k++) { const j = (R.i + k) % n; if (!R.preg[j].estat || R.preg[j].estat === "passa") { R.i = j; return true; } }
+  return false;
+}
+function respon(txt) {
+  const p = R.preg[R.i];
+  if (!norm(txt)) return passa();
+  if (["pasapalabra", "passa", "paso"].includes(norm(txt))) return passa();
+  const bo = p.el.acc.some((a) => norm(a) === norm(txt));
+  p.estat = bo ? "ok" : "mal";
+  const avis = bo ? ["ok", "✔ " + esc(p.el.resp)] : ["mal", "✘ Era <b>" + esc(p.el.resp) + "</b>" + (p.el.nom && p.el.nom !== p.el.resp ? " (" + esc(p.el.nom) + ")" : "")];
+  if (!seguent()) return acaba();
+  pintaRoda(); pintaCarta(avis);
+}
+function passa() {
+  R.preg[R.i].estat = "passa";
+  if (!seguent()) return acaba();
+  pintaRoda(); pintaCarta();
+}
+function acaba() {
+  if (R.acabat) return;
+  R.acabat = true; clearInterval(rellotge); rellotge = null;
+  pintaRoda(); pintaCarta();
+  const ok = R.preg.filter((p) => p.estat === "ok").length;
+  E.registra({ joc: "rosco", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema], encerts: ok, total: R.preg.length, punts: ok, detall: R.temps ? "Temps: " + R.temps / 60 + " min" : "Sense límit de temps" });
+}
+function pintaFinal() {
+  const ok = R.preg.filter((p) => p.estat === "ok").length, total = R.preg.length;
+  const { nou, rec } = E.record("rosco-" + ll + "-" + tema, ok);
+  const falta = R.preg.filter((p) => p.estat !== "ok");
+  $("carta").innerHTML = '<div class="final"><h2>' + (ok === total ? "🏆 Rosco complet!" : "Fi del rosco") + '</h2><div class="gran">' + ok + " / " + total + "</div>" +
+    '<p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + total) + "</p>" +
+    (falta.length ? '<div class="errors"><b>Les que han faltat:</b><ul class="solucions">' + falta.map((p) => "<li><b>" + p.L + "</b>: " + esc(p.el.resp) + (p.el.nom && p.el.nom !== p.el.resp ? " (" + esc(p.el.nom) + ")" : "") + (p.estat === "mal" ? " ✘" : "") + "</li>").join("") + "</ul></div>" : "") +
+    '<p><button type="button" class="boto" id="bTorna">↻ Un altre rosco</button></p></div>';
+  $("bTorna").addEventListener("click", () => { nouRosco(); });
+}
+
+E.pastilles("ll", ll, (v) => { ll = v; desa("rosco-ll", v); nouRosco(); });
+E.pastilles("tema", tema, (v) => { tema = v; desa("rosco-tema", v); nouRosco(); });
+E.pastilles("temps", String(temps), (v) => { temps = Number(v); desa("rosco-temps", v); nouRosco(); });
+$("bComenca").addEventListener("click", comenca);
+$("bNova").addEventListener("click", nouRosco);
+E.pissarra($("bPissarra"));
+nouRosco();
+</script>
+</body>
+</html>

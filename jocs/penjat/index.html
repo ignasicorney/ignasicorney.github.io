@@ -1,0 +1,159 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/penjat/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>El penjat · Lèxic de llengua i literatura</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:16px;align-items:center}
+@media (min-width:700px){.joc{grid-template-columns:200px 1fr}}
+.dibuix{width:min(200px,50vw);margin:0 auto;display:block}
+.dibuix .part{stroke:#1d1d1b;stroke-width:4;stroke-linecap:round;fill:none;opacity:0;transition:opacity .2s}
+.dibuix .part.vist{opacity:1}
+.dibuix .forca{stroke:#8a7a62;stroke-width:5;stroke-linecap:round;fill:none}
+.paraula{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-family:ui-monospace,Menlo,Consolas,monospace;margin:4px 0 10px}
+.mot{display:flex;gap:4px}
+.ll{width:1.6em;border-bottom:3px solid #1d1d1b;text-align:center;font-size:1.7rem;font-weight:700;line-height:1.3;min-height:1.3em}
+.ll.signe{border-bottom:none;width:auto}
+.ll.falta{color:var(--mal)}
+.pista{color:var(--suau);text-align:center;min-height:1.4em}
+.teclat{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:560px;margin:12px auto 0}
+.tecla{all:unset;box-sizing:border-box;width:2.3em;height:2.5em;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#ebe8e1;font-weight:700;cursor:pointer}
+.tecla:hover:not([disabled]){background:#e0dbd0}
+.tecla.ok{background:var(--ok);color:#fff}
+.tecla.mal{background:#bdb8ad;color:#fff}
+.tecla[disabled]{cursor:default}
+body.pissarra .ll{font-size:2.6rem}
+body.pissarra .tecla{font-size:1.4rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+<script src="../dades/termes.js"></script>
+<script src="../dades/temes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🪢 El penjat</h1>
+    <p class="sub">Lèxic de llengua i literatura</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+    </div>
+    <div class="fila" data-grup="tema"><span class="et">Tema</span>
+      <button type="button" class="pastilla" data-v="termes">📖 Termes literaris</button>
+      <button type="button" class="pastilla" data-v="autors">✍️ Autors</button>
+      <button type="button" class="pastilla" data-v="gramatica">✏️ Gramàtica i retòrica</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nGuany">0</b> <small>endevinades</small></span>
+    <span class="xifra"><b id="nPerd">0</b> <small>penjats</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Una altra paraula</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="joc">
+      <svg class="dibuix" viewBox="0 0 200 220" aria-hidden="true">
+        <path class="forca" d="M20 210 H120 M50 210 V20 H140 V40 M50 60 L85 20"/>
+        <circle class="part" cx="140" cy="58" r="18"/>
+        <path class="part" d="M140 76 V135"/>
+        <path class="part" d="M140 92 L112 118"/>
+        <path class="part" d="M140 92 L168 118"/>
+        <path class="part" d="M140 135 L116 175"/>
+        <path class="part" d="M140 135 L164 175"/>
+      </svg>
+      <div>
+        <div class="paraula" id="paraula"></div>
+        <p class="pista" id="pista"></p>
+        <p class="avis" id="avis" style="text-align:center"></p>
+      </div>
+    </div>
+    <div class="teclat" id="teclat"></div>
+  </div>
+
+  <footer>Les vocals amb accent o dièresi surten quan prems la vocal sense accent. També pots fer servir el teclat de l'ordinador. Tens sis errors.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const MAX = 6;
+let ll = llegeix("pen-ll", "ca"), tema = llegeix("pen-tema", "termes");
+if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["termes", "autors", "gramatica"].includes(tema)) tema = "termes";
+let P = null, munt = [], guany = 0, perd = 0;
+
+// Lletra base per comparar (sense accents; la ç i la ñ són lletres pròpies).
+const base = (c) => { c = c.toLowerCase(); if (c === "ç" || c === "ñ") return c; return c.normalize("NFD").replace(/[̀-ͯ]/g, ""); };
+const esLletra = (c) => /[a-zà-ÿñç]/i.test(c);
+const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("") };
+
+function nova() {
+  if (!munt.length) munt = barreja(TEMES_LEXIC[ll][tema].v);
+  const w = munt.pop();
+  P = { w, dites: new Set(), errors: 0, fi: false, pista: false };
+  pinta();
+}
+function pinta() {
+  const lletres = [...P.w.p];
+  const falten = lletres.filter((c) => esLletra(c) && !P.dites.has(base(c)));
+  $("paraula").innerHTML = P.w.p.split(" ").map((mot) => '<span class="mot">' + [...mot].map((c) => {
+    if (!esLletra(c)) return '<span class="ll signe">' + esc(c) + "</span>";
+    const vista = P.dites.has(base(c));
+    return '<span class="ll' + (!vista && P.fi ? " falta" : "") + '">' + (vista || P.fi ? esc(c.toUpperCase()) : "") + "</span>";
+  }).join("") + "</span>").join("");
+  document.querySelectorAll(".dibuix .part").forEach((p, k) => p.classList.toggle("vist", k < P.errors));
+  $("pista").innerHTML = P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>';
+  const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; pinta(); });
+  const a = $("avis");
+  if (P.fi) { a.className = "avis " + (falten.length ? "mal" : "ok"); a.innerHTML = (falten.length ? "✘ Penjat! " : "✔ Molt bé! ") + '<button type="button" class="boto" id="bSeg">Una altra →</button>'; $("bSeg").addEventListener("click", nova); }
+  else { a.className = "avis"; a.textContent = "Errors: " + P.errors + " / " + MAX; }
+  $("teclat").innerHTML = ALFA[ll].map((L) => {
+    const l = L.toLowerCase(), dita = P.dites.has(l), hi = lletres.some((c) => base(c) === l);
+    return '<button type="button" class="tecla' + (dita ? (hi ? " ok" : " mal") : "") + '" data-l="' + l + '"' + (dita || P.fi ? " disabled" : "") + ">" + L + "</button>";
+  }).join("");
+  $("teclat").querySelectorAll(".tecla:not([disabled])").forEach((b) => b.addEventListener("click", () => juga(b.dataset.l)));
+  $("nGuany").textContent = guany; $("nPerd").textContent = perd;
+}
+function juga(l) {
+  if (P.fi || P.dites.has(l)) return;
+  P.dites.add(l);
+  if (![...P.w.p].some((c) => base(c) === l)) P.errors++;
+  const falten = [...P.w.p].filter((c) => esLletra(c) && !P.dites.has(base(c)));
+  if (!falten.length || P.errors >= MAX) {
+    P.fi = true;
+    if (!falten.length) guany++; else perd++;
+    E.registra({ joc: "penjat", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom, encerts: falten.length ? 0 : 1, total: 1, punts: falten.length ? 0 : MAX - P.errors, detall: P.w.p + " · " + P.errors + " errors" + (P.pista ? " · amb pista" : "") });
+  }
+  pinta();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !P) return;
+  if (P.fi && e.key === "Enter") return nova();
+  const k = e.key.toLowerCase();
+  if (k.length === 1 && ALFA[ll].includes(k.toUpperCase())) juga(k);
+});
+E.pastilles("ll", ll, (v) => { ll = v; desa("pen-ll", v); munt = []; nova(); });
+E.pastilles("tema", tema, (v) => { tema = v; desa("pen-tema", v); munt = []; nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

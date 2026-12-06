@@ -1,0 +1,149 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/endevina/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Endevina l'autor · Literatura catalana i castellana</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.pistes{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.pistes li{background:#f3f1ec;border-radius:10px;padding:8px 12px;font-size:1.08rem}
+.pistes li .n{display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;margin-right:8px}
+.pistes li.tapada{color:var(--suau);background:transparent;border:1px dashed var(--linia)}
+.resposta{display:flex;gap:8px;flex-wrap:wrap}
+.resposta .camp{flex:1 1 220px}
+.intents{color:var(--mal);font-size:.92rem;margin:6px 0 0}
+body.pissarra .pistes li{font-size:1.6rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🕵️ Endevina l'autor</h1>
+    <p class="sub">Com menys pistes, més punts</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Literatura</span>
+      <button type="button" class="pastilla" data-v="ca">Catalana</button>
+      <button type="button" class="pastilla" data-v="es">Castellana</button>
+      <button type="button" class="pastilla" data-v="tot">Totes dues</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>punts</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>Escriu el nom (en surt la llista mentre escrius) o el cognom. Cada resposta errònia o cada «Una altra pista» destapa la pista següent. Si l'endevines a la primera pista, 6 punts; a l'última, 1.</footer>
+</div>
+<datalist id="noms"></datalist>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa, norm } = E;
+const N = 10;
+let ll = llegeix("end-ll", "ca");
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
+let P = null;
+
+const ROMA = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"];
+const segle = (any) => ROMA[Math.floor((any - 1) / 100) + 1];
+const grup = () => LIT.autors.filter((a) => ll === "tot" || a.ll === ll);
+const obraNeta = (o) => o.replace(/ \((poema|oda|article|artículo)\)$/, "");
+function inicials(nom) {
+  return nom.replace(/ \(.*\)$/, "").split(/\s+/).map((p) => /^(de|del|la|las|i|y)$/i.test(p) ? p : /^d'/i.test(p) ? "d'" + p.charAt(2) + "." : p.charAt(0) + ".").join(" ").replace(/,/g, "");
+}
+function pistes(a) {
+  const v = [];
+  v.push("Literatura " + (a.ll === "ca" ? "catalana" : "castellana") + " · " + a.ep.join(" / "));
+  v.push((a.dona ? "Autora" : "Autor") + " nascut" + (a.dona ? "da" : "") + " al segle " + segle(a.neix) + (a.mort === "" ? (a.dona ? "; encara és viva" : "; encara és viu") : ""));
+  v.push(a.lloc ? "Lloc de naixement: " + a.lloc[0] : "Dates: " + a.dates);
+  v.push(a.lloc ? "Dates: " + a.dates : "Té " + a.obres.length + (a.obres.length === 1 ? " obra" : " obres") + " en aquest joc");
+  const obres = barreja(a.obres);
+  v.push("Obra: «" + obraNeta(obres[0]) + "»" + (obres[1] ? " · «" + obraNeta(obres[1]) + "»" : ""));
+  v.push("Inicials: " + inicials(a.nom));
+  return v;
+}
+function nova() {
+  const autors = barreja(grup()).slice(0, N);
+  P = { autors, i: 0, punts: 0, fi: false, res: [] };
+  $("noms").innerHTML = grup().map((a) => '<option value="' + esc(a.nom.replace(/ \(.*\)$/, "")) + '">').join("");
+  ronda();
+}
+function ronda() {
+  const a = P.autors[P.i];
+  P.r = { a, pistes: pistes(a), vistes: 1, intents: [], fet: false };
+  pinta();
+}
+function pinta(avis) {
+  $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
+  const c = $("carta");
+  if (P.fi) return final();
+  const r = P.r;
+  let h = '<div class="preg-et">Qui és?</div><ol class="pistes">' + r.pistes.map((p, k) => k < r.vistes || r.fet ? '<li><span class="n">' + (k + 1) + "</span>" + esc(p) + "</li>" : '<li class="tapada"><span class="n">' + (k + 1) + "</span>Pista tapada</li>").join("") + "</ol>";
+  if (!r.fet) {
+    h += '<form class="resposta" id="fResp" autocomplete="off"><input class="camp" id="iResp" list="noms" placeholder="Nom de l\'autor o autora…" spellcheck="false"><button class="boto" type="submit">Respon</button>' +
+      (r.vistes < r.pistes.length ? '<button class="boto clar" type="button" id="bPista">Una altra pista</button>' : '<button class="boto clar" type="button" id="bRendeix">Em rendeixo</button>') + "</form>" +
+      (r.intents.length ? '<p class="intents">No és: ' + r.intents.map(esc).join(", ") + "</p>" : "");
+  } else {
+    h += '<div class="fitxa"><b>' + esc(r.a.nom) + "</b> (" + esc(r.a.dates) + ")" + (r.a.lloc ? " · " + esc(r.a.lloc[0]) : "") + '<br><span style="color:var(--suau)">' + r.a.obres.map((o) => "«" + esc(obraNeta(o)) + "»").join(", ") + '</span></div><div class="peu"><span class="avis' + (avis ? " " + avis[0] : "") + '">' + (avis ? avis[1] : "") + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < N ? "Següent →" : "Resultat") + "</button></div>";
+  }
+  if (avis && !r.fet) h += '<p class="avis ' + avis[0] + '">' + avis[1] + "</p>";
+  c.innerHTML = h;
+  if (!r.fet) {
+    $("fResp").addEventListener("submit", (e) => { e.preventDefault(); respon($("iResp").value); });
+    const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { r.vistes++; pinta(); });
+    const br = $("bRendeix"); if (br) br.addEventListener("click", () => tanca(false));
+    setTimeout(() => { const i = $("iResp"); if (i && window.matchMedia("(min-width:700px)").matches) i.focus(); }, 20);
+  } else {
+    $("bSeg").addEventListener("click", () => { P.i++; if (P.i >= N) { P.fi = true; acaba(); pinta(); } else ronda(); });
+  }
+}
+function respon(txt) {
+  const r = P.r, t = norm(txt);
+  if (!t) return;
+  const bons = [r.a.nom, r.a.nom.replace(/ \(.*\)$/, "")].concat(r.a.clau || []).map(norm);
+  if (bons.includes(t)) return tanca(true);
+  r.intents.push(txt.trim());
+  if (r.vistes < r.pistes.length) { r.vistes++; pinta(["mal", "No. Aquí tens una altra pista."]); }
+  else tanca(false);
+}
+function tanca(be) {
+  const r = P.r; r.fet = true;
+  const p = be ? r.pistes.length + 1 - r.vistes : 0;
+  P.punts += p; P.res.push({ nom: r.a.nom, p });
+  pinta(be ? ["ok", "✔ +" + p + (p === 1 ? " punt" : " punts")] : ["mal", "✘ No l'has endevinat"]);
+}
+function final() {
+  const { nou, rec } = E.record("endevina-" + ll, P.punts);
+  $("carta").innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.punts + ' <small style="font-size:1rem;color:var(--suau)">/ ' + N * 6 + '</small></div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec) + '</p><div class="errors"><ul>' + P.res.map((x) => "<li>" + esc(x.nom) + ": " + x.p + "</li>").join("") + '</ul></div><p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
+  $("bTorna").addEventListener("click", nova);
+}
+function acaba() {
+  E.registra({ joc: "endevina", tema: "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll], encerts: P.res.filter((x) => x.p > 0).length, total: N, punts: P.punts, detall: P.res.map((x) => x.nom + " " + x.p).join(", ") });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("end-ll", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

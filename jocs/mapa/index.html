@@ -1,0 +1,136 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/mapa/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Mapa literari · On va néixer?</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="../estil.css">
+<style>
+#mapa{height:min(62vh,560px);border-radius:12px;border:1px solid var(--linia);background:#dfe9f0;cursor:crosshair}
+.qui{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.qui .nom{font-size:1.35rem;font-weight:700}
+.qui .det{color:var(--suau);font-size:.92rem}
+.etiqueta{background:#fff;border:1px solid var(--linia);border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+body.pissarra #mapa{height:72vh}
+body.pissarra .qui .nom{font-size:2rem}
+</style>
+<script src="leaflet/leaflet.js"></script>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>📍 Mapa literari</h1>
+    <p class="sub">On va néixer cada autor?</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Literatura</span>
+      <button type="button" class="pastilla" data-v="ca">Catalana</button>
+      <button type="button" class="pastilla" data-v="es">Castellana</button>
+      <button type="button" class="pastilla" data-v="tot">Totes dues</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>punts</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="qui" id="qui"></div>
+    <div id="mapa"></div>
+  </div>
+
+  <footer>Toca el mapa on creus que va néixer i prem «Confirma». A menys de 25 km, 100 punts; a partir de 800 km, cap. Alguns autors van néixer lluny: allunya el mapa si cal. Mapa: © OpenStreetMap, © CARTO.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const N = 10, VISTA = [[35.6, -9.6], [44.2, 4.4]];
+let ll = llegeix("map-ll", "ca");
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
+let P = null, capa = null;
+
+const mapa = L.map("mapa", { worldCopyJump: true, zoomSnap: 0.5 });
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 12, attribution: "© OpenStreetMap, © CARTO" }).addTo(mapa);
+mapa.fitBounds(VISTA);
+capa = L.layerGroup().addTo(mapa);
+
+function km(a, b) {
+  const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const puntsDe = (d) => d <= 25 ? 100 : d >= 800 ? 0 : Math.round(100 * (800 - d) / 775);
+
+function nova() {
+  const cands = barreja(LIT.autors.filter((a) => a.lloc && (ll === "tot" || a.ll === ll)));
+  const compta = {}, tria = [];
+  for (const a of cands) { const k = a.lloc[0]; if ((compta[k] || 0) >= 2) continue; compta[k] = (compta[k] || 0) + 1; tria.push(a); if (tria.length === N) break; }
+  P = { autors: tria, i: 0, punts: 0, res: [], fi: false };
+  ronda();
+}
+function ronda() {
+  P.r = { a: P.autors[P.i], clic: null, fet: false };
+  capa.clearLayers(); mapa.fitBounds(VISTA);
+  pinta();
+}
+function pinta(avis) {
+  $("nPreg").textContent = Math.min(P.i + 1, P.autors.length); $("nPunts").textContent = P.punts;
+  const q = $("qui");
+  if (P.fi) {
+    const { nou, rec } = E.record("mapa-" + ll, P.punts);
+    q.innerHTML = '<div><div class="nom">Fi de la partida: ' + P.punts + " punts</div><div class=\"det\">" + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec) + " · " + P.res.map((x) => esc(x.nom) + " " + x.km + " km").join(" · ") + '</div></div><button type="button" class="boto" id="bTorna">↻ Una altra partida</button>';
+    $("bTorna").addEventListener("click", nova);
+    return;
+  }
+  const a = P.r.a;
+  q.innerHTML = '<div><div class="nom">' + esc(a.nom) + '</div><div class="det">' + esc(a.dates) + " · " + esc(a.ep[0]) + " · «" + esc(a.obres[0].replace(/ \((poema|oda|article|artículo)\)$/, "")) + "»</div>" + (avis ? '<div class="avis ' + avis[0] + '">' + avis[1] + "</div>" : "") + "</div>" +
+    (P.r.fet ? '<button type="button" class="boto" id="bSeg">' + (P.i + 1 < P.autors.length ? "Següent →" : "Resultat") + "</button>" : '<button type="button" class="boto" id="bConf"' + (P.r.clic ? "" : " disabled") + ">Confirma</button>");
+  const bc = $("bConf"); if (bc) bc.addEventListener("click", confirma);
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.autors.length) { P.fi = true; acaba(); capa.clearLayers(); pinta(); } else ronda(); });
+}
+mapa.on("click", (e) => {
+  if (!P || P.fi || P.r.fet) return;
+  P.r.clic = [e.latlng.lat, L.Util.wrapNum(e.latlng.lng, [-180, 180], true)];
+  capa.clearLayers();
+  L.circleMarker(P.r.clic, { radius: 8, color: "#b4462c", fillColor: "#b4462c", fillOpacity: .8 }).addTo(capa);
+  pinta();
+});
+function confirma() {
+  const r = P.r, bo = [r.a.lloc[1], r.a.lloc[2]], d = Math.round(km(r.clic, bo)), p = puntsDe(d);
+  r.fet = true; P.punts += p; P.res.push({ nom: r.a.nom.replace(/ \(.*\)$/, ""), km: d, p });
+  L.circleMarker(bo, { radius: 9, color: "#2f8f5b", fillColor: "#2f8f5b", fillOpacity: .9 }).addTo(capa)
+    .bindTooltip(esc(r.a.lloc[0]), { permanent: true, direction: "top", className: "etiqueta", offset: [0, -8] });
+  L.polyline([r.clic, bo], { color: "#6b6b66", dashArray: "6 6", weight: 2 }).addTo(capa);
+  mapa.fitBounds(L.latLngBounds([r.clic, bo]), { padding: [50, 50], maxZoom: 8 });
+  pinta([p >= 70 ? "ok" : p > 0 ? "" : "mal", "Va néixer a <b>" + esc(r.a.lloc[0]) + "</b>: t'has quedat a " + d.toLocaleString("ca") + " km · +" + p + " punts"]);
+}
+function acaba() {
+  E.registra({ joc: "mapa", tema: "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll], encerts: P.res.filter((x) => x.p >= 70).length, total: P.res.length, punts: P.punts, detall: P.res.map((x) => x.nom + " " + x.km + " km").join(", ") });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("map-ll", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+document.addEventListener("fullscreenchange", () => setTimeout(() => mapa.invalidateSize(), 200));
+$("bPissarra").addEventListener("click", () => setTimeout(() => mapa.invalidateSize(), 300));
+nova();
+</script>
+</body>
+</html>

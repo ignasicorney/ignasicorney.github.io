@@ -1,0 +1,152 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/connexions/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Connexions · Quatre grups de quatre</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.graella{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.peca{all:unset;box-sizing:border-box;min-height:64px;padding:6px;border-radius:10px;background:#ebe8e1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(.72rem,2.6vw,1rem);line-height:1.15;cursor:pointer;word-break:normal;overflow-wrap:break-word;transition:transform .1s}
+.peca:hover{background:#e2ded5}
+.peca:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.peca[aria-pressed="true"]{background:#5a5a55;color:#fff}
+.peca.sacseja{animation:sac .3s}
+@keyframes sac{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.grup{grid-column:1/-1;border-radius:10px;padding:10px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.grup b{text-transform:uppercase;letter-spacing:.03em}
+.grup span{font-size:.92rem}
+.g0{background:var(--groc2)}.g1{background:var(--ok2)}.g2{background:var(--blau2)}.g3{background:var(--lila2)}
+.vides{display:flex;gap:6px;align-items:center;color:var(--suau);font-size:.9rem}
+.vida{width:12px;height:12px;border-radius:50%;background:#5a5a55}
+.vida.perduda{background:#d7d3ca}
+.accions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+body.pissarra .peca{min-height:110px;font-size:1.5rem}
+body.pissarra .grup{min-height:110px;font-size:1.3rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/literatura.js"></script>
+<script src="../dades/termes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🧠 Connexions</h1>
+    <p class="sub">Troba els quatre grups de quatre</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+    </div>
+    <div class="fila" data-grup="tema"><span class="et">Grups</span>
+      <button type="button" class="pastilla" data-v="lit">📚 Autors per èpoques</button>
+      <button type="button" class="pastilla" data-v="llengua">✏️ Llengua i literatura</button>
+      <button type="button" class="pastilla" data-v="barreja">🔀 Barreja</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="vides" id="vides"></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="graella" id="graella"></div>
+    <p class="avis" id="avis" style="text-align:center;margin:10px 0 0"></p>
+    <div class="accions" id="accions"></div>
+  </div>
+
+  <footer>Tria quatre paraules que tinguin alguna cosa en comú i prem «Comprova». Tens quatre errors. Als grups d'autors, cada autor és d'una sola època.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+let ll = llegeix("con-ll", "ca"), tema = llegeix("con-tema", "lit");
+if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["lit", "llengua", "barreja"].includes(tema)) tema = "lit";
+let P = null;
+
+const nomCurt = (n) => n.replace(/ \(.*\)$/, "");
+function grupsLit() {
+  const per = {};
+  LIT.autors.filter((a) => a.ll === ll && a.ep.length === 1).forEach((a) => { (per[a.ep[0]] = per[a.ep[0]] || []).push(nomCurt(a.nom).length > 16 && a.clau ? a.clau[0] : nomCurt(a.nom)); });
+  return Object.keys(per).filter((k) => per[k].length >= 4).map((k) => [k, per[k]]);
+}
+function nova() {
+  const lit = barreja(grupsLit()), lng = barreja(GRUPS[ll]);
+  const triats = tema === "lit" ? lit.slice(0, 4) : tema === "llengua" ? lng.slice(0, 4) : lit.slice(0, 2).concat(lng.slice(0, 2));
+  const grups = triats.map(([nom, v]) => ({ nom, paraules: barreja(v).slice(0, 4) }));
+  P = { grups, peces: barreja(grups.flatMap((g, k) => g.paraules.map((p) => ({ p, g: k })))), sel: new Set(), resolts: [], errors: 0, intents: [], fi: false };
+  pinta();
+}
+function pinta(avis) {
+  const gr = $("graella");
+  let h = P.resolts.map((k, i) => '<div class="grup g' + i + '"><b>' + esc(P.grups[k].nom) + "</b><span>" + P.grups[k].paraules.map(esc).join(" · ") + "</span></div>").join("");
+  h += P.peces.filter((x) => !P.resolts.includes(x.g)).map((x) => '<button type="button" class="peca" aria-pressed="' + P.sel.has(x.p) + '" data-p="' + esc(x.p) + '">' + esc(x.p) + "</button>").join("");
+  gr.innerHTML = h;
+  gr.querySelectorAll(".peca").forEach((b) => b.addEventListener("click", () => {
+    if (P.fi) return;
+    const p = b.dataset.p;
+    if (P.sel.has(p)) P.sel.delete(p); else if (P.sel.size < 4) P.sel.add(p);
+    pinta();
+  }));
+  $("vides").innerHTML = "Errors: " + [0, 1, 2, 3].map((i) => '<span class="vida' + (i < P.errors ? " perduda" : "") + '"></span>').join("");
+  const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
+  const ac = $("accions");
+  if (P.fi) {
+    const guanya = P.resolts.length === 4 && P.errors < 4;
+    ac.innerHTML = '<div class="final" style="width:100%"><h2>' + (guanya ? (P.errors ? "Molt bé!" : "🏆 Perfecte!") : "S'han acabat els intents") + "</h2><p>" + (guanya ? "Resolt amb " + P.errors + (P.errors === 1 ? " error" : " errors") + "." : "Aquí tens els grups.") + '</p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></div>';
+    $("bTorna").addEventListener("click", nova);
+  } else {
+    ac.innerHTML = '<button type="button" class="boto clar" id="bBarreja">🔀 Barreja</button><button type="button" class="boto clar" id="bTreu"' + (P.sel.size ? "" : " disabled") + '>Desmarca</button><button type="button" class="boto" id="bComprova"' + (P.sel.size === 4 ? "" : " disabled") + ">Comprova</button>";
+    $("bBarreja").addEventListener("click", () => { P.peces = barreja(P.peces); pinta(); });
+    $("bTreu").addEventListener("click", () => { P.sel.clear(); pinta(); });
+    $("bComprova").addEventListener("click", comprova);
+  }
+}
+function comprova() {
+  const sel = [...P.sel], gs = sel.map((p) => P.peces.find((x) => x.p === p).g);
+  const clau = sel.slice().sort().join("|");
+  if (P.intents.includes(clau)) return pinta(["mal", "Aquesta combinació ja l'has provada."]);
+  P.intents.push(clau);
+  const comptes = {}; gs.forEach((g) => comptes[g] = (comptes[g] || 0) + 1);
+  const max = Math.max(...Object.values(comptes));
+  if (max === 4) {
+    P.resolts.push(gs[0]); P.sel.clear();
+    if (P.resolts.length === 4) { P.fi = true; acaba(); }
+    return pinta(["ok", "✔ " + esc(P.grups[gs[0]].nom)]);
+  }
+  P.errors++;
+  document.querySelectorAll('.peca[aria-pressed="true"]').forEach((b) => { b.classList.remove("sacseja"); void b.offsetWidth; b.classList.add("sacseja"); });
+  if (P.errors >= 4) {
+    P.sel.clear(); P.encertats = P.resolts.length;
+    for (let k = 0; k < 4; k++) if (!P.resolts.includes(k)) P.resolts.push(k);
+    P.fi = true; acaba(); return pinta();
+  }
+  setTimeout(() => pinta(["mal", max === 3 ? "Gairebé! N'hi ha tres d'un mateix grup." : "No és un grup."]), 320);
+}
+function acaba() {
+  const guanya = P.errors < 4;
+  E.registra({ joc: "connexions", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + { lit: "autors per èpoques", llengua: "llengua i literatura", barreja: "barreja" }[tema], encerts: guanya ? 4 : P.encertats, total: 4, punts: guanya ? 4 - P.errors : 0, detall: (guanya ? "Resolt" : "No resolt") + " amb " + P.errors + " errors: " + P.grups.map((g) => g.nom).join(", ") });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("con-ll", v); nova(); });
+E.pastilles("tema", tema, (v) => { tema = v; desa("con-tema", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/refranys/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Refranys, frases fetes i falsos amics</title>
+<link rel="stylesheet" href="../estil.css">
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🗣️ Refranys i falsos amics</h1>
+    <p class="sub">Del català al castellà i a l'inrevés</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="tema"><span class="et">Joc</span>
+      <button type="button" class="pastilla" data-v="refranys">📜 Refranys</button>
+      <button type="button" class="pastilla" data-v="frases">💬 Frases fetes</button>
+      <button type="button" class="pastilla" data-v="falsos">🎭 Falsos amics</button>
+    </div>
+    <div class="fila" data-grup="dir"><span class="et">Sentit</span>
+      <button type="button" class="pastilla" data-v="ca">Català → castellano</button>
+      <button type="button" class="pastilla" data-v="es">Castellano → català</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
+    <span class="xifra" title="Encerts seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>Els refranys i les frases fetes no es tradueixen paraula per paraula: busca el que vol dir el mateix. Els falsos amics s'assemblen a una paraula castellana però volen dir una altra cosa.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const N = 10;
+const REFRANYS = [
+  ["Qui no plora no mama.", "El que no llora no mama."],
+  ["Més val un ocell a la mà que cent volant.", "Más vale pájaro en mano que ciento volando."],
+  ["Qui matina fa farina.", "A quien madruga, Dios le ayuda."],
+  ["Ulls que no veuen, cor que no sent.", "Ojos que no ven, corazón que no siente."],
+  ["Cada ovella amb sa parella.", "Cada oveja con su pareja."],
+  ["Del dit al fet hi ha un gran tret.", "Del dicho al hecho hay mucho trecho."],
+  ["No diguis blat fins que no sigui al sac i ben lligat.", "No vendas la piel del oso antes de cazarlo."],
+  ["Qui sembra vents recull tempestats.", "Quien siembra vientos recoge tempestades."],
+  ["No hi ha mal que per bé no vingui.", "No hay mal que por bien no venga."],
+  ["Més val tard que mai.", "Más vale tarde que nunca."],
+  ["Qui calla atorga.", "Quien calla otorga."],
+  ["Cria corbs i et trauran els ulls.", "Cría cuervos y te sacarán los ojos."],
+  ["Qui té boca s'equivoca.", "Quien tiene boca se equivoca."],
+  ["Un gra no fa graner, però ajuda el company.", "Un grano no hace granero, pero ayuda al compañero."],
+  ["De mica en mica s'omple la pica.", "Poco a poco se va lejos."],
+  ["Qui no té feina, el gat pentina.", "Cuando el diablo no tiene nada que hacer, con el rabo mata moscas."],
+  ["Més val boig conegut que savi per conèixer.", "Más vale malo conocido que bueno por conocer."],
+  ["A cavall regalat no li miris el dentat.", "A caballo regalado no le mires el diente."],
+  ["No per molt matinar es fa de dia més aviat.", "No por mucho madrugar amanece más temprano."],
+  ["Qui no s'arrisca no pisca.", "Quien no arriesga no gana."],
+  ["Tants caps, tants barrets.", "Cada cabeza es un mundo."],
+  ["Gos que lladra no mossega.", "Perro ladrador, poco mordedor."],
+  ["Qui va a Sevilla perd la cadira.", "Quien fue a Sevilla perdió su silla."],
+  ["A falta de pa, bones són coques.", "A falta de pan, buenas son tortas."],
+  ["Digues-me amb qui vas i et diré qui ets.", "Dime con quién andas y te diré quién eres."],
+  ["A boca tancada no hi entren mosques.", "En boca cerrada no entran moscas."],
+  ["L'hàbit no fa el monjo.", "El hábito no hace al monje."],
+  ["Qui juga amb foc es crema.", "Quien juega con fuego se quema."],
+  ["A la tercera va la vençuda.", "A la tercera va la vencida."],
+  ["Aigua passada no mou molí.", "Agua pasada no mueve molino."],
+  ["Una oreneta no fa estiu.", "Una golondrina no hace verano."],
+  ["Ningú no és profeta a la seva terra.", "Nadie es profeta en su tierra."]
+];
+const FRASES = [
+  ["Fer-se l'orni", "Hacerse el sueco"],
+  ["Ploure a bots i barrals", "Llover a cántaros"],
+  ["Anar de bòlit", "Ir de cabeza"],
+  ["Fer campana", "Hacer novillos"],
+  ["Ser més llarg que un dia sense pa", "Ser más largo que un día sin pan"],
+  ["Buscar tres peus al gat", "Buscarle tres pies al gato"],
+  ["Ficar-se de peus a la galleda", "Meter la pata"],
+  ["Estar a la lluna de València", "Estar en Babia"],
+  ["Tenir la mosca al nas", "Estar mosqueado"],
+  ["Costar un ull de la cara", "Costar un ojo de la cara"],
+  ["Ser un tros de pa", "Ser un pedazo de pan"],
+  ["Treure foc pels queixals", "Echar chispas"],
+  ["Tocar el dos", "Ahuecar el ala"],
+  ["Anar amb peus de plom", "Ir con pies de plomo"],
+  ["Estar com un llum", "Estar como una cabra"],
+  ["Ser carn i ungla", "Ser uña y carne"],
+  ["Fer mans i mànigues", "Hacer todo lo posible"],
+  ["Posar fil a l'agulla", "Poner manos a la obra"],
+  ["Tenir pa per estona", "Tener para rato"],
+  ["Quedar-se de pedra", "Quedarse de piedra"],
+  ["Tirar la tovallola", "Tirar la toalla"],
+  ["Donar gat per llebre", "Dar gato por liebre"]
+];
+// [paraula catalana, sentit en castellà, paraula castellana semblant (el parany)]
+const FALSOS = [
+  ["cama", "pierna", "cama"], ["taula", "mesa", "tabla"], ["tassa", "taza", "tasa"], ["mantega", "mantequilla", "manteca"],
+  ["botiga", "tienda", "bodega"], ["pujar", "subir", "pujar"], ["rentar", "lavar", "rentar"], ["pressa", "prisa", "presa"],
+  ["escombrar", "barrer", "escombrar"], ["estimar", "querer", "estimar"], ["falda", "regazo", "falda"], ["brut", "sucio", "bruto"],
+  ["pinta", "peine", "pinta"], ["sortir", "salir", "surtir"], ["tornar", "volver", "tornar"], ["acostar-se", "acercarse", "acostarse"],
+  ["vaga", "huelga", "vaga"], ["gana", "hambre", "gana"], ["llevar", "quitar", "llevar"], ["dur", "llevar", "duro"],
+  ["trucar", "llamar por teléfono", "trucar"], ["cuidar", "estar a punto de", "cuidar"], ["carrer", "calle", "carrera"], ["sopar", "cenar", "sopa"]
+];
+let tema = llegeix("ref-tema", "refranys"), dir = llegeix("ref-dir", "ca");
+if (!["refranys", "frases", "falsos"].includes(tema)) tema = "refranys"; if (!["ca", "es"].includes(dir)) dir = "ca";
+let P = null;
+
+function preguntes() {
+  if (tema === "falsos") {
+    return barreja(FALSOS).slice(0, N).map((f) => {
+      const altres = barreja(FALSOS.filter((x) => x !== f && x[1] !== f[1] && x[1] !== f[2])).slice(0, 2).map((x) => x[1]);
+      const ops = barreja([f[1], f[2] === f[1] ? altres[2] : f[2]].concat(altres)).filter(Boolean);
+      return { et: "Què vol dir en castellà?", text: f[0], bona: f[1], ops, nota: "«" + f[0] + "» vol dir <b>" + f[1] + "</b>." + (f[2] !== f[1] ? " En castellà, «" + f[2] + "» és una altra cosa." : "") };
+    });
+  }
+  const base = tema === "refranys" ? REFRANYS : FRASES;
+  const [a, b] = dir === "ca" ? [0, 1] : [1, 0];
+  return barreja(base).slice(0, N).map((r) => {
+    const ops = barreja([r[b]].concat(barreja(base.filter((x) => x !== r)).slice(0, 3).map((x) => x[b])));
+    return { et: dir === "ca" ? "Com es diu en castellà?" : "Com es diu en català?", text: r[a], bona: r[b], ops, nota: "" };
+  });
+}
+function nova() { P = { qs: preguntes(), i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+function pinta(resp) {
+  $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
+  const c = $("carta");
+  if (P.fi) {
+    const { nou, rec } = E.record("refranys-" + tema + "-" + dir, P.punts);
+    c.innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.punts + " / " + N + '</div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + N) + "</p>" +
+      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + esc(q.text) + " → <b>" + esc(q.bona) + "</b></li>").join("") + "</ul></div>" : "") +
+      '<p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
+    $("bTorna").addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i];
+  let h = '<div class="preg-et">' + q.et + '</div><p class="preg">' + esc(q.text) + '</p><div class="opcions">' +
+    q.ops.map((o, k) => '<button type="button" class="opcio' + (resp != null ? (o === q.bona ? " ok" : k === resp ? " mal" : "") : "") + '" data-k="' + k + '"' + (resp != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+  if (resp != null) h += (q.nota ? '<div class="fitxa">' + q.nota + "</div>" : "") + '<div class="peu"><span class="avis ' + (q.ops[resp] === q.bona ? 'ok">✔ Molt bé!' : 'mal">✘ No és aquesta') + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < N ? "Següent →" : "Resultat") + "</button></div>";
+  c.innerHTML = h;
+  c.querySelectorAll(".opcio:not([disabled])").forEach((b) => b.addEventListener("click", () => {
+    const k = Number(b.dataset.k);
+    if (q.ops[k] === q.bona) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
+    pinta(k);
+  }));
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= N) { P.fi = true; E.registra({ joc: "refranys", tema: { refranys: "Refranys", frases: "Frases fetes", falsos: "Falsos amics" }[tema] + (tema === "falsos" ? "" : dir === "ca" ? " · català → castellà" : " · castellà → català"), encerts: P.punts, total: N, punts: P.punts }); } pinta(); });
+}
+E.pastilles("tema", tema, (v) => { tema = v; desa("ref-tema", v); nova(); });
+E.pastilles("dir", dir, (v) => { dir = v; desa("ref-dir", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>

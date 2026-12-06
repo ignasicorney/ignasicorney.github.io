@@ -1,0 +1,110 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/sillabes/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Compta les síl·labes · Mètrica</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.vers{font-family:Georgia,"Times New Roman",serif;font-size:1.6rem;line-height:1.35;margin:6px 0 4px}
+.qui{color:var(--suau);font-size:.92rem;margin-bottom:14px}
+.nums{display:flex;gap:8px;flex-wrap:wrap}
+.nums .opcio{min-width:64px;text-align:center;font-size:1.4rem;font-weight:700}
+.regla{font-size:.92rem;background:#f3f1ec;border-radius:10px;padding:8px 12px;margin-top:12px}
+body.pissarra .vers{font-size:2.6rem}
+body.pissarra .nums .opcio{font-size:2rem;min-width:96px}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/poemes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🎼 Compta les síl·labes</h1>
+    <p class="sub">Mètrica en català i en castellà</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Versos</span>
+      <button type="button" class="pastilla" data-v="ca">En català</button>
+      <button type="button" class="pastilla" data-v="es">En castellano</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ 10</small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+  <div class="regla" id="regla"></div>
+
+  <footer>Versos de poemes de domini públic. Només hi surten els versos que tenen una sola lectura mètrica clara.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const N = 10;
+const REGLA = {
+  ca: "<b>En català</b> es compta fins a l'última síl·laba tònica del vers (la resta no compta). La vocal final d'una paraula i la inicial de la següent s'ajunten en una sola síl·laba (sinalefa).",
+  es: "<b>En castellano</b> se cuentan las sílabas fonéticas con sinalefa (vocal final + vocal inicial = una sílaba). Si el verso acaba en palabra aguda se suma 1; si acaba en esdrújula se resta 1."
+};
+const NOMS = { ca: { 4: "tetrasíl·lab", 5: "pentasíl·lab", 7: "heptasíl·lab", 10: "decasíl·lab" }, es: { 4: "tetrasílabo (pie quebrado)", 7: "heptasílabo", 8: "octosílabo", 11: "endecasílabo", 14: "alejandrino" } };
+let ll = llegeix("sil-ll", "es");
+if (!["ca", "es"].includes(ll)) ll = "es";
+let P = null;
+
+function nova() {
+  const v = [];
+  POEMES.filter((p) => p.ll === ll && p.mesura).forEach((p) => p.versos.forEach((t, k) => { if (p.mesura[k]) v.push({ t, m: p.mesura[k], p }); }));
+  P = { qs: barreja(v).slice(0, N), i: 0, punts: 0, errors: [], fi: false };
+  $("regla").innerHTML = REGLA[ll];
+  pinta();
+}
+function pinta(resp) {
+  $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
+  const c = $("carta");
+  if (P.fi) {
+    const { nou, rec } = E.record("sillabes-" + ll, P.punts);
+    c.innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.punts + " / " + N + '</div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + N) + "</p>" +
+      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li><i>" + esc(q.t) + "</i>: " + q.m + "</li>").join("") + "</ul></div>" : "") +
+      '<p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
+    $("bTorna").addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i];
+  if (!q.ops) q.ops = [q.m - 2, q.m - 1, q.m, q.m + 1, q.m + 2].filter((x) => x >= 2);
+  let h = '<div class="preg-et">Quantes síl·labes mètriques té aquest vers?</div><div class="vers">' + esc(q.t) + '</div><div class="qui">' + esc(q.p.autor) + " · " + esc(q.p.titol) + '</div><div class="nums">' +
+    q.ops.map((n) => '<button type="button" class="opcio' + (resp != null ? (n === q.m ? " ok" : n === resp ? " mal" : "") : "") + '" data-n="' + n + '"' + (resp != null ? " disabled" : "") + ">" + n + "</button>").join("") + "</div>";
+  if (resp != null) {
+    const nom = NOMS[ll][q.m];
+    h += '<div class="peu"><span class="avis ' + (resp === q.m ? "ok" : "mal") + '">' + (resp === q.m ? "✔ " : "✘ ") + q.m + " síl·labes" + (nom ? ": " + nom : "") + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < N ? "Següent →" : "Resultat") + "</button></div>";
+  }
+  c.innerHTML = h;
+  c.querySelectorAll(".opcio:not([disabled])").forEach((b) => b.addEventListener("click", () => {
+    const n = Number(b.dataset.n);
+    if (n === q.m) P.punts++; else P.errors.push(q);
+    pinta(n);
+  }));
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= N) { P.fi = true; E.registra({ joc: "sillabes", tema: ll === "ca" ? "Mètrica catalana" : "Métrica castellana", encerts: P.punts, total: N, punts: P.punts }); } pinta(); });
+}
+E.pastilles("ll", ll, (v) => { ll = v; desa("sil-ll", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+</script>
+</body>
+</html>
