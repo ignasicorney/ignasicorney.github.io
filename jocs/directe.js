@@ -69,14 +69,14 @@
   function munta() {
     tapaRegistre();
     estil();
-    // A baix de tot, com a les Preguntes: entrar amb un codi (alumnes) i el mode professor.
+    // A dalt, sota el títol: entrar amb un codi (alumnes).
     const cont = document.querySelector(".cont") || document.body;
     const caixa = document.createElement("div");
     caixa.className = "dr-baix";
     caixa.setAttribute("data-no-directe", "");
     caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button></div></div>';
-    const peu = [...cont.children].find((x) => x.tagName === "FOOTER");
-    if (peu) cont.insertBefore(caixa, peu); else cont.appendChild(caixa);
+    const ancora = $("jocs-jo") || document.querySelector("header");
+    if (ancora && ancora.parentNode) ancora.insertAdjacentElement("afterend", caixa); else cont.prepend(caixa);
     // El mode professor, a dalt a la dreta (al costat de «← Jocs»).
     const bp = document.createElement("button");
     bp.type = "button"; bp.id = "drProfe"; bp.className = "dr-hprofe"; bp.setAttribute("data-no-directe", "");
@@ -500,7 +500,7 @@
       ".dr-opc [data-grup=temps]{display:none}.dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
       ".dr-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}.dr-avs button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid #e3e1db;background:#fff;cursor:pointer}.dr-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4;transform:scale(1.06)}" +
       ".dr-av{margin-right:6px;font-size:1.2em}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +
-      ".dr-baix{margin:22px 0 10px;display:grid;gap:10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 16px}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.dr-unir-f .dr-codi{font:inherit;font-size:1.4rem;letter-spacing:.15em;width:8em;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px}" +
+      ".dr-baix{margin:8px 0 10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:8px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dr-unir-f .dr-codi{font:inherit;font-size:1.2rem;letter-spacing:.15em;width:7.5em;padding:4px 10px;border:2px solid #e3e1db;border-radius:10px}.dr-unir-f .dr-b{padding:6px 14px}" +
       ".dr-pcap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dr-pcap h2{margin:0;font-size:1.35rem}" +
       ".dr-pests{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-pest{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #e3e1db;background:#fff;cursor:pointer}.dr-pest[aria-pressed=true]{background:#b4462c;border-color:#b4462c;color:#fff}" +
       ".dr-pcarta{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 18px;margin-bottom:12px}.dr-pcarta h3{margin:0 0 8px;font-size:1.15rem}.dr-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}" +
