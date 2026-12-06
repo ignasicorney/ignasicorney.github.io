@@ -45,7 +45,11 @@
       if (p.fet) A.fet = true;
       envia(A.darrer);
       barra();
-    }
+    },
+    // Partides per torns: la jugada només s'aplica quan el servidor la reparteix a tothom (C.torns).
+    jugada(l) { if (A && A.est && A.est.torns) envia({ t: "jugada", l, k: A.est.torns.jugades.length }); },
+    salta() { if (A && A.est && A.est.torns) envia({ t: "salta", k: A.est.torns.jugades.length }); },
+    ara() { return A && A.est ? Date.now() - (A.est.desfas || 0) : Date.now(); }
   };
   window.Directe = Directe;
 
@@ -272,6 +276,7 @@
         try { C.juga(m.dades); } catch (e) { console.error(e); }
         window.scrollTo(0, 0);
       }
+      if (m.torns && C.torns) { try { C.torns(m.torns, A.nom); } catch (e) { console.error(e); } }
     } else if (m.fase === "final") {
       final(m);
     }

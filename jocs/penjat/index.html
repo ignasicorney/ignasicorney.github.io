@@ -33,6 +33,13 @@ permalink: /jocs/penjat/
 .tecla[disabled]{cursor:default}
 body.pissarra .ll{font-size:2.6rem}
 body.pissarra .tecla{font-size:1.4rem}
+.tria .fila.nomesDir{display:none}
+.dr-opc .tria .fila.nomesDir{display:flex}
+.marcador{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
+.marcador span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}
+.marcador span.toca{background:var(--accent,#b5482f);color:#fff;font-weight:700}
+.marcador span.off{opacity:.5}
+.toca-te{font-weight:700;color:var(--ok)}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
@@ -51,6 +58,10 @@ body.pissarra .tecla{font-size:1.4rem}
   <div id="jocs-jo"></div>
 
   <div class="tria">
+    <div class="fila nomesDir" data-grup="mdir"><span class="et">Modalitat</span>
+      <button type="button" class="pastilla" data-v="torns">🔄 Per torns: una lletra cadascú</button>
+      <button type="button" class="pastilla" data-v="cursa">🏁 Cadascú les seves paraules</button>
+    </div>
     <div class="fila" data-grup="ll"><span class="et">Llengua</span>
       <button type="button" class="pastilla" data-v="ca">Català</button>
       <button type="button" class="pastilla" data-v="es">Castellano</button>
@@ -117,6 +128,7 @@ const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMN
 let DIR = null;
 let N_DIRECTE = 5;
 function nova() {
+  if (DIR && DIR.torns) return;
   if (DIR) {
     if (DIR.i >= DIR.v.length) return;
     P = { w: DIR.v[DIR.i++], dites: new Set(), errors: 0, fi: false, pista: false };
@@ -138,7 +150,7 @@ function pinta() {
   }).join("") + "</span>").join("");
   document.querySelectorAll(".dibuix .part").forEach((p, k) => p.classList.toggle("vist", k < P.errors));
   $("pista").innerHTML = (ll === "tot" ? "<b>" + NOM_LL[P.w.ll] + "</b> · " : "") + (!P.w.pista ? "Paraula de " + [...P.w.p].length + " lletres" : P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>');
-  const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; pinta(); });
+  const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; if (DIR && DIR.torns) { DIR.pistes.add(P.k); return pintaTorns(); } pinta(); });
   const a = $("avis");
   if (P.fi) { a.className = "avis " + (falten.length ? "mal" : "ok"); a.innerHTML = (falten.length ? "✘ Penjat! " : "✔ Molt bé! ") + (DIR && DIR.i >= DIR.v.length ? "Has acabat les " + DIR.v.length + " paraules." : '<button type="button" class="boto" id="bSeg">Una altra →</button>'); const bs = $("bSeg"); if (bs) bs.addEventListener("click", nova); }
   else { a.className = "avis"; a.textContent = "Errors: " + P.errors + " / " + MAX; }
@@ -150,6 +162,12 @@ function pinta() {
   $("nGuany").textContent = guany; $("nPerd").textContent = perd;
 }
 function juga(l) {
+  if (DIR && DIR.torns) {
+    if (!P || P.fi || P.dites.has(l) || !DIR.meu || DIR.enviat) return;
+    DIR.enviat = true; Directe.jugada(l);
+    $("teclat").querySelectorAll(".tecla").forEach((b) => { b.disabled = true; });
+    return;
+  }
   if (P.fi || P.dites.has(l)) return;
   P.dites.add(l);
   if (![...P.w.p].some((c) => base(c) === l)) P.errors++;
@@ -176,6 +194,71 @@ E.pastilles("tema", tema, (v) => { tema = v; munt = []; nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom veu la mateixa paraula i diu una lletra quan li toca. Cada navegador refà la partida
+// a partir de la llista de jugades que reparteix el servidor, i envia només els seus punts:
+// 1 punt per cada vegada que surt la lletra que dius i 3 més si completes la paraula.
+let mdir = "torns";
+E.pastilles("mdir", mdir, (v) => { mdir = v; });
+function refaTorns(t) {
+  const v = DIR.v, st = {};
+  t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  let w = 0, tancada = null, tancadaK = -1, ok = 0, ko = 0;
+  const nouQ = () => (w < v.length ? { w: v[w], k: w, dites: new Set(), errors: 0, fi: false, pista: DIR.pistes.has(w) } : null);
+  let Q = nouQ();
+  t.jugades.forEach((j, idx) => {
+    if (!Q || Q.dites.has(j.l)) return;
+    const s = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 });
+    Q.dites.add(j.l); s.total++;
+    const n = [...Q.w.p].filter((c) => base(c) === j.l).length;
+    if (n) { s.punts += n; s.encerts++; } else Q.errors++;
+    const falten = [...Q.w.p].filter((c) => esLletra(c) && !Q.dites.has(base(c)));
+    if (!falten.length || Q.errors >= MAX) {
+      Q.fi = true; Q.ok = !falten.length; Q.qui = j.n;
+      if (Q.ok) { s.punts += 3; ok++; } else ko++;
+      tancada = Q; tancadaK = idx; w++; Q = nouQ();
+    }
+  });
+  return { st, Q, tancada, tancadaK, ok, ko, w };
+}
+function pintaTorns() {
+  const t = DIR.t; if (!t) return;
+  const r = refaTorns(t), jo = DIR.jo, ara = Date.now();
+  if (t.jugades.length > DIR.vistes) {
+    if (r.tancadaK === t.jugades.length - 1) { DIR.mostraFins = ara + 2600; setTimeout(pintaTorns, 2700); }
+    DIR.vistes = t.jugades.length;
+  }
+  const mostra = r.tancada && (ara < DIR.mostraFins || !r.Q);
+  P = mostra ? r.tancada : r.Q;
+  guany = r.ok; perd = r.ko;
+  const qui = t.ordre[t.torn] || {};
+  DIR.meu = !mostra && !!r.Q && qui.nom === jo;
+  pinta();
+  // marcador amb tots els jugadors
+  let mc = $("marcador");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcador"; mc.className = "marcador"; document.querySelector(".carta").prepend(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && r.Q ? "toca" : "") + (o.on ? "" : " off") + '">' + esc((o.av ? o.av + " " : "") + o.nom) + " · " + ((r.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  // avís: de qui és el torn
+  const a = $("avis");
+  const nParaula = "Paraula " + Math.min(P.k + 1, DIR.v.length) + " de " + DIR.v.length;
+  if (!r.Q) { a.className = "avis ok"; a.innerHTML = "🏁 Partida acabada · " + r.ok + " endevinades de " + DIR.v.length; }
+  else if (mostra) { a.className = "avis " + (r.tancada.ok ? "ok" : "mal"); a.innerHTML = (r.tancada.ok ? "✔ L'ha completada " + esc(r.tancada.qui) + "!" : "✘ Penjat!") + " · ara ve la paraula següent…"; }
+  else {
+    const espera = Directe.ara() - t.tornInici;
+    const salta = !DIR.meu && (!qui.on || espera > 20000);
+    a.className = "avis";
+    a.innerHTML = (DIR.meu ? '<span class="toca-te">🎯 Et toca a tu! Tria una lletra.</span>' : "Torn de " + esc((qui.av ? qui.av + " " : "") + (qui.nom || "…"))) + " · Errors: " + P.errors + " / " + MAX + " · " + nParaula +
+      (salta ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    DIR.saltaVist = salta;
+  }
+  $("teclat").querySelectorAll(".tecla").forEach((b) => { if (!DIR.meu || DIR.enviat) b.disabled = true; });
+  // els meus punts
+  const m = r.st[jo] || { punts: 0, encerts: 0, total: 0 };
+  const clau = m.punts + "/" + m.encerts + "/" + m.total + "/" + !r.Q;
+  if (clau !== DIR.darrer) { DIR.darrer = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: !r.Q, detall: r.ok + " de " + DIR.v.length + " paraules endevinades entre tots" }); }
+}
+
 Directe.configura({
   joc: "penjat", nom: "El penjat", temps: 420, quantitat: { et: "Paraules", v: [5, 10, 15, 20, 30], def: 10 },
   tema: () => ({ ca: "Català", es: "Castellano", tot: "Català i castellano" })[ll] + " · " + nomTema(),
@@ -183,9 +266,25 @@ Directe.configura({
     N_DIRECTE = n || 10;
     if (tema === "atzar" && !ATZAR) await carregaAtzar;
     const v = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w)))).slice(0, N_DIRECTE);
-    return { ll, tema, v };
+    return { ll, tema, v, torns: mdir === "torns" };
   },
-  juga: (d) => { ll = d.ll; tema = d.tema; DIR = { v: d.v, i: 0, punts: 0, encerts: 0 }; Directe.progres({ punts: 0, encerts: 0, total: d.v.length }); nova(); }
+  juga: (d) => {
+    ll = d.ll; tema = d.tema;
+    if (d.torns) {
+      DIR = { v: d.v, torns: true, t: null, jo: "", vistes: 0, mostraFins: 0, pistes: new Set(), darrer: "" };
+      $("bNova").hidden = true;
+      // cada segon: si el torn s'allarga (o qui li toca ha marxat), surt el botó per passar-lo
+      setInterval(() => {
+        const t = DIR.t; if (!t || !P || P.fi) return;
+        const qui = t.ordre[t.torn] || {};
+        const salta = !DIR.meu && (!qui.on || Directe.ara() - t.tornInici > 20000);
+        if (salta !== !!DIR.saltaVist) pintaTorns();
+      }, 1000);
+      return;
+    }
+    DIR = { v: d.v, i: 0, punts: 0, encerts: 0 }; Directe.progres({ punts: 0, encerts: 0, total: d.v.length }); nova();
+  },
+  torns: (t, jo) => { if (!DIR || !DIR.torns) return; DIR.t = t; DIR.jo = jo; DIR.enviat = false; pintaTorns(); }
 });
 </script>
 </body>
