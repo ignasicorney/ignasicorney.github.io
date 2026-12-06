@@ -77,7 +77,7 @@
     const caixa = document.createElement("div");
     caixa.className = "dr-baix";
     caixa.setAttribute("data-no-directe", "");
-    caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button></div><div class="dr-amics"><button type="button" class="dr-b" id="drAmics">👫 Crea una partida per jugar amb qui vulguis</button></div></div>';
+    caixa.innerHTML = '<div class="dr-unir"><b>🎮 Uneix-te a una partida en directe</b><div class="dr-unir-f"><input id="drCodiIn" class="dr-codi" inputmode="numeric" maxlength="7" placeholder="000 000" aria-label="Codi de la partida" autocomplete="off"><button type="button" class="dr-b dr-pri" id="drUnir">Entra</button><button type="button" class="dr-b" id="drAmics" title="Crea una partida per jugar amb qui vulguis">👫 Crea una partida</button></div></div>';
     const ancora = $("jocs-jo") || document.querySelector("header");
     if (ancora && ancora.parentNode) ancora.insertAdjacentElement("afterend", caixa); else cont.prepend(caixa);
     // El mode professor, a dalt a la dreta (al costat de «← Jocs»).
@@ -259,11 +259,13 @@
       const cl = m.classificacio || [];
       finestra('<h2 style="text-align:center">' + esc(A.av ? A.av + " " : "") + "Ja hi ets, " + esc(A.nom) + '!</h2><p style="text-align:center"><b>' + esc(m.nom) + "</b>" + (m.tema ? " · " + esc(m.tema) : "") + '</p><p style="text-align:center" class="dr-suau">Envia aquest codi als altres. L\'han d\'escriure a «Uneix-te a una partida en directe», o obrir l\'enllaç que els enviïs:</p><div class="dr-codigran" style="text-align:center">' + codiBonic(m.codi) + "</div>" +
         botonsComparteix() + '<div class="dr-xips">' + cl.map((x) => '<span class="dr-xip' + (x.on ? "" : " off") + '">' + esc(x.av ? x.av + " " : "") + esc(x.nom) + "</span>").join("") + "</div>" +
-        '<div class="dr-peu"><span class="dr-suau">' + cl.length + (cl.length === 1 ? " jugador" : " jugadors") + (cl.length > 1 ? "" : " · quan entri algú més, podreu començar") + '</span><button type="button" class="dr-b dr-pri dr-gran-b" id="drComA"' + (cl.length > 1 ? "" : " disabled") + ">▶ Comença</button></div>", { fixa: true });
+        '<div class="dr-peu"><span class="dr-suau">' + cl.length + (cl.length === 1 ? " jugador" : " jugadors") + (cl.length > 1 ? "" : " · quan entri algú més, podreu començar") + '</span><button type="button" class="dr-b" id="drSurtA">Surt</button><button type="button" class="dr-b dr-pri dr-gran-b" id="drComA"' + (cl.length > 1 ? "" : " disabled") + ">▶ Comença</button></div>", { fixa: true });
       lligaComparteix(m.codi, m.nom);
       $("drComA").addEventListener("click", () => envia({ t: "comenca" }));
+      $("drSurtA").addEventListener("click", () => { if (confirm("Vols sortir? La partida es tancarà per a tothom.")) { envia({ t: "acaba" }); setTimeout(surt, 300); } });
     } else if (m.fase === "espera") {
-      finestra('<div style="font-size:3rem;text-align:center;line-height:1.1">' + esc(A.av || "📡") + '</div><h2 style="text-align:center">Ja hi ets, ' + esc(A.nom) + '!</h2><p style="text-align:center"><b>' + esc(m.nom) + "</b>" + (m.tema ? " · " + esc(m.tema) : "") + '</p><p style="text-align:center">' + (m.classe ? "Esperant que el professor comenci la partida… (" : "Esperant que comenci la partida… (") + m.n + (m.n === 1 ? " jugador" : " jugadors") + ")</p>", { fixa: true });
+      finestra('<div style="font-size:3rem;text-align:center;line-height:1.1">' + esc(A.av || "📡") + '</div><h2 style="text-align:center">Ja hi ets, ' + esc(A.nom) + '!</h2><p style="text-align:center"><b>' + esc(m.nom) + "</b>" + (m.tema ? " · " + esc(m.tema) : "") + '</p><p style="text-align:center">' + (m.classe ? "Esperant que el professor comenci la partida… (" : "Esperant que comenci la partida… (") + m.n + (m.n === 1 ? " jugador" : " jugadors") + ")</p>" + (m.lliure ? '<div class="dr-peu"><button type="button" class="dr-b" id="drSurtL">Surt</button></div>' : ""), { fixa: true });
+      const bsl = $("drSurtL"); if (bsl) bsl.addEventListener("click", surt);
     } else if (m.fase === "joc") {
       if (!A.jugant) {
         A.jugant = true; tanca();
@@ -285,13 +287,15 @@
       if (m.jo) h += "<span>" + m.jo.punts + " punts · " + ordinal(m.jo.posicio) + " de " + m.n + "</span>";
       if (A.fet) h += "<span>✔ Has acabat! Esperant els altres…</span>";
       if (m.amf) h += '<button type="button" class="dr-b" data-acaba-amf>⏹ Acaba la partida</button>';
+      else if (m.lliure) h += '<button type="button" class="dr-b" data-surt-lliure>Surt</button>';
     } else if (m && m.fase === "espera") h += "<span>Esperant que comenci…</span>";
     else if (!m) h += "<span>Connectant…</span>";
     b.innerHTML = h;
   }
-  document.addEventListener("click", (e) => { if (e.target.closest("[data-acaba-amf]") && confirm("Vols acabar la partida ara per a tothom?")) envia({ t: "acaba" }); });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-acaba-amf]") && confirm("Vols acabar la partida ara per a tothom?")) envia({ t: "acaba" }); if (e.target.closest("[data-surt-lliure]") && confirm("Vols sortir de la partida?")) surt(); });
   function final(m) {
     clearInterval(rellotge); barra();
+    if (!m.inici) { finestra("<h2>La partida s'ha tancat</h2><p>S'ha tancat abans de començar.</p><div class=\"dr-peu\"><button type=\"button\" class=\"dr-b dr-pri\" id=\"drSurt\">D'acord</button></div>", { fixa: true }); $("drSurt").addEventListener("click", surt); return; }
     const jo = m.jo;
     const cl = m.classificacio || [];
     finestra("<h2>🏁 Fi de la partida</h2>" + (jo ? '<p class="dr-gran">' + (jo.posicio <= 3 ? ["🥇", "🥈", "🥉"][jo.posicio - 1] + " " : "") + ordinal(jo.posicio) + " de " + m.n + "</p><p>" + jo.punts + " punts" + (jo.total ? " · " + jo.encerts + " de " + jo.total : "") + "</p>" : "") +
@@ -634,7 +638,7 @@
       ".dr-opc [data-grup=temps]{display:none}.dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
       ".dr-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}.dr-avs button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid #e3e1db;background:#fff;cursor:pointer}.dr-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4;transform:scale(1.06)}" +
       ".dr-av{margin-right:6px;font-size:1.2em}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +
-      ".dr-baix{margin:8px 0 10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:8px 14px;display:inline-flex;max-width:100%;box-sizing:border-box;gap:10px;flex-wrap:wrap;align-items:center}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dr-unir-f .dr-codi{font:inherit;font-size:1.2rem;letter-spacing:.15em;width:7.5em;padding:4px 10px;border:2px solid #e3e1db;border-radius:10px}.dr-unir-f .dr-b{padding:6px 14px}.dr-amics{flex-basis:100%}.dr-amics .dr-b{font-size:.92rem}.dr-barra .dr-b{font-size:.85rem;padding:2px 10px}" +
+      ".dr-baix{margin:8px 0 10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:8px 14px;display:inline-flex;max-width:100%;box-sizing:border-box;gap:10px;flex-wrap:wrap;align-items:center}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dr-unir-f .dr-codi{font:inherit;font-size:1.2rem;letter-spacing:.15em;width:7.5em;padding:4px 10px;border:2px solid #e3e1db;border-radius:10px}.dr-unir-f .dr-b{padding:6px 14px}.dr-barra .dr-b{font-size:.85rem;padding:2px 10px}" +
       ".dr-pcap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dr-pcap h2{margin:0;font-size:1.35rem}" +
       ".dr-pests{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-pest{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #e3e1db;background:#fff;cursor:pointer}.dr-pest[aria-pressed=true]{background:#b4462c;border-color:#b4462c;color:#fff}" +
       ".dr-pcarta{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 18px;margin-bottom:12px}.dr-pcarta h3{margin:0 0 8px;font-size:1.15rem}.dr-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}" +

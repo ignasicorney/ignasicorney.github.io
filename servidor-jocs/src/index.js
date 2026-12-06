@@ -931,7 +931,7 @@ export class Cursa {
   }
   enviaEstat(ws, rol, nom, amf) {
     const est = this.est;
-    const m = { t: "estat", fase: est.fase, codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, temps: est.temps, classe: est.classe, ara: Date.now(), inici: est.inici, n: Object.keys(est.jugadors).length };
+    const m = { t: "estat", fase: est.fase, codi: est.codi, joc: est.joc, nom: est.nom, tema: est.tema, temps: est.temps, classe: est.classe, ara: Date.now(), inici: est.inici, n: Object.keys(est.jugadors).length, lliure: !!est.amf };
     const cl = this.classificacio();
     if (rol === "profe") { m.classificacio = cl; m.dades = this.dades; }
     else {
