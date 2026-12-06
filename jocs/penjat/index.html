@@ -44,7 +44,7 @@ body.pissarra .tecla{font-size:1.4rem}
 <div class="cont">
   <header>
     <h1>🪢 El penjat</h1>
-    <p class="sub">Lèxic de llengua i literatura</p>
+    <p class="sub">En català i en castellano</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
   </header>
   <div id="jocs-jo"></div>
@@ -53,8 +53,10 @@ body.pissarra .tecla{font-size:1.4rem}
     <div class="fila" data-grup="ll"><span class="et">Llengua</span>
       <button type="button" class="pastilla" data-v="ca">Català</button>
       <button type="button" class="pastilla" data-v="es">Castellano</button>
+      <button type="button" class="pastilla" data-v="tot">Totes dues</button>
     </div>
     <div class="fila" data-grup="tema"><span class="et">Tema</span>
+      <button type="button" class="pastilla" data-v="atzar">🎲 Paraules a l'atzar</button>
       <button type="button" class="pastilla" data-v="termes">📖 Termes literaris</button>
       <button type="button" class="pastilla" data-v="autors">✍️ Autors</button>
       <button type="button" class="pastilla" data-v="gramatica">✏️ Gramàtica i retòrica</button>
@@ -95,17 +97,24 @@ body.pissarra .tecla{font-size:1.4rem}
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
 const MAX = 6;
-let ll = llegeix("pen-ll", "ca"), tema = llegeix("pen-tema", "termes");
-if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["termes", "autors", "gramatica"].includes(tema)) tema = "termes";
+let ll = llegeix("pen-ll", "ca"), tema = llegeix("pen-tema", "atzar");
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["atzar", "termes", "autors", "gramatica"].includes(tema)) tema = "atzar";
+// Paraules a l'atzar: les paraules comunes de l'«Endevina la paraula» (de 5 a 7 lletres).
+let ATZAR = null;
+const carregaAtzar = fetch("../dades/paraules-penjat.json").then((r) => r.json()).then((d) => { ATZAR = d; }).catch(() => { ATZAR = { ca: [], es: [] }; });
+const nomTema = () => tema === "atzar" ? "Paraules a l'atzar" : TEMES_LEXIC.ca[tema].nom;
+const LLS = () => ll === "tot" ? ["ca", "es"] : [ll];
+const NOM_LL = { ca: "en català", es: "en castellano" };
 let P = null, munt = [], guany = 0, perd = 0;
 
 // Lletra base per comparar (sense accents; la ç i la ñ són lletres pròpies).
 const base = (c) => { c = c.toLowerCase(); if (c === "ç" || c === "ñ") return c; return c.normalize("NFD").replace(/[̀-ͯ]/g, ""); };
 const esLletra = (c) => /[a-zà-ÿñç]/i.test(c);
-const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("") };
+const ALFA = { ca: "ABCÇDEFGHIJKLMNOPQRSTUVWXYZ".split(""), es: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split(""), tot: "ABCÇDEFGHIJKLMNÑOPQRSTUVWXYZ".split("") };
 
 function nova() {
-  if (!munt.length) munt = barreja(TEMES_LEXIC[ll][tema].v);
+  if (tema === "atzar" && !ATZAR) { carregaAtzar.then(nova); return; }
+  if (!munt.length) munt = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w))));
   const w = munt.pop();
   P = { w, dites: new Set(), errors: 0, fi: false, pista: false };
   pinta();
@@ -119,7 +128,7 @@ function pinta() {
     return '<span class="ll' + (!vista && P.fi ? " falta" : "") + '">' + (vista || P.fi ? esc(c.toUpperCase()) : "") + "</span>";
   }).join("") + "</span>").join("");
   document.querySelectorAll(".dibuix .part").forEach((p, k) => p.classList.toggle("vist", k < P.errors));
-  $("pista").innerHTML = P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>';
+  $("pista").innerHTML = (ll === "tot" ? "<b>" + NOM_LL[P.w.ll] + "</b> · " : "") + (!P.w.pista ? "Paraula de " + [...P.w.p].length + " lletres" : P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>');
   const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; pinta(); });
   const a = $("avis");
   if (P.fi) { a.className = "avis " + (falten.length ? "mal" : "ok"); a.innerHTML = (falten.length ? "✘ Penjat! " : "✔ Molt bé! ") + '<button type="button" class="boto" id="bSeg">Una altra →</button>'; $("bSeg").addEventListener("click", nova); }
@@ -139,7 +148,7 @@ function juga(l) {
   if (!falten.length || P.errors >= MAX) {
     P.fi = true;
     if (!falten.length) guany++; else perd++;
-    E.registra({ joc: "penjat", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom, encerts: falten.length ? 0 : 1, total: 1, punts: falten.length ? 0 : MAX - P.errors, detall: P.w.p + " · " + P.errors + " errors" + (P.pista ? " · amb pista" : "") });
+    E.registra({ joc: "penjat", tema: { ca: "Català", es: "Castellano", tot: "Català i castellano" }[ll] + " · " + nomTema(), encerts: falten.length ? 0 : 1, total: 1, punts: falten.length ? 0 : MAX - P.errors, detall: P.w.p + " · " + P.errors + " errors" + (P.pista ? " · amb pista" : "") });
   }
   pinta();
 }
