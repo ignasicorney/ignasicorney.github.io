@@ -180,5 +180,6 @@ Directe.configura({
   juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv; S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false }; $("rellotge").textContent = "0:00"; rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); pinta(); }
 });
 </script>
+<script src="../violentometre.js"></script>
 </body>
 </html>
