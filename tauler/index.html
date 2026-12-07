@@ -5055,7 +5055,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   let ntEnviant = false;
   const ntGrups = () => Q().grups.filter((g, i) => fv("g_" + i, false));
   const ntFull = (g, nom) => g.fulls.find(f => f.nom.trim().toLowerCase() === String(nom || "").trim().toLowerCase()) || null;
-  const ntEs = () => fv("ll", "castellà") !== "català";
+  const ntEs = () => fv("ll", "català") !== "català";   // 07.12.2026: per defecte, en català
   const ntMode = () => fv("mode", "det");
   function ntNomFull(nom, es) {
     const m = String(nom).match(/([123])\s*(r|n|er|º|a)?\s*trim/i);
@@ -5165,7 +5165,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (!fulls.some(x => x.toLowerCase() === String(fv("full", "")).toLowerCase())) fput("full", fulls[0]);
     const nomFull = fv("full", "");
     h += '<div class="fila-as">' + eSel("mode", "Què s'envia", [["det", "Detall del trimestre (nota per nota)"], ["par", "Nota parcial (una columna)"]], "det", true) +
-      eSel("full", "Full", fulls.map(x => [x, x]), nomFull, true) + eSel("ll", "Llengua", [["castellà", "Castellà"], ["català", "Català"]], "castellà", true) + "</div>";
+      eSel("full", "Full", fulls.map(x => [x, x]), nomFull, true) + eSel("ll", "Llengua", [["català", "Català"], ["castellà", "Castellà"]], "català", true) + "</div>";
     const cols = []; gs.forEach(g => { const f = ntFull(g, nomFull); if (f) f.columnes.forEach(c => { if (!cols.some(x => x.nom === c.nom)) cols.push(c); }); });
     const sense = gs.filter(g => !ntFull(g, nomFull));
     if (sense.length) h += '<p class="avis">⚠️ ' + esc(sense.map(g => nomGrup(g.nom)).join(", ")) + " no té" + (sense.length > 1 ? "n" : "") + " el full «" + esc(nomFull) + "»: no s'hi enviarà res.</p>";
