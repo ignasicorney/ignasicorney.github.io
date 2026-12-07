@@ -38,6 +38,7 @@ body.pissarra .roda{width:min(44vw,560px)}
 @media (min-width:760px){body.pissarra .joc{grid-template-columns:minmax(380px,560px) 1fr}}
 </style>
 <script src="../comu.js"></script>
+<script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
 <script src="../dades/literatura.js"></script>
@@ -139,8 +140,9 @@ function pintaRoda() {
 }
 function pintaTemps() {
   const t = $("temps");
-  if (!R.temps) { t.textContent = "∞"; t.classList.remove("poc"); return; }
+  if (!R.temps) { t.textContent = "∞"; t.classList.remove("poc"); if (window.Musica) Musica.accelera(1); return; }
   const s = Math.max(0, R.queda);
+  if (window.Musica) Musica.accelera(s <= 20 && !R.acabat ? 1.2 : 1); // l'últim tram, més de pressa
   t.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   t.classList.toggle("poc", s <= 20);
 }
