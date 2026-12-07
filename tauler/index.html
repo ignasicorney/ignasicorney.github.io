@@ -1456,6 +1456,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         dades.sembratNotesMes = "2026-11-21";
         desa();
       }
+      if (mcTrimestreBo()) desa();
       setTimeout(() => { jnAuto().catch(() => {}); }, 0);   // 05.12.2026: notes dels jocs a les columnes enllaçades
       return "ok";
     } catch (e) {
@@ -3388,7 +3389,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   let vdCorr = null;   // { vid, obert, niv, g, f, col, al, r, msg }
   // 17.11.2026: la nota dels vídeos és de comprensió oral: per defecte CO1, o la darrera CO triada (CO2, CO3…)
   const colVideoDef = () => /^CO\d+$/.test(String(dades.colVideo || "").trim().toUpperCase()) ? String(dades.colVideo).trim().toUpperCase() : "CO1";
-  const vdTrimFull = g => { const tA = trimDe(avuiISO()); const i = g.fulls.findIndex(x => { const m = String(x.nom).match(/([123])\s*(r|n|er|º|a)?\s*trim/i); return !!m && TRIMESTRES[Number(m[1]) - 1] === tA; }); return i >= 0 ? i : 0; };
+  // 07.12.2026: amb una data (la de l'examen), el full del trimestre d'aquella data; sense, el d'avui
+  const vdTrimFull = (g, iso) => { const tA = trimDe(iso || avuiISO()); const i = g.fulls.findIndex(x => { const m = String(x.nom).match(/([123])\s*(r|n|er|º|a)?\s*trim/i); return !!m && TRIMESTRES[Number(m[1]) - 1] === tA; }); return i >= 0 ? i : 0; };
   const vdIgual = (a, b) => { const x = a.slice().sort(), y = b.slice().sort(); return x.length === y.length && x.every((v, k) => v === y[k]); };
   function vdCorrEstat() {
     const vd = asDades && asDades.video; if (!vd) return null;
@@ -3596,7 +3598,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       }
     }
     const q = Q(), g = mcGrupDef(mat);
-    mc = { mat: mat, obert: true, niv: mat.clau.nivells.length >= 3 && origen !== "exa" ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g]) : 0, col: mat.col || mcColDef(mat.tipus), al: "", r: [], fal: "", msg: "" };
+    mc = { mat: mat, obert: true, niv: mat.clau.nivells.length >= 3 && origen !== "exa" ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g], mat.data) : 0, col: mat.col || mcColDef(mat.tipus), al: "", r: [], fal: "", msg: "" };
     pintaAssistent(); mcVes();
   }
   const mcVes = () => { const o = mc && mc.obert && document.querySelector(".mc-corr"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -3720,6 +3722,35 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       mcCarregaAl(g, seg ? seg.nom : "");
       return pintaAssistent();
     }
+  }
+  // 07.12.2026: des del 05.12 la correcció obria el full del trimestre d'avui (2n) i no el de l'examen (1r): les notes
+  // d'una correcció que són en un altre full passen al full del trimestre de la data de l'examen (només si allà són buides)
+  function mcTrimestreBo() {
+    let canvi = false;
+    (dades.materials || []).forEach(mat => {
+      if (!mat || !mat.data || !mat.corr) return;
+      Object.keys(mat.corr).forEach(k => {
+        const co = mat.corr[k], sep = k.indexOf("|"); if (!co || !co.col || sep < 0) return;
+        const g = Q().grups.find(x => x.nom === k.slice(0, sep)), nom = k.slice(sep + 1); if (!g) return;
+        const bo = g.fulls[vdTrimFull(g, mat.data)]; if (!bo || !String(bo.nom).match(/trim/i)) return;
+        const dBo = bo.files.find(r => r.nom === nom), colBo = bo.columnes.find(c => c.nom === co.col && c.tipus === "nota");
+        if (!dBo || !colBo) return;
+        const nota = co.ini != null ? co.ini : co.nota, ple = () => dBo.v && dBo.v[colBo.nom] != null && dBo.v[colBo.nom] !== "";
+        if (ple() && Number(dBo.v[colBo.nom]) !== Number(nota)) return;   // al full bo hi ha una altra nota: no es toca res
+        g.fulls.forEach(f => {
+          if (f === bo || !String(f.nom).match(/trim/i)) return;
+          const r = f.files.find(x => x.nom === nom), v = r && r.v && r.v[co.col];
+          if (v == null || v === "" || Number(v) !== Number(nota)) return;
+          if (ple()) { delete r.v[co.col]; if (r.f) delete r.f[co.col]; oblidaExcel(r); canvi = true; return; }   // duplicada: ja és al full bo
+          dBo.v = dBo.v || {}; dBo.v[colBo.nom] = v;
+          const fal = r.f && r.f[co.col];
+          if (fal) { dBo.f = dBo.f || {}; dBo.f[colBo.nom] = fal; if (!ambFaltes(colBo)) colBo.faltes = true; }
+          delete r.v[co.col]; if (r.f) delete r.f[co.col];
+          oblidaExcel(r); oblidaExcel(dBo); canvi = true;
+        });
+      });
+    });
+    return canvi;
   }
   // 07.12.2026: canvia el model (A ↔ B) de l'alumne obert conservant les respostes marcades; si ja tenia la nota desada, es refà a la graella
   function mcModel(i) {
@@ -3853,7 +3884,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (k === "col") { c.col = MC_NOM(el.value); return; }
     if (k === "passa") { c.passa = el.value; return; }
     if (k === "fal") { c.fal = el.value; mcRefrescaNota(); mcDesaEsb(); return; }
-    if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g]) : 0; mcCarregaAl(null, ""); c.msg = ""; }
+    if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g], c.mat.data) : 0; mcCarregaAl(null, ""); c.msg = ""; }
     else if (k === "f") { c.f = Number(el.value); mcCarregaAl(null, ""); }
     else if (k === "al") mcCarregaAl(q.grups[c.g], el.value);
     pintaAssistent();
@@ -3878,7 +3909,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     else if (x.origen === "exa") { exaSeed(); const t = EI().exa.find(y => y.id === x.exaId); if (!t) { alert("L'examen d'aquesta correcció ja no hi és (s'ha esborrat)."); return; } exa = t; exa.matId = x.id; x.clau = exaClau(exa); }
     else vari = { titol: x.varDades.titol, models: x.varDades.models, matId: x.id };
     const q = Q(), g = mcGrupDef(x);
-    mc = { mat: x, obert: true, niv: x.clau.nivells.length >= 3 ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g]) : 0, col: x.col || mcColDef(x.tipus), al: "", r: [], msg: "" };
+    mc = { mat: x, obert: true, niv: x.clau.nivells.length >= 3 ? 1 : 0, g: g, f: q.grups[g] ? vdTrimFull(q.grups[g], x.data) : 0, col: x.col || mcColDef(x.tipus), al: "", r: [], msg: "" };
     pintaAssistent(); mcVes();
   }
   // Botó i bloc de correcció dins del resultat de l'activitat
