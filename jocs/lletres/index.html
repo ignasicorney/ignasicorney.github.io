@@ -66,6 +66,22 @@ header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decora
 .sig .enll{font-size:.85rem;display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
 .sig .enll a{color:var(--accent)}
 .interr{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;color:var(--suau);cursor:pointer}
+.pista{width:100%;max-width:360px;background:var(--targeta);border:1px solid var(--linia);border-left:4px solid var(--centre);border-radius:12px;padding:8px 12px;text-align:center}
+.pista .forat{font-size:1.5rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;margin:2px 0}
+.pista .def{font-size:.92rem;color:var(--suau);margin:4px 0 6px;text-align:left}
+.pista .botons{margin-top:4px}
+.graella{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:10px 14px}
+.graella summary{cursor:pointer;font-weight:700}
+.graella .taula{overflow-x:auto;margin-top:8px}
+.graella table{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.graella th,.graella td{padding:3px 7px;text-align:center;border-bottom:1px solid var(--linia)}
+.graella th{color:var(--suau);font-weight:600}
+.graella td.l{font-weight:700;text-transform:uppercase;text-align:left}
+.graella td.fet{color:var(--ok)}
+.graella td.buit{color:#ccc}
+.graella .inicis{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.92rem}
+.graella .inicis span{text-transform:uppercase}
+.graella .inicis span.fet{color:var(--ok);text-decoration:line-through}
 body.pissarra .sig{font-size:1.2rem}
 body.pissarra .cont{max-width:1400px}
 body.pissarra .flor{width:min(480px,62vh)}
@@ -104,14 +120,17 @@ body.pissarra .trobades ul{font-size:1.25rem}
         <button type="button" class="boto" id="bEsb" title="Treu l'última lletra que has escrit (tecla ⌫)">⌫ Esborra</button>
         <button type="button" class="boto" id="bBar" title="Canvia l'ordre de les lletres">⟳ Barreja</button>
         <button type="button" class="boto fort" id="bEnv" title="Comprova la paraula que has escrit (tecla Retorn)">Introdueix</button>
+        <button type="button" class="boto" id="bPista" title="Et destapa una paraula que encara no has trobat, lletra a lletra">💡 Pista</button>
       </div>
-      <p class="petit" style="text-align:center;max-width:360px">Paraules de 3 lletres o més, amb la lletra del mig. Les lletres es poden repetir. Sense plurals, sense formes verbals conjugades (només infinitius) i sense noms propis. Els accents no compten.<br>Escriu tocant les lletres (o amb el teclat); <b>Esborra</b> treu l'última lletra i <b>Introdueix</b> comprova la paraula. Toca una paraula de la llista per veure'n el significat.</p>
+      <div class="pista" id="pista" hidden aria-live="polite"></div>
+      <p class="petit" style="text-align:center;max-width:360px">Paraules de 3 lletres o més, amb la lletra del mig. Les lletres es poden repetir. Sense plurals, sense formes verbals conjugades (només infinitius) i sense noms propis. Els accents no compten.<br>Escriu tocant les lletres (o amb el teclat); <b>Esborra</b> treu l'última lletra i <b>Introdueix</b> comprova la paraula. Toca una paraula de la llista per veure'n el significat. Si t'encalles, <b>💡 Pista</b> et destapa una paraula que et falta (cada clic, una lletra més) i <b>📊 Pistes</b> et diu quantes paraules et falten per lletra inicial i per llargada.</p>
     </div>
     <div class="dreta">
       <div class="marcador">
         <div class="rang"><b id="rang"></b><span><b id="punts">0</b> punts · <b id="nTrob">0</b> de <span id="nTot"></span> paraules · <span id="nTutis"></span></span></div>
         <div class="barra"><i id="barra"></i></div>
       </div>
+      <details class="graella" id="graella"><summary>📊 Pistes: quantes en falten</summary><div id="graellaCos"></div></details>
       <div class="sig" id="sig" hidden></div>
       <div class="trobades"><b>Paraules trobades</b><ul id="llista"></ul>
         <p class="petit" id="peuSol"></p>
@@ -132,8 +151,8 @@ const RANGS = {
   es: [[0, "Empezamos"], [5, "Bien"], [15, "Muy bien"], [30, "Excelente"], [50, "Extraordinario"], [70, "Genial"], [100, "¡Todas!"]]
 };
 const TXT = {
-  ca: { curta: "Massa curta", centre: "Falta la lletra del mig", no: "No és al diccionari", ja: "Ja la tens", tuti: "Tuti! Totes les lletres!", tutis: "tutis" },
-  es: { curta: "Demasiado corta", centre: "Falta la letra del centro", no: "No está en el diccionario", ja: "Ya la tienes", tuti: "¡Todas las letras!", tutis: "palabras con todas" }
+  ca: { curta: "Massa curta", centre: "Falta la lletra del mig", no: "No és al diccionari", ja: "Ja la tens", tuti: "Tuti! Totes les lletres!", tutis: "tutis", lletres: "lletres", mes: "Una lletra més", amaga: "Amaga", altra: "Una altra paraula", def: "Què vol dir:", pistes: "pistes", inici: "Inicial", dos: "Comença per… (les que falten)", totes: "Ja les tens totes!" },
+  es: { curta: "Demasiado corta", centre: "Falta la letra del centro", no: "No está en el diccionario", ja: "Ya la tienes", tuti: "¡Todas las letras!", tutis: "palabras con todas", lletres: "letras", mes: "Una letra más", amaga: "Ocultar", altra: "Otra palabra", def: "Qué significa:", pistes: "pistas", inici: "Inicial", dos: "Empieza por… (las que faltan)", totes: "¡Ya las tienes todas!" }
 };
 let ll = llegeix("lle-ll", "ca"), mode = llegeix("lle-m", "dia");
 if (ll !== "ca" && ll !== "es") ll = "ca";
@@ -217,7 +236,91 @@ function pinta() {
   $("bSol").hidden = joc.vist;
   $("bSol").textContent = "Mostra les solucions";
   $("bNova").hidden = !(mode === "lliure" && joc.vist);
+  $("bPista").hidden = joc.vist || joc.trobades.length === joc.sol.length;
+  if (joc.pistes) $("nTutis").textContent += " · 💡 " + joc.pistes + " " + TXT[ll].pistes;
+  pintaPista(); pintaGraella();
 }
+
+// =============================================================================
+// PISTES: una paraula destapada lletra a lletra + graella de les que falten
+// =============================================================================
+const falten = () => joc.sol.filter((n) => !joc.trobades.includes(n));
+function demanaPista() {
+  if (!joc || joc.vist) return;
+  const f = falten();
+  if (!f.length) return;
+  if (!joc.pista || joc.trobades.includes(joc.pista.n) || !joc.sol.includes(joc.pista.n)) {
+    // Primer les paraules curtes i senzilles: les més llargues queden per al final.
+    const curtes = f.filter((n) => n.length <= Math.min(...f.map((x) => x.length)) + 1);
+    joc.pista = { n: curtes[Math.floor(Math.random() * curtes.length)], k: 1 };
+  } else if (joc.pista.k < joc.pista.n.length - 1) joc.pista.k++;
+  else return;
+  joc.pista.amagada = false;
+  joc.pistes = (joc.pistes || 0) + 1;
+  desaJoc(); pinta();
+}
+function pintaPista() {
+  const c = $("pista");
+  const p = joc.pista;
+  if (!p || p.amagada || joc.vist || joc.trobades.includes(p.n) || !joc.sol.includes(p.n)) { c.hidden = true; c.innerHTML = ""; c.dataset.n = ""; return; }
+  const t = TXT[ll];
+  const forat = [...p.n].map((l, i) => (i < p.k ? esc(l) : "_")).join(" ");
+  const nova = c.dataset.n !== p.n;
+  c.hidden = false;
+  c.innerHTML = '<div class="forat">' + forat + '</div><div class="petit">' + p.n.length + " " + t.lletres + "</div>" +
+    '<div class="def" id="pistaDef">' + (nova ? "" : ($("pistaDef") ? $("pistaDef").innerHTML : "")) + "</div>" +
+    '<div class="botons">' + (p.k < p.n.length - 1 ? '<button type="button" class="boto" data-p="mes">' + t.mes + "</button>" : "") +
+    (falten().length > 1 ? '<button type="button" class="boto" data-p="altra">' + t.altra + "</button>" : "") +
+    '<button type="button" class="boto" data-p="amaga">' + t.amaga + "</button></div>";
+  if (nova) { c.dataset.n = p.n; posaDefPista(p.n); }
+}
+async function posaDefPista(n) {
+  const formes = String(DADES[ll].mapa.get(n) || n).split(" / ");
+  let defs = [];
+  for (const f of formes) { const r = await definicio(f); if (r && r.length) { defs = r; break; } }
+  if (!joc.pista || joc.pista.n !== n || !$("pistaDef")) return;
+  if (!defs.length) { $("pistaDef").innerHTML = ""; return; }
+  // Amaga la paraula mateixa (i les seves variants) dins de la definició.
+  let d = defs[0].d;
+  for (const f of formes) d = d.replace(new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "…");
+  $("pistaDef").innerHTML = "<b>" + TXT[ll].def + "</b> " + esc(d.length > 220 ? d.slice(0, 217) + "…" : d);
+}
+$("pista").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-p]"); if (!b || !joc.pista) return;
+  if (b.dataset.p === "mes") demanaPista();
+  else if (b.dataset.p === "amaga") { joc.pista.amagada = true; desaJoc(); pinta(); }
+  else if (b.dataset.p === "altra") {
+    const f = falten().filter((n) => n !== joc.pista.n);
+    if (!f.length) return;
+    const curtes = f.filter((n) => n.length <= Math.min(...f.map((x) => x.length)) + 1);
+    joc.pista = { n: curtes[Math.floor(Math.random() * curtes.length)], k: 1 };
+    joc.pistes = (joc.pistes || 0) + 1;
+    desaJoc(); pinta();
+  }
+});
+function pintaGraella() {
+  const g = $("graella"), cos = $("graellaCos");
+  if (joc.vist) { g.hidden = true; return; }
+  g.hidden = false;
+  if (!g.open) return;
+  const t = TXT[ll], f = falten();
+  if (!f.length) { cos.innerHTML = '<p class="petit">' + t.totes + "</p>"; return; }
+  const MAX = 9; // les de 9 lletres o més, juntes
+  const llarg = (n) => Math.min(n.length, MAX);
+  const cols = [...new Set(joc.sol.map(llarg))].sort((a, b) => a - b);
+  const inicis = [...new Set(joc.sol.map((n) => n[0]))].sort((a, b) => a.localeCompare(b, ll));
+  const compta = (llista, l, c) => llista.filter((n) => n[0] === l && (c === undefined || llarg(n) === c)).length;
+  const cel = (tot, queden) => tot === 0 ? '<td class="buit">·</td>' : queden === 0 ? '<td class="fet">✓</td>' : "<td>" + queden + "</td>";
+  let h = '<div class="taula"><table><thead><tr><th>' + esc(t.inici) + "</th>" + cols.map((c) => "<th>" + (c === MAX ? MAX + "+" : c) + "</th>").join("") + "<th>Σ</th></tr></thead><tbody>";
+  for (const l of inicis) h += '<tr><td class="l">' + esc(l) + "</td>" + cols.map((c) => cel(compta(joc.sol, l, c), compta(f, l, c))).join("") + cel(compta(joc.sol, l), compta(f, l)) + "</tr>";
+  h += '<tr><td class="l">Σ</td>' + cols.map((c) => cel(joc.sol.filter((n) => llarg(n) === c).length, f.filter((n) => llarg(n) === c).length)).join("") + cel(joc.sol.length, f.length) + "</tr></tbody></table></div>";
+  const dos = new Map();
+  for (const n of joc.sol) { const k = n.slice(0, 2); const v = dos.get(k) || [0, 0]; v[0]++; if (!joc.trobades.includes(n)) v[1]++; dos.set(k, v); }
+  h += '<div class="petit" style="margin-top:8px">' + esc(t.dos) + '</div><div class="inicis">' +
+    [...dos].sort((a, b) => a[0].localeCompare(b[0], ll)).map(([k, v]) => '<span class="' + (v[1] ? "" : "fet") + '">' + esc(k) + "-" + (v[1] ? " " + v[1] : "") + "</span>").join("") + "</div>";
+  cos.innerHTML = h;
+}
+$("graella").addEventListener("toggle", () => { if (joc) pintaGraella(); });
 let avisT = null;
 function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; clearTimeout(avisT); avisT = setTimeout(() => { a.textContent = ""; }, 1800); }
 function tecla(l) { if (escrit.length < 20) { escrit += l; pinta(); } }
@@ -333,7 +436,7 @@ function informa() {
   if (!window.Jocs || !joc || joc.trobades.length === joc.informat) return;
   joc.informat = joc.trobades.length;
   const p = joc.trobades.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0);
-  Jocs.registra({ joc: "lletres", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure") + " · " + joc.z.toUpperCase(), encerts: joc.trobades.length, total: joc.sol.length, punts: p, detall: $("rang").textContent });
+  Jocs.registra({ joc: "lletres", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure") + " · " + joc.z.toUpperCase(), encerts: joc.trobades.length, total: joc.sol.length, punts: p, detall: $("rang").textContent + (joc.pistes ? " · " + joc.pistes + " " + TXT[ll].pistes : "") });
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) informa(); });
 window.addEventListener("pagehide", informa);
@@ -341,6 +444,7 @@ window.addEventListener("pagehide", informa);
 $("bEsb").onclick = () => { escrit = escrit.slice(0, -1); pinta(); };
 $("bBar").onclick = () => { for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; } pintaFlor(); };
 $("bEnv").onclick = envia;
+$("bPista").onclick = demanaPista;
 let segur = false;
 $("bSol").onclick = () => {
   if (!segur) { segur = true; $("bSol").textContent = mode === "dia" ? "Segur? Avui ja no en podràs trobar més" : "Segur?"; setTimeout(() => { segur = false; if (!joc.vist) $("bSol").textContent = "Mostra les solucions"; }, 4000); return; }
