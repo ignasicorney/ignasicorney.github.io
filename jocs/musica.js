@@ -101,7 +101,20 @@
 
   let ctx = null, mestre = null, soroll = null, rellotge = null;
   let sonant = false, pasActual = 0, properTemps = 0, factor = 1;
-  const activa = () => { try { return localStorage.getItem(CLAU) !== "0"; } catch (e) { return true; } };
+  // En una partida en directe la música només sona a l'equip de qui l'ha creada (el
+  // professor amb el «Mode professor», que és el que es projecta, o qui crea una
+  // partida amb amics). Als equips dels alumnes que s'hi connecten, silenci.
+  function esAlumneEnDirecte() {
+    if (new URLSearchParams(location.search).has("sala")) return true; // entra per l'enllaç de la partida
+    if (!document.body || !document.body.classList.contains("dr-alumne")) return false;
+    try {
+      const sala = JSON.parse(sessionStorage.getItem("dr-sala") || "null");
+      const amf = JSON.parse(sessionStorage.getItem("dr-amf") || "null");
+      if (sala && amf && amf.codi === sala.codi && amf.amf) return false; // n'és l'amfitrió
+    } catch (e) {}
+    return true;
+  }
+  const activa = () => { if (esAlumneEnDirecte()) return false; try { return localStorage.getItem(CLAU) !== "0"; } catch (e) { return true; } };
 
   function prepara() {
     if (ctx) return;
@@ -196,6 +209,7 @@
     tema: nomJoc,
     sona() { return sonant; },
     engega() {
+      if (!activa()) return;
       prepara();
       if (!ctx || sonant) return;
       if (ctx.state === "suspended") ctx.resume();
@@ -215,6 +229,7 @@
       pinta();
     },
     commuta() {
+      if (esAlumneEnDirecte()) return;
       const ara = !activa();
       try { localStorage.setItem(CLAU, ara ? "1" : "0"); } catch (e) {}
       ara ? Musica.engega() : Musica.atura();
@@ -227,6 +242,7 @@
   let boto = null;
   function pinta() {
     if (!boto) return;
+    boto.hidden = esAlumneEnDirecte();
     const on = activa();
     boto.textContent = on ? "🔊" : "🔇";
     boto.title = on ? "Apaga la música" : "Engega la música";
@@ -246,9 +262,10 @@
     else if (cap) cap.appendChild(boto);
     else { boto.classList.add("jm-flota"); document.body.appendChild(boto); }
     const est = document.createElement("style");
-    est.textContent = "#jocs-musica{font:inherit;font-size:.95rem;line-height:1;background:#fff;border:1px solid #e3e1db;border-radius:999px;padding:3px 9px;cursor:pointer;margin-left:6px;white-space:nowrap}#jocs-musica:hover{border-color:#b4462c}#jocs-musica.jm-flota{position:fixed;right:12px;top:12px;z-index:40}@media print{#jocs-musica{display:none}}";
+    est.textContent = "#jocs-musica{font:inherit;font-size:.95rem;line-height:1;background:#fff;border:1px solid #e3e1db;border-radius:999px;padding:3px 9px;cursor:pointer;margin-left:6px;white-space:nowrap}#jocs-musica:hover{border-color:#b4462c}#jocs-musica[hidden]{display:none}#jocs-musica.jm-flota{position:fixed;right:12px;top:12px;z-index:40}@media print{#jocs-musica{display:none}}";
     document.head.appendChild(est);
     pinta();
+    new MutationObserver(() => { if (esAlumneEnDirecte()) Musica.atura(); pinta(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
   // Els navegadors només deixen sonar àudio després d'un gest de l'usuari.
   const primerGest = () => { if (activa()) Musica.engega(); };
