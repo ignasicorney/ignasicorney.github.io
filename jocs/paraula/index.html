@@ -302,8 +302,8 @@ function pintaFinal() {
   $("avis").textContent = partida.guanya ? TXT[ll].be + " (" + partida.intents.length + "/" + INTENTS[K] + ")" : (K === 1 ? TXT[ll].era : TXT[ll].eren) + ":";
   f.innerHTML = '<div class="final"><div class="mots">' + partida.sols.map((x) => '<span class="mot">' + x[0] + "</span>").join("") + '</div>' +
     '<div class="estad"><div><b>' + s.j + '</b>partides</div><div><b>' + (s.j ? Math.round(100 * s.g / s.j) : 0) + '%</b>encerts</div><div><b>' + s.r + '</b>ratxa</div><div><b>' + s.m + '</b>millor ratxa</div></div>' +
-    (mode === "lliure" ? '<button type="button" class="boto" id="bOtra">↻ Una altra partida</button>' : '<p class="ajuda">Demà, paraules noves. Mentrestant, prova el mode lliure.</p>') + "</div>";
-  const b = $("bOtra"); if (b) b.addEventListener("click", () => comenca(true));
+    (mode === "lliure" ? '<button type="button" class="boto" id="bOtra">↻ Una altra partida</button>' : '<p class="ajuda">Demà, paraules noves. Mentrestant, pots continuar jugant:</p><button type="button" class="boto" id="bOtra">↻ Una altra partida (mode lliure)</button>') + "</div>";
+  const b = $("bOtra"); if (b) b.addEventListener("click", () => { if (mode !== "lliure") { mode = "lliure"; desa("par-m", mode); } comenca(true); });
 }
 
 document.addEventListener("keydown", (e) => {
