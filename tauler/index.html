@@ -759,7 +759,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     <div id="asEines" class="as-grups">
       <div class="as-grup"><span class="as-grup-t">✍️ Corregir i avaluar</span><div class="vistes" role="group" aria-label="Corregir i avaluar"><button type="button" data-as="corregir">✍️ Corregir</button><button type="button" data-as="cb">🧪 Competències bàsiques</button><button type="button" data-as="fal">🔤 Faltes d'ortografia</button><button type="button" data-as="rubrica">📋 Rúbrica</button></div></div>
       <div class="as-grup"><span class="as-grup-t">📚 Preparar material</span><div class="vistes" role="group" aria-label="Preparar material"><button type="button" data-as="activitats">📚 Activitats</button><button type="button" data-as="aula">📰 Textos per a l'aula</button><button type="button" data-as="video">🎬 Vídeo</button><button type="button" data-as="dic">✏️ Dictats</button><button type="button" data-as="ctl">📗 Controls de lectura</button><button type="button" data-as="exa">📝 Exàmens</button><button type="button" data-as="ref">🩹 Reforç</button><button type="button" data-as="adaptar">🧩 Adaptar</button></div></div>
-      <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button></div></div>
+      <div class="as-grup"><span class="as-grup-t">🧑‍🏫 Classes i seguiment</span><div class="vistes" role="group" aria-label="Classes i seguiment"><button type="button" data-as="flu">📖 Fluïdesa lectora</button><button type="button" data-as="exp">🎤 Exposicions</button><button type="button" data-as="seg">📈 Seguiment</button><button type="button" data-as="butlleti">💬 Butlletí</button><button type="button" data-as="nt">📤 Enviar notes</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🗂️ Documents del curs</span><div class="vistes" role="group" aria-label="Documents del curs"><button type="button" data-as="prog">🗓️ Programacions</button><button type="button" data-as="crit">📋 Criteris del departament</button><button type="button" data-as="cur">📘 Currículum</button><button type="button" data-as="mat">🗂️ Material 4t ESO</button><button type="button" data-as="pau">🧩 Sintaxi i selectivitat</button></div></div>
       <div class="as-grup"><span class="as-grup-t">🎲 Jocs</span><div class="vistes" role="group" aria-label="Jocs"><button type="button" data-as="jocs-preguntes">❓ Preguntes (i directe)</button><button type="button" data-as="jocs-notes">📥 Notes dels jocs</button><button type="button" data-as="literatura">📚 Autors i obres</button><button type="button" data-as="jocs-rosco">🔠 El Rosco</button><button type="button" data-as="jocs-connexions">🧠 Connexions</button><button type="button" data-as="jocs-temps">⏳ Línia del temps</button><button type="button" data-as="jocs-mapa">📍 Mapa literari</button><button type="button" data-as="jocs-endevina">🕵️ Endevina l'autor</button><button type="button" data-as="jocs-poema">📜 Reconstrueix el poema</button><button type="button" data-as="jocs-sillabes">🎼 Compta les síl·labes</button><button type="button" data-as="jocs-errors">🔍 Caçador d'errors</button><button type="button" data-as="jocs-refranys">🗣️ Refranys i falsos amics</button><button type="button" data-as="jocs-penjat">🪢 El penjat</button><button type="button" data-as="jocs-sopa">🔡 Sopa de lletres</button><button type="button" data-as="jocs-lletres">🐝 Set lletres</button><button type="button" data-as="jocs-scrabble">🧩 Paraules encreuades</button><button type="button" data-as="jocs-paraula">🔤 Endevina la paraula (Wordle)</button><button type="button" data-as="jocs-sudoku">🔢 Sudoku</button><button type="button" data-as="jocs">🗺️ Quants municipis saps?</button><button type="button" data-as="jocs-comarques">🧭 Comarca a comarca</button></div></div>
     </div>
@@ -5048,8 +5048,191 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       seguentAlumne(); falCorr = null; return pintaAssistent();
     }
   }
+  // ---------- 📤 Enviar notes (07.12.2026) ----------
+  // Envia a cada alumne, al seu correu (els de «✉️ Correus de l'alumnat») i des del compte d'ieslabisbal.cat, el detall del trimestre
+  // nota per nota o una nota parcial (una columna). Es trien els grups, el full, el mode i, a la previsualització, els alumnes.
+  // No s'envia res fins que es prem el botó. Les marques PSI i DIS no surten mai en el que rep l'alumne.
+  let ntEnviant = false;
+  const ntGrups = () => Q().grups.filter((g, i) => fv("g_" + i, false));
+  const ntFull = (g, nom) => g.fulls.find(f => f.nom.trim().toLowerCase() === String(nom || "").trim().toLowerCase()) || null;
+  const ntEs = () => fv("ll", "castellà") !== "català";
+  const ntMode = () => fv("mode", "det");
+  function ntNomFull(nom, es) {
+    const m = String(nom).match(/([123])\s*(r|n|er|º|a)?\s*trim/i);
+    if (!m) return String(nom).trim();
+    return (es ? ["1.er", "2.º", "3.er"] : ["1r", "2n", "3r"])[Number(m[1]) - 1] + " trimestre";
+  }
+  const ntDe = c => (/^[aeiouàèéíòóúh]/i.test(String(c).trim()) ? "d'" : "de ") + String(c).trim();   // «nota d'EX1», «nota de CL1»
+  // 07.12.2026: què vol dir cada columna (es pot canviar a la Bitàcola i es desa a dades.eines.llegenda, per llengua)
+  const ntLlegenda = () => { const e = EI(); if (!e.llegenda || typeof e.llegenda !== "object" || Array.isArray(e.llegenda)) e.llegenda = {}; return e.llegenda; };
+  function ntSignifDef(nom, es) {
+    const n = netCol(nom), m = s => s;
+    let x;
+    if ((x = n.match(/^D0*(\d+)$/))) return (es ? "diario de lectura " : "diari de lectura ") + x[1];
+    if (RE_MD.test(n)) return es ? "media del diario de lectura (sobre 1 punto)" : "mitjana del diari de lectura (sobre 1 punt)";
+    if ((x = n.match(/^EX0*(\d+)$/))) return (es ? "examen " : "examen ") + x[1];
+    if (n === "SOBRE6") return es ? "media de los exámenes (sobre 6 puntos)" : "mitjana dels exàmens (sobre 6 punts)";
+    if ((x = n.match(/^F0*(\d+)$/))) return (es ? "formulario " : "formulari ") + x[1];
+    if ((x = n.match(/^CO0*(\d*)$/))) return (es ? "comprensión oral" : "comprensió oral") + (x[1] ? " " + x[1] : "");
+    if ((x = n.match(/^CL0*(\d*)$/))) return (es ? "comprensión lectora" : "comprensió lectora") + (x[1] ? " " + x[1] : "");
+    if ((x = n.match(/^EE0*(\d*)$/))) return (es ? "expresión escrita" : "expressió escrita") + (x[1] ? " " + x[1] : "");
+    if ((x = n.match(/^EO0*(\d*)$/))) return (es ? "expresión oral" : "expressió oral") + (x[1] ? " " + x[1] : "");
+    if (/^PRO[YJ]ECT[OE]$/.test(n)) return es ? "proyecto" : "projecte";
+    if (/^NOTAFINAL/.test(n)) return es ? "nota del trimestre" : "nota del trimestre";
+    return m("");
+  }
+  const ntSignif = (nom, es) => { const l = ntLlegenda()[(es ? "es|" : "ca|") + nom]; return l != null ? String(l).trim() : ntSignifDef(nom, es); };
+  const ntEtiq = (nom, es) => { const sg = ntSignif(nom, es); return nom + (sg && sg.toLowerCase() !== nom.toLowerCase() ? " (" + sg + ")" : ""); };
+  // Com es calcula la nota del trimestre (criteris del departament, curs 2026-27)
+  function ntCalcul(g, es) {
+    const m = String(g.nom).match(/^\s*([1-4])/), curs = m ? Number(m[1]) : 0;
+    if (curs === 1) return es ? "Cómo se calcula la nota del trimestre: un 20 % son los ejercicios evaluables y los trabajos (el diario de lectura, un 10 %), un 60 % los exámenes y el 20 % restante, el proyecto."
+      : "Com es calcula la nota del trimestre: un 20 % són els exercicis avaluables i els treballs (el diari de lectura, un 10 %), un 60 % els exàmens i el 20 % restant, el projecte.";
+    if (curs === 4) return es ? "Cómo se calcula la nota del trimestre: un 60 % son los exámenes y un 40 %, los trabajos y los ejercicios evaluables (de este 40 %, un 10 % son los formularios)."
+      : "Com es calcula la nota del trimestre: un 60 % són els exàmens i un 40 %, els treballs i els exercicis avaluables (d'aquest 40 %, un 10 % són els formularis).";
+    return "";
+  }
+  const ntFinal = c => /^NOTA\s*FINAL|^FINAL\b|GLOBAL/i.test(c.nom.trim());
+  const ntDefCol = c => c.tipus !== "text" && !/^SOBRE\b/i.test(c.nom.trim()) && !RE_MD.test(netCol(c.nom));
+  const ntColOn = c => !!fv("c_" + c.nom, ntDefCol(c));
+  const ntEnv = () => { const e = EI(); if (!e.envn || typeof e.envn !== "object" || Array.isArray(e.envn)) e.envn = {}; return e.envn; };
+  const ntClau = (g, nomFull, col, nom) => nomFull + "|" + (ntMode() === "par" ? col : "*") + "|" + g.nom + "|" + nom;
+  const ntIntroDef = es => ntMode() === "par"
+    ? (es ? "Aquí tienes tu nota de {col} del {full}." : "Aquí tens la teva nota {dcol} del {full}.")
+    : (es ? "Aquí tienes el detalle de tus notas del {full}, nota por nota." : "Aquí tens el detall de les teves notes del {full}, nota per nota.");
+  const ntIntro = es => { const t = fv("intro_" + ntMode() + "_" + (es ? "es" : "ca"), ""); return String(t).trim() ? t : ntIntroDef(es); };
+  const ntAssumpteDef = (nomFull, col, es) => {
+    const fu = ntNomFull(nomFull, es);
+    return ntMode() === "par" ? (es ? "Nota de " + col : "Nota " + ntDe(col)) + " · " + fu : (es ? "Notas del " : "Notes del ") + fu;
+  };
+  const ntAssumpte = (nomFull, col, es) => String(fv("as", "")).trim() || ntAssumpteDef(nomFull, col, es);
+  // Les notes d'un alumne: [columna, text]. EX = no fet (no compta); 0/1 = fet / no fet; examen amb faltes: la resta es detalla.
+  function ntLinies(g, f, r, valor, cols, es) {
+    const L = [];
+    cols.forEach(c => {
+      const v = valor(f, r, c);
+      if (v && v.err) return;
+      if (esExempt(v)) { L.push([c, es ? "no realizado (no cuenta)" : "no fet (no compta)"]); return; }
+      const n = numOpcional(v);
+      if (n === null) { if (!esBuit(v) && c.tipus !== "text") L.push([c, String(v)]); return; }
+      if (tipusColor(f, c, valor) === "form") { L.push([c, n === 1 ? (es ? "hecho" : "fet") : (es ? "no hecho" : "no fet")]); return; }
+      let t = num2(n);
+      const df = typeof r.v[c.nom] === "number" ? descompteFaltes(r, c) : null;
+      if (df && df.resta) t += es ? " (examen " + num2(r.v[c.nom]) + ", −" + num2(df.resta) + " por " + df.faltes + (df.faltes === 1 ? " falta" : " faltas") + " de ortografía)"
+        : " (examen " + num2(r.v[c.nom]) + ", −" + num2(df.resta) + " per " + df.faltes + (df.faltes === 1 ? " falta" : " faltes") + " d'ortografia)";
+      L.push([c, t]);
+    });
+    return L;
+  }
+  const ntCols = f => ntMode() === "par" ? f.columnes.filter(c => c.nom === fv("col", "")) : f.columnes.filter(ntColOn);
+  function ntText(g, f, r, valor, es) {
+    const L = ntLinies(g, f, r, valor, ntCols(f), es);
+    if (!L.length) return null;
+    const nom = falNomNet(r.nom), pila = nom.includes(",") ? nom.split(",").slice(1).join(",").trim() : nom;
+    const intro = ntIntro(es).split("{full}").join(ntNomFull(f.nom, es)).split("{col}").join(fv("col", "")).split("{dcol}").join(ntDe(fv("col", "")));
+    let cos;
+    if (ntMode() === "par") cos = ntEtiq(L[0][0].nom, es) + ": " + L[0][1] + (ntFinal(L[0][0]) && ntCalcul(g, es) ? "\n\n" + ntCalcul(g, es) : "");
+    else {
+      const res = L.filter(x => !ntFinal(x[0])), fin = L.filter(x => ntFinal(x[0]));
+      cos = (es ? "Grupo " : "Grup ") + nomGrup(g.nom) + " · " + ntNomFull(f.nom, es) + "\n" + res.map(x => "  - " + ntEtiq(x[0].nom, es) + ": " + x[1]).join("\n") + (fin.length ? "\n\n" + fin.map(x => x[0].nom + ": " + x[1]).join("\n") + (ntCalcul(g, es) ? "\n" + ntCalcul(g, es) : "") : "");
+    }
+    return "Hola, " + pila + ":\n\n" + intro + "\n\n" + cos + "\n\n" + (es ? "Un saludo," : "Salutacions,");
+  }
+  const ntCos = (txt, c) => { const sig = String((c && c.signatura) || "").replace(/\s+$/, ""); return txt + (sig.trim() ? "\n" + sig : ""); };
+  // Tots els correus que es poden enviar ara mateix (amb els alumnes desmarcats indicats)
+  function ntLlista() {
+    const nomFull = fv("full", ""), es = ntEs(), fora = fv("fora", []), out = [];
+    ntGrups().forEach(g => {
+      const f = ntFull(g, nomFull); if (!f) return;
+      const valor = calculadora(g);
+      f.files.slice().sort((a, b) => nomAl(a.nom).localeCompare(nomAl(b.nom), "ca")).forEach(r => {
+        const k = g.nom + "|" + r.nom, a = (g.correus && g.correus[r.nom]) || "", txt = ntText(g, f, r, valor, es);
+        out.push({ g, f, r, k, a, txt, si: !fora.includes(k), env: ntEnv()[ntClau(g, f.nom, fv("col", ""), r.nom)] });
+      });
+    });
+    return out;
+  }
+  function pintaNt() {
+    const q = Q(); if (!q.grups.length) return '<p class="buit">Primer cal tenir algun grup amb notes.</p>';
+    const es = ntEs(), gs = ntGrups();
+    let h = '<p class="font">Envia a cada alumne, al seu correu, el <b>detall del trimestre nota per nota</b> o una <b>nota parcial</b> (una columna). Tria els grups i el full; a la previsualització pots desmarcar alumnes. No s\'envia res fins que premis el botó. Les marques PSI i DIS no hi surten.</p>' +
+      '<div class="fila-as" style="flex-wrap:wrap">' + q.grups.map((g, i) => eChk("g_" + i, esc(nomGrup(g.nom)), false, true)).join(" ") + "</div>";
+    if (!gs.length) return h + '<p class="buit">Marca algun grup.</p>';
+    const fulls = []; gs.forEach(g => g.fulls.forEach(f => { if (!fulls.some(x => x.toLowerCase() === f.nom.trim().toLowerCase())) fulls.push(f.nom.trim()); }));
+    if (!fulls.some(x => x.toLowerCase() === String(fv("full", "")).toLowerCase())) fput("full", fulls[0]);
+    const nomFull = fv("full", "");
+    h += '<div class="fila-as">' + eSel("mode", "Què s'envia", [["det", "Detall del trimestre (nota per nota)"], ["par", "Nota parcial (una columna)"]], "det", true) +
+      eSel("full", "Full", fulls.map(x => [x, x]), nomFull, true) + eSel("ll", "Llengua", [["castellà", "Castellà"], ["català", "Català"]], "castellà", true) + "</div>";
+    const cols = []; gs.forEach(g => { const f = ntFull(g, nomFull); if (f) f.columnes.forEach(c => { if (!cols.some(x => x.nom === c.nom)) cols.push(c); }); });
+    const sense = gs.filter(g => !ntFull(g, nomFull));
+    if (sense.length) h += '<p class="avis">⚠️ ' + esc(sense.map(g => nomGrup(g.nom)).join(", ")) + " no té" + (sense.length > 1 ? "n" : "") + " el full «" + esc(nomFull) + "»: no s'hi enviarà res.</p>";
+    if (ntMode() === "par") {
+      const cn = cols.filter(c => c.tipus !== "text").map(c => c.nom);
+      if (!cn.includes(fv("col", ""))) fput("col", cn[0] || "");
+      h += '<div class="fila-as">' + eSel("col", "Columna", cn.map(x => [x, x]), fv("col", ""), true) + "</div>";
+    } else {
+      h += '<details class="font"><summary><b>Columnes que s\'envien</b> (' + cols.filter(ntColOn).length + " de " + cols.length + ")</summary>" +
+        '<div class="fila-as" style="flex-wrap:wrap">' + cols.map(c => eChk("c_" + c.nom, esc(c.nom), ntDefCol(c), true)).join(" ") + "</div>" +
+        "<p><b>Què vol dir cada columna</b> (" + (es ? "en castellà" : "en català") + "; surt entre parèntesis al costat de la clau; si la deixes en blanc, només hi surt la clau):</p>" +
+        '<div class="fila-as" style="flex-wrap:wrap">' + cols.filter(ntColOn).filter(c => !ntFinal(c)).map(c => "<label>" + esc(c.nom) + '<input type="text" data-ntsg="' + esc(c.nom) + '" value="' + esc(ntSignif(c.nom, es)) + '" style="width:16em"></label>').join("") + "</div>" +
+        "<p>Per defecte, totes menys les de text i les ponderades (SOBRE, MD). La NOTA FINAL va sempre al final, a part. Si una nota és EX, hi diu que no l'ha fet i que no compta; les de 0/1 hi surten com a fet / no fet.</p></details>";
+    }
+    const kI = "intro_" + ntMode() + "_" + (es ? "es" : "ca");
+    h += '<div class="fila-as"><label style="flex:1">Assumpte<input type="text" data-ei="as" value="' + esc(fv("as", "")) + '" placeholder="' + esc(ntAssumpteDef(nomFull, fv("col", ""), es)) + '" style="width:100%"></label></div>' +
+      '<label class="font">Missatge d\'entrada ({full} i {col} es canvien sols)<textarea data-ei="' + kI + '" rows="2" placeholder="' + esc(ntIntroDef(es)) + '">' + esc(fv(kI, "")) + "</textarea></label>";
+    // Previsualització i tria d'alumnes
+    const c = falCompteSortida(), L = ntLlista();
+    if (!c) h += '<p class="avis">⚠️ No hi ha cap compte de correu configurat al bloc Correu.</p>';
+    h += '<div id="ntPrev" style="border:2px solid #a3161b;border-radius:10px;padding:10px 14px;margin:12px 0"><h4 style="margin-top:0">👁️ Previsualització i alumnes</h4>' +
+      '<p class="font">Des de: <b>' + esc((c && c.nom) || "—") + "</b> · Assumpte: <b>" + esc(ntAssumpte(nomFull, fv("col", ""), es)) + "</b>. Toca ☑ per desmarcar qui no l'ha de rebre; obre el nom per veure el correu. " + eBoto("ntref", "🔄 Actualitza la previsualització", true) + "</p>";
+    gs.forEach(g => {
+      const l = L.filter(x => x.g === g); if (!l.length) return;
+      const amb = l.filter(x => x.a && x.txt), senseC = l.filter(x => !x.a), senseN = l.filter(x => x.a && !x.txt);
+      h += "<h4>" + esc(nomGrup(g.nom)) + " · " + amb.filter(x => x.si).length + " de " + amb.length + " marcats " + eBoto("ntall", "Marca'ls tots", true, ' data-g="' + esc(g.nom) + '"') + eBoto("ntcap", "Desmarca'ls tots", true, ' data-g="' + esc(g.nom) + '"') + "</h4>" +
+        amb.map(x => '<details style="margin:4px 0"><summary><button type="button" class="boto' + (x.si ? "" : " clar") + '" style="padding:2px 10px" data-asb="ei-ntx" data-k="' + esc(x.k) + '">' + (x.si ? "☑" : "☐") + "</button> <b>" + esc(nomAl(falNomNet(x.r.nom))) + "</b> · " + esc(x.a) + (x.env ? " · ja enviat el " + dma(x.env) : "") + "</summary>" +
+          '<pre style="white-space:pre-wrap;font:inherit;background:var(--targeta);border:1px solid var(--linia);border-radius:8px;padding:8px 12px;margin:6px 0">' + esc(ntCos(x.txt, c)) + "</pre></details>").join("") +
+        (senseC.length ? '<p class="font">Sense correu (no se\'ls enviarà): ' + esc(senseC.map(x => nomAl(falNomNet(x.r.nom))).join(", ")) + ". Carrega'ls amb «✉️ Correus de l'alumnat».</p>" : "") +
+        (senseN.length ? '<p class="font">Sense cap nota ' + (ntMode() === "par" ? "a " + esc(fv("col", "")) : "a les columnes triades") + " (no se'ls enviarà): " + esc(senseN.map(x => nomAl(falNomNet(x.r.nom))).join(", ")) + ".</p>" : "");
+    });
+    const n = L.filter(x => x.a && x.txt && x.si).length;
+    h += '<div class="alum-eines">' + (n && c ? eBoto("ntenv", "✉️ Envia " + (n === 1 ? "1 correu" : n + " correus")) : "") + "</div></div>" + msgEi();
+    return h;
+  }
+  async function ntAccio(a, b) {
+    if (a === "ntref") return pintaAssistent();
+    if (a === "ntx") { const fora = fv("fora", []).slice(), i = fora.indexOf(b.dataset.k); if (i >= 0) fora.splice(i, 1); else fora.push(b.dataset.k); fput("fora", fora); return pintaAssistent(); }
+    if (a === "ntall" || a === "ntcap") {
+      const pre = b.dataset.g + "|", fora = fv("fora", []).filter(k => k.indexOf(pre) !== 0);
+      if (a === "ntcap") ntLlista().filter(x => x.g.nom === b.dataset.g).forEach(x => fora.push(x.k));
+      fput("fora", fora); return pintaAssistent();
+    }
+    if (a === "ntenv") {
+      if (ntEnviant) return;
+      const c = falCompteSortida(); if (!c) { alert("No hi ha cap compte de correu configurat al bloc Correu."); return; }
+      const es = ntEs(), col = fv("col", ""), l = ntLlista().filter(x => x.a && x.txt && x.si);
+      if (!l.length) return;
+      const ja = l.filter(x => x.env).length;
+      if (!confirm("S'enviaran " + l.length + (l.length === 1 ? " correu" : " correus") + " des de " + (c.nom || "el compte d'ieslabisbal.cat") + (ja ? " (" + ja + " ja s'havien enviat abans)" : "") + ". D'acord?")) return;
+      ntEnviant = true;
+      const ini = new Date();
+      eiMsg.nt = "Enviant " + l.length + " correus (començat a les " + String(ini.getHours()).padStart(2, "0") + ":" + String(ini.getMinutes()).padStart(2, "0") + ")…"; pintaAssistent();
+      const cua = l.slice(), fets = [], errs = [];
+      const treballa = async () => { while (cua.length) { const x = cua.shift(); try {
+        const r = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow",
+          body: JSON.stringify({ pin: clau, accio: "envia", a: x.a, assumpte: ntAssumpte(x.f.nom, col, es), cos: ntCos(x.txt, c) }) });
+        let d = {}; try { d = await r.json(); } catch (e) { throw new Error("l'Apps Script no ha respost bé"); }
+        if (!d.ok) throw new Error(d.error || "error desconegut");
+        ntEnv()[ntClau(x.g, x.f.nom, col, x.r.nom)] = avuiISO(); fets.push(x);
+      } catch (er) { errs.push(nomAl(falNomNet(x.r.nom)) + " (" + er.message + ")"); } } };
+      try { await Promise.all([0, 1].map(treballa)); } finally { ntEnviant = false; }
+      desa();
+      eiMsg.nt = (fets.length ? "✓ Notes enviades a " + fets.length + (fets.length === 1 ? " alumne." : " alumnes.") : "") + (errs.length ? " ⚠️ No s'ha pogut enviar a: " + esc(errs.join("; ")) + "." : "");
+      return pintaAssistent();
+    }
+  }
+  $("asCos").addEventListener("change", ev => { const el = ev.target; if (!el.dataset || el.dataset.ntsg == null || asEina !== "nt") return; ntLlegenda()[(ntEs() ? "es|" : "ca|") + el.dataset.ntsg] = el.value.trim(); desa(); });
   // ---------- Connexió amb l'Assistent ----------
-  const EINES = { flu: pintaFlu, dic: pintaDic, fal: pintaFal, ctl: pintaCtl, "var": pintaVar, exa: pintaExa, ref: pintaRef, seg: pintaSeg, exp: pintaExp };
+  const EINES = { nt: pintaNt, flu: pintaFlu, dic: pintaDic, fal: pintaFal, ctl: pintaCtl, "var": pintaVar, exa: pintaExa, ref: pintaRef, seg: pintaSeg, exp: pintaExp };
   const EINES_DESPRES = {
     seg: segDespres,
     dic: () => { if (window.speechSynthesis && !veusDe("castellà").length && !veusDe("català").length) speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; if (asEina === "dic" && !$("asCos").contains(document.activeElement)) pintaAssistent(); }; },
@@ -5062,7 +5245,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       const d = $("exDocs"); if (d) d.addEventListener("change", () => { if (d.files.length) exaDocs = [].slice.call(d.files); if ($("exDocsNom")) $("exDocsNom").textContent = exaDocs.length ? "✓ " + exaDocs.map(f => f.name).join(", ") : ""; });
     }
   };
-  const ACCIONS_EI = { fl: fluAccio, di: dicAccio, fa: falAccio, ct: ctlAccio, va: varAccio, xa: exaAccio, re: refAccio, se: segAccio, ex: expAccio };
+  const ACCIONS_EI = { nt: ntAccio, fl: fluAccio, di: dicAccio, fa: falAccio, ct: ctlAccio, va: varAccio, xa: exaAccio, re: refAccio, se: segAccio, ex: expAccio };
   function eiAccio(a, b) {
     const f = ACCIONS_EI[a.slice(0, 2)];
     if (f) Promise.resolve(f(a, b)).catch(e => { asOcupat = false; eiRes[asEina] = '<p class="avis">' + esc(e.message || String(e)) + "</p>"; pintaAssistent(); });
