@@ -5072,6 +5072,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if (RE_MD.test(n)) return es ? "media del diario de lectura (sobre 1 punto)" : "mitjana del diari de lectura (sobre 1 punt)";
     if ((x = n.match(/^EX0*(\d+)$/))) return (es ? "examen " : "examen ") + x[1];
     if ((x = n.match(/^OR0*(\d+)$/))) return (es ? "prueba de ortografía " : "prova d'ortografia ") + x[1];
+    if ((x = n.match(/^DIC0*(\d+)$/))) return (es ? "dictado " : "dictat ") + x[1];
     if (n === "MDIC") return es ? "media de los dictados" : "mitjana dels dictats";
     if (n === "SOBRE1") return es ? "ortografía y dictados (sobre 1 punto)" : "ortografia i dictats (sobre 1 punt)";
     if (n === "SOBRE6") return es ? "media de los exámenes (sobre 6 puntos)" : "mitjana dels exàmens (sobre 6 punts)";
