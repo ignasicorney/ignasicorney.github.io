@@ -94,12 +94,12 @@ body.pissarra .tecla{font-size:1.4rem}
         <path class="part" d="M140 135 L164 175"/>
       </svg>
       <div>
-        <div class="paraula" id="paraula"></div>
+        <div class="paraula notranslate" id="paraula" translate="no"></div>
         <p class="pista" id="pista"></p>
         <p class="avis" id="avis" style="text-align:center"></p>
       </div>
     </div>
-    <div class="teclat" id="teclat"></div>
+    <div class="teclat notranslate" id="teclat" translate="no"></div>
   </div>
 
   <footer>Les vocals amb accent o dièresi surten quan prems la vocal sense accent. També pots fer servir el teclat de l'ordinador. Tens sis errors.</footer>
@@ -247,7 +247,7 @@ function pintaTorns() {
     const espera = Directe.ara() - t.tornInici;
     const salta = !DIR.meu && (!qui.on || espera > 20000);
     a.className = "avis";
-    a.innerHTML = (DIR.meu ? '<span class="toca-te">🎯 Et toca a tu! Tria una lletra.</span>' : "Torn de " + esc((qui.av ? qui.av + " " : "") + (qui.nom || "…"))) + " · Errors: " + P.errors + " / " + MAX + " · " + nParaula +
+    a.innerHTML = (DIR.meu ? '<span class="toca-te">🎯 Et toca a tu! Tria una lletra.</span>' : "Torn de " + esc((qui.av ? qui.av + " " : "") + (qui.nom || "…"))) + "<br>Errors: " + P.errors + " / " + MAX + " · " + nParaula +
       (salta ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
     const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
     DIR.saltaVist = salta;
