@@ -1272,6 +1272,15 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (d.cb && typeof d.cb === "object") r.cb = d.cb;
       // 02.12.2026: els materials en correcció (amb el que ha respost cada alumne) i la darrera columna per tipus es perdien en tornar a obrir la Bitàcola
       if (Array.isArray(d.materials)) r.materials = d.materials.filter(x => x && x.id && x.clau);
+      // 07.12.2026: un mateix material repetit (s'hi afegia una còpia a cada sincronització) s'ajunta en un de sol,
+      // amb la correcció més recent de cada alumne; les còpies van fer passar les dades d'1 MB i GitHub ja no les servia
+      if (r.materials && new Set(r.materials.map(x => x.id)).size < r.materials.length) {
+        const u = [];
+        r.materials.forEach(x => { const y = u.find(z => z.id === x.id); if (!y) u.push(x); else ajuntaCorr(y, x); });
+        // un esborrany més antic que la correcció desada del mateix alumne ja no serveix
+        u.forEach(x => { if (x.esb) Object.keys(x.esb).forEach(k => { const c = x.corr && x.corr[k]; if (c && String(c.data || "") >= String(x.esb[k].data || "")) delete x.esb[k]; }); });
+        r.materials = u;
+      }
       if (Number(d.codiMin) > 0) r.codiMin = Number(d.codiMin);   // 03.12.2026: versió mínima del codi que pot desar
       if (Array.isArray(d.jocsEnllacos)) r.jocsEnllacos = d.jocsEnllacos.filter(x => x && x.id && x.classe && x.col);   // 05.12.2026: columnes que es posen al dia amb els resultats dels jocs
       if (d.colAct && typeof d.colAct === "object") r.colAct = d.colAct;   // competències bàsiques: codis dels fulls, columnes CL/EE i respostes   // qüestionaris en línia creats des de l'Assistent   // dades de les persones vives (privades)
@@ -1339,6 +1348,12 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (v !== undefined) r[k] = v;
     });
     return { dades: normalitza(r), xocs: xocs, dRemot: dRemot };
+  }
+  // Afegeix a «x» les correccions de «y» que siguin més recents (o que «x» no tingui)
+  function ajuntaCorr(x, y) {
+    const nova = (p, q) => (!p ? q : !q ? p : String(q.data || "") > String(p.data || "") ? q : p);
+    ["corr", "esb"].forEach(c => { const o = Object.assign({}, x[c] || {}); Object.keys(y[c] || {}).forEach(k => { o[k] = nova(o[k], y[c][k]); }); if (Object.keys(o).length) x[c] = o; });
+    return x;
   }
   // Materials en correcció dels dos aparells: s'ajunten per id i, dins de cada un, les correccions de cada alumne (la més recent)
   function fusionaMaterials(a, b) {
@@ -3561,7 +3576,10 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // Desa (o actualitza) el material a la llista de materials en correcció
   function mcDesaMat(mat) {
     dades.materials = dades.materials || [];
-    if (!dades.materials.includes(mat)) dades.materials.unshift(mat);
+    // 07.12.2026: si després d'una sincronització el material ja hi és (amb el mateix id), se substitueix en lloc de duplicar-lo
+    const i = dades.materials.findIndex(x => x === mat || x.id === mat.id);
+    if (i < 0) dades.materials.unshift(mat);
+    else if (dades.materials[i] !== mat) dades.materials[i] = ajuntaCorr(mat, dades.materials[i]);
     desa();
   }
   // Obre la correcció del material que hi ha a l'Assistent (activitat) o de les variants d'examen
@@ -4822,6 +4840,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // als objectes nous (pel seu id), si no la fitxa sembla no desada, s'obre «Revisa i edita» i la correcció desapareix
   function religaOberts() {
     const e = EI();
+    try { if (mc && mc.mat && mc.mat.id) { const n = (dades.materials || []).find(x => x.id === mc.mat.id); if (n && n !== mc.mat) { n.clau = mc.mat.clau || n.clau; mc.mat = n; } } } catch (x) {}
     if (fal && fal.id) { const n = (e.fal || []).find(x => x.id === fal.id); if (n) fal = n; }
     if (ctl && ctl.id) { const n = (e.ctl || []).find(x => x.id === ctl.id); if (n) ctl = n; }
   }
