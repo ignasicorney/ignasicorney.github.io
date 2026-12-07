@@ -26,6 +26,19 @@ a.joc:hover,a.joc:focus-visible{border-color:var(--accent);transform:translateY(
 .joc .ic{font-size:2rem;line-height:1}
 .joc h2{margin:8px 0 4px;font-size:1.2rem;color:var(--accent)}
 .joc p{margin:0;color:var(--suau);font-size:.95rem}
+h2.grup{margin:22px 0 10px;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+h2.grup small{font-weight:400;font-size:.85rem;color:var(--suau)}
+h2.grup:first-of-type{margin-top:4px}
+@media (max-width:639px){
+  .cont{padding:14px 12px 26px}
+  h1{font-size:1.45rem}
+  .jocs{gap:8px}
+  a.joc{display:grid;grid-template-columns:2.4rem 1fr;column-gap:10px;padding:11px 12px;border-radius:12px}
+  .joc .ic{font-size:1.7rem;grid-row:span 2;align-self:center;text-align:center}
+  .joc h2{margin:0 0 2px;font-size:1.05rem}
+  .joc p{font-size:.88rem;line-height:1.35}
+  a.joc:hover{transform:none}
+}
 footer{margin-top:22px;font-size:.8rem;color:var(--suau)}
 footer a{color:var(--accent)}
 </style>
@@ -34,41 +47,25 @@ footer a{color:var(--accent)}
 <div class="cont">
   <h1>🎲 Jocs</h1>
   <p class="sub">Jocs de llengua, literatura i cultura per a l'aula i per jugar a casa.</p>
+  <h2 class="grup">🎯 A classe<small>Per jugar tota la classe alhora o practicar per temes</small></h2>
   <div class="jocs">
     <a class="joc" href="preguntes/">
       <div class="ic">❓</div>
       <h2>Preguntes</h2>
       <p>Llengua i literatura per temes i nivells: formes verbals, accents, ortografia, sintaxi, literatura… Per practicar o per jugar en directe a classe.</p>
     </a>
-    <a class="joc" href="scrabble/">
-      <div class="ic">🧩</div>
-      <h2>Paraules encreuades</h2>
-      <p>Per a dos jugadors, en català, castellà i anglès, amb tauler de bonificacions i diccionari per comprovar les paraules.</p>
-    </a>
-    <a class="joc" href="lletres/">
-      <div class="ic">🐝</div>
-      <h2>Set lletres</h2>
-      <p>Troba paraules amb set lletres i la del mig obligatòria, en català i en castellà. Canvia cada dia.</p>
-    </a>
+  </div>
+  <h2 class="grup">📚 Literatura<small>Autors, obres, èpoques i poesia</small></h2>
+  <div class="jocs">
     <a class="joc" href="literatura/">
       <div class="ic">📚</div>
       <h2>Autors i obres</h2>
       <p>Literatura catalana i castellana: qui ha escrit cada obra, de quina època és cada autor i qui va néixer abans.</p>
     </a>
-    <a class="joc" href="paraula/">
-      <div class="ic">🔤</div>
-      <h2>Endevina la paraula</h2>
-      <p>El Wordle en català i en castellà: de 4 a 7 lletres i 1, 2 o 4 paraules alhora. Paraules del dia per a tothom o tantes com vulguis.</p>
-    </a>
-    <a class="joc" href="rosco/">
-      <div class="ic">🔠</div>
-      <h2>El Rosco</h2>
-      <p>Una definició per a cada lletra, de la A a la Z, a contrarellotge: autors i termes literaris, en català i en castellà.</p>
-    </a>
-    <a class="joc" href="connexions/">
-      <div class="ic">🧠</div>
-      <h2>Connexions</h2>
-      <p>Setze paraules, quatre grups de quatre: autors de la mateixa època, figures retòriques, preposicions…</p>
+    <a class="joc" href="endevina/">
+      <div class="ic">🕵️</div>
+      <h2>Endevina l'autor</h2>
+      <p>Pistes que es destapen una a una: època, segle, lloc, dates, obres i inicials. Com menys en facis servir, més punts.</p>
     </a>
     <a class="joc" href="temps/">
       <div class="ic">⏳</div>
@@ -80,11 +77,6 @@ footer a{color:var(--accent)}
       <h2>Mapa literari</h2>
       <p>On va néixer cada autor? Toca el mapa i suma punts com més a prop t'hi quedis.</p>
     </a>
-    <a class="joc" href="endevina/">
-      <div class="ic">🕵️</div>
-      <h2>Endevina l'autor</h2>
-      <p>Pistes que es destapen una a una: època, segle, lloc, dates, obres i inicials. Com menys en facis servir, més punts.</p>
-    </a>
     <a class="joc" href="poema/">
       <div class="ic">📜</div>
       <h2>Reconstrueix el poema</h2>
@@ -95,6 +87,9 @@ footer a{color:var(--accent)}
       <h2>Compta les síl·labes</h2>
       <p>Mètrica en català i en castellà: quantes síl·labes té cada vers?</p>
     </a>
+  </div>
+  <h2 class="grup">✍️ Llengua<small>Ortografia, expressions i vocabulari</small></h2>
+  <div class="jocs">
     <a class="joc" href="errors/">
       <div class="ic">🔍</div>
       <h2>Caçador d'errors</h2>
@@ -104,6 +99,29 @@ footer a{color:var(--accent)}
       <div class="ic">🗣️</div>
       <h2>Refranys i falsos amics</h2>
       <p>Refranys i frases fetes del català al castellà (i a l'inrevés) i paraules traïdores.</p>
+    </a>
+    <a class="joc" href="connexions/">
+      <div class="ic">🧠</div>
+      <h2>Connexions</h2>
+      <p>Setze paraules, quatre grups de quatre: autors de la mateixa època, figures retòriques, preposicions…</p>
+    </a>
+    <a class="joc" href="rosco/">
+      <div class="ic">🔠</div>
+      <h2>El Rosco</h2>
+      <p>Una definició per a cada lletra, de la A a la Z, a contrarellotge: autors i termes literaris, en català i en castellà.</p>
+    </a>
+  </div>
+  <h2 class="grup">🔤 Paraules<small>Jocs de lletres i paraules</small></h2>
+  <div class="jocs">
+    <a class="joc" href="paraula/">
+      <div class="ic">🔤</div>
+      <h2>Endevina la paraula</h2>
+      <p>El Wordle en català i en castellà: de 4 a 7 lletres i 1, 2 o 4 paraules alhora. Paraules del dia per a tothom o tantes com vulguis.</p>
+    </a>
+    <a class="joc" href="lletres/">
+      <div class="ic">🐝</div>
+      <h2>Set lletres</h2>
+      <p>Troba paraules amb set lletres i la del mig obligatòria, en català i en castellà. Canvia cada dia.</p>
     </a>
     <a class="joc" href="penjat/">
       <div class="ic">🪢</div>
@@ -115,11 +133,14 @@ footer a{color:var(--accent)}
       <h2>Sopa de lletres</h2>
       <p>Sopes de lletres de termes literaris, autors i gramàtica, en dos nivells.</p>
     </a>
-    <a class="joc" href="sudoku/">
-      <div class="ic">🔢</div>
-      <h2>Sudoku</h2>
-      <p>Quatre nivells, de fàcil a expert, amb notes, pistes i desfés.</p>
+    <a class="joc" href="scrabble/">
+      <div class="ic">🧩</div>
+      <h2>Paraules encreuades</h2>
+      <p>Per a dos jugadors, en català, castellà i anglès, amb tauler de bonificacions i diccionari per comprovar les paraules.</p>
     </a>
+  </div>
+  <h2 class="grup">🗺️ Geografia i lògica<small>Municipis, comarques i números</small></h2>
+  <div class="jocs">
     <a class="joc" href="municipis/">
       <div class="ic">🗺️</div>
       <h2>Quants municipis saps?</h2>
@@ -129,6 +150,11 @@ footer a{color:var(--accent)}
       <div class="ic">🧭</div>
       <h2>Comarca a comarca</h2>
       <p>Tria una comarca i aprèn-ne els municipis: el mapa amb els noms, «On és?» per trobar-los i «Escriu-los» a contrarellotge.</p>
+    </a>
+    <a class="joc" href="sudoku/">
+      <div class="ic">🔢</div>
+      <h2>Sudoku</h2>
+      <p>Quatre nivells, de fàcil a expert, amb notes, pistes i desfés.</p>
     </a>
   </div>
   <p class="sub" style="margin-top:20px">Si el professor t'ha donat un codi de classe, identifica't dins de qualsevol joc i podrà veure els teus resultats. Per jugar tota la classe alhora, el professor prem «📡 En directe» dins del joc i vosaltres «🔢 Tinc un codi».</p>

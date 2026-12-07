@@ -22,6 +22,7 @@ header h1{margin:0;font-size:1.5rem}
 header .sub{color:var(--suau);margin:0;font-size:.95rem}
 header .tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
 .tria{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.tria .gr{display:inline-flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .tria .et{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
 .pastilla{font:inherit;padding:5px 11px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
 .pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -81,12 +82,12 @@ body.pissarra .cont{max-width:1500px}
   </header>
   <div id="jocs-jo" style="text-align:center"></div>
   <div class="tria">
-    <button type="button" class="pastilla" data-ll="ca">Català</button>
-    <button type="button" class="pastilla" data-ll="es">Castellano</button>
-    <span class="et">Lletres</span>
-    <button type="button" class="pastilla" data-l="4">4</button><button type="button" class="pastilla" data-l="5">5</button><button type="button" class="pastilla" data-l="6">6</button><button type="button" class="pastilla" data-l="7">7</button>
-    <span class="et">Paraules</span>
-    <button type="button" class="pastilla" data-k="1">1</button><button type="button" class="pastilla" data-k="2">2</button><button type="button" class="pastilla" data-k="4">4</button>
+    <span class="gr"><button type="button" class="pastilla" data-ll="ca">Català</button>
+    <button type="button" class="pastilla" data-ll="es">Castellano</button></span>
+    <span class="gr"><span class="et">Lletres</span>
+    <button type="button" class="pastilla" data-l="4">4</button><button type="button" class="pastilla" data-l="5">5</button><button type="button" class="pastilla" data-l="6">6</button><button type="button" class="pastilla" data-l="7">7</button></span>
+    <span class="gr"><span class="et">Paraules</span>
+    <button type="button" class="pastilla" data-k="1">1</button><button type="button" class="pastilla" data-k="2">2</button><button type="button" class="pastilla" data-k="4">4</button></span>
   </div>
   <div class="tria">
     <button type="button" class="pastilla" data-m="dia" title="Les mateixes paraules per a tothom, cada dia">📅 Del dia</button>
@@ -359,6 +360,24 @@ Directe.configura({
     Directe.progres({ punts: 0, encerts: 0, total: K * DIRW.rondes.length });
   }
 });
+</script>
+<script>
+// Mòbil: en tocar la primera tecla, porta el tauler a la vista (el teclat fix el tapava).
+(function () {
+  let fet = false;
+  function mira(e) {
+    if (fet || innerWidth > 760) return;
+    if (e.type === "keydown" && /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
+    const t = document.getElementById("taulers"), k = document.getElementById("teclat");
+    if (!t || !k) return;
+    fet = true;
+    const r = t.getBoundingClientRect(), rk = k.getBoundingClientRect();
+    if (r.top < 0 || r.top > rk.top - 60) window.scrollBy({ top: r.top - 8, behavior: "smooth" });
+  }
+  const k = document.getElementById("teclat");
+  if (k) k.addEventListener("pointerdown", mira, true);
+  document.addEventListener("keydown", mira, true);
+})();
 </script>
 </body>
 </html>
