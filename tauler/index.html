@@ -5071,6 +5071,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     if ((x = n.match(/^D0*(\d+)$/))) return (es ? "diario de lectura " : "diari de lectura ") + x[1];
     if (RE_MD.test(n)) return es ? "media del diario de lectura (sobre 1 punto)" : "mitjana del diari de lectura (sobre 1 punt)";
     if ((x = n.match(/^EX0*(\d+)$/))) return (es ? "examen " : "examen ") + x[1];
+    if ((x = n.match(/^OR0*(\d+)$/))) return (es ? "prueba de ortografía " : "prova d'ortografia ") + x[1];
+    if (n === "MDIC") return es ? "media de los dictados" : "mitjana dels dictats";
+    if (n === "SOBRE1") return es ? "ortografía y dictados (sobre 1 punto)" : "ortografia i dictats (sobre 1 punt)";
     if (n === "SOBRE6") return es ? "media de los exámenes (sobre 6 puntos)" : "mitjana dels exàmens (sobre 6 punts)";
     if ((x = n.match(/^F0*(\d+)$/))) return (es ? "formulario " : "formulari ") + x[1];
     if ((x = n.match(/^CO0*(\d*)$/))) return (es ? "comprensión oral" : "comprensió oral") + (x[1] ? " " + x[1] : "");
@@ -5086,8 +5089,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // Com es calcula la nota del trimestre (criteris del departament, curs 2026-27)
   function ntCalcul(g, es) {
     const m = String(g.nom).match(/^\s*([1-4])/), curs = m ? Number(m[1]) : 0;
-    if (curs === 1) return es ? "Cómo se calcula la nota del trimestre: un 20 % son los ejercicios evaluables y los trabajos (el diario de lectura, un 10 %), un 60 % los exámenes y el 20 % restante, el proyecto."
-      : "Com es calcula la nota del trimestre: un 20 % són els exercicis avaluables i els treballs (el diari de lectura, un 10 %), un 60 % els exàmens i el 20 % restant, el projecte.";
+    if (curs === 1) return es ? "Cómo se calcula la nota del trimestre: un 20 % son los ejercicios evaluables y los trabajos (el diario de lectura, un 10 %, y la ortografía y los dictados, otro 10 %), un 60 % los exámenes y el 20 % restante, el proyecto."
+      : "Com es calcula la nota del trimestre: un 20 % són els exercicis avaluables i els treballs (el diari de lectura, un 10 %, i l'ortografia i els dictats, un altre 10 %), un 60 % els exàmens i el 20 % restant, el projecte.";
     if (curs === 4) return es ? "Cómo se calcula la nota del trimestre: un 60 % son los exámenes y un 40 %, los trabajos y los ejercicios evaluables (de este 40 %, un 10 % son los formularios)."
       : "Com es calcula la nota del trimestre: un 60 % són els exàmens i un 40 %, els treballs i els exercicis avaluables (d'aquest 40 %, un 10 % són els formularis).";
     return "";
