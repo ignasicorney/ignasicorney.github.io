@@ -1463,6 +1463,8 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (e.estat === 401) { estatSinc("err", "Clau incorrecta"); return "clau"; }
       try { dades = normalitza(JSON.parse(lsLlegeix("tauler.dades") || "null")); } catch (x) { dades = BUIDES(); }
       sha = base && base.sha ? base.sha : null;   // la versió de GitHub de què parteix la còpia d'aquest aparell
+      // 07.12.2026: també sense connexió, les notes de les correccions van al full del trimestre de l'examen
+      try { if (mcTrimestreBo()) { lsEscriu("tauler.dades", JSON.stringify(dades)); lsEscriu("tauler.pendent", "1"); } } catch (x) {}
       estatSinc("err", "Sense connexió: còpia d'aquest aparell");
       return "xarxa";
     }
