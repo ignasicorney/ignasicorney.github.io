@@ -3663,7 +3663,11 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return h + '<div class="fila-as">' + (mat.faltes ? '<label>Faltes d\'ortografia<input type="text" inputmode="numeric" data-mcc="fal" value="' + esc(c.fal || "") + '" style="width:4em"></label>' : "") +
       '<div class="xifra" id="mcXifra" style="min-width:140px">' + mcXifra(mat, r, rf, c.al) + "</div></div>" +
       '<div class="alum-eines"><button type="button" class="boto" data-asb="mcdesa">💾 Desa la nota i passa al següent alumne</button>' +
-      (corr[clauAl(g, c.al)] || mcNotaGraella(f, c.al) ? '<button type="button" class="boto clar" data-asb="mcmostra">👁️ Mostra la correcció a l\'alumne</button>' : "") + "</div></div>";
+      (corr[clauAl(g, c.al)] || mcNotaGraella(f, c.al) ? '<button type="button" class="boto clar" data-asb="mcmostra">👁️ Mostra la correcció a l\'alumne</button>' : "") + "</div>" +
+      // 07.12.2026: si s'ha corregit a nom de l'alumne equivocat, la correcció i la nota passen a l'alumne bo i el primer queda en blanc
+      (corr[clauAl(g, c.al)] || (mat.esb || {})[clauAl(g, c.al)] ? '<div class="fila-as" style="margin-top:6px"><label>Era d\'un altre alumne? Passa-ho a<select data-mcc="passa"><option value="">—</option>' +
+        alumnesOrdenats(f).filter(r => r.nom !== c.al).map(r => '<option value="' + esc(r.nom) + '"' + (c.passa === r.nom ? " selected" : "") + ">" + esc(nomAl(r.nom)) + "</option>").join("") + "</select></label>" +
+        '<button type="button" class="boto clar" data-asb="mcpassa">↪️ Passa la correcció i deixa ' + esc(nomAl(c.al)) + " en blanc</button></div>" : "") + "</div>";
   }
   function mcAccio(a, b) {
     if (a === "mcact" || a === "mcvar" || a === "mcexa") return mcObre(a === "mcact" ? "act" : a === "mcexa" ? "exa" : "var", b);
@@ -3679,6 +3683,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     }
     if (a === "mcp") { const i = Number(b.dataset.q), v = Number(b.dataset.v); c.r[i] = c.r[i] === v ? null : v; mcDesaEsb(); return pintaAssistent(); }
     if (a === "mcmostra") return mcMostra();
+    if (a === "mcpassa") return mcPassa();
     if (a === "mcdesa") {
       const q = Q(), g = q.grups[c.g], f = g && g.fulls[c.f], fila = f && f.files.find(r => r.nom === c.al);
       if (!fila) { alert("Tria el grup, el full i l'alumne."); return; }
@@ -3711,6 +3716,45 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       mcCarregaAl(g, seg ? seg.nom : "");
       return pintaAssistent();
     }
+  }
+  // 07.12.2026: passa la correcció (respostes, nota i faltes) de l'alumne obert a un altre del mateix grup; el primer queda en blanc
+  function mcPassa() {
+    const c = mc; if (!c || !c.al) return;
+    const q = Q(), g = q.grups[c.g], f = g && g.fulls[Math.min(c.f, Math.max(g.fulls.length - 1, 0))];
+    const desti = c.passa, orig = c.al;
+    if (!g || !f) return;
+    if (!desti || desti === orig) { alert("Tria a quin alumne vols passar la correcció."); return; }
+    const fo = f.files.find(r => r.nom === orig), fd = f.files.find(r => r.nom === desti);
+    if (!fo || !fd) { alert("No trobo els dos alumnes al full «" + f.nom + "»."); return; }
+    const kO = clauAl(g, orig), kD = clauAl(g, desti), esb = c.mat.esb = c.mat.esb || {};
+    const co = c.mat.corr[kO], eo = esb[kO];
+    if (!co && !eo) return;
+    if ((c.mat.corr[kD] || esb[kD]) && !confirm(nomAl(desti) + " ja té una correcció d'aquest examen i es substituirà. Vols continuar?")) return;
+    if (!confirm("La correcció de " + nomAl(orig) + " passarà a " + nomAl(desti) + " i " + nomAl(orig) + " quedarà en blanc. D'acord?")) return;
+    // la nota i les faltes a la columna del full obert
+    const col = co && f.columnes.find(x => x.nom === co.col);
+    if (col) {
+      fd.v = fd.v || {}; fo.v = fo.v || {};
+      if (fo.v[col.nom] != null && fo.v[col.nom] !== "") fd.v[col.nom] = fo.v[col.nom];
+      delete fo.v[col.nom];
+      const fal = fo.f && fo.f[col.nom];
+      if (fal) { fd.f = fd.f || {}; fd.f[col.nom] = fal; } else if (fd.f) delete fd.f[col.nom];
+      if (fo.f) delete fo.f[col.nom];
+      oblidaExcel(fo); oblidaExcel(fd);
+    }
+    // les respostes marcades (la nota final es refà: el descompte per faltes depèn de l'alumne, p. ex. DIS)
+    if (co) {
+      const n = Object.assign({}, co, { data: avuiISO() });
+      if (n.ini != null) n.nota = mcAmbFaltes(Object.assign({}, c.mat, { faltes: true }), n.ini, n.fal, desti).nota;
+      c.mat.corr[kD] = n; delete c.mat.corr[kO];
+    } else delete c.mat.corr[kD];
+    if (eo) esb[kD] = Object.assign({}, eo, { data: avuiISO() }); else delete esb[kD];
+    delete esb[kO];
+    mcDesaMat(c.mat); pintaAlumnes();
+    c.passa = "";
+    c.msg = "✓ La correcció de " + esc(nomAl(orig)) + " ara és de " + esc(nomAl(desti)) + (co ? " (" + coma(c.mat.corr[kD].nota) + (col ? " a " + esc(col.nom) : "") + ")" : "") + ". " + esc(nomAl(orig)) + " queda en blanc.";
+    mcCarregaAl(g, desti);
+    pintaAssistent();
   }
   // 02.12.2026: la correcció desada d'un alumne, en net i en gran, per ensenyar-la-hi (sense marques PSI/DIS)
   // Nota que l'alumne ja té a la columna de la correcció (les corregides abans del 02.12.2026 no tenen el detall de les preguntes)
@@ -3769,6 +3813,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     const c = mc; if (!c) return;
     const q = Q(), k = el.dataset.mcc;
     if (k === "col") { c.col = MC_NOM(el.value); return; }
+    if (k === "passa") { c.passa = el.value; return; }
     if (k === "fal") { c.fal = el.value; mcRefrescaNota(); mcDesaEsb(); return; }
     if (k === "g") { c.g = Number(el.value); c.f = q.grups[c.g] ? vdTrimFull(q.grups[c.g]) : 0; mcCarregaAl(null, ""); c.msg = ""; }
     else if (k === "f") { c.f = Number(el.value); mcCarregaAl(null, ""); }
