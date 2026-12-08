@@ -59,6 +59,9 @@ body.pissarra .dialeg{font-size:2rem}
     <div class="fila" id="filaTema"><span class="et">Tema</span>
       <select id="tema" class="tema-sel" aria-label="Tema"></select>
     </div>
+    <div class="fila"><span class="et">Veu</span>
+      <button type="button" class="pastilla" id="bLent" aria-pressed="false" title="Fes que la veu parli més a poc a poc">🐢 Més a poc a poc</button>
+    </div>
   </div>
 
   <div class="marc">
@@ -99,6 +102,9 @@ if ("speechSynthesis" in window) { triaVeu(); speechSynthesis.addEventListener("
 // 3) si AINA no respon, una veu catalana en línia de reserva.
 const ESPAI_AINA = "projecte-aina/matxa-alvocat-tts-ca", VEU_AINA = ["central", "elia"];
 let AINA = null, AINA_API = null, ainaFalla = false, audio = null, veuEnLinia = true;
+let lent = llegeix("a1-lent", "0") === "1";
+const ritme = () => lent ? 0.65 : 0.8;   // velocitat de l'àudio (1 = original)
+function sonaAudio(src) { audio = new Audio(src); audio.preservesPitch = true; audio.mozPreservesPitch = true; audio.webkitPreservesPitch = true; audio.playbackRate = ritme(); return audio; }
 const CAU = new Map();               // text → promesa amb l'URL de l'àudio d'AINA
 async function connectaAina() {
   if (AINA_API || ainaFalla) return AINA_API;
@@ -140,17 +146,17 @@ async function parla(t, boto) {
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
   if (audio) { try { audio.pause(); } catch (e) {} }
   if (VEU) {
-    try { const u = new SpeechSynthesisUtterance(t); u.voice = VEU; u.lang = VEU.lang; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {}
+    try { const u = new SpeechSynthesisUtterance(t); u.voice = VEU; u.lang = VEU.lang; u.rate = lent ? 0.65 : 0.8; speechSynthesis.speak(u); } catch (e) {}
     return;
   }
   if (!ainaFalla) {
     const abans = boto ? boto.innerHTML : "";
     if (boto && !CAU.has(t)) boto.innerHTML = "⏳" + (boto.classList.contains("gran") ? " Un moment…" : "");
-    try { const url = await generaAina(t); if (boto) boto.innerHTML = abans; audio = new Audio(url); await audio.play().catch(() => {}); return; }
+    try { const url = await generaAina(t); if (boto) boto.innerHTML = abans; sonaAudio(url); await audio.play().catch(() => {}); return; }
     catch (e) { if (boto) boto.innerHTML = abans; }
   }
   try {   // reserva
-    audio = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ca&q=" + encodeURIComponent(t));
+    sonaAudio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ca&q=" + encodeURIComponent(t));
     audio.addEventListener("error", avisSenseVeu);
     await audio.play().catch((e) => { if (e && e.name !== "NotAllowedError") avisSenseVeu(); });
   } catch (e) { avisSenseVeu(); }
@@ -332,6 +338,8 @@ document.addEventListener("keydown", (e) => {
   if (n >= 1 && n <= 4) { const b = document.querySelector('.opcio[data-k="' + (n - 1) + '"]:not([disabled])'); if (b) { e.preventDefault(); b.click(); } }
 });
 
+$("bLent").setAttribute("aria-pressed", String(lent));
+$("bLent").addEventListener("click", () => { lent = !lent; desa("a1-lent", lent ? "1" : "0"); $("bLent").setAttribute("aria-pressed", String(lent)); if (audio) audio.playbackRate = ritme(); });
 const marcaMode = E.pastilles("mode", mode, (v) => { mode = v; desa("a1-mode", v); nova(); });
 $("tema").addEventListener("change", () => { tema = $("tema").value; desa("a1-tema", tema); nova(); });
 $("bNova").addEventListener("click", nova);
