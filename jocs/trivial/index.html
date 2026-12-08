@@ -17,6 +17,7 @@ permalink: /jocs/trivial/
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
 <script src="../dades/trivial.js"></script>
+<script src="../dades/trivial-gen.js"></script>
 <style>
 .cat-et{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:#fff;border-radius:999px;padding:3px 12px;margin-bottom:6px}
 .temps{height:8px;border-radius:999px;background:#eee;overflow:hidden;margin:2px 0 12px}
@@ -35,6 +36,13 @@ permalink: /jocs/trivial/
 .giro{font-size:1.15rem;padding:12px 22px}
 .guany{font-size:1.2rem;font-weight:700;margin:6px 0}
 .tria .fila[hidden]{display:none}
+.jugs{display:flex;gap:8px;flex-wrap:wrap}
+.jugs .jg{padding:3px 10px;border-radius:999px;border:2px solid transparent;background:#fff}
+.jugs .jg.ara{border-color:var(--ok);font-weight:700}
+.torn{font-size:1.15rem;font-weight:700;margin:0 0 4px}
+.dos{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.dos>div{flex:1 1 140px;max-width:220px}
+.dos .formatge{width:100%}
 body.pissarra .formatge{width:min(380px,40vw)}
 </style>
 </head>
@@ -42,7 +50,7 @@ body.pissarra .formatge{width:min(380px,40vw)}
 <div class="cont">
   <header>
     <h1>🧀 Trivial</h1>
-    <p class="sub">Preguntes de cultura general de tota mena</p>
+    <p class="sub" id="sub">Preguntes de cultura general de tota mena</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
   </header>
   <div id="jocs-jo"></div>
@@ -51,6 +59,10 @@ body.pissarra .formatge{width:min(380px,40vw)}
     <div class="fila" data-grup="mode"><span class="et">Joc</span>
       <button type="button" class="pastilla" data-v="formatges">🧀 Formatges</button>
       <button type="button" class="pastilla" data-v="rapida">⚡ Partida ràpida</button>
+    </div>
+    <div class="fila" data-grup="jug" id="filaJug"><span class="et">Jugadors</span>
+      <button type="button" class="pastilla" data-v="1">👤 Un</button>
+      <button type="button" class="pastilla" data-v="2">👥 Dos (per torns)</button>
     </div>
     <div class="fila" data-grup="porc" id="filaPorc"><span class="et">Porcions</span>
       <button type="button" class="pastilla" data-v="6">6 clàssiques</button>
@@ -68,7 +80,7 @@ body.pissarra .formatge{width:min(380px,40vw)}
   <div class="marc" id="marc"></div>
   <div class="carta" id="carta"></div>
 
-  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. ⚡ <b>Partida ràpida</b>: preguntes seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre.</footer>
+  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. 👥 <b>Dos jugadors</b>: al Formatges, per torns a la mateixa pantalla; qui encerta torna a girar, qui falla passa el torn, i guanya qui omple primer el formatge. ⚡ <b>Partida ràpida</b>: preguntes seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre.</footer>
 </div>
 
 <script>
@@ -78,9 +90,10 @@ const CATS = window.TRIVIAL_CATS, BANC = window.TRIVIAL;
 const catDe = (id) => CATS.find((c) => c.id === id);
 const SEG_RAP = 20, SEG_FOR = 30, VIDES = 3;
 let N = 10;
-let mode = llegeix("tri-mode", "formatges"), porc = llegeix("tri-porc", "6"), cat = llegeix("tri-cat", "tots"), niv = llegeix("tri-niv", "0");
+let jug = llegeix("tri-jug", "1"), mode = llegeix("tri-mode", "formatges"), porc = llegeix("tri-porc", "6"), cat = llegeix("tri-cat", "tots"), niv = llegeix("tri-niv", "0");
 if (!["formatges", "rapida"].includes(mode)) mode = "formatges";
 if (!["6", "7"].includes(porc)) porc = "6";
+if (!["1", "2"].includes(jug)) jug = "1";
 if (cat !== "tots" && !catDe(cat)) cat = "tots";
 if (!["0", "1", "2", "3"].includes(niv)) niv = "0";
 
@@ -90,14 +103,29 @@ $("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="past
 // ---------------------------------------------------------------- preguntes
 const usades = new Set();
 function fesPregunta(c, q) { const ops = barreja(q.slice(1, 5)); return { cat: c, text: q[0], bona: q[1], ops, niv: q[5] }; }
-function triaDe(c) {
-  let pool = BANC[c].filter((q) => niv === "0" || String(q[5]) === niv);
-  if (!pool.length) pool = BANC[c];
-  let lliures = pool.filter((q) => !usades.has(q[0]));
-  if (!lliures.length) { pool.forEach((q) => usades.delete(q[0])); lliures = pool; }
-  const q = E.tria(lliures); usades.add(q[0]);
-  return fesPregunta(c, q);
+const GEN = window.TRIVIAL_GEN || {};
+const clauGen = (it) => it.clau || it.q;
+// Fonts d'una categoria: el banc escrit a mà i les famílies generades (països, comarques…)
+function fontsDe(c) {
+  const ma = { ma: true, l: BANC[c].map((q) => ({ k: q[0], niv: q[5], q })) };
+  return [ma].concat((GEN[c] || []).map((f) => ({ ma: false, l: f.map((it) => ({ k: clauGen(it), niv: it.niv, it })) })));
 }
+function triaDe(c) {
+  const fonts = fontsDe(c).map((f) => {
+    let pool = f.l.filter((x) => niv === "0" || String(x.niv) === niv);
+    return { ma: f.ma, pool, lliures: pool.filter((x) => !usades.has(x.k)) };
+  }).filter((f) => f.pool.length);
+  if (!fonts.length) { const q = E.tria(BANC[c]); return fesPregunta(c, q); }
+  // Meitat de les vegades, pregunta escrita a mà; l'altra meitat, una família generada (totes amb el mateix pes)
+  let cands = fonts.filter((f) => f.lliures.length);
+  if (!cands.length) { fonts.forEach((f) => f.pool.forEach((x) => usades.delete(x.k))); fonts.forEach((f) => { f.lliures = f.pool; }); cands = fonts; }
+  const ma = cands.find((f) => f.ma), gen = cands.filter((f) => !f.ma);
+  const f = ma && (!gen.length || Math.random() < 0.5) ? ma : E.tria(gen);
+  const x = E.tria(f.lliures); usades.add(x.k);
+  if (f.ma) return fesPregunta(c, x.q);
+  return { cat: c, text: x.it.q, bona: x.it.bona, ops: barreja([x.it.bona].concat(x.it.f())), niv: x.it.niv };
+}
+const TOTAL_PREG = Object.values(BANC).reduce((a, l) => a + l.length, 0) + Object.values(GEN).reduce((a, fs) => a + fs.reduce((b, f) => b + f.length, 0), 0);
 function llistaRapida(n) {
   const cs = cat === "tots" ? CATS.map((c) => c.id) : [cat];
   const out = [];
@@ -105,7 +133,7 @@ function llistaRapida(n) {
   return barreja(out);
 }
 const catsFormatge = () => CATS.filter((c) => porc === "7" || c.id !== "cat");
-const nomTema = () => mode === "formatges" ? "Formatges · " + porc + " porcions" : (cat === "tots" ? "Tots els temes" : catDe(cat).nom) + (niv !== "0" ? " · " + ["", "fàcil", "mitjà", "difícil"][niv] : "");
+const nomTema = () => mode === "formatges" ? "Formatges · " + porc + " porcions" + (jug === "2" ? " · dos jugadors" : "") : (cat === "tots" ? "Tots els temes" : catDe(cat).nom) + (niv !== "0" ? " · " + ["", "fàcil", "mitjà", "difícil"][niv] : "");
 
 // ---------------------------------------------------------------- estat
 let P = null, rell = null;
@@ -113,9 +141,13 @@ function atura() { clearInterval(rell); rell = null; }
 function nova() {
   atura();
   $("filaPorc").hidden = mode !== "formatges";
+  $("filaJug").hidden = mode !== "formatges";
   $("filaCats").hidden = mode !== "rapida";
   if (mode === "rapida") P = { mode, qs: llistaRapida(N), i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false };
-  else P = { mode, cats: catsFormatge().map((c) => c.id), te: new Set(), vides: VIDES, fetes: 0, encerts: 0, errors: [], fase: "ruleta", q: null, fi: false, inici: Date.now() };
+  else {
+    P = { mode, cats: catsFormatge().map((c) => c.id), te: new Set(), vides: VIDES, fetes: 0, encerts: 0, errors: [], fase: "ruleta", q: null, fi: false, inici: Date.now(), jug: null, t: 0 };
+    if (jug === "2") { P.jug = [{ nom: "Jugador 1", ic: "🔵", te: new Set(), fetes: 0, encerts: 0 }, { nom: "Jugador 2", ic: "🟠", te: new Set(), fetes: 0, encerts: 0 }]; P.te = P.jug[0].te; }
+  }
   pinta();
 }
 
@@ -124,6 +156,8 @@ function marcador() {
   const m = $("marc");
   if (P.mode === "rapida") {
     m.innerHTML = '<span class="xifra"><b>' + Math.min(P.i + 1, P.qs.length) + '</b> <small>/ ' + P.qs.length + '</small></span><span class="xifra"><b>' + P.punts + '</b> <small>punts</small></span><span class="xifra" title="Encerts seguits"><b>' + P.ratxa + "</b> <small>🔥</small></span>";
+  } else if (P.jug) {
+    m.innerHTML = '<span class="jugs">' + P.jug.map((j, k) => '<span class="jg' + (k === P.t && !P.fi ? " ara" : "") + '">' + j.ic + " " + esc(j.nom) + ": <b>" + j.te.size + "</b>/" + P.cats.length + "</span>").join("") + "</span>";
   } else {
     m.innerHTML = '<span class="xifra"><b>' + P.te.size + '</b> <small>/ ' + P.cats.length + ' porcions</small></span><span class="xifra"><b>' + P.fetes + '</b> <small>preguntes</small></span><span class="xifra vides" title="Vides">' + "❤️".repeat(P.vides) + "🤍".repeat(VIDES - P.vides) + "</span>";
   }
@@ -133,14 +167,15 @@ function marcador() {
 }
 
 // ---------------------------------------------------------------- formatge (SVG)
-function formatgeSVG(llum) {
+function formatgeSVG(llum, te) {
+  te = te || P.te;
   const cs = P.cats.map(catDe), n = cs.length, R = 100, cx = 110, cy = 110;
-  let h = '<svg class="formatge" viewBox="0 0 220 220" aria-label="Formatge amb ' + P.te.size + " de " + n + ' porcions">';
+  let h = '<svg class="formatge" viewBox="0 0 220 220" aria-label="Formatge amb ' + te.size + " de " + n + ' porcions">';
   cs.forEach((c, k) => {
     const a0 = -Math.PI / 2 + k * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
     const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
-    const te = P.te.has(c.id), il = llum === c.id;
-    h += '<path d="M' + cx + "," + cy + " L" + x0.toFixed(1) + "," + y0.toFixed(1) + " A" + R + "," + R + " 0 0 1 " + x1.toFixed(1) + "," + y1.toFixed(1) + ' Z"' + (te ? ' fill="' + c.color + '"' : il ? ' fill="' + c.color + '" class="llum"' : ' class="buida"') + "><title>" + esc(c.nom) + "</title></path>";
+    const ja = te.has(c.id), il = llum === c.id;
+    h += '<path d="M' + cx + "," + cy + " L" + x0.toFixed(1) + "," + y0.toFixed(1) + " A" + R + "," + R + " 0 0 1 " + x1.toFixed(1) + "," + y1.toFixed(1) + ' Z"' + (ja ? ' fill="' + c.color + '"' : il ? ' fill="' + c.color + '" class="llum"' : ' class="buida"') + "><title>" + esc(c.nom) + "</title></path>";
     const am = (a0 + a1) / 2;
     h += '<text x="' + (cx + 64 * Math.cos(am)).toFixed(1) + '" y="' + (cy + 64 * Math.sin(am) + 8).toFixed(1) + '" text-anchor="middle" font-size="22">' + c.ic + "</text>";
   });
@@ -170,7 +205,7 @@ function pinta(resp) {
   const c = $("carta");
   if (P.fi) return final();
   if (P.mode === "formatges" && P.fase === "ruleta") {
-    c.innerHTML = '<div class="taulell"><div id="ruleta">' + formatgeSVG() + '</div><div><p class="guany">' + (P.te.size ? "Et falten " + (P.cats.length - P.te.size) + " porcions" : "Omple el formatge!") + '</p><button type="button" class="boto giro" id="bGira">🎡 Gira la ruleta</button></div></div>' + llegenda();
+    c.innerHTML = '<div class="taulell"><div id="ruleta">' + formatgeSVG() + '</div><div>' + (P.jug ? '<p class="torn">Torn de ' + P.jug[P.t].ic + " " + esc(P.jug[P.t].nom) + "</p>" : "") + '<p class="guany">' + (P.te.size ? "Et falten " + (P.cats.length - P.te.size) + " porcions" : "Omple el formatge!") + '</p><button type="button" class="boto giro" id="bGira">🎡 Gira la ruleta</button></div></div>' + llegenda();
     $("bGira").addEventListener("click", gira);
     $("bGira").focus();
     if (window.Directe) Directe.progres({ punts: P.te.size * 100, encerts: P.encerts, total: P.fetes, fet: false });
@@ -185,9 +220,10 @@ function pinta(resp) {
   if (resp != null) {
     const be = resp >= 0 && q.ops[resp] === q.bona;
     let msg = be ? "✔ Molt bé!" : resp === -1 ? "⏰ S'ha acabat el temps. Era: " + esc(q.bona) : "✘ Era: " + esc(q.bona);
-    if (P.mode === "formatges" && be && P.guanyada) msg = "✔ Molt bé! Has guanyat la porció de " + esc(cc.nom) + "! 🧀";
+    if (P.mode === "formatges" && be && P.guanyada) msg = "✔ Molt bé! Has guanyat la porció " + (/^[aeiouàèéíòóúh]/i.test(cc.nom) ? "d'" : "de ") + esc(cc.nom) + "! 🧀";
     else if (P.mode === "formatges" && be) msg = "✔ Molt bé! Aquesta porció ja la tenies.";
-    else if (P.mode === "formatges") msg += " · Perds una vida.";
+    else if (P.mode === "formatges" && !P.jug) msg += " · Perds una vida.";
+    if (P.jug && !seguentFi()) { const al = P.jug[be ? P.t : 1 - P.t]; msg += be ? " Tornes a girar." : " · Ara li toca a " + al.ic + " " + esc(al.nom) + "."; }
     h += '<div class="peu"><span class="avis ' + (be ? "ok" : "mal") + '">' + msg + '</span><button type="button" class="boto" id="bSeg">' + (seguentFi() ? "Resultat" : P.mode === "rapida" ? "Següent →" : "🎡 Continua") + "</button></div>";
   }
   c.innerHTML = h;
@@ -216,9 +252,10 @@ function respon(k, rapidesa) {
     if (be) { P.encerts++; P.ratxa++; P.punts += 50 + Math.round(50 * rapidesa); } else { P.ratxa = 0; P.errors.push(q); }
     if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: P.i + 1 >= P.qs.length });
   } else {
-    P.fetes++; P.guanyada = false;
+    P.fetes++; P.guanyada = false; P.passa = false;
+    if (P.jug) { P.jug[P.t].fetes++; if (be) P.jug[P.t].encerts++; }
     if (be) { P.encerts++; if (!P.te.has(q.cat)) { P.te.add(q.cat); P.guanyada = true; } }
-    else { P.vides--; P.errors.push(q); }
+    else { if (P.jug) P.passa = true; else P.vides--; P.errors.push(q); }
   }
   pinta(k);
 }
@@ -226,10 +263,11 @@ function seguent() {
   if (seguentFi()) {
     P.fi = true;
     if (P.mode === "rapida") E.registra({ joc: "trivial", tema: nomTema(), encerts: P.encerts, total: P.qs.length, punts: P.punts });
-    else E.registra({ joc: "trivial", tema: nomTema() + (P.te.size >= P.cats.length ? " · complet" : ""), encerts: P.encerts, total: P.fetes, punts: P.te.size * 100 + (P.te.size >= P.cats.length ? Math.max(0, 300 - P.fetes * 10) : 0) });
+    else if (!P.jug) E.registra({ joc: "trivial", tema: nomTema() + (P.te.size >= P.cats.length ? " · complet" : ""), encerts: P.encerts, total: P.fetes, punts: P.te.size * 100 + (P.te.size >= P.cats.length ? Math.max(0, 300 - P.fetes * 10) : 0) });
     return pinta();
   }
-  if (P.mode === "rapida") P.i++; else { P.fase = "ruleta"; P.q = null; }
+  if (P.mode === "rapida") P.i++;
+  else { P.fase = "ruleta"; P.q = null; if (P.jug && P.passa) { P.t = 1 - P.t; P.te = P.jug[P.t].te; P.passa = false; } }
   pinta();
 }
 function final() {
@@ -240,6 +278,9 @@ function final() {
     const { nou, rec } = E.record("trivial-rap-" + cat + "-" + niv, P.punts);
     h += "<h2>Fi de la partida</h2><div class=\"gran\">" + P.punts + ' punts</div><p>' + P.encerts + " encerts de " + P.qs.length + '</p><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " punts") + "</p>";
     if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: true });
+  } else if (P.jug) {
+    const g = P.jug[P.t];
+    h += "<h2>🎉 Guanya " + g.ic + " " + esc(g.nom) + "!</h2><div class=\"dos\">" + P.jug.map((j) => "<div>" + formatgeSVG(null, j.te) + "<p><b>" + j.ic + " " + esc(j.nom) + "</b><br>" + j.te.size + " / " + P.cats.length + " porcions · " + j.encerts + " encerts de " + j.fetes + "</p></div>").join("") + "</div>";
   } else {
     const ple = P.te.size >= P.cats.length;
     const min = Math.round((Date.now() - P.inici) / 60000);
@@ -261,6 +302,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 const marcaMode = E.pastilles("mode", mode, (v) => { mode = v; desa("tri-mode", v); nova(); });
+E.pastilles("jug", jug, (v) => { jug = v; desa("tri-jug", v); nova(); });
+$("sub").textContent = TOTAL_PREG.toLocaleString("ca-ES") + " preguntes de cultura general de tota mena";
 E.pastilles("porc", porc, (v) => { porc = v; desa("tri-porc", v); nova(); });
 E.pastilles("cat", cat, (v) => { cat = v; desa("tri-cat", v); nova(); });
 E.pastilles("niv", niv, (v) => { niv = v; desa("tri-niv", v); nova(); });
@@ -270,7 +313,7 @@ Directe.configura({
   joc: "trivial", nom: "Trivial", temps: 600, quantitat: { et: "Preguntes", v: [10, 15, 20, 30], def: 15 },
   tema: () => (cat === "tots" ? "Tots els temes" : catDe(cat).nom) + (niv !== "0" ? " · " + ["", "fàcil", "mitjà", "difícil"][niv] : ""),
   prepara: (n) => { mode = "rapida"; marcaMode(mode); N = n || 15; nova(); N = 10; return { cat, niv, qs: P.qs }; },
-  juga: (d) => { mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaCats").hidden = false; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+  juga: (d) => { mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaJug").hidden = true; $("filaCats").hidden = false; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>
