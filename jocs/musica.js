@@ -54,6 +54,12 @@
                   ritme: "xxxxxxxxxxxxxxxx", baix: "0...0...0...0...", k: "", s: "", h: "", volum: 0.7 },
     scrabble:   { bpm: 116, arrel: 53, escala: "doria", pas: 16, acords: [1, 4, 0, 0], ona: "triangle", baixOna: "sine", coixi: 0.8, setena: true, swing: 0.18, caminant: true,
                   ritme: "x..x.x....x..x..", baix: "0...2...4...5...", k: "", s: "", h: "x...x.x.x...x.x.", volum: 0.9 },
+    trivial:    { bpm: 122, arrel: 58, escala: "major", pas: 16, acords: [0, 3, 4, 4, 0, 5, 3, 4], ona: "square", baixOna: "triangle", coixi: 0.3, filtre: 2400,
+                  ritme: "x.x.x-x.x.x.x---", baix: "0...0.4.0...4.7.", k: "x.......x.x.....", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", volum: 0.9 },
+    a1:         { bpm: 96, arrel: 60, escala: "major", pas: 16, penta: true, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.6, pluck: true,
+                  ritme: "x.x.x...x.x.x...", baix: "0.......4.......", k: "x.......x.......", s: "", h: "..x...x...x...x.", volum: 0.8 },
+    pinball:    { bpm: 136, arrel: 55, escala: "mixolidia", pas: 16, acords: [0, 0, 6, 3], ona: "sawtooth", baixOna: "square", coixi: 0, filtre: 1600,
+                  ritme: "x.xx.x.xx.x.xx.x", baix: "0.0.7.0.0.0.7.4.", k: "x...x...x...x...", s: "....x.......x...", h: "xxxxxxxxxxxxxxxx", volum: 0.6 },
     general:    { bpm: 100, arrel: 60, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.8,
                   ritme: "x.x.x-..x.x.x-..", baix: "0...0...4...0...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 }
   };

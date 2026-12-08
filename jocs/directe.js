@@ -319,7 +319,7 @@
   const dosD = (n) => String(n).padStart(2, "0");
   const dataHora = (ms) => { const d = new Date(ms); return dosD(d.getDate()) + "." + dosD(d.getMonth() + 1) + "." + d.getFullYear() + " " + dosD(d.getHours()) + ":" + dosD(d.getMinutes()); };
   const NOMS_JOCS = { preguntes: "Preguntes", directe: "En directe", literatura: "Autors i obres", paraula: "Endevina la paraula", sudoku: "Sudoku", lletres: "Set lletres", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?",
-    rosco: "El Rosco", connexions: "Connexions", temps: "Línia del temps", mapa: "Mapa literari", endevina: "Endevina l'autor", poema: "Reconstrueix el poema", sillabes: "Compta les síl·labes", errors: "Caçador d'errors", refranys: "Refranys i falsos amics", penjat: "El penjat", sopa: "Sopa de lletres" };
+    rosco: "El Rosco", connexions: "Connexions", temps: "Línia del temps", mapa: "Mapa literari", endevina: "Endevina l'autor", poema: "Reconstrueix el poema", sillabes: "Compta les síl·labes", errors: "Caçador d'errors", refranys: "Refranys i falsos amics", penjat: "El penjat", sopa: "Sopa de lletres", trivial: "Trivial", a1: "Primeres passes en català", pinball: "Pinball" };
   let CLASSES = [], pestanya = "directe";
   function panell() {
     let d = $("drProfePanell");

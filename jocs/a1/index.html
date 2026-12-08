@@ -1,0 +1,284 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/a1/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Primeres passes en català (A1)</title>
+<link rel="stylesheet" href="../estil.css">
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="../dades/a1.js"></script>
+<style>
+.tria .fila[hidden]{display:none}
+.tema-sel{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--linia);background:#fff;max-width:100%}
+.emoji{font-size:5rem;line-height:1.1;text-align:center;margin:4px 0 10px}
+.opcio.emo{font-size:2.6rem;text-align:center;padding:10px}
+.veu{font:inherit;border:1px solid var(--linia);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--accent);font-size:1rem;vertical-align:middle}
+.veu.gran{font-size:1.6rem;padding:10px 26px;display:block;margin:6px auto 14px}
+.preg .veu{margin-left:8px}
+.escriu{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.escriu .camp{flex:1;min-width:10em;max-width:22em}
+.rellotge{display:block;margin:0 auto 6px;width:min(190px,52vw);height:auto}
+.digital{text-align:center;font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 10px}
+.gran-num{text-align:center;font-size:3.6rem;font-weight:800;color:var(--accent);margin:4px 0 12px}
+.nota-veu{font-size:.88rem;color:var(--suau);background:#fff7e6;border:1px solid #f2d79a;border-radius:10px;padding:8px 12px;margin:8px 0}
+.dialeg{font-size:1.25rem;background:#eef3fb;border-radius:14px 14px 14px 4px;padding:10px 14px;display:inline-block;margin:4px 0 14px}
+body.pissarra .emoji{font-size:8rem}
+body.pissarra .opcio.emo{font-size:4rem}
+body.pissarra .dialeg{font-size:2rem}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🌱 Primeres passes en català</h1>
+    <p class="sub">Nivell inicial (A1) per a persones que comencen a aprendre català</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="mode"><span class="et">Activitat</span>
+      <button type="button" class="pastilla" data-v="paraules">🖼️ Paraules</button>
+      <button type="button" class="pastilla" data-v="escolta">👂 Escolta</button>
+      <button type="button" class="pastilla" data-v="escriu">✍️ Escriu</button>
+      <button type="button" class="pastilla" data-v="frases">🧩 Frases</button>
+      <button type="button" class="pastilla" data-v="dialegs">💬 Diàlegs</button>
+      <button type="button" class="pastilla" data-v="numeros">🔢 Números</button>
+      <button type="button" class="pastilla" data-v="hores">🕐 Hores</button>
+    </div>
+    <div class="fila" id="filaTema"><span class="et">Tema</span>
+      <select id="tema" class="tema-sel" aria-label="Tema"></select>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
+    <span class="xifra"><b id="nPunts">0</b> <small>encerts</small></span>
+    <span class="xifra" title="Encerts seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>Toca 🔊 per sentir les paraules i les frases. Les hores segueixen el sistema tradicional dels quarts («un quart de quatre» = 3.15); també es pot dir «les tres i quart». Els temes segueixen els àmbits de <a href="https://www.cpnl.cat/materials-a1/" target="_blank" rel="noopener">l'ARA. Català per començar (A1)</a> del Consorci per a la Normalització Lingüística; les activitats són pròpies.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const UN = window.A1;
+let N = 10;
+let mode = llegeix("a1-mode", "paraules"), tema = llegeix("a1-tema", "u01");
+if (!["paraules", "escolta", "escriu", "frases", "dialegs", "numeros", "hores"].includes(mode)) mode = "paraules";
+if (tema !== "tots" && !UN.find((u) => u.id === tema)) tema = "u01";
+
+$("tema").innerHTML = '<option value="tots">🎲 Tots els temes</option>' + UN.map((u, k) => '<option value="' + u.id + '">' + u.ic + " " + String(k + 1).padStart(2, "0") + ". " + esc(u.nom) + "</option>").join("");
+$("tema").value = tema;
+
+// ---------------------------------------------------------------- veu (català)
+let VEU = null;
+function triaVeu() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  VEU = vs.find((v) => /^ca(-|_|$)/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { triaVeu(); speechSynthesis.addEventListener("voiceschanged", () => { const abans = !!VEU; triaVeu(); if (abans !== !!VEU && P && !P.fi) pinta(P.resp); }); }
+function parla(t) {
+  if (!VEU) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/___/g, "…")); u.voice = VEU; u.lang = VEU.lang; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {}
+}
+const botoVeu = (t, gran) => VEU ? '<button type="button" class="veu' + (gran ? " gran" : "") + '" data-parla="' + esc(t) + '" aria-label="Escolta">🔊' + (gran ? " Escolta" : "") + "</button>" : "";
+const NOTA_VEU = '<p class="nota-veu">🔇 Aquest aparell no té cap veu en català. A Android: Configuració › Accessibilitat › Text a veu (Google) › Idioma: català. A Windows: Configuració › Hora i idioma › Parla › Afegeix veus › Català. Mentrestant, fes servir les altres activitats.</p>';
+
+// ---------------------------------------------------------------- números i hores
+const U = ["zero", "un", "dos", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou"];
+const DEU = ["deu", "onze", "dotze", "tretze", "catorze", "quinze", "setze", "disset", "divuit", "dinou"];
+const DESENES = ["", "", "vint", "trenta", "quaranta", "cinquanta", "seixanta", "setanta", "vuitanta", "noranta"];
+function numCat(n) {
+  if (n < 10) return U[n];
+  if (n < 20) return DEU[n - 10];
+  if (n === 100) return "cent";
+  const d = Math.floor(n / 10), u = n % 10;
+  if (!u) return DESENES[d];
+  return DESENES[d] + (d === 2 ? "-i-" : "-") + U[u];
+}
+const HORA = ["", "una", "dues", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou", "deu", "onze", "dotze"];
+const deH = (h) => (h === 1 || h === 11 ? "d'" : "de ") + HORA[h];
+function horaCat(h, m) { // h 1-12, m 0/15/30/45 (sistema tradicional)
+  const seg = h % 12 + 1;
+  if (m === 0) return h === 1 ? "És la una." : "Són les " + HORA[h] + ".";
+  if (m === 15) return "És un quart " + deH(seg) + ".";
+  if (m === 30) return "Són dos quarts " + deH(seg) + ".";
+  return "Són tres quarts " + deH(seg) + ".";
+}
+function rellotgeSVG(h, m) {
+  const ang = (v, tot) => (v / tot) * 2 * Math.PI - Math.PI / 2;
+  const am = ang(m, 60), ah = ang((h % 12) + m / 60, 12);
+  let s = '<svg class="rellotge" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#1d1d1b" stroke-width="5"/>';
+  for (let k = 1; k <= 12; k++) { const a = ang(k, 12); s += '<text x="' + (100 + 72 * Math.cos(a)).toFixed(1) + '" y="' + (100 + 72 * Math.sin(a) + 7).toFixed(1) + '" text-anchor="middle" font-size="20" font-family="system-ui,sans-serif" fill="#1d1d1b">' + k + "</text>"; }
+  s += '<line x1="100" y1="100" x2="' + (100 + 46 * Math.cos(ah)).toFixed(1) + '" y2="' + (100 + 46 * Math.sin(ah)).toFixed(1) + '" stroke="#1d1d1b" stroke-width="8" stroke-linecap="round"/>';
+  s += '<line x1="100" y1="100" x2="' + (100 + 70 * Math.cos(am)).toFixed(1) + '" y2="' + (100 + 70 * Math.sin(am)).toFixed(1) + '" stroke="#b4462c" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#1d1d1b"/></svg>';
+  return s;
+}
+
+// ---------------------------------------------------------------- preguntes
+const unitats = () => tema === "tots" ? UN : UN.filter((u) => u.id === tema);
+const nomMode = { paraules: "Paraules", escolta: "Escolta", escriu: "Escriu", frases: "Frases", dialegs: "Diàlegs", numeros: "Números", hores: "Hores" };
+const nomTema = () => (mode === "numeros" || mode === "hores") ? nomMode[mode] : nomMode[mode] + " · " + (tema === "tots" ? "Tots els temes" : UN.find((u) => u.id === tema).nom);
+const totesParaules = () => UN.flatMap((u) => u.paraules);
+function distractorsParaula(p, n) {
+  // primer del mateix tema; sense repetir emoji ni paraula
+  const vistos = new Set([p[0]]), vistesP = new Set([p[1]]);
+  const out = [];
+  const pools = [barreja(unitats().flatMap((u) => u.paraules)), barreja(totesParaules())];
+  for (const pool of pools) for (const x of pool) { if (out.length >= n) break; if (vistos.has(x[0]) || vistesP.has(x[1])) continue; vistos.add(x[0]); vistesP.add(x[1]); out.push(x); }
+  return out;
+}
+function preguntes(n) {
+  const qs = [];
+  if (mode === "paraules" || mode === "escolta" || mode === "escriu") {
+    const ps = barreja(unitats().flatMap((u) => u.paraules));
+    const llista = []; while (llista.length < n) llista.push(...barreja(ps)); // si n'hi ha menys, es repeteixen
+    llista.slice(0, n).forEach((p) => {
+      if (mode === "escriu") qs.push({ t: "escriu", emoji: p[0], bona: p[1] });
+      else { const ops = barreja([p].concat(distractorsParaula(p, 3))); qs.push({ t: mode, emoji: p[0], bona: p[1], ops: ops.map((x) => mode === "escolta" ? x[0] : x[1]), bonaOp: mode === "escolta" ? p[0] : p[1] }); }
+    });
+  } else if (mode === "frases" || mode === "dialegs") {
+    const fs = barreja(unitats().flatMap((u) => u[mode]));
+    const llista = []; while (llista.length < n) llista.push(...barreja(fs));
+    llista.slice(0, n).forEach((f) => qs.push({ t: mode, text: f[0], bona: f[1], bonaOp: f[1], ops: barreja(f.slice(1, 4)) }));
+  } else if (mode === "numeros") {
+    const usats = new Set();
+    while (qs.length < n) {
+      const v = Math.random() < 0.35 ? Math.floor(Math.random() * 21) : Math.floor(Math.random() * 101);
+      if (usats.has(v)) continue; usats.add(v);
+      const confon = new Set([v]);
+      const cands = [v + 1, v - 1, v + 10, v - 10, Number(String(v).split("").reverse().join("")), v < 20 && v > 12 ? (v - 10) * 10 : v + 2, v * 2, Math.floor(v / 2)].filter((x) => x >= 0 && x <= 100);
+      const ds = []; for (const x of barreja(cands)) { if (!confon.has(x)) { confon.add(x); ds.push(x); } if (ds.length === 3) break; }
+      while (ds.length < 3) { const x = Math.floor(Math.random() * 101); if (!confon.has(x)) { confon.add(x); ds.push(x); } }
+      const sentit = VEU && Math.random() < 0.5 ? "sent" : "llegeix";
+      const ops = barreja([v].concat(ds));
+      qs.push({ t: "numeros", sentit, v, bonaOp: sentit === "sent" ? String(v) : numCat(v), ops: ops.map((x) => sentit === "sent" ? String(x) : numCat(x)), bona: numCat(v) + " (" + v + ")" });
+    }
+  } else if (mode === "hores") {
+    const usats = new Set();
+    while (qs.length < n) {
+      const h = 1 + Math.floor(Math.random() * 12), m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      const k = h + ":" + m; if (usats.has(k)) continue; usats.add(k);
+      const bona = horaCat(h, m);
+      const alt = [[h, (m + 15) % 60], [h, (m + 30) % 60], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, (m + 45) % 60]];
+      const ds = []; for (const [hh, mm] of barreja(alt)) { const t = horaCat(hh, mm); if (t !== bona && !ds.includes(t)) ds.push(t); if (ds.length === 3) break; }
+      qs.push({ t: "hores", h, m, bona, bonaOp: bona, ops: barreja([bona].concat(ds)) });
+    }
+  }
+  return qs;
+}
+
+// ---------------------------------------------------------------- partida
+let P = null;
+function nova() { $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: preguntes(N), i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
+function pinta(resp) {
+  P.resp = resp;
+  const n = P.qs.length;
+  $("nPreg").textContent = Math.min(P.i + 1, n); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: n, fet: P.fi });
+  const c = $("carta");
+  if (P.fi) {
+    const { nou, rec } = E.record("a1-" + mode + "-" + tema, P.punts);
+    c.innerHTML = '<div class="final"><h2>Molt bé! Has acabat</h2><div class="gran">' + P.punts + " / " + n + '</div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + n) + "</p>" +
+      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + (q.emoji ? q.emoji + " " : q.t === "hores" ? (q.h + "." + String(q.m).padStart(2, "0")) + " → " : "") + (q.t === "frases" ? esc(q.text.replace("___", "«" + q.bona + "»")) : q.t === "dialegs" ? esc(q.text) + " → <b>" + esc(q.bona) + "</b>" : "<b>" + esc(q.bona) + "</b>") + "</li>").join("") + "</ul></div>" : "") +
+      '<p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
+    $("bTorna").addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i];
+  let h = "";
+  if (q.t === "paraules") h = '<div class="preg-et">Què és?</div><div class="emoji">' + q.emoji + "</div>";
+  else if (q.t === "escolta") h = VEU ? '<div class="preg-et">Escolta i tria el dibuix</div>' + botoVeu(q.bona, true) : '<div class="preg-et">Llegeix i tria el dibuix</div><p class="preg" style="text-align:center">' + esc(q.bona) + "</p>" + (P.i === 0 ? NOTA_VEU : "");
+  else if (q.t === "escriu") h = '<div class="preg-et">Escriu la paraula</div><div class="emoji">' + q.emoji + "</div>";
+  else if (q.t === "frases") h = '<div class="preg-et">Completa la frase</div><p class="preg">' + esc(q.text).replace("___", "<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>") + "</p>";
+  else if (q.t === "dialegs") h = '<div class="preg-et">Què respons?</div><div><span class="dialeg">💬 ' + esc(q.text) + "</span>" + botoVeu(q.text) + "</div>";
+  else if (q.t === "numeros") h = q.sentit === "sent" ? (VEU ? '<div class="preg-et">Quin número sents?</div>' + botoVeu(numCat(q.v), true) : '<div class="preg-et">Quin número és?</div><p class="preg" style="text-align:center">' + esc(numCat(q.v)) + "</p>") : '<div class="preg-et">Com s\'escriu aquest número?</div><div class="gran-num">' + q.v + "</div>";
+  else if (q.t === "hores") h = '<div class="preg-et">Quina hora és?</div>' + rellotgeSVG(q.h, q.m) + '<p class="digital">' + q.h + "." + String(q.m).padStart(2, "0") + "</p>";
+
+  if (q.t === "escriu") {
+    if (resp == null) h += '<div class="escriu"><input class="camp" id="resp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí…"><button type="button" class="boto" id="bComprova">Comprova</button></div>' + (VEU ? '<p style="text-align:center;margin:10px 0 0">' + botoVeu(q.bona) + " <small>(si vols una pista, escolta-la)</small></p>" : "");
+    else h += '<div class="fitxa">' + (resp.ok ? (resp.accent ? "Gairebé! Fixa't en els accents: " : "") : "S'escriu així: ") + "<b>" + esc(q.bona) + "</b> " + botoVeu(q.bona) + (resp.escrit ? '<br><small>Has escrit: «' + esc(resp.escrit) + "»</small>" : "") + "</div>";
+  } else {
+    const emo = q.t === "escolta";
+    h += '<div class="opcions">' + q.ops.map((o, k) => '<button type="button" class="opcio' + (emo ? " emo" : "") + (resp != null ? (o === q.bonaOp ? " ok" : k === resp ? " mal" : "") : "") + '" data-k="' + k + '"' + (resp != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+    if (resp != null) {
+      let nota = "";
+      if (q.t === "paraules" || q.t === "escolta") nota = q.emoji + " <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
+      else if (q.t === "frases") nota = esc(q.text.replace("___", q.bona)) + " " + botoVeu(q.text.replace("___", q.bona));
+      else if (q.t === "dialegs") nota = "💬 " + esc(q.text) + "<br>↪ <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
+      else if (q.t === "numeros") nota = "<b>" + q.v + "</b> = " + esc(numCat(q.v)) + " " + botoVeu(numCat(q.v));
+      else if (q.t === "hores") nota = q.h + "." + String(q.m).padStart(2, "0") + " → <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
+      h += '<div class="fitxa">' + nota + "</div>";
+    }
+  }
+  if (resp != null) {
+    const be = q.t === "escriu" ? resp.ok : q.ops[resp] === q.bonaOp;
+    h += '<div class="peu"><span class="avis ' + (be ? 'ok">✔ Molt bé!' : 'mal">✘ No és correcte') + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < n ? "Següent →" : "Resultat") + "</button></div>";
+  }
+  c.innerHTML = h;
+  if (q.t === "escolta" && resp == null) setTimeout(() => parla(q.bona), 250);
+  if (q.t === "numeros" && q.sentit === "sent" && resp == null) setTimeout(() => parla(numCat(q.v)), 250);
+  c.querySelectorAll(".opcio:not([disabled])").forEach((b) => b.addEventListener("click", () => {
+    const k = Number(b.dataset.k);
+    if (q.ops[k] === q.bonaOp) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
+    pinta(k);
+  }));
+  if (q.t === "escriu" && resp == null) {
+    const inp = $("resp"); setTimeout(() => inp.focus(), 30);
+    const comprova = () => {
+      const escrit = inp.value.trim(); if (!escrit) return;
+      const neteja = (s) => s.toLowerCase().replace(/[’`´]/g, "'").replace(/l\.l/g, "l·l").replace(/\s+/g, " ").trim();
+      const senseArt = (s) => s.replace(/^(el|la|els|les|l'|un|una|uns|unes)\s*/, "");
+      const a = neteja(escrit), b = neteja(q.bona);
+      const exacte = a === b || senseArt(a) === senseArt(b);
+      const gairebe = !exacte && (E.norm(a) === E.norm(b) || senseArt(E.norm(a)) === senseArt(E.norm(b)));
+      const ok = exacte || gairebe;
+      if (ok) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
+      pinta({ ok, accent: gairebe, escrit: exacte ? "" : escrit });
+    };
+    $("bComprova").addEventListener("click", comprova);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") comprova(); });
+  }
+  const bs = $("bSeg");
+  if (bs) { setTimeout(() => bs.focus(), 30); bs.addEventListener("click", () => { P.i++; if (P.i >= n) { P.fi = true; E.registra({ joc: "a1", tema: nomTema(), encerts: P.punts, total: n, punts: P.punts }); } pinta(); }); }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-parla]"); if (b) { e.preventDefault(); parla(b.dataset.parla); } });
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea,select,#jocs-dialeg,.dr-panell")) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= 4) { const b = document.querySelector('.opcio[data-k="' + (n - 1) + '"]:not([disabled])'); if (b) { e.preventDefault(); b.click(); } }
+});
+
+const marcaMode = E.pastilles("mode", mode, (v) => { mode = v; desa("a1-mode", v); nova(); });
+$("tema").addEventListener("change", () => { tema = $("tema").value; desa("a1-tema", tema); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+
+Directe.configura({
+  joc: "a1", nom: "Primeres passes en català", temps: 420, quantitat: { et: "Preguntes", v: [5, 10, 15, 20], def: 10 },
+  tema: nomTema,
+  prepara: (n) => { N = n || 10; nova(); N = 10; return { mode, tema, qs: P.qs }; },
+  juga: (d) => { mode = d.mode; tema = d.tema; marcaMode(mode); $("tema").value = tema; $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

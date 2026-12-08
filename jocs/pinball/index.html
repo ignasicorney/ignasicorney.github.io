@@ -1,0 +1,374 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/pinball/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Pinball</title>
+<link rel="stylesheet" href="../estil.css">
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<style>
+.cont{max-width:720px}
+.joc-pb{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#taula{display:block;touch-action:none;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#111;user-select:none;-webkit-user-select:none}
+.costat{display:flex;flex-direction:column;gap:8px;min-width:150px}
+.costat .xifra{display:flex;justify-content:space-between;gap:10px}
+.ajuda{font-size:.85rem;color:var(--suau);margin:0}
+.ajuda kbd{font:inherit;font-size:.8rem;border:1px solid var(--linia);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.tactil{display:none;gap:8px;justify-content:center;margin-top:8px}
+.tactil button{font:inherit;font-size:1.05rem;padding:14px 10px;border-radius:14px;border:1px solid var(--linia);background:#fff;flex:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.tactil #tLlanca{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (pointer:coarse){.tactil{display:flex}}
+@media (max-width:640px){.costat{flex-direction:row;flex-wrap:wrap;min-width:0;width:100%;justify-content:center}.costat .ajuda{display:none}}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🕹️ Pinball</h1>
+    <p class="sub">Tres boles, pales i para-xocs. Tria la teva taula.</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="skin" id="filaSkin"><span class="et">Taula</span></div>
+  </div>
+
+  <div class="joc-pb">
+    <div>
+      <canvas id="taula" aria-label="Taula de pinball"></canvas>
+      <div class="tactil"><button type="button" id="tEsq">◀ Pala</button><button type="button" id="tLlanca">🚀 Llança</button><button type="button" id="tDre">Pala ▶</button></div>
+    </div>
+    <div class="costat">
+      <span class="xifra"><small>Punts</small><b id="nPunts">0</b></span>
+      <span class="xifra"><small>Bola</small><b id="nBola">1 / 3</b></span>
+      <span class="xifra"><small>Multiplicador</small><b id="nMult">×1</b></span>
+      <span class="xifra"><small>Rècord</small><b id="nRec">0</b></span>
+      <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+      <p class="ajuda"><kbd>Z</kbd> o <kbd>←</kbd> pala esquerra · <kbd>M</kbd> o <kbd>→</kbd> pala dreta · mantén <kbd>Espai</kbd> o <kbd>↓</kbd> i deixa-la anar per llançar · <kbd>P</kbd> pausa.</p>
+      <p class="ajuda">Al mòbil, toca la meitat esquerra o dreta de la taula. Encén les tres llums de dalt per pujar el multiplicador i tomba les tres dianes per guanyar un premi.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+// ============================================================================
+// Skins: colors, textos, llums de dalt i so. Són dissenys propis.
+// ============================================================================
+const SKINS = {
+  retro:   { nom: "🕹️ Retro arcade", fons: ["#0b0b1e", "#1b0b3a"], paret: "#00e5ff", glow: true, pala: "#ffe600", bola: "#f0f0ff",
+             bumper: ["#ff2bd6", "#ff2bd6", "#ff2bd6"], anell: "#ffffff", bumperTxt: "★", txt: "#ffffff", fosc: "#ffffff22", lletres: ["P", "I", "N"],
+             llum: "#ffe600", diana: "#00ff9c", tirador: "#ff2bd6", lema: "INSERT COIN", ona: "square", base: 440, estrelles: false },
+  tdg:     { nom: "🎙️ La TdG", fons: ["#151515", "#2a0d10"], paret: "#e63946", glow: true, pala: "#ffffff", bola: "#d9d9d9",
+             bumper: ["#e63946", "#e63946", "#e63946"], anell: "#ffffff", bumperTxt: "ON AIR", txt: "#ffffff", fosc: "#ffffff1c", lletres: ["T", "d", "G"],
+             llum: "#ffcc00", diana: "#ffcc00", tirador: "#e63946", lema: "📻 LA TdG", ona: "sawtooth", base: 330, estrelles: false },
+  emporda: { nom: "🌊 Empordà", fons: ["#0f4c75", "#3282b8"], paret: "#c8643b", glow: false, pala: "#c8643b", bola: "#f7f3ea",
+             bumper: ["#f4e1c1", "#f4e1c1", "#f4e1c1"], anell: "#1b4f8a", bumperTxt: "🏺", txt: "#f4e1c1", fosc: "#ffffff26", lletres: ["M", "A", "R"],
+             llum: "#ffd166", diana: "#f4e1c1", tirador: "#c8643b", lema: "TRAMUNTANA", ona: "triangle", base: 392, estrelles: false },
+  sardana: { nom: "💃 Sardana", fons: ["#f6c90e", "#f2b705"], ratlles: "#c8102e", paret: "#7a0a1c", glow: false, pala: "#7a0a1c", bola: "#ffffff",
+             bumper: ["#c8102e", "#c8102e", "#c8102e"], anell: "#ffe27a", bumperTxt: "♪", txt: "#7a0a1c", fosc: "#7a0a1c30", lletres: ["♪", "♫", "♪"],
+             llum: "#ffffff", diana: "#7a0a1c", tirador: "#c8102e", lema: "COBLA", ona: "sine", base: 523, estrelles: false },
+  espai:   { nom: "🌌 Espai", fons: ["#000010", "#0b1640"], paret: "#8a5bff", glow: true, pala: "#9be7ff", bola: "#ffffff",
+             bumper: ["#ff7b54", "#4cc9f0", "#c77dff"], anell: "#ffffff", bumperTxt: "", txt: "#ffffff", fosc: "#ffffff22", lletres: ["☆", "☆", "☆"],
+             llum: "#ffd60a", diana: "#4cc9f0", tirador: "#8a5bff", lema: "🚀", ona: "triangle", base: 262, estrelles: true }
+};
+let skin = llegeix("pb-skin", "retro"); if (!SKINS[skin]) skin = "retro";
+$("filaSkin").insertAdjacentHTML("beforeend", Object.entries(SKINS).map(([k, s]) => '<button type="button" class="pastilla" data-v="' + k + '">' + esc(s.nom) + "</button>").join(""));
+
+// ============================================================================
+// Geometria de la taula (unitats lògiques 400 × 700)
+// ============================================================================
+const W = 400, H = 700, R = 9;
+const segs = []; // { a:{x,y}, b:{x,y}, e: restitució, kick, tipus }
+const seg = (x1, y1, x2, y2, o) => segs.push(Object.assign({ a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, e: 0.55 }, o || {}));
+// arc superior
+const ARC = [];
+for (let k = 0; k <= 24; k++) { const a = Math.PI + k * Math.PI / 24; ARC.push({ x: 200 + 180 * Math.cos(a), y: 200 + 180 * Math.sin(a) }); }
+for (let k = 0; k < ARC.length - 1; k++) seg(ARC[k].x, ARC[k].y, ARC[k + 1].x, ARC[k + 1].y);
+seg(20, 200, 20, 500);                  // paret esquerra
+seg(380, 200, 380, 690);                // paret dreta (carril)
+seg(350, 215, 350, 500);                // separador del carril
+seg(350, 500, 350, 690);
+seg(350, 690, 380, 690, { e: 0.1 });    // fons del carril
+seg(20, 500, 112, 594);                 // guia esquerra cap a la pala
+seg(350, 500, 258, 594);                // guia dreta
+// tirachines (cara que xuta + costats)
+seg(70, 440, 105, 530, { kick: 420, tipus: "sling" }); seg(70, 440, 70, 505); seg(70, 505, 105, 530);
+seg(300, 440, 265, 530, { kick: 420, tipus: "sling" }); seg(300, 440, 300, 505); seg(300, 505, 265, 530);
+// separadors dels carrils de dalt
+[[118], [162], [208], [252]].forEach(([x]) => seg(x, 78, x, 108, { e: 0.4 }));
+const BUMPERS = [{ x: 125, y: 235, r: 22 }, { x: 245, y: 235, r: 22 }, { x: 185, y: 305, r: 22 }];
+const CARRILS = [{ x: 140, y: 95 }, { x: 185, y: 95 }, { x: 230, y: 95 }];
+const DIANES = [{ x: 150, y: 410 }, { x: 185, y: 410 }, { x: 220, y: 410 }]; // amplada 26
+const PALES = [
+  { px: 115, py: 610, llarg: 58, repos: 0.48, actiu: -0.42, costat: 1, ang: 0.48, angAnt: 0.48 },
+  { px: 255, py: 610, llarg: 58, repos: Math.PI - 0.48, actiu: Math.PI + 0.42, costat: -1, ang: Math.PI - 0.48, angAnt: Math.PI - 0.48 }
+];
+const PALA_R = 7, VEL_PALA = 22;
+
+// ============================================================================
+// Estat
+// ============================================================================
+let bola = null, punts = 0, boles = 3, nBola = 1, mult = 1, llums = [false, false, false], dianes = [true, true, true];
+let carrega = 0, carregant = false, pausa = false, fi = false, missatge = "", missatgeFins = 0, flash = [], tecles = { e: false, d: false };
+const rec = () => Number(llegeix("pb-rec-" + skin, "0")) || 0;
+function novaBola() { bola = { x: 365, y: 670, vx: 0, vy: 0, alCarril: true }; carrega = 0; }
+function nova() {
+  punts = 0; boles = 3; nBola = 1; mult = 1; llums = [false, false, false]; dianes = [true, true, true]; fi = false; pausa = false;
+  novaBola(); avis("Mantén Espai o 🚀 i deixa-ho anar!", 3000); marcador();
+}
+function marcador() {
+  $("nPunts").textContent = punts.toLocaleString("ca"); $("nBola").textContent = (fi ? "—" : nBola + " / 3"); $("nMult").textContent = "×" + mult;
+  $("nRec").textContent = Math.max(rec(), fi ? 0 : 0).toLocaleString("ca");
+}
+function suma(p, x, y) { const v = p * mult; punts += v; if (x != null) flash.push({ x, y, t: "+" + v, fins: performance.now() + 700 }); marcador(); }
+function avis(t, ms) { missatge = t; missatgeFins = performance.now() + (ms || 1800); }
+
+// ============================================================================
+// So (efectes curts amb Web Audio)
+// ============================================================================
+let AC = null;
+function so(freq, dur, vol) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const S = SKINS[skin], o = AC.createOscillator(), g = AC.createGain();
+    o.type = S.ona; o.frequency.value = S.base * freq;
+    g.gain.setValueAtTime((vol || 0.12), AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur || 0.12));
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + (dur || 0.12) + 0.02);
+  } catch (e) {}
+}
+const somut = () => { try { return localStorage.getItem("jocs-musica") === "0"; } catch (e) { return false; } };
+const fx = (f, d, v) => { if (!somut()) so(f, d, v); };
+
+// ============================================================================
+// Física
+// ============================================================================
+function properSeg(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y, l2 = abx * abx + aby * aby;
+  let t = l2 ? ((p.x - a.x) * abx + (p.y - a.y) * aby) / l2 : 0; t = Math.max(0, Math.min(1, t));
+  return { x: a.x + abx * t, y: a.y + aby * t };
+}
+function xocSeg(s, dt) {
+  const q = properSeg(bola, s.a, s.b);
+  let dx = bola.x - q.x, dy = bola.y - q.y; const d = Math.hypot(dx, dy);
+  if (d >= R || d === 0) return;
+  const nx = dx / d, ny = dy / d;
+  bola.x = q.x + nx * R; bola.y = q.y + ny * R;
+  const vn = bola.vx * nx + bola.vy * ny;
+  if (vn < 0) { bola.vx -= (1 + s.e) * vn * nx; bola.vy -= (1 + s.e) * vn * ny; }
+  if (s.kick) { bola.vx += nx * s.kick; bola.vy += ny * s.kick; suma(30, q.x, q.y); fx(1.5, 0.08); s.llum = performance.now() + 120; }
+}
+function xocBumper(b) {
+  const dx = bola.x - b.x, dy = bola.y - b.y, d = Math.hypot(dx, dy);
+  if (d >= b.r + R) return;
+  const nx = dx / d, ny = dy / d;
+  bola.x = b.x + nx * (b.r + R); bola.y = b.y + ny * (b.r + R);
+  const vn = bola.vx * nx + bola.vy * ny;
+  bola.vx -= 2 * vn * nx; bola.vy -= 2 * vn * ny;
+  const v = Math.hypot(bola.vx, bola.vy), objectiu = Math.max(v, 620);
+  bola.vx = bola.vx / (v || 1) * objectiu + nx * 120; bola.vy = bola.vy / (v || 1) * objectiu + ny * 120;
+  b.llum = performance.now() + 140; suma(100, b.x, b.y - b.r); fx(2, 0.1, 0.15);
+}
+function xocPala(p, dt) {
+  const tip = { x: p.px + p.llarg * Math.cos(p.ang), y: p.py + p.llarg * Math.sin(p.ang) };
+  const q = properSeg(bola, { x: p.px, y: p.py }, tip);
+  const dx = bola.x - q.x, dy = bola.y - q.y, d = Math.hypot(dx, dy), lim = R + PALA_R;
+  if (d >= lim || d === 0) return;
+  const nx = dx / d, ny = dy / d;
+  bola.x = q.x + nx * lim; bola.y = q.y + ny * lim;
+  const w = (p.ang - p.angAnt) / dt;                       // velocitat angular
+  const rx = q.x - p.px, ry = q.y - p.py;
+  const vpx = -w * ry, vpy = w * rx;                       // velocitat de la superfície
+  const rvx = bola.vx - vpx, rvy = bola.vy - vpy, vn = rvx * nx + rvy * ny;
+  if (vn < 0) { const e = 0.35; bola.vx -= (1 + e) * vn * nx; bola.vy -= (1 + e) * vn * ny; }
+}
+function pas(dt) {
+  // pales
+  for (const p of PALES) {
+    p.angAnt = p.ang;
+    const premuda = p.costat === 1 ? tecles.e : tecles.d;
+    const obj = premuda ? p.actiu : p.repos, dir = Math.sign(obj - p.ang), max = VEL_PALA * dt;
+    p.ang = Math.abs(obj - p.ang) <= max ? obj : p.ang + dir * max;
+  }
+  if (!bola) return;
+  if (bola.alCarril && bola.x > 350 && bola.y > 640 && Math.abs(bola.vy) < 5) { bola.vx = 0; bola.vy = 0; bola.y = Math.min(bola.y, 690 - R); if (carregant) carrega = Math.min(1, carrega + dt * 1.1); return; }
+  bola.vy += 1400 * dt;
+  bola.x += bola.vx * dt; bola.y += bola.vy * dt;
+  const v = Math.hypot(bola.vx, bola.vy), VMAX = 1700; if (v > VMAX) { bola.vx *= VMAX / v; bola.vy *= VMAX / v; }
+  for (const s of segs) xocSeg(s, dt);
+  for (const b of BUMPERS) xocBumper(b);
+  for (const p of PALES) xocPala(p, dt);
+  // dianes
+  DIANES.forEach((t, k) => {
+    if (!dianes[k]) return;
+    if (Math.abs(bola.x - t.x) < 13 + R && Math.abs(bola.y - t.y) < 4 + R) {
+      dianes[k] = false; bola.vy = -Math.abs(bola.vy) * 0.6 - 120; suma(250, t.x, t.y); fx(1.25, 0.12);
+      if (dianes.every((x) => !x)) { suma(2000, 185, 380); avis("🎯 Dianes! +" + 2000 * mult, 1800); fx(3, 0.3, 0.15); setTimeout(() => { dianes = [true, true, true]; }, 900); }
+    }
+  });
+  // carrils de dalt
+  CARRILS.forEach((c, k) => {
+    if (Math.abs(bola.x - c.x) < 12 && Math.abs(bola.y - c.y) < 10 && !llums[k]) {
+      llums[k] = true; suma(500, c.x, c.y + 18); fx(2.5, 0.1);
+      if (llums.every(Boolean)) { mult = Math.min(5, mult + 1); llums = [false, false, false]; avis("✨ Multiplicador ×" + mult, 1800); fx(4, 0.35, 0.15); marcador(); }
+    }
+  });
+  if (bola.x < 350) bola.alCarril = false;
+  if (!bola.alCarril && bola.x > 352 && bola.y > 300) bola.alCarril = true; // ha tornat al carril
+  // bola perduda
+  if (bola.y > H + 30) {
+    fx(0.5, 0.4, 0.15);
+    if (nBola >= boles) { acaba(); return; }
+    nBola++; avis("Bola " + nBola + " de 3", 1500); novaBola(); marcador();
+  }
+}
+function llanca() {
+  if (!bola || !bola.alCarril || bola.y < 600 || fi || pausa) { carrega = 0; return; }
+  bola.vy = -(1050 + 900 * carrega); carrega = 0; fx(1, 0.2);
+}
+function acaba() {
+  fi = true; bola = null;
+  const r = rec(), nou = punts > r;
+  if (nou) desa("pb-rec-" + skin, String(punts));
+  avis(nou ? "🏆 Nou rècord: " + punts.toLocaleString("ca") : "Fi de la partida · " + punts.toLocaleString("ca") + " punts", 60000);
+  E.registra({ joc: "pinball", tema: SKINS[skin].nom.replace(/^\S+\s/, ""), encerts: 0, total: 0, punts });
+  marcador();
+}
+
+// ============================================================================
+// Dibuix
+// ============================================================================
+const cv = $("taula"), cx = cv.getContext("2d");
+let escala = 1;
+const ESTRELLES = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3 }));
+function mida() {
+  const capsa = document.querySelector(".joc-pb"), amplada = Math.min(capsa.clientWidth - (innerWidth > 640 ? 180 : 0), 440);
+  const alcada = Math.max(380, innerHeight - cv.getBoundingClientRect().top + scrollY - (matchMedia("(pointer:coarse)").matches ? 90 : 24));
+  escala = Math.min(amplada / W, alcada / H, 1.3);
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = Math.round(W * escala) + "px"; cv.style.height = Math.round(H * escala) + "px";
+  cv.width = Math.round(W * escala * dpr); cv.height = Math.round(H * escala * dpr);
+  cx.setTransform(escala * dpr, 0, 0, escala * dpr, 0, 0);
+}
+function linia(a, b, color, gruix) { cx.strokeStyle = color; cx.lineWidth = gruix; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+function dibuixa() {
+  const S = SKINS[skin], ara = performance.now();
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, S.fons[0]); g.addColorStop(1, S.fons[1]);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (S.ratlles) { cx.fillStyle = S.ratlles + "40"; for (let k = 0; k < 4; k++) cx.fillRect(55 + k * 75, 0, 32, H); }
+  if (S.estrelles) { cx.fillStyle = "#ffffffb0"; ESTRELLES.forEach((s) => { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill(); }); }
+  // lema
+  cx.save(); cx.fillStyle = S.fosc; cx.font = "bold 30px system-ui,sans-serif"; cx.textAlign = "center"; cx.fillText(S.lema, 185, 500); cx.restore();
+  // parets
+  cx.save(); if (S.glow) { cx.shadowColor = S.paret; cx.shadowBlur = 10; }
+  for (const s of segs) linia(s.a, s.b, s.tipus === "sling" && s.llum > ara ? "#ffffff" : S.paret, s.tipus === "sling" ? 6 : 4);
+  cx.restore();
+  // tirachines (farcit)
+  cx.fillStyle = S.paret + "55";
+  [[70, 440, 70, 505, 105, 530], [300, 440, 300, 505, 265, 530]].forEach((t) => { cx.beginPath(); cx.moveTo(t[0], t[1]); cx.lineTo(t[2], t[3]); cx.lineTo(t[4], t[5]); cx.closePath(); cx.fill(); });
+  // carrils
+  CARRILS.forEach((c, k) => {
+    cx.beginPath(); cx.arc(c.x, c.y + 22, 9, 0, 7); cx.fillStyle = llums[k] ? S.llum : S.fosc; cx.fill();
+    cx.fillStyle = llums[k] ? S.fons[0] : S.txt; cx.font = "bold 11px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(S.lletres[k], c.x, c.y + 22);
+  });
+  // para-xocs
+  BUMPERS.forEach((b, k) => {
+    const on = b.llum > ara;
+    cx.save(); if (S.glow || on) { cx.shadowColor = S.bumper[k]; cx.shadowBlur = on ? 26 : 12; }
+    cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fillStyle = on ? "#ffffff" : S.bumper[k]; cx.fill();
+    cx.lineWidth = 4; cx.strokeStyle = S.anell; cx.stroke(); cx.restore();
+    if (S.bumperTxt) { cx.fillStyle = on ? S.bumper[k] : (S.bumperTxt.length > 2 ? "#ffffff" : S.anell); cx.font = (S.bumperTxt.length > 2 ? "bold 9px " : "18px ") + "system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(S.bumperTxt, b.x, b.y + 1); }
+  });
+  // dianes
+  DIANES.forEach((t, k) => { cx.fillStyle = dianes[k] ? S.diana : S.fosc; cx.fillRect(t.x - 13, t.y - 4, 26, 8); });
+  // pales
+  cx.save(); if (S.glow) { cx.shadowColor = S.pala; cx.shadowBlur = 10; }
+  for (const p of PALES) linia({ x: p.px, y: p.py }, { x: p.px + p.llarg * Math.cos(p.ang), y: p.py + p.llarg * Math.sin(p.ang) }, S.pala, PALA_R * 2);
+  cx.restore();
+  // tirador
+  cx.fillStyle = S.tirador; cx.fillRect(356, 682 - 0 + carrega * 0, 18, 6);
+  if (carrega > 0) { cx.fillStyle = S.tirador + "aa"; cx.fillRect(356, 690 - 60 * carrega, 18, 60 * carrega); }
+  // bola
+  if (bola) {
+    const gb = cx.createRadialGradient(bola.x - 3, bola.y - 3, 1, bola.x, bola.y, R);
+    gb.addColorStop(0, "#ffffff"); gb.addColorStop(1, S.bola);
+    cx.beginPath(); cx.arc(bola.x, bola.y, R, 0, 7); cx.fillStyle = gb; cx.fill();
+    cx.strokeStyle = "#00000044"; cx.lineWidth = 1; cx.stroke();
+  }
+  // punts flotants
+  flash = flash.filter((f) => f.fins > ara);
+  cx.font = "bold 13px system-ui,sans-serif"; cx.textAlign = "center";
+  flash.forEach((f) => { cx.fillStyle = S.txt; cx.globalAlpha = Math.max(0, (f.fins - ara) / 700); cx.fillText(f.t, f.x, f.y - (700 - (f.fins - ara)) / 25); });
+  cx.globalAlpha = 1;
+  // missatge
+  const m = pausa ? "⏸ Pausa (P per continuar)" : missatgeFins > ara ? missatge : "";
+  if (m) {
+    cx.font = "bold 18px system-ui,sans-serif"; const amp = cx.measureText(m).width + 28;
+    cx.fillStyle = "#000000b0"; cx.beginPath(); cx.roundRect ? cx.roundRect(185 - amp / 2, 340, amp, 40, 12) : cx.rect(185 - amp / 2, 340, amp, 40); cx.fill();
+    cx.fillStyle = "#ffffff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(m, 185, 361);
+    if (fi) { cx.font = "14px system-ui,sans-serif"; cx.fillStyle = "#ffffffd0"; cx.fillText("Toca «Nova partida» per tornar a jugar", 185, 400); }
+  }
+}
+
+// ============================================================================
+// Bucle
+// ============================================================================
+let darrer = performance.now(), acum = 0;
+const DT = 1 / 600;
+function bucle(t) {
+  let d = Math.min(0.05, (t - darrer) / 1000); darrer = t;
+  if (!pausa && !fi) { acum += d; while (acum >= DT) { pas(DT); acum -= DT; } }
+  else if (fi) { acum = 0; for (let k = 0; k < 10; k++) pas(DT); }
+  dibuixa();
+  requestAnimationFrame(bucle);
+}
+
+// ============================================================================
+// Controls: teclat, tàctil i botons
+// ============================================================================
+function premPala(costat, v) { if (costat === "e") { if (v && !tecles.e) fx(0.75, 0.04, 0.06); tecles.e = v; } else { if (v && !tecles.d) fx(0.8, 0.04, 0.06); tecles.d = v; } }
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea,select,#jocs-dialeg")) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" || k === "arrowleft" || k === "shift" && e.location === 1) { premPala("e", true); e.preventDefault(); }
+  else if (k === "m" || k === "arrowright" || k === "/" || k === "shift" && e.location === 2) { premPala("d", true); e.preventDefault(); }
+  else if (k === " " || k === "arrowdown" || k === "enter") { if (!e.repeat) carregant = true; e.preventDefault(); }
+  else if (k === "p") { if (!fi) pausa = !pausa; }
+});
+addEventListener("keyup", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "z" || k === "arrowleft" || k === "shift" && e.location === 1) premPala("e", false);
+  else if (k === "m" || k === "arrowright" || k === "/" || k === "shift" && e.location === 2) premPala("d", false);
+  else if (k === " " || k === "arrowdown" || k === "enter") { carregant = false; llanca(); }
+});
+// tocs a la taula: meitat esquerra / dreta (diversos dits alhora); a baix a la dreta, si la bola és al carril, carrega
+const tocs = new Map();
+function quinCostat(ev) { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / escala, y = (ev.clientY - r.top) / escala; if (bola && bola.alCarril && bola.y > 600 && x > 300 && y > 520) return "l"; return x < 185 ? "e" : "d"; }
+function refesTocs() { const v = [...tocs.values()]; premPala("e", v.includes("e")); premPala("d", v.includes("d")); const l = v.includes("l"); if (carregant && !l) { carregant = false; llanca(); } else carregant = l; }
+cv.addEventListener("pointerdown", (e) => { e.preventDefault(); if (AC && AC.state === "suspended") AC.resume(); cv.setPointerCapture(e.pointerId); tocs.set(e.pointerId, quinCostat(e)); refesTocs(); });
+["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => cv.addEventListener(n, (e) => { tocs.delete(e.pointerId); refesTocs(); }));
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+function botoMantingut(id, baixa, puja) { const b = $(id); b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); baixa(); }); ["pointerup", "pointercancel"].forEach((n) => b.addEventListener(n, (e) => { e.preventDefault(); puja(); })); b.addEventListener("contextmenu", (e) => e.preventDefault()); }
+botoMantingut("tEsq", () => premPala("e", true), () => premPala("e", false));
+botoMantingut("tDre", () => premPala("d", true), () => premPala("d", false));
+botoMantingut("tLlanca", () => { carregant = true; }, () => { carregant = false; llanca(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !fi) pausa = true; });
+$("bNova").addEventListener("click", (e) => { e.currentTarget.blur(); nova(); });
+E.pastilles("skin", skin, (v) => { skin = v; desa("pb-skin", v); marcador(); });
+addEventListener("resize", mida);
+mida(); nova(); requestAnimationFrame(bucle);
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
