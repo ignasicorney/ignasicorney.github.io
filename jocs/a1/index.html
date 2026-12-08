@@ -63,7 +63,7 @@ body.pissarra .dialeg{font-size:2rem}
       <button type="button" class="pastilla" data-v="conjuga">🔁 Conjuga</button>
       <button type="button" class="pastilla" data-v="ordena">🔀 Ordena</button>
       <button type="button" class="pastilla" data-v="dictat">📝 Dictat</button>
-      <button type="button" class="pastilla" data-v="numeros">🔢 Números</button>
+      <button type="button" class="pastilla" data-v="numeros">🔢 Números, preus i lletres</button>
       <button type="button" class="pastilla" data-v="hores">🕐 Hores</button>
     </div>
     <div class="fila" id="filaTema"><span class="et">Tema</span>
@@ -196,6 +196,17 @@ function numCat(n) {
   if (!u) return DESENES[d];
   return DESENES[d] + (d === 2 ? "-i-" : "-") + U[u];
 }
+function numGran(n) {   // 0-1000 (els apunts de l'ARA arriben fins a mil)
+  if (n === 1000) return "mil";
+  if (n < 100) return numCat(n);
+  const c = Math.floor(n / 100), r = n % 100;
+  return (c === 1 ? "cent" : U[c] + "-cents") + (r ? " " + numCat(r) : "");
+}
+const ORD_M = ["", "primer", "segon", "tercer", "quart", "cinquè", "sisè", "setè", "vuitè", "novè", "desè"], ORD_M_AB = ["", "1r", "2n", "3r", "4t", "5è", "6è", "7è", "8è", "9è", "10è"];
+const ORD_F = ["", "primera", "segona", "tercera", "quarta", "cinquena", "sisena", "setena", "vuitena", "novena", "desena"];
+const LLETRES = [["A", "a"], ["B", "be"], ["C", "ce"], ["Ç", "ce trencada"], ["D", "de"], ["E", "e"], ["F", "efa"], ["G", "ge"], ["H", "hac"], ["I", "i"], ["J", "jota"], ["K", "ca"], ["L", "ela"], ["M", "ema"], ["N", "ena"], ["O", "o"], ["P", "pe"], ["Q", "cu"], ["R", "erra"], ["S", "essa"], ["T", "te"], ["U", "u"], ["V", "ve baixa"], ["W", "ve doble"], ["X", "ics"], ["Y", "i grega"], ["Z", "zeta"]];
+const preuCat = (e, c) => c ? numCat(e) + " amb " + numCat(c) : numCat(e) + " euros";
+const preuXif = (e, c) => e + "," + String(c).padStart(2, "0") + " €";
 const HORA = ["", "una", "dues", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou", "deu", "onze", "dotze"];
 const deH = (h) => (h === 1 || h === 11 ? "d'" : "de ") + HORA[h];
 function horaCat(h, m) { // h 1-12, m 0/15/30/45 (sistema tradicional)
@@ -205,6 +216,18 @@ function horaCat(h, m) { // h 1-12, m 0/15/30/45 (sistema tradicional)
   if (m === 30) return "Són dos quarts " + deH(seg) + ".";
   return "Són tres quarts " + deH(seg) + ".";
 }
+// Hores amb part del dia, segons el sistema dels apunts de l'ARA (unitat 16):
+// la part del dia va amb l'hora que es diu (13.15 = un quart de dues del migdia).
+function partDia(h24, m) {
+  const d = m === 0 ? h24 : h24 + 1;
+  if (d <= 5) return "de la matinada";
+  if (d <= 11) return "del matí";
+  if (d <= 14) return "del migdia";
+  if (d <= 19) return "de la tarda";
+  if (d <= 21) return "del vespre";
+  return "de la nit";
+}
+function hora24Cat(h24, m) { const h = h24 % 12 || 12; return horaCat(h, m).replace(/\.$/, "") + " " + partDia(h24, m) + "."; }
 function rellotgeSVG(h, m) {
   const ang = (v, tot) => (v / tot) * 2 * Math.PI - Math.PI / 2;
   const am = ang(m, 60), ah = ang((h % 12) + m / 60, 12);
@@ -260,22 +283,55 @@ function preguntes(n) {
     const fr = barreja(frasesDe(unitats()).filter((t) => { const w = t.split(" ").length; return w >= 3 && w <= max; })).slice(0, n);
     fr.forEach((t) => qs.push(mode === "ordena" ? { t: "ordena", bona: t, peces: barrejaDiferent(t.replace(/[.!?]+$/, "").split(" ")) } : { t: "dictat", bona: t }));
   } else if (mode === "numeros") {
-    const usats = new Set();
-    while (qs.length < n) {
-      const v = Math.random() < 0.35 ? Math.floor(Math.random() * 21) : Math.floor(Math.random() * 101);
-      if (usats.has(v)) continue; usats.add(v);
-      const confon = new Set([v]);
-      const cands = [v + 1, v - 1, v + 10, v - 10, Number(String(v).split("").reverse().join("")), v < 20 && v > 12 ? (v - 10) * 10 : v + 2, v * 2, Math.floor(v / 2)].filter((x) => x >= 0 && x <= 100);
-      const ds = []; for (const x of barreja(cands)) { if (!confon.has(x)) { confon.add(x); ds.push(x); } if (ds.length === 3) break; }
-      while (ds.length < 3) { const x = Math.floor(Math.random() * 101); if (!confon.has(x)) { confon.add(x); ds.push(x); } }
+    // Barreja de números (0-100 i fins a mil), preus, pisos i portes, i lletres de l'abecedari
+    const usats = new Set(), tipus = ["num", "num", "num", "gran", "preu", "preu", "pis", "lletra"];
+    let intents = 0;
+    while (qs.length < n && intents++ < n * 50) {
+      const t = tipus[qs.length % tipus.length];
+      let mostra, dit, alt = [];
+      if (t === "num") {
+        const v = Math.random() < 0.35 ? Math.floor(Math.random() * 21) : Math.floor(Math.random() * 101);
+        mostra = String(v); dit = numCat(v);
+        alt = [v + 1, v - 1, v + 10, v - 10, Number(String(v).split("").reverse().join("")), v < 20 && v > 12 ? (v - 10) * 10 : v + 2, v * 2, Math.floor(v / 2), v + 20].filter((x) => x >= 0 && x <= 100).map((x) => [String(x), numCat(x)]);
+      } else if (t === "gran") {
+        const v = Math.random() < 0.5 ? 100 * (1 + Math.floor(Math.random() * 10)) : 100 * (1 + Math.floor(Math.random() * 9)) + 10 * (1 + Math.floor(Math.random() * 9));
+        mostra = v === 1000 ? "1.000" : String(v); dit = numGran(v);
+        alt = [v + 100, v - 100, v + 10, v - 10, v + 50, v - 50, Math.round(v / 2 / 10) * 10].filter((x) => x >= 100 && x <= 1000 && x !== v).map((x) => [x === 1000 ? "1.000" : String(x), numGran(x)]);
+      } else if (t === "preu") {
+        const e = 2 + Math.floor(Math.random() * 28), c = E.tria([0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90]);
+        mostra = preuXif(e, c); dit = preuCat(e, c);
+        alt = [[e + 1, c], [e - 1, c], [e, (c + 10) % 100], [c > 0 && c < 30 ? c : e + 10, c > 0 && c < 30 ? e : c], [e, c === 0 ? 50 : 0]].filter(([x, y]) => x >= 1 && x <= 99 && !(x === e && y === c)).map(([x, y]) => [preuXif(x, y), preuCat(x, y)]);
+      } else if (t === "pis") {
+        const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 4);
+        mostra = ORD_M_AB[a] + " " + b + "a"; dit = ORD_M[a] + " " + ORD_F[b];
+        alt = [[b, a], [a + 1, b], [a, b + 1], [Math.max(1, a - 1), b]].filter(([x, y]) => x <= 6 && y <= 6 && !(x === a && y === b)).map(([x, y]) => [ORD_M_AB[x] + " " + y + "a", ORD_M[x] + " " + ORD_F[y]]);
+      } else {
+        const L = E.tria(LLETRES); mostra = L[0]; dit = L[1];
+        alt = barreja(LLETRES.filter((x) => x !== L)).slice(0, 6).map((x) => [x[0], x[1]]);
+      }
+      if (usats.has(mostra)) continue; usats.add(mostra);
+      const vistos = new Set([mostra]), ds = [];
+      for (const x of barreja(alt)) { if (!vistos.has(x[0]) && x[1] !== dit) { vistos.add(x[0]); ds.push(x); } if (ds.length === 3) break; }
+      if (ds.length < 3) continue;
       const sentit = hiHaVeu() && Math.random() < 0.5 ? "sent" : "llegeix";
-      const ops = barreja([v].concat(ds));
-      qs.push({ t: "numeros", sentit, v, bonaOp: sentit === "sent" ? String(v) : numCat(v), ops: ops.map((x) => sentit === "sent" ? String(x) : numCat(x)), bona: numCat(v) + " (" + v + ")" });
+      const tots = barreja([[mostra, dit]].concat(ds));
+      qs.push({ t: "numeros", tipus: t, sentit, mostra, dit, bonaOp: sentit === "sent" ? mostra : dit, ops: tots.map((x) => sentit === "sent" ? x[0] : x[1]), bona: dit + " (" + mostra + ")" });
     }
   } else if (mode === "hores") {
     const usats = new Set();
     while (qs.length < n) {
-      const h = 1 + Math.floor(Math.random() * 12), m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      const m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      if (qs.length % 2 === 1) {   // hora digital de 24 h amb la part del dia
+        const h24 = 5 + Math.floor(Math.random() * 19);
+        const k = "d" + h24 + ":" + m; if (usats.has(k)) continue; usats.add(k);
+        const bona = hora24Cat(h24, m);
+        const alt = [[h24, (m + 15) % 60], [h24, (m + 30) % 60], [(h24 + 12) % 24 || 12, m], [h24 + 1 > 23 ? h24 - 1 : h24 + 1, m]].filter(([x]) => x >= 5 && x <= 23);
+        const ds = []; for (const [hh, mm] of barreja(alt)) { const t = hora24Cat(hh, mm); if (t !== bona && !ds.includes(t)) ds.push(t); if (ds.length === 3) break; }
+        if (ds.length < 3) continue;
+        qs.push({ t: "hores", h24, h: h24 % 12 || 12, m, bona, bonaOp: bona, ops: barreja([bona].concat(ds)) });
+        continue;
+      }
+      const h = 1 + Math.floor(Math.random() * 12);
       const k = h + ":" + m; if (usats.has(k)) continue; usats.add(k);
       const bona = horaCat(h, m);
       const alt = [[h, (m + 15) % 60], [h, (m + 30) % 60], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, (m + 45) % 60]];
@@ -293,7 +349,7 @@ function textosDe(q) {
   if (q.t === "paraules" || q.t === "escolta" || q.t === "escriu") return [q.bona];
   if (q.t === "frases") return [q.text.replace("___", q.bona)];
   if (q.t === "dialegs") return [q.text, q.bona];
-  if (q.t === "numeros") return [numCat(q.v)];
+  if (q.t === "numeros") return [q.dit];
   if (q.t === "hores") return [q.bona];
   if (q.t === "conjuga") return [q.pron.split(" / ")[0] + " " + q.bona];
   if (q.t === "ordena" || q.t === "dictat") return [q.bona];
@@ -309,7 +365,7 @@ function pinta(resp) {
   if (P.fi) {
     const { nou, rec } = E.record("a1-" + mode + "-" + tema, P.punts);
     c.innerHTML = '<div class="final"><h2>Molt bé! Has acabat</h2><div class="gran">' + P.punts + " / " + n + '</div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + n) + "</p>" +
-      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + (q.emoji ? q.emoji + " " : q.t === "hores" ? (q.h + "." + String(q.m).padStart(2, "0")) + " → " : "") + (q.t === "conjuga" ? esc(q.inf + ": " + q.pron + " ") + "<b>" + esc(q.bona) + "</b>" : q.t === "frases" ? esc(q.text.replace("___", "«" + q.bona + "»")) : q.t === "dialegs" ? esc(q.text) + " → <b>" + esc(q.bona) + "</b>" : "<b>" + esc(q.bona) + "</b>") + "</li>").join("") + "</ul></div>" : "") +
+      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + (q.emoji ? q.emoji + " " : q.t === "hores" ? ((q.h24 != null ? q.h24 : q.h) + "." + String(q.m).padStart(2, "0")) + " → " : "") + (q.t === "conjuga" ? esc(q.inf + ": " + q.pron + " ") + "<b>" + esc(q.bona) + "</b>" : q.t === "frases" ? esc(q.text.replace("___", "«" + q.bona + "»")) : q.t === "dialegs" ? esc(q.text) + " → <b>" + esc(q.bona) + "</b>" : "<b>" + esc(q.bona) + "</b>") + "</li>").join("") + "</ul></div>" : "") +
       '<p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
     $("bTorna").addEventListener("click", nova);
     return;
@@ -324,8 +380,8 @@ function pinta(resp) {
   else if (q.t === "conjuga") h = '<div class="preg-et">Tria la forma del verb</div><p class="preg" style="text-align:center">' + esc(q.pron) + ' <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> <small style="color:var(--suau)">(' + esc(q.inf) + ")</small></p>";
   else if (q.t === "ordena") h = '<div class="preg-et">Posa les paraules en ordre</div>';
   else if (q.t === "dictat") h = '<div class="preg-et">Escolta i escriu la frase</div>' + botoVeu(q.bona, true);
-  else if (q.t === "numeros") h = q.sentit === "sent" ? (hiHaVeu() ? '<div class="preg-et">Quin número sents?</div>' + botoVeu(numCat(q.v), true) : '<div class="preg-et">Quin número és?</div><p class="preg" style="text-align:center">' + esc(numCat(q.v)) + "</p>") : '<div class="preg-et">Com s\'escriu aquest número?</div><div class="gran-num">' + q.v + "</div>";
-  else if (q.t === "hores") h = '<div class="preg-et">Quina hora és?</div>' + rellotgeSVG(q.h, q.m) + '<p class="digital">' + q.h + "." + String(q.m).padStart(2, "0") + "</p>";
+  else if (q.t === "numeros") { const qu = { num: "número", gran: "número", preu: "preu", pis: "pis i porta", lletra: "lletra" }[q.tipus] || "número"; h = q.sentit === "sent" ? (hiHaVeu() ? '<div class="preg-et">Quin ' + qu + ' sents?</div>' + botoVeu(q.dit, true) : '<div class="preg-et">Quin ' + qu + " és?</div><p class=\"preg\" style=\"text-align:center\">" + esc(q.dit) + "</p>") : '<div class="preg-et">Com es diu ' + (q.tipus === "lletra" ? "aquesta lletra" : q.tipus === "preu" ? "aquest preu" : q.tipus === "pis" ? "aquest pis i porta" : "aquest número") + '?</div><div class="gran-num">' + esc(q.mostra) + "</div>"; }
+  else if (q.t === "hores") h = q.h24 != null ? '<div class="preg-et">Quina hora és? Digues també la part del dia</div><p class="digital" style="font-size:2.6rem;margin:16px 0">' + q.h24 + "." + String(q.m).padStart(2, "0") + " h</p>" : '<div class="preg-et">Quina hora és?</div>' + rellotgeSVG(q.h, q.m) + '<p class="digital">' + q.h + "." + String(q.m).padStart(2, "0") + "</p>";
 
   if (q.t === "ordena") {
     if (resp == null) {
@@ -346,8 +402,8 @@ function pinta(resp) {
       else if (q.t === "frases") nota = esc(q.text.replace("___", q.bona)) + " " + botoVeu(q.text.replace("___", q.bona));
       else if (q.t === "dialegs") nota = "💬 " + esc(q.text) + "<br>↪ <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
       else if (q.t === "conjuga") nota = esc(q.inf) + ": <b>" + esc(q.pron.replace(" / ", "/") + " " + q.bona) + "</b> " + botoVeu(q.pron.split(" / ")[0] + " " + q.bona);
-      else if (q.t === "numeros") nota = "<b>" + q.v + "</b> = " + esc(numCat(q.v)) + " " + botoVeu(numCat(q.v));
-      else if (q.t === "hores") nota = q.h + "." + String(q.m).padStart(2, "0") + " → <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
+      else if (q.t === "numeros") nota = "<b>" + esc(q.mostra) + "</b> = " + esc(q.dit) + " " + botoVeu(q.dit);
+      else if (q.t === "hores") nota = (q.h24 != null ? q.h24 : q.h) + "." + String(q.m).padStart(2, "0") + " → <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
       h += '<div class="fitxa">' + nota + "</div>";
     }
   }
@@ -357,7 +413,7 @@ function pinta(resp) {
   }
   c.innerHTML = h;
   if (q.t === "escolta" && resp == null) setTimeout(() => parla(q.bona, c.querySelector(".veu.gran")), 250);
-  if (q.t === "numeros" && q.sentit === "sent" && resp == null) setTimeout(() => parla(numCat(q.v), c.querySelector(".veu.gran")), 250);
+  if (q.t === "numeros" && q.sentit === "sent" && resp == null) setTimeout(() => parla(q.dit, c.querySelector(".veu.gran")), 250);
   preparaVeus(textosDe(q).concat(P.qs[P.i + 1] ? textosDe(P.qs[P.i + 1]) : []));
   c.querySelectorAll(".opcio:not([disabled])").forEach((b) => b.addEventListener("click", () => {
     const k = Number(b.dataset.k);
