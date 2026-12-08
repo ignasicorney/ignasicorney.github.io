@@ -262,6 +262,8 @@ async function carregaTemes() {
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
   const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
   TEMES.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
+  // Cap pregunta repetida dins d'una partida, sigui quin sigui el tema
+  TEMES.forEach((t) => { const fes = t.fes; t.fes = async (niv, n) => { const vistes = new Set(); return (await fes(niv, n * 2)).filter((q) => { const k = q.p + "|" + q.o[q.c]; return !vistes.has(k) && vistes.add(k); }).slice(0, n); }; });
 }
 const tema = (id) => TEMES.find((t) => t.id === id);
 
@@ -288,7 +290,7 @@ function sxAnalisi(x) {
 async function preguntesSintaxi(niv, n) {
   const C = await carregaJSON("oracions-es.json");
   const pool = niv === 0 ? C.filter((x) => x.n === 1) : niv === 1 ? C.filter((x) => x.n === 2 || (x.n === 1 && Math.random() < 0.3)) : niv === 2 ? C.filter((x) => x.n === 3) : C;
-  const llista = []; while (llista.length < n) llista.push(...barreja(pool));
+  const llista = barreja(pool);   // cap oració repetida dins d'una partida
   const bàsics = ["S", "CD", "CI", "ATR"];
   return llista.slice(0, n).map((x) => {
     const e = sxAnalisi(x);
