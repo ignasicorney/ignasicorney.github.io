@@ -10,10 +10,10 @@ permalink: /jocs/a1/
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light only">
+<meta name="referrer" content="no-referrer">
 <title>Primeres passes en català (A1)</title>
 <link rel="stylesheet" href="../estil.css">
 <script src="../comu.js"></script>
-<script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
 <script src="../dades/a1.js"></script>
@@ -94,12 +94,70 @@ function triaVeu() {
   VEU = vs.find((v) => /^ca(-|_|$)/i.test(v.lang)) || null;
 }
 if ("speechSynthesis" in window) { triaVeu(); speechSynthesis.addEventListener("voiceschanged", () => { const abans = !!VEU; triaVeu(); if (abans !== !!VEU && P && !P.fi) pinta(P.resp); }); }
-function parla(t) {
-  if (!VEU) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/___/g, "…")); u.voice = VEU; u.lang = VEU.lang; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {}
+// Veu: 1) una veu catalana de l'aparell; 2) si no n'hi ha, AINA (Matxa, Projecte Aina, la
+// mateixa de l'estudi d'àudio de La TdG redacció), amb memòria per no tornar-la a generar;
+// 3) si AINA no respon, una veu catalana en línia de reserva.
+const ESPAI_AINA = "projecte-aina/matxa-alvocat-tts-ca", VEU_AINA = ["central", "elia"];
+let AINA = null, AINA_API = null, ainaFalla = false, audio = null, veuEnLinia = true;
+const CAU = new Map();               // text → promesa amb l'URL de l'àudio d'AINA
+async function connectaAina() {
+  if (AINA_API || ainaFalla) return AINA_API;
+  try {
+    const { Client } = await import("https://cdn.jsdelivr.net/npm/@gradio/client@2.7.1/+esm");
+    AINA = await Client.connect(ESPAI_AINA);
+    const info = await AINA.view_api();
+    const noms = Object.keys(info.named_endpoints || {});
+    const ep = noms.find((n) => /tts|synth|predict|generat|infer/i.test(n)) || noms[0];
+    const tots = [...Object.entries(info.named_endpoints || {}), ...Object.entries(info.unnamed_endpoints || {}).map(([k, v]) => [Number(k), v])];
+    const canvi = tots.find(([n, d]) => n !== ep && (d.parameters || []).length === 1 && /accent|dialect|varietat|variant/i.test(JSON.stringify(d.parameters[0])));
+    AINA_API = { nom: ep, canviAccent: canvi ? canvi[0] : null, accent: null };
+  } catch (e) { console.warn("AINA no respon", e); ainaFalla = true; }
+  return AINA_API;
 }
-const botoVeu = (t, gran) => VEU ? '<button type="button" class="veu' + (gran ? " gran" : "") + '" data-parla="' + esc(t) + '" aria-label="Escolta">🔊' + (gran ? " Escolta" : "") + "</button>" : "";
-const NOTA_VEU = '<p class="nota-veu">🔇 Aquest aparell no té cap veu en català. A Android: Configuració › Accessibilitat › Text a veu (Google) › Idioma: català. A Windows: Configuració › Hora i idioma › Parla › Afegeix veus › Català. Mentrestant, fes servir les altres activitats.</p>';
+let cuaAina = Promise.resolve();
+function generaAina(text) {
+  if (CAU.has(text)) return CAU.get(text);
+  const p = cuaAina.then(async () => {   // una petició darrere l'altra
+    if (!(await connectaAina())) throw new Error("AINA no respon");
+    if (AINA_API.canviAccent !== null && AINA_API.accent !== VEU_AINA[0]) { await AINA.predict(AINA_API.canviAccent, [VEU_AINA[0]]); AINA_API.accent = VEU_AINA[0]; }
+    const r = await AINA.predict(AINA_API.nom, [text, VEU_AINA[0], VEU_AINA[1], 0.2, 0.89]);
+    const sortida = (r.data || []).find((x) => x && (x.url || x.path)) || (r.data || [])[0];
+    const url = sortida && (sortida.url || sortida);
+    if (!url || typeof url !== "string") throw new Error("AINA no ha tornat cap àudio");
+    const blob = await (await fetch(url)).blob();
+    return URL.createObjectURL(blob);
+  });
+  cuaAina = p.catch(() => {});
+  p.catch(() => CAU.delete(text));
+  CAU.set(text, p);
+  return p;
+}
+// Prepara per endavant els àudios de la pregunta (només si cal AINA)
+function preparaVeus(textos) { if (VEU || ainaFalla) return; textos.forEach((t) => generaAina(t.replace(/___/g, "…")).catch(() => {})); }
+function avisSenseVeu() { veuEnLinia = false; const c = $("carta"); if (c && !c.querySelector(".nota-veu")) c.insertAdjacentHTML("afterbegin", NOTA_VEU); }
+async function parla(t, boto) {
+  t = t.replace(/___/g, "…");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (audio) { try { audio.pause(); } catch (e) {} }
+  if (VEU) {
+    try { const u = new SpeechSynthesisUtterance(t); u.voice = VEU; u.lang = VEU.lang; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {}
+    return;
+  }
+  if (!ainaFalla) {
+    const abans = boto ? boto.innerHTML : "";
+    if (boto && !CAU.has(t)) boto.innerHTML = "⏳" + (boto.classList.contains("gran") ? " Un moment…" : "");
+    try { const url = await generaAina(t); if (boto) boto.innerHTML = abans; audio = new Audio(url); await audio.play().catch(() => {}); return; }
+    catch (e) { if (boto) boto.innerHTML = abans; }
+  }
+  try {   // reserva
+    audio = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ca&q=" + encodeURIComponent(t));
+    audio.addEventListener("error", avisSenseVeu);
+    await audio.play().catch((e) => { if (e && e.name !== "NotAllowedError") avisSenseVeu(); });
+  } catch (e) { avisSenseVeu(); }
+}
+const hiHaVeu = () => !!VEU || veuEnLinia;
+const botoVeu = (t, gran) => hiHaVeu() ? '<button type="button" class="veu' + (gran ? " gran" : "") + '" data-parla="' + esc(t) + '" aria-label="Escolta">🔊' + (gran ? " Escolta" : "") + "</button>" : "";
+const NOTA_VEU = '<p class="nota-veu">🔇 No s\'ha pogut fer sonar la veu (cal connexió a internet o una veu catalana a l\'aparell). A Android: Configuració › Accessibilitat › Text a veu (Google) › Idioma: català. A Windows: Configuració › Hora i idioma › Parla › Afegeix veus › Català.</p>';
 
 // ---------------------------------------------------------------- números i hores
 const U = ["zero", "un", "dos", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou"];
@@ -167,7 +225,7 @@ function preguntes(n) {
       const cands = [v + 1, v - 1, v + 10, v - 10, Number(String(v).split("").reverse().join("")), v < 20 && v > 12 ? (v - 10) * 10 : v + 2, v * 2, Math.floor(v / 2)].filter((x) => x >= 0 && x <= 100);
       const ds = []; for (const x of barreja(cands)) { if (!confon.has(x)) { confon.add(x); ds.push(x); } if (ds.length === 3) break; }
       while (ds.length < 3) { const x = Math.floor(Math.random() * 101); if (!confon.has(x)) { confon.add(x); ds.push(x); } }
-      const sentit = VEU && Math.random() < 0.5 ? "sent" : "llegeix";
+      const sentit = hiHaVeu() && Math.random() < 0.5 ? "sent" : "llegeix";
       const ops = barreja([v].concat(ds));
       qs.push({ t: "numeros", sentit, v, bonaOp: sentit === "sent" ? String(v) : numCat(v), ops: ops.map((x) => sentit === "sent" ? String(x) : numCat(x)), bona: numCat(v) + " (" + v + ")" });
     }
@@ -187,6 +245,15 @@ function preguntes(n) {
 
 // ---------------------------------------------------------------- partida
 let P = null;
+function textosDe(q) {
+  if (!q) return [];
+  if (q.t === "paraules" || q.t === "escolta" || q.t === "escriu") return [q.bona];
+  if (q.t === "frases") return [q.text.replace("___", q.bona)];
+  if (q.t === "dialegs") return [q.text, q.bona];
+  if (q.t === "numeros") return [numCat(q.v)];
+  if (q.t === "hores") return [q.bona];
+  return [];
+}
 function nova() { $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: preguntes(N), i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
 function pinta(resp) {
   P.resp = resp;
@@ -205,15 +272,15 @@ function pinta(resp) {
   const q = P.qs[P.i];
   let h = "";
   if (q.t === "paraules") h = '<div class="preg-et">Què és?</div><div class="emoji">' + q.emoji + "</div>";
-  else if (q.t === "escolta") h = VEU ? '<div class="preg-et">Escolta i tria el dibuix</div>' + botoVeu(q.bona, true) : '<div class="preg-et">Llegeix i tria el dibuix</div><p class="preg" style="text-align:center">' + esc(q.bona) + "</p>" + (P.i === 0 ? NOTA_VEU : "");
+  else if (q.t === "escolta") h = hiHaVeu() ? '<div class="preg-et">Escolta i tria el dibuix</div>' + botoVeu(q.bona, true) : '<div class="preg-et">Llegeix i tria el dibuix</div><p class="preg" style="text-align:center">' + esc(q.bona) + "</p>" + (P.i === 0 ? NOTA_VEU : "");
   else if (q.t === "escriu") h = '<div class="preg-et">Escriu la paraula</div><div class="emoji">' + q.emoji + "</div>";
   else if (q.t === "frases") h = '<div class="preg-et">Completa la frase</div><p class="preg">' + esc(q.text).replace("___", "<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>") + "</p>";
   else if (q.t === "dialegs") h = '<div class="preg-et">Què respons?</div><div><span class="dialeg">💬 ' + esc(q.text) + "</span>" + botoVeu(q.text) + "</div>";
-  else if (q.t === "numeros") h = q.sentit === "sent" ? (VEU ? '<div class="preg-et">Quin número sents?</div>' + botoVeu(numCat(q.v), true) : '<div class="preg-et">Quin número és?</div><p class="preg" style="text-align:center">' + esc(numCat(q.v)) + "</p>") : '<div class="preg-et">Com s\'escriu aquest número?</div><div class="gran-num">' + q.v + "</div>";
+  else if (q.t === "numeros") h = q.sentit === "sent" ? (hiHaVeu() ? '<div class="preg-et">Quin número sents?</div>' + botoVeu(numCat(q.v), true) : '<div class="preg-et">Quin número és?</div><p class="preg" style="text-align:center">' + esc(numCat(q.v)) + "</p>") : '<div class="preg-et">Com s\'escriu aquest número?</div><div class="gran-num">' + q.v + "</div>";
   else if (q.t === "hores") h = '<div class="preg-et">Quina hora és?</div>' + rellotgeSVG(q.h, q.m) + '<p class="digital">' + q.h + "." + String(q.m).padStart(2, "0") + "</p>";
 
   if (q.t === "escriu") {
-    if (resp == null) h += '<div class="escriu"><input class="camp" id="resp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí…"><button type="button" class="boto" id="bComprova">Comprova</button></div>' + (VEU ? '<p style="text-align:center;margin:10px 0 0">' + botoVeu(q.bona) + " <small>(si vols una pista, escolta-la)</small></p>" : "");
+    if (resp == null) h += '<div class="escriu"><input class="camp" id="resp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí…"><button type="button" class="boto" id="bComprova">Comprova</button></div>' + (hiHaVeu() ? '<p style="text-align:center;margin:10px 0 0">' + botoVeu(q.bona) + " <small>(si vols una pista, escolta-la)</small></p>" : "");
     else h += '<div class="fitxa">' + (resp.ok ? (resp.accent ? "Gairebé! Fixa't en els accents: " : "") : "S'escriu així: ") + "<b>" + esc(q.bona) + "</b> " + botoVeu(q.bona) + (resp.escrit ? '<br><small>Has escrit: «' + esc(resp.escrit) + "»</small>" : "") + "</div>";
   } else {
     const emo = q.t === "escolta";
@@ -233,8 +300,9 @@ function pinta(resp) {
     h += '<div class="peu"><span class="avis ' + (be ? 'ok">✔ Molt bé!' : 'mal">✘ No és correcte') + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < n ? "Següent →" : "Resultat") + "</button></div>";
   }
   c.innerHTML = h;
-  if (q.t === "escolta" && resp == null) setTimeout(() => parla(q.bona), 250);
-  if (q.t === "numeros" && q.sentit === "sent" && resp == null) setTimeout(() => parla(numCat(q.v)), 250);
+  if (q.t === "escolta" && resp == null) setTimeout(() => parla(q.bona, c.querySelector(".veu.gran")), 250);
+  if (q.t === "numeros" && q.sentit === "sent" && resp == null) setTimeout(() => parla(numCat(q.v), c.querySelector(".veu.gran")), 250);
+  preparaVeus(textosDe(q).concat(P.qs[P.i + 1] ? textosDe(P.qs[P.i + 1]) : []));
   c.querySelectorAll(".opcio:not([disabled])").forEach((b) => b.addEventListener("click", () => {
     const k = Number(b.dataset.k);
     if (q.ops[k] === q.bonaOp) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
@@ -259,7 +327,7 @@ function pinta(resp) {
   const bs = $("bSeg");
   if (bs) { setTimeout(() => bs.focus(), 30); bs.addEventListener("click", () => { P.i++; if (P.i >= n) { P.fi = true; E.registra({ joc: "a1", tema: nomTema(), encerts: P.punts, total: n, punts: P.punts }); } pinta(); }); }
 }
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-parla]"); if (b) { e.preventDefault(); parla(b.dataset.parla); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-parla]"); if (b) { e.preventDefault(); parla(b.dataset.parla, b); } });
 document.addEventListener("keydown", (e) => {
   if (e.target.closest("input,textarea,select,#jocs-dialeg,.dr-panell")) return;
   const n = Number(e.key);
