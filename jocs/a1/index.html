@@ -19,6 +19,13 @@ permalink: /jocs/a1/
 <script src="../dades/a1.js"></script>
 <style>
 .tria .fila[hidden]{display:none}
+.llibre{font-size:.9rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:5px 12px;background:#fff;white-space:nowrap}
+.xips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:2.6em}
+.xip{font:inherit;font-size:1.15rem;padding:8px 14px;border-radius:10px;border:2px solid var(--linia);background:#fff;cursor:pointer}
+.xip:disabled{opacity:.25;cursor:default}
+.construida{border:2px dashed var(--linia);border-radius:12px;padding:10px;min-height:3.2em;font-size:1.25rem;text-align:center;background:#fafaf7}
+.construida .xip{margin:2px}
+.descarrega{display:inline-block;margin-top:6px;font-weight:600}
 .tema-sel{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--linia);background:#fff;max-width:100%}
 .emoji{font-size:5rem;line-height:1.1;text-align:center;margin:4px 0 10px}
 .opcio.emo{font-size:2.6rem;text-align:center;padding:10px}
@@ -53,11 +60,15 @@ body.pissarra .dialeg{font-size:2rem}
       <button type="button" class="pastilla" data-v="escriu">✍️ Escriu</button>
       <button type="button" class="pastilla" data-v="frases">🧩 Frases</button>
       <button type="button" class="pastilla" data-v="dialegs">💬 Diàlegs</button>
+      <button type="button" class="pastilla" data-v="conjuga">🔁 Conjuga</button>
+      <button type="button" class="pastilla" data-v="ordena">🔀 Ordena</button>
+      <button type="button" class="pastilla" data-v="dictat">📝 Dictat</button>
       <button type="button" class="pastilla" data-v="numeros">🔢 Números</button>
       <button type="button" class="pastilla" data-v="hores">🕐 Hores</button>
     </div>
     <div class="fila" id="filaTema"><span class="et">Tema</span>
       <select id="tema" class="tema-sel" aria-label="Tema"></select>
+      <a id="llibre" class="llibre" target="_blank" rel="noopener"></a>
     </div>
     <div class="fila"><span class="et">Veu</span>
       <button type="button" class="pastilla" id="bLent" aria-pressed="false" title="Fes que la veu parli més a poc a poc">🐢 Més a poc a poc</button>
@@ -74,7 +85,7 @@ body.pissarra .dialeg{font-size:2rem}
 
   <div class="carta" id="carta"></div>
 
-  <footer>Toca 🔊 per sentir les paraules i les frases. Les hores segueixen el sistema tradicional dels quarts («un quart de quatre» = 3.15); també es pot dir «les tres i quart». Els temes segueixen els àmbits de <a href="https://www.cpnl.cat/materials-a1/" target="_blank" rel="noopener">l'ARA. Català per començar (A1)</a> del Consorci per a la Normalització Lingüística; les activitats són pròpies.</footer>
+  <footer>Toca 🔊 per sentir les paraules i les frases. Les hores segueixen el sistema tradicional dels quarts («un quart de quatre» = 3.15); també es pot dir «les tres i quart». Cada tema correspon a una unitat de <a href="https://www.cpnl.cat/materials-a1/" target="_blank" rel="noopener">l'ARA. Català per començar (A1)</a>, del Consorci per a la Normalització Lingüística, i en practica el vocabulari, els verbs i les situacions amb activitats pròpies.<br><a class="descarrega" href="ARA-Catala-per-comencar-A1-CPNL.pdf" download>📘 Descarrega el quadern complet (PDF, 19 MB)</a> · © Consorci per a la Normalització Lingüística, llicència <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ca" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>, sense cap modificació.</footer>
 </div>
 
 <script>
@@ -83,11 +94,19 @@ const { $, esc, barreja, llegeix, desa } = E;
 const UN = window.A1;
 let N = 10;
 let mode = llegeix("a1-mode", "paraules"), tema = llegeix("a1-tema", "u01");
-if (!["paraules", "escolta", "escriu", "frases", "dialegs", "numeros", "hores"].includes(mode)) mode = "paraules";
+if (!["paraules", "escolta", "escriu", "frases", "dialegs", "conjuga", "ordena", "dictat", "numeros", "hores"].includes(mode)) mode = "paraules";
 if (tema !== "tots" && !UN.find((u) => u.id === tema)) tema = "u01";
 
-$("tema").innerHTML = '<option value="tots">🎲 Tots els temes</option>' + UN.map((u, k) => '<option value="' + u.id + '">' + u.ic + " " + String(k + 1).padStart(2, "0") + ". " + esc(u.nom) + "</option>").join("");
+$("tema").innerHTML = '<option value="tots">🎲 Totes les unitats</option>' + UN.map((u, k) => '<option value="' + u.id + '">' + u.ic + " Unitat " + String(k + 1).padStart(2, "0") + " · " + esc(u.nom) + "</option>").join("");
 $("tema").value = tema;
+const PDF = "ARA-Catala-per-comencar-A1-CPNL.pdf";
+function enllacLlibre() {
+  const u = UN.find((x) => x.id === tema), a = $("llibre");
+  a.href = PDF + (u ? "#page=" + u.pag : "");
+  a.textContent = u ? "📘 Unitat al llibre (pàg. " + u.pag + ")" : "📘 El llibre";
+  a.title = u ? "Tasca de la unitat: " + u.tasca : "Quadern ARA A1 del CPNL";
+}
+enllacLlibre();
 
 // ---------------------------------------------------------------- veu (català)
 let VEU = null;
@@ -197,8 +216,16 @@ function rellotgeSVG(h, m) {
 }
 
 // ---------------------------------------------------------------- preguntes
+const PRONOMS = ["jo", "tu", "ell / ella", "nosaltres", "vosaltres", "ells / elles"];
+// Frases completes d'una unitat: les frases (ja completades) i les respostes dels diàlegs
+function frasesDe(us) {
+  const set = new Set();
+  us.forEach((u) => { u.frases.forEach((f) => set.add(f[0].replace("___", f[1]).replace(/\s+/g, " ").replace(/ '/g, " '"))); u.dialegs.forEach((d) => { set.add(d[0]); set.add(d[1]); }); });
+  return [...set].filter((t) => !/\(|\)/.test(t));
+}
+function barrejaDiferent(v) { if (v.length < 2) return v.slice(); let b; do { b = barreja(v); } while (b.join(" ") === v.join(" ")); return b; }
 const unitats = () => tema === "tots" ? UN : UN.filter((u) => u.id === tema);
-const nomMode = { paraules: "Paraules", escolta: "Escolta", escriu: "Escriu", frases: "Frases", dialegs: "Diàlegs", numeros: "Números", hores: "Hores" };
+const nomMode = { paraules: "Paraules", escolta: "Escolta", escriu: "Escriu", frases: "Frases", dialegs: "Diàlegs", conjuga: "Conjuga", ordena: "Ordena", dictat: "Dictat", numeros: "Números", hores: "Hores" };
 const nomTema = () => (mode === "numeros" || mode === "hores") ? nomMode[mode] : nomMode[mode] + " · " + (tema === "tots" ? "Tots els temes" : UN.find((u) => u.id === tema).nom);
 const totesParaules = () => UN.flatMap((u) => u.paraules);
 function distractorsParaula(p, n) {
@@ -220,6 +247,18 @@ function preguntes(n) {
   } else if (mode === "frases" || mode === "dialegs") {
     const fs = barreja(unitats().flatMap((u) => u[mode]));
     barreja(fs).slice(0, n).forEach((f) => qs.push({ t: mode, text: f[0], bona: f[1], bonaOp: f[1], ops: barreja(f.slice(1, 4)) }));
+  } else if (mode === "conjuga") {
+    const vistos = new Set(), verbs = [];
+    unitats().forEach((u) => (u.verbs || []).forEach((v) => { if (!vistos.has(v[0])) { vistos.add(v[0]); verbs.push(v); } }));
+    const casos = barreja(verbs.flatMap((v) => v[1].map((f, k) => [v, k])));
+    casos.slice(0, n).forEach(([v, k]) => {
+      const bona = v[1][k], altres = barreja([...new Set(v[1].filter((f) => f !== bona))]).slice(0, 3);
+      qs.push({ t: "conjuga", inf: v[0], pron: PRONOMS[k], bona, bonaOp: bona, ops: barreja([bona].concat(altres)) });
+    });
+  } else if (mode === "ordena" || mode === "dictat") {
+    const max = mode === "ordena" ? 9 : 10;
+    const fr = barreja(frasesDe(unitats()).filter((t) => { const w = t.split(" ").length; return w >= 3 && w <= max; })).slice(0, n);
+    fr.forEach((t) => qs.push(mode === "ordena" ? { t: "ordena", bona: t, peces: barrejaDiferent(t.replace(/[.!?]+$/, "").split(" ")) } : { t: "dictat", bona: t }));
   } else if (mode === "numeros") {
     const usats = new Set();
     while (qs.length < n) {
@@ -256,6 +295,8 @@ function textosDe(q) {
   if (q.t === "dialegs") return [q.text, q.bona];
   if (q.t === "numeros") return [numCat(q.v)];
   if (q.t === "hores") return [q.bona];
+  if (q.t === "conjuga") return [q.pron.split(" / ")[0] + " " + q.bona];
+  if (q.t === "ordena" || q.t === "dictat") return [q.bona];
   return [];
 }
 function nova() { $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: preguntes(N), i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
@@ -268,7 +309,7 @@ function pinta(resp) {
   if (P.fi) {
     const { nou, rec } = E.record("a1-" + mode + "-" + tema, P.punts);
     c.innerHTML = '<div class="final"><h2>Molt bé! Has acabat</h2><div class="gran">' + P.punts + " / " + n + '</div><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " / " + n) + "</p>" +
-      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + (q.emoji ? q.emoji + " " : q.t === "hores" ? (q.h + "." + String(q.m).padStart(2, "0")) + " → " : "") + (q.t === "frases" ? esc(q.text.replace("___", "«" + q.bona + "»")) : q.t === "dialegs" ? esc(q.text) + " → <b>" + esc(q.bona) + "</b>" : "<b>" + esc(q.bona) + "</b>") + "</li>").join("") + "</ul></div>" : "") +
+      (P.errors.length ? '<div class="errors"><b>Per repassar:</b><ul>' + P.errors.map((q) => "<li>" + (q.emoji ? q.emoji + " " : q.t === "hores" ? (q.h + "." + String(q.m).padStart(2, "0")) + " → " : "") + (q.t === "conjuga" ? esc(q.inf + ": " + q.pron + " ") + "<b>" + esc(q.bona) + "</b>" : q.t === "frases" ? esc(q.text.replace("___", "«" + q.bona + "»")) : q.t === "dialegs" ? esc(q.text) + " → <b>" + esc(q.bona) + "</b>" : "<b>" + esc(q.bona) + "</b>") + "</li>").join("") + "</ul></div>" : "") +
       '<p><button type="button" class="boto" id="bTorna">↻ Una altra partida</button></p></div>';
     $("bTorna").addEventListener("click", nova);
     return;
@@ -280,10 +321,20 @@ function pinta(resp) {
   else if (q.t === "escriu") h = '<div class="preg-et">Escriu la paraula</div><div class="emoji">' + q.emoji + "</div>";
   else if (q.t === "frases") h = '<div class="preg-et">Completa la frase</div><p class="preg">' + esc(q.text).replace("___", "<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>") + "</p>";
   else if (q.t === "dialegs") h = '<div class="preg-et">Què respons?</div><div><span class="dialeg">💬 ' + esc(q.text) + "</span>" + botoVeu(q.text) + "</div>";
+  else if (q.t === "conjuga") h = '<div class="preg-et">Tria la forma del verb</div><p class="preg" style="text-align:center">' + esc(q.pron) + ' <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> <small style="color:var(--suau)">(' + esc(q.inf) + ")</small></p>";
+  else if (q.t === "ordena") h = '<div class="preg-et">Posa les paraules en ordre</div>';
+  else if (q.t === "dictat") h = '<div class="preg-et">Escolta i escriu la frase</div>' + botoVeu(q.bona, true);
   else if (q.t === "numeros") h = q.sentit === "sent" ? (hiHaVeu() ? '<div class="preg-et">Quin número sents?</div>' + botoVeu(numCat(q.v), true) : '<div class="preg-et">Quin número és?</div><p class="preg" style="text-align:center">' + esc(numCat(q.v)) + "</p>") : '<div class="preg-et">Com s\'escriu aquest número?</div><div class="gran-num">' + q.v + "</div>";
   else if (q.t === "hores") h = '<div class="preg-et">Quina hora és?</div>' + rellotgeSVG(q.h, q.m) + '<p class="digital">' + q.h + "." + String(q.m).padStart(2, "0") + "</p>";
 
-  if (q.t === "escriu") {
+  if (q.t === "ordena") {
+    if (resp == null) {
+      h += '<div class="construida" id="feta"></div><div class="xips" id="peces">' + q.peces.map((w, k) => '<button type="button" class="xip" data-k="' + k + '">' + esc(w) + "</button>").join("") + '</div><div class="peu"><button type="button" class="boto clar" id="bEsborra">↺ Torna a començar</button><button type="button" class="boto" id="bComprova" disabled>Comprova</button></div>';
+    } else h += '<div class="fitxa">' + (resp.ok ? "" : "La frase és: ") + "<b>" + esc(q.bona) + "</b> " + botoVeu(q.bona) + (resp.ok ? "" : '<br><small>Has posat: «' + esc(resp.escrit) + "»</small>") + "</div>";
+  } else if (q.t === "dictat") {
+    if (resp == null) h += '<div class="escriu"><input class="camp" id="resp" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Escriu el que sents…" style="max-width:none"><button type="button" class="boto" id="bComprova">Comprova</button></div>';
+    else h += '<div class="fitxa">' + (resp.ok ? (resp.accent ? "Gairebé! Fixa't en els accents: " : "") : "La frase era: ") + "<b>" + esc(q.bona) + "</b> " + botoVeu(q.bona) + (resp.escrit ? '<br><small>Has escrit: «' + esc(resp.escrit) + "»</small>" : "") + "</div>";
+  } else if (q.t === "escriu") {
     if (resp == null) h += '<div class="escriu"><input class="camp" id="resp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí…"><button type="button" class="boto" id="bComprova">Comprova</button></div>' + (hiHaVeu() ? '<p style="text-align:center;margin:10px 0 0">' + botoVeu(q.bona) + " <small>(si vols una pista, escolta-la)</small></p>" : "");
     else h += '<div class="fitxa">' + (resp.ok ? (resp.accent ? "Gairebé! Fixa't en els accents: " : "") : "S'escriu així: ") + "<b>" + esc(q.bona) + "</b> " + botoVeu(q.bona) + (resp.escrit ? '<br><small>Has escrit: «' + esc(resp.escrit) + "»</small>" : "") + "</div>";
   } else {
@@ -294,13 +345,14 @@ function pinta(resp) {
       if (q.t === "paraules" || q.t === "escolta") nota = q.emoji + " <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
       else if (q.t === "frases") nota = esc(q.text.replace("___", q.bona)) + " " + botoVeu(q.text.replace("___", q.bona));
       else if (q.t === "dialegs") nota = "💬 " + esc(q.text) + "<br>↪ <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
+      else if (q.t === "conjuga") nota = esc(q.inf) + ": <b>" + esc(q.pron.replace(" / ", "/") + " " + q.bona) + "</b> " + botoVeu(q.pron.split(" / ")[0] + " " + q.bona);
       else if (q.t === "numeros") nota = "<b>" + q.v + "</b> = " + esc(numCat(q.v)) + " " + botoVeu(numCat(q.v));
       else if (q.t === "hores") nota = q.h + "." + String(q.m).padStart(2, "0") + " → <b>" + esc(q.bona) + "</b> " + botoVeu(q.bona);
       h += '<div class="fitxa">' + nota + "</div>";
     }
   }
   if (resp != null) {
-    const be = q.t === "escriu" ? resp.ok : q.ops[resp] === q.bonaOp;
+    const be = (q.t === "escriu" || q.t === "ordena" || q.t === "dictat") ? resp.ok : q.ops[resp] === q.bonaOp;
     h += '<div class="peu"><span class="avis ' + (be ? 'ok">✔ Molt bé!' : 'mal">✘ No és correcte') + '</span><button type="button" class="boto" id="bSeg">' + (P.i + 1 < n ? "Següent →" : "Resultat") + "</button></div>";
   }
   c.innerHTML = h;
@@ -312,6 +364,37 @@ function pinta(resp) {
     if (q.ops[k] === q.bonaOp) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
     pinta(k);
   }));
+  if (q.t === "ordena" && resp == null) {
+    const triades = [];
+    const refes = () => {
+      $("feta").innerHTML = triades.map((k, i) => '<button type="button" class="xip" data-i="' + i + '">' + esc(q.peces[k]) + "</button>").join(" ");
+      c.querySelectorAll("#peces .xip").forEach((b) => { b.disabled = triades.includes(Number(b.dataset.k)); });
+      $("bComprova").disabled = triades.length !== q.peces.length;
+      $("feta").querySelectorAll(".xip").forEach((b) => b.addEventListener("click", () => { triades.splice(Number(b.dataset.i), 1); refes(); }));
+    };
+    c.querySelectorAll("#peces .xip").forEach((b) => b.addEventListener("click", () => { triades.push(Number(b.dataset.k)); refes(); }));
+    $("bEsborra").addEventListener("click", () => { triades.length = 0; refes(); });
+    $("bComprova").addEventListener("click", () => {
+      const escrit = triades.map((k) => q.peces[k]).join(" "), bona = q.bona.replace(/[.!?]+$/, "");
+      const ok = escrit === bona;
+      if (ok) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
+      pinta({ ok, escrit });
+    });
+  }
+  if (q.t === "dictat" && resp == null) {
+    const inp = $("resp"); setTimeout(() => { inp.focus(); parla(q.bona, c.querySelector(".veu.gran")); }, 250);
+    const comprova = () => {
+      const escrit = inp.value.trim(); if (!escrit) return;
+      const net = (s) => s.toLowerCase().replace(/[’`´]/g, "'").replace(/l\.l/g, "l·l").replace(/[.,;:!?¿¡«»"]/g, "").replace(/\s+/g, " ").trim();
+      const a = net(escrit), b = net(q.bona);
+      const exacte = a === b, gairebe = !exacte && E.norm(a) === E.norm(b);
+      const ok = exacte || gairebe;
+      if (ok) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(q); }
+      pinta({ ok, accent: gairebe, escrit: exacte ? "" : escrit });
+    };
+    $("bComprova").addEventListener("click", comprova);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") comprova(); });
+  }
   if (q.t === "escriu" && resp == null) {
     const inp = $("resp"); setTimeout(() => inp.focus(), 30);
     const comprova = () => {
@@ -341,7 +424,7 @@ document.addEventListener("keydown", (e) => {
 $("bLent").setAttribute("aria-pressed", String(lent));
 $("bLent").addEventListener("click", () => { lent = !lent; desa("a1-lent", lent ? "1" : "0"); $("bLent").setAttribute("aria-pressed", String(lent)); if (audio) audio.playbackRate = ritme(); });
 const marcaMode = E.pastilles("mode", mode, (v) => { mode = v; desa("a1-mode", v); nova(); });
-$("tema").addEventListener("change", () => { tema = $("tema").value; desa("a1-tema", tema); nova(); });
+$("tema").addEventListener("change", () => { tema = $("tema").value; desa("a1-tema", tema); enllacLlibre(); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
