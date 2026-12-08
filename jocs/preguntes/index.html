@@ -257,9 +257,10 @@ async function carregaTemes() {
   const bancs = await carregaJSON("bancs.json");
   TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => n[0]), fes: (niv, n) => preguntesBanc(b, niv, n) }));
   TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos"], fes: preguntesVerbs });
+  TEMES.push({ id: "es-oracion", ll: "es", titol: "Análisis de la oración simple", ic: "🔎", nivells: ["Nivel 1: sujeto, CD, CI, atributo y CC", "Nivel 2: régimen, predicativo y agente", "Nivel 3: impersonales y valores de «se»", "Nivel 4: clasificación de oraciones", "Repaso: todo mezclado"], fes: preguntesSintaxi });
   TEMES.push({ id: "es-literatura", ll: "es", titol: "Literatura: autores y obras", ic: "📚", nivells: ["Autores y obras", "Épocas y movimientos"], fes: (niv, n) => preguntesLit("es", niv, n) });
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
-  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
+  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
   TEMES.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
 }
 const tema = (id) => TEMES.find((t) => t.id === id);
@@ -270,6 +271,69 @@ function presenta(q) {   // q: {p, o[] (la primera és la bona), e} → opcions 
 }
 async function preguntesBanc(b, niv, n) {
   return barreja(b.nivells[niv][1]).slice(0, n).map(presenta);
+}
+
+// --- Análisis de la oración simple (corpus propio en oracions-es.json)
+const SX_NOM = { S: "Sujeto", V: "Núcleo del predicado (verbo)", CD: "Complemento directo", CI: "Complemento indirecto", ATR: "Atributo", CRV: "Complemento de régimen", CPVO: "Complemento predicativo", CAG: "Complemento agente",
+  CCT: "CC de tiempo", CCL: "CC de lugar", CCM: "CC de modo", CCCANT: "CC de cantidad", CCCOMP: "CC de compañía", CCINS: "CC de instrumento", CCFIN: "CC de finalidad", CCCAU: "CC de causa", MI: "Marca de impersonalidad", MPR: "Marca de pasiva refleja" };
+const SX_PISTA = { S: "Concuerda en número y persona con el verbo.", CD: "Se puede sustituir por lo, la, los, las.", CI: "Se puede sustituir por le o les.", ATR: "Va con ser, estar o parecer y se puede sustituir por «lo».",
+  CRV: "Lleva una preposición que exige el verbo (confiar en, hablar de, acordarse de…).", CPVO: "Va con un verbo predicativo y concuerda con el sujeto o con el CD.", CAG: "En la pasiva, indica quién hace la acción; va con «por».",
+  MI: "Oración impersonal refleja: no hay sujeto y el verbo va en singular.", MPR: "Pasiva refleja: el sujeto concuerda con el verbo (se venden pisos)." };
+const SX_TIPUS = { cop: "Copulativa", tr: "Predicativa transitiva", intr: "Predicativa intransitiva", pas: "Pasiva perifrástica", pr: "Pasiva refleja", imp: "Impersonal", refl: "Reflexiva", rec: "Recíproca" };
+const SX_SE = { pron: "Forma parte de un verbo pronominal", mi: "Marca de impersonalidad", mpr: "Marca de pasiva refleja", refl: "Pronombre reflexivo", rec: "Pronombre recíproco", le: "Variante de «le» (CI)" };
+const SX_NUCLI = ["S", "CD", "CI", "ATR", "CRV", "CPVO", "CAG"], SX_CC = ["CCT", "CCL", "CCM", "CCCANT", "CCCOMP", "CCINS", "CCFIN", "CCCAU"];
+function sxAnalisi(x) {
+  return x.c.map((p) => "«" + p[0] + "»: " + SX_NOM[p[1]].replace("Núcleo del predicado (verbo)", "verbo")).join(" · ") + (x.so ? " · Sujeto omitido: " + x.so : "") + ". Oración " + SX_TIPUS[x.t].toLowerCase() + ".";
+}
+async function preguntesSintaxi(niv, n) {
+  const C = await carregaJSON("oracions-es.json");
+  const pool = niv === 0 ? C.filter((x) => x.n === 1) : niv === 1 ? C.filter((x) => x.n === 2 || (x.n === 1 && Math.random() < 0.3)) : niv === 2 ? C.filter((x) => x.n === 3) : C;
+  const llista = []; while (llista.length < n) llista.push(...barreja(pool));
+  const bàsics = ["S", "CD", "CI", "ATR"];
+  return llista.slice(0, n).map((x) => {
+    const e = sxAnalisi(x);
+    const tipusPossibles = ["funcio", "busca"];
+    if (niv >= 2) tipusPossibles.push("tipus");
+    if (niv === 3) tipusPossibles.push("tipus", "tipus");
+    if ((niv === 2 || niv === 4) && x.se) tipusPossibles.push("se", "se");
+    const k = tria(tipusPossibles);
+    if (k === "tipus") {
+      const noValen = { refl: ["tr", "intr"], rec: ["tr", "intr"], imp: ["tr", "cop", "intr"] }[x.t] || [];
+      const altres = barreja(Object.keys(SX_TIPUS).filter((t) => t !== x.t && !noValen.includes(t))).slice(0, 3);
+      return presenta({ p: "¿Cómo se clasifica la oración «" + x.o + "»?", o: [SX_TIPUS[x.t]].concat(altres.map((t) => SX_TIPUS[t])), e });
+    }
+    if (k === "se") {
+      const altres = barreja(Object.keys(SX_SE).filter((s) => s !== x.se)).slice(0, 3);
+      return presenta({ p: "¿Qué valor tiene «se» en «" + x.o + "»?", o: [SX_SE[x.se]].concat(altres.map((s) => SX_SE[s])), e });
+    }
+    if (k === "busca") {
+      // Quina funció es busca: una que hi sigui (només un cop) o, de vegades, una que no hi és
+      const presents = x.c.filter((p) => SX_NUCLI.includes(p[1]) && x.c.filter((q) => q[1] === p[1]).length === 1).map((p) => p[1]);
+      const nivellF = niv === 0 ? bàsics : SX_NUCLI;
+      let f = presents.filter((c) => nivellF.includes(c)).length && Math.random() < 0.8 ? tria(presents.filter((c) => nivellF.includes(c))) : tria(nivellF.filter((c) => !x.c.some((p) => p[1] === c)));
+      if (f && x.c.some((p) => p[1] === f) && x.c.filter((p) => p[1] === f).length > 1) f = null;
+      if (f) {
+        const hi = x.c.find((p) => p[1] === f);
+        const fragments = x.c.filter((p) => p !== hi && p[1] !== "V").map((p) => p[0]);
+        let bona, altres;
+        if (hi) { bona = hi[0]; altres = barreja(fragments).slice(0, 2).concat([f === "S" ? "Es una oración impersonal: no tiene" : "No tiene"]); }
+        else if (f === "S" && x.so) { bona = "Está omitido («" + x.so + "»)"; altres = barreja(fragments).slice(0, 2).concat(["Es una oración impersonal: no tiene"]); }
+        else if (f === "S") { bona = "No tiene: es una oración impersonal"; altres = barreja(fragments).slice(0, 3); }
+        else { bona = "No tiene"; altres = barreja(fragments).slice(0, 3); }
+        while (altres.length < 3) altres.push(["Ninguno de estos", "Todo el predicado", "El verbo"][altres.length]);
+        const nom = SX_NOM[f].replace(/^Complemento/, "complemento").replace(/^Atributo/, "atributo").replace(/^Sujeto/, "sujeto");
+        return presenta({ p: "¿Cuál es el " + nom + " de «" + x.o + "»?", o: [bona].concat(altres.filter((a) => a !== bona).slice(0, 3)), e: (SX_PISTA[f] ? SX_PISTA[f] + " " : "") + e });
+      }
+    }
+    // funció d'un fragment
+    const cands = x.c.filter((p) => p[1] !== "V");
+    const p = tria(cands);
+    let dist;
+    if (SX_CC.includes(p[1])) dist = barreja(SX_CC.filter((c) => c !== p[1])).slice(0, 2).concat(tria(niv === 0 ? ["CD", "CI", "S"] : ["CD", "CRV", "CPVO", "CI"]));
+    else if (p[1] === "MI" || p[1] === "MPR") dist = [p[1] === "MI" ? "MPR" : "MI", "CD", "CI"];
+    else dist = barreja((niv === 0 ? ["S", "CD", "CI", "ATR", "CCL", "CCM"] : SX_NUCLI.concat(["CCM"])).filter((c) => c !== p[1])).slice(0, 3);
+    return presenta({ p: "En «" + x.o + "», ¿qué función tiene «" + p[0] + "»?", o: [SX_NOM[p[1]]].concat(dist.map((c) => SX_NOM[c])), e: (SX_PISTA[p[1]] ? SX_PISTA[p[1]] + " " : "") + e });
+  });
 }
 
 // --- Literatura (mateixes dades que el joc «Autors i obres»)
