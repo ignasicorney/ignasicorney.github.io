@@ -1288,7 +1288,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return r;
   }
   // 03.12.2026: si un aparell té la pàgina oberta amb una versió antiga del codi, no pot desar (desaria dades velles a sobre)
-  const CODI = 20261205;
+  const CODI = 20261209;   // 09.12.2026: fusió de les qualificacions nota per nota
   let codiVell = false;
   function miraCodi(d) {
     if (d && Number(d.codiMin) > CODI) {
@@ -1327,9 +1327,58 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const empremtes = d => { const r = {}; Object.keys(d || {}).forEach(k => { r[k] = empremta(String(JSON.stringify(d[k]))); }); return r; };
   let base = null;
   try { base = JSON.parse(lsLlegeix("tauler.base") || "null"); } catch (e) { base = null; }
-  function fixaBase(s, d) { base = { sha: s || null, e: empremtes(d) }; lsEscriu("tauler.base", JSON.stringify(base)); }
+  function fixaBase(s, d) { base = { sha: s || null, e: empremtes(d) }; lsEscriu("tauler.base", JSON.stringify(base)); BaseQ.fixa(s, d && d.qualificacions); }
+  // 09.12.2026: les qualificacions de la base es guarden senceres (IndexedDB) per poder combinar els dos aparells nota per nota.
+  // Abans, si tots dos aparells havien tocat les qualificacions, guanyava sencer el que desava i xafava les notes de l'altre.
+  const BaseQ = (() => {
+    let mem = null, bd = null;
+    const obre = () => bd || (bd = new Promise((ok, ko) => {
+      const q = indexedDB.open("bitacola-base", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("base", { keyPath: "id" });
+      q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error);
+    }));
+    function fixa(s, q) {
+      if (!q) return;
+      mem = { id: "q", sha: s || null, text: JSON.stringify(q) };
+      const reg = mem;
+      obre().then(db => { const t = db.transaction("base", "readwrite"); t.objectStore("base").put(reg); }).catch(() => {});
+    }
+    async function llegeix(s) {
+      if (!mem) { try { const db = await obre(); mem = await new Promise((ok) => { const r = db.transaction("base", "readonly").objectStore("base").get("q"); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch (e) { mem = null; } }
+      if (!mem || (mem.sha || null) !== (s || null)) return undefined;
+      try { return JSON.parse(mem.text); } catch (e) { return undefined; }
+    }
+    return { fixa, llegeix };
+  })();
+  // Combinació a tres bandes (base, aquest aparell, l'altre): les llistes d'objectes amb «nom» únic (grups, fulls, alumnes, columnes)
+  // es combinen element per element i, dins de cada alumne, nota per nota. Només si tots dos han canviat la mateixa nota guanya aquest aparell.
+  function fusiona3(b, l, r, xoc) {
+    const ig = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    if (ig(l, r)) return l;
+    if (ig(b, l)) return r;
+    if (ig(b, r)) return l;
+    const obj = x => x && typeof x === "object" && !Array.isArray(x);
+    const ambNom = x => Array.isArray(x) && x.every(e => obj(e) && typeof e.nom === "string") && new Set(x.map(e => e.nom)).size === x.length;
+    if (obj(l) && obj(r) && (b === undefined || obj(b))) {
+      const o = {};
+      new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => { const v = fusiona3(b ? b[k] : undefined, l[k], r[k], xoc); if (v !== undefined) o[k] = v; });
+      return o;
+    }
+    if (ambNom(l) && ambNom(r) && (b === undefined || ambNom(b))) {
+      const mb = new Map((b || []).map(e => [e.nom, e])), ml = new Map(l.map(e => [e.nom, e])), mr = new Map(r.map(e => [e.nom, e]));
+      const o = [];
+      r.forEach(e => {
+        if (ml.has(e.nom)) o.push(fusiona3(mb.get(e.nom), ml.get(e.nom), e, xoc));
+        else if (!(mb.has(e.nom) && ig(mb.get(e.nom), e))) o.push(e);   // si aquest aparell l'ha tret i l'altre no l'ha tocat, fora
+      });
+      l.forEach(e => { if (!mr.has(e.nom) && !(mb.has(e.nom) && ig(mb.get(e.nom), e))) o.push(e); });
+      return o;
+    }
+    xoc.si = true;
+    return l;
+  }
   const hiHaPendent = () => lsLlegeix("tauler.pendent") === "1";
-  function fusiona(local, remot) {
+  function fusiona(local, remot, baseQ) {
     const r = {}, xocs = [], dRemot = [];
     const claus = new Set([...Object.keys(local || {}), ...Object.keys(remot || {})]);
     claus.forEach(k => {
@@ -1339,6 +1388,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (hl === hr) v = local[k];
       // 03.12.2026: les correccions dels dos aparells se sumen (alumne per alumne), mai no se substitueixen
       else if (k === "materials") { v = fusionaMaterials(local[k], remot[k]); if (hr !== empremta(String(JSON.stringify(v)))) dRemot.push(k); }
+      // 09.12.2026: les qualificacions, nota per nota (cal la base sencera d'aquest aparell)
+      else if (k === "qualificacions" && baseQ && local[k] && remot[k]) {
+        const xoc = { si: false };
+        v = fusiona3(baseQ, local[k], remot[k], xoc);
+        if (xoc.si) xocs.push(k);
+        if (hr !== empremta(String(JSON.stringify(v)))) dRemot.push(k);
+      }
       // un apartat que un aparell encara no coneixia (no és a la base) no esborra el de l'altre
       else if (hb === undefined && local[k] === undefined) { v = remot[k]; dRemot.push(k); }
       else if (hb === undefined && remot[k] === undefined) v = local[k];
@@ -1412,7 +1468,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       let combinat = false;
       if (local) {
         // Hi ha canvis d'aquest aparell que no van arribar a GitHub (p. ex. fets sense connexió): no es perden
-        const f = fusiona(normalitza(local), remot);
+        const f = fusiona(normalitza(local), remot, await BaseQ.llegeix(base && base.sha));
         if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
         dades = f.dades; combinat = true;
       } else dades = remot;
@@ -1507,7 +1563,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
           const d = await crida({ accio: "institut-llegeix" });
           const remot = normalitza(d.dades);
           if (miraCodi(remot)) throw new Error("versió antiga");
-          const f = fusiona(dades, remot);
+          const f = fusiona(dades, remot, await BaseQ.llegeix(base && base.sha));
           if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
           dades = f.dades; sha = d.sha || null;
           fixaBase(sha, remot);
