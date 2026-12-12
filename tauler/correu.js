@@ -336,7 +336,38 @@
     }
 
 
+    // 12.12.2026: esborrany desat al navegador, perquè el correu a mig escriure no es perdi
+    // ni si es tanca la pàgina, es bloqueja la Bitàcola o es torna a obrir l'Institut
+    const CLAU_ESB = "tauler.correu.esborrany";
+    let gEsb = 0, jaLlegit = false;   // gEsb: identifica cada formulari; jaLlegit: el redibuix no ha de tornar a llegir el formulari
+    function desaEsb() { try { if (redacta) localStorage.setItem(CLAU_ESB, JSON.stringify(redacta)); else localStorage.removeItem(CLAU_ESB); } catch (e) {} }
+    try { const e = JSON.parse(localStorage.getItem(CLAU_ESB) || "null"); if (e && typeof e === "object") redacta = e; } catch (e) {}
+    // Hi ha text escrit de debò? (no compta la signatura sola ni la cita de la resposta)
+    const teText = () => {
+      if (!redacta) return false;
+      llegeixFormulari();
+      const sig = sigCos(comptes()[redacta.ci != null ? redacta.ci : Math.max(compte, 0)]);
+      let c = String(redacta.cos || ""); if (sig) c = c.replace(sig, "");
+      c = c.split("\n— ")[0];
+      return !!(c.trim() || (!redacta.id && (String(redacta.a || "").trim() || String(redacta.assumpte || "").trim())));
+    };
+    const potSubstituir = () => !teText() || confirm("Tens un correu a mig escriure. Vols descartar-lo?");
+
     function pinta() {
+      // 12.12.2026: abans de redibuixar es desa el que hi ha escrit al formulari (abans es perdia
+      // quan la pàgina es refrescava sola, p. ex. en tornar a la pestanya) i després es torna a posar el cursor on era
+      const fAnt = arrel.querySelector('[data-cr-form="redacta"]'), act = document.activeElement;
+      let focus = null;
+      if (fAnt && redacta) {
+        if (!jaLlegit) llegeixFormulari();
+        if (act && fAnt.contains(act) && act.className) focus = { g: fAnt.dataset.g, cl: "." + String(act.className).split(/\s+/)[0], ini: act.selectionStart, fi: act.selectionEnd, top: act.scrollTop };
+      }
+      jaLlegit = false;
+      pinta0();
+      desaEsb();
+      if (focus && redacta && String(redacta._g) === focus.g) { const el = arrel.querySelector('[data-cr-form="redacta"] ' + focus.cl); if (el) { try { el.focus({ preventScroll: true }); if (focus.ini != null) el.setSelectionRange(focus.ini, focus.fi); el.scrollTop = focus.top; } catch (e) {} } }
+    }
+    function pinta0() {
       compta();
       const l = comptes(), c = actual();
       let h = '<div class="cr-eines">';
@@ -362,8 +393,9 @@
       }
       if (redacta) {
         const r = redacta;
+        if (!r._g) r._g = Date.now() + "-" + (++gEsb);
         const desDe = l[r.ci != null ? r.ci : Math.max(compte, 0)] || {};
-        h += '<div class="cr-form" data-cr-form="redacta"><b>' + (r.id ? (r.tots ? "Respon a tots" : "Respon") + ": " + esc(r.assumpte) + " · " + esc(desDe.nom || "") : "Correu nou") + "</b>" +
+        h += '<div class="cr-form" data-cr-form="redacta" data-g="' + esc(r._g) + '"><b>' + (r.id ? (r.tots ? "Respon a tots" : "Respon") + ": " + esc(r.assumpte) + " · " + esc(desDe.nom || "") : "Correu nou") + "</b>" +
           (!r.id && l.length > 1 ? '<label>Des de<select class="cr-desde">' + l.map((x, i) => '<option value="' + i + '"' + (i === (r.ci != null ? r.ci : Math.max(compte, 0)) ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select></label>" : "") +
           (r.id ? "" : '<label>Per a<input type="text" class="cr-a" value="' + esc(r.a || "") + '" placeholder="adreça@exemple.cat, …"></label>') +
           '<div class="fila"><label>Cc<input type="text" class="cr-cc" value="' + esc(r.cc || "") + '"></label><label>Cco<input type="text" class="cr-cco" value="' + esc(r.cco || "") + '"></label></div>' +
@@ -392,7 +424,7 @@
     }
 
     function llegeixFormulari() {
-      const f = arrel.querySelector('[data-cr-form="redacta"]'); if (!f || !redacta) return;
+      const f = arrel.querySelector('[data-cr-form="redacta"]'); if (!f || !redacta || f.dataset.g !== String(redacta._g)) return;
       const v = cl => { const el = f.querySelector(cl); return el ? (el.type === "checkbox" ? el.checked : el.value) : undefined; };
       ["a", "cc", "cco"].forEach(k => { const x = v(".cr-" + k); if (x !== undefined) redacta[k] = x; });
       const as = v(".cr-as"); if (as !== undefined) redacta.assumpte = as;
@@ -439,14 +471,15 @@
       }
       else if (a === "tancavisor") { visor = null; pinta(); }
       else if (a === "imprimeix") imprimeixVisor();
-      else if (a === "nou") { redacta = { a: "", cc: "", cco: "", assumpte: "", cos: sigCos(comptes()[Math.max(compte, 0)]) }; configura = false; pinta(); }
+      else if (a === "nou") { if (!potSubstituir()) return; redacta = { a: "", cc: "", cco: "", assumpte: "", cos: sigCos(comptes()[Math.max(compte, 0)]) }; configura = false; pinta(); }
       else if ((a === "respon" || a === "respontots") && fil) {
+        if (!potSubstituir()) return;
         const darrer = fil.missatges[fil.missatges.length - 1];
         redacta = { id: fil.id, ci: fil.ci, tots: a === "respontots", assumpte: fil.assumpte, cos: sigCos(compteFil()) + "\n\n— " + nomDe(darrer.de) + ", " + dataLlarga(darrer.data) + ":\n" + darrer.cos.split("\n").slice(0, 40).map(x => "> " + x).join("\n") };
         pinta();
         const t = arrel.querySelector(".cr-cos"); if (t) { t.focus(); t.setSelectionRange(0, 0); }
       }
-      else if (a === "cancela") { redacta = null; pinta(); }
+      else if (a === "cancela") { if (teText() && !confirm("Vols descartar aquest correu? El text es perdrà.")) return; redacta = null; pinta(); }
       else if (a === "envia" && redacta) {
         llegeixFormulari();
         const r = redacta;
@@ -461,7 +494,7 @@
         } catch (e) { b.disabled = false; diu(e.message, true); }
       }
       else if (a === "anulla") { try { await crida({ accio: "anulla", clau: b.dataset.clau }, comptes()[Number(b.dataset.ci)] || actual()); programats = programats.filter(p => p.clau !== b.dataset.clau); diu("Enviament anul·lat."); } catch (e) { diu(e.message, true); } }
-      else if (a === "comptes") { configura = !configura; redacta = null; pinta(); }
+      else if (a === "comptes") { configura = !configura; pinta(); }
       else if (a === "noucompte") { const f = arrel.querySelector('[data-cr-form="comptes"]'); const t = document.createElement("div"); t.innerHTML = filaCompte({ nom: "", url: "" }); f.querySelector(".cr-botons").before(t.firstChild); }
       else if (a === "treucompte") b.closest(".cr-compte").remove();
       else if (a === "tancacomptes") { configura = false; pinta(); }
@@ -481,15 +514,17 @@
         llegeixFormulari();
         const ara = sigCos(comptes()[redacta.ci]), cos = redacta.cos || "";
         if (abans !== ara) { if (!abans) redacta.cos = cos + ara; else if (cos.indexOf(abans) >= 0) redacta.cos = cos.replace(abans, ara); }
-        pinta();
+        jaLlegit = true; pinta();
       }
     });
+    arrel.addEventListener("input", ev => { if (redacta && ev.target.closest && ev.target.closest('[data-cr-form="redacta"]')) { llegeixFormulari(); desaEsb(); } });
     arrel.addEventListener("keydown", ev => { if (ev.target.dataset && ev.target.dataset.cr === "cerca" && ev.key === "Enter") { cerca = ev.target.value.trim(); carrega(); } });
     arrel.addEventListener("search", ev => { if (ev.target.dataset && ev.target.dataset.cr === "cerca") { cerca = ev.target.value.trim(); carrega(); } });
 
     pinta();
     // Correu nou ja adreçat (14.11.2026: la icona ✉️ al costat del nom d'un alumne). «ci» = índex del compte de sortida.
     function nouA(o) {
+      if (!potSubstituir()) return;
       const l = comptes(), ci = o && o.ci != null && l[o.ci] ? o.ci : Math.max(compte, 0);
       redacta = { a: (o && o.a) || "", cc: "", cco: "", assumpte: (o && o.assumpte) || "", cos: sigCos(l[ci]), ci: ci };
       configura = false; pinta();
