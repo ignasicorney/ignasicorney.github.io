@@ -15,9 +15,18 @@ os.makedirs(TR, exist_ok=True)
 FP = os.path.join(SORT, "episodis.json")
 
 
-def ytj(*args):
-    r = subprocess.run(["yt-dlp", "--no-warnings", "-J", *args], capture_output=True, text=True)
+REG = []   # registre d'errors, es desa al repositori per poder-lo consultar
+# Títols en català (sense «lang=ca» YouTube els tradueix a l'anglès) i clients del reproductor
+# que no demanen iniciar sessió des dels servidors de GitHub
+CLIENTS = ["tv_simply", "web_embedded", "mweb", "default"]
+XA = "youtube:lang=ca"
+
+
+def ytj(*args, client=None):
+    xa = XA + (";player_client=" + client if client else "")
+    r = subprocess.run(["yt-dlp", "--no-warnings", "--extractor-args", xa, "-J", *args], capture_output=True, text=True)
     if r.returncode != 0:
+        REG.append("yt-dlp %s %s: %s" % (client or "", args[-1], r.stderr.strip()[-300:]))
         print("yt-dlp:", r.stderr[-500:], file=sys.stderr)
         return None
     try:
@@ -112,16 +121,22 @@ def subtitols(vid):
         os.remove(f)
     # Primer els subtítols fets a mà; si no n'hi ha, els automàtics
     for opcio, font in (("--write-subs", "manual"), ("--write-auto-subs", "automàtic")):
-        subprocess.run(["yt-dlp", "--no-warnings", "--skip-download", opcio, "--sub-langs", "ca,ca-ES,ca-orig",
-                        "--sub-format", "vtt", "-o", "/tmp/cf_%(id)s.%(ext)s",
-                        "https://www.youtube.com/watch?v=" + vid], capture_output=True, text=True)
+      for c in CLIENTS:
+        r = subprocess.run(["yt-dlp", "--no-warnings", "--extractor-args", XA + ";player_client=" + c,
+                            "--skip-download", opcio, "--sub-langs", "ca,ca-ES,ca-orig",
+                            "--sub-format", "vtt", "-o", "/tmp/cf_%(id)s.%(ext)s",
+                            "https://www.youtube.com/watch?v=" + vid], capture_output=True, text=True)
+        if r.returncode != 0:
+            REG.append("subtítols %s %s %s: %s" % (font, c, vid, r.stderr.strip()[-300:]))
+            time.sleep(1)
+            continue
         fitx = glob.glob("/tmp/cf_%s*.vtt" % vid)
         if fitx:
             linies = llegeix_vtt(fitx[0])
             if linies:
                 json.dump({"font": font, "linies": linies}, open(desti, "w", encoding="utf-8"), ensure_ascii=False)
                 return font
-        time.sleep(1)
+        break   # el client ha funcionat però no hi ha subtítols d'aquest tipus
     return ""
 
 
@@ -176,24 +191,34 @@ print("Episodis de Català fàcil:", len(videos))
 for vid in ordre:
     v, a = videos[vid], anteriors.get(vid, {})
     if not v.get("descripcio"):
-        if a.get("descripcio"):
+        if a.get("descripcio") and a.get("titol") == v.get("titol"):
             v["descripcio"], v["data"] = a["descripcio"], a.get("data")
         else:
-            info = ytj("--skip-download", "https://www.youtube.com/watch?v=" + vid)
-            time.sleep(1)
+            info = None
+            for c in CLIENTS:
+                info = ytj("--skip-download", "https://www.youtube.com/watch?v=" + vid, client=c)
+                time.sleep(1)
+                if info:
+                    break
             if info:
                 v["descripcio"] = info.get("description") or ""
                 v["data"] = info.get("upload_date")
                 v["durada"] = info.get("duration") or v.get("durada")
                 v["titol"] = info.get("title") or v.get("titol")
     v["es_cf"] = True
-    v["num"] = capitol(v.get("descripcio"))
-    v["nivell"] = nivell_de(" ".join(l["titol"] for l in v["llistes"]), v["num"])
     v["subtitols"] = subtitols(vid)
     time.sleep(1)
 
+# Ordre de publicació: la pestanya de vídeos del canal va del més nou al més antic
+pos_canal = {e.get("id"): i for i, e in enumerate(tots)}
 eps = [videos[i] for i in ordre]
-eps.sort(key=lambda e: (e["num"] is None, e["num"] or 0, e.get("data") or ""))
+eps.sort(key=lambda e: (e.get("data") or "", -pos_canal.get(e["id"], -1)))
+for i, e in enumerate(eps):
+    e["num"] = i + 1
+    ll = [l["titol"] for l in e["llistes"]]
+    nom = re.sub(r"^Català fàcil,?\s*", "", ll[0]).strip() if ll else "Vida quotidiana i cultura"
+    e["nivell"] = nom[:1].upper() + nom[1:]
+open(os.path.join(SORT, "registre.txt"), "w", encoding="utf-8").write(time.strftime("%d.%m.%Y %H:%M") + "\n" + "\n".join(REG[:200]) + "\n")
 json.dump({"actualitzat": time.strftime("%Y-%m-%d"), "llistes": llistes, "episodis": eps},
           open(FP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("Desats", len(eps), "episodis;", sum(1 for e in eps if e.get("subtitols")), "amb transcripció")

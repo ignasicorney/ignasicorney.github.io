@@ -168,9 +168,6 @@ body.pissarra .frase{font-size:2.1rem}
     <div class="filtres">
       <div class="fila" data-grup="niv" style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="pastilla" data-v="tots">Tots</button>
-        <button type="button" class="pastilla" data-v="Acollida">Acollida</button>
-        <button type="button" class="pastilla" data-v="Iniciació">Iniciació</button>
-        <button type="button" class="pastilla" data-v="Base">Base</button>
       </div>
       <input type="search" class="camp" id="cerca" placeholder="Cerca un episodi o un tema (família, mercat, metge…)" aria-label="Cerca">
     </div>
@@ -185,7 +182,7 @@ body.pissarra .frase{font-size:2.1rem}
 const { $, esc, barreja, llegeix, desa, norm } = E;
 const DADES = "../dades/catala-facil/";
 const PREG = window.CF_PREG || {};
-const NIVELLS = { Acollida: "per a qui acaba d'arribar", "Iniciació": "per començar a parlar", Base: "per anar més enllà" };
+const NIVELLS = {};
 let EPS = [], ep = null, player = null, playerLlest = false, vistos = {}, transc = {}, act = llegeix("cf-act", "comprensio"), niv = llegeix("cf-niv", "tots");
 try { vistos = JSON.parse(llegeix("cf-vistos", "{}")) || {}; } catch (e) { vistos = {}; }
 if (!["comprensio", "completa", "pronuncia", "transcripcio"].includes(act)) act = "comprensio";
@@ -208,7 +205,6 @@ function titolNet(t) { return net(String(t || "").replace(/\s*[|·–-]\s*Catal�
 // ---------------------------------------------------------------- reproductor (YouTube)
 window.onYouTubeIframeAPIReady = function () {
   player = new YT.Player("yt", {
-    host: "https://www.youtube-nocookie.com",
     playerVars: { rel: 0, playsinline: 1, hl: "ca", cc_lang_pref: "ca", modestbranding: 1, iv_load_policy: 3 },
     events: {
       onReady: () => { playerLlest = true; if (ep && pendent) carregaVideo(pendent.inici, pendent.marxa); },
@@ -216,10 +212,23 @@ window.onYouTubeIframeAPIReady = function () {
     }
   });
 };
-(function () { const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { $("offText").textContent = "No es pot carregar YouTube. Comprova la connexió."; }; document.head.appendChild(s); })();
+(function () { const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = senseAPI; document.head.appendChild(s); })();
+// Si el reproductor de YouTube no arrenca (bloquejadors, xarxa de centre…), el vídeo es posa igualment en un marc simple
+let simple = false;
+setTimeout(() => { if (!playerLlest) senseAPI(); }, 7000);
+function senseAPI() {
+  if (playerLlest || simple) return;
+  simple = true;
+  if (ep) marcSimple(ep, pendent ? pendent.inici : 0, pendent && pendent.marxa);
+}
+function marcSimple(e, inici, marxa) {
+  $("yt").outerHTML = '<iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen src="https://www.youtube.com/embed/' + encodeURIComponent(e.id) + "?rel=0&playsinline=1&hl=ca&cc_lang_pref=ca" + (subsOn ? "&cc_load_policy=1" : "") + (inici ? "&start=" + Math.floor(inici) : "") + (marxa ? "&autoplay=1" : "") + '"></iframe>';
+  $("teleOff").hidden = true;
+}
 let pendent = null;
 function carregaVideo(inici, marxa) {
   if (!ep) return;
+  if (simple) { marcSimple(ep, inici, marxa); return; }
   if (!playerLlest) { pendent = { inici, marxa }; return; }
   pendent = null;
   const o = { videoId: ep.id, startSeconds: inici || 0 };
@@ -242,6 +251,7 @@ const ara = () => { try { return player.getCurrentTime() || 0; } catch (e) { ret
 // Fragment: posa el vídeo al punt i l'atura en acabar la frase
 let finsA = null;
 function fragment(t0, t1) {
+  if (simple && ep) { marcSimple(ep, Math.max(0, t0 - 1), true); document.getElementById("tele").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
   if (!playerLlest) return;
   $("teleOff").hidden = true;
   try { player.seekTo(Math.max(0, t0 - 0.25), true); player.playVideo(); } catch (e) {}
@@ -289,7 +299,7 @@ function veina(dir) { if (!EPS.length) return; const v = visibles(); const llist
 function vesA(n) { const e = EPS.find((x) => numEp(x) === n); if (e) tria(e, true); else { $("num").value = ep ? numEp(ep) : ""; } }
 $("ant").addEventListener("click", () => veina(-1));
 $("seg").addEventListener("click", () => veina(1));
-$("engega").addEventListener("click", () => { if (!ep) return; $("teleOff").hidden = true; if (playerLlest) player.playVideo(); else carregaVideo(0, true); });
+$("engega").addEventListener("click", () => { if (!ep) return; if (simple) { marcSimple(ep, 0, true); return; } $("teleOff").hidden = true; if (playerLlest) player.playVideo(); else carregaVideo(0, true); });
 $("enrere").addEventListener("click", () => { if (playerLlest) player.seekTo(Math.max(0, ara() - 10), true); });
 $("lent").addEventListener("click", () => { ritme = RITMES[(RITMES.indexOf(ritme) + 1) % RITMES.length]; desa("cf-ritme", String(ritme)); aplicaRitme(); });
 $("subs").addEventListener("click", () => posaSubs(!subsOn));
@@ -332,7 +342,13 @@ function pintaGraella() {
   g.innerHTML = html;
   g.querySelectorAll(".ep").forEach((b) => b.addEventListener("click", () => { tria(EPS.find((x) => x.id === b.dataset.id), true); $("tele").scrollIntoView({ behavior: "smooth", block: "start" }); }));
 }
-E.pastilles("niv", niv, (v) => { niv = v; desa("cf-niv", v); pintaGraella(); });
+function posaNivells() {
+  const noms = [...new Set(EPS.map((e) => e.nivell).filter(Boolean))];
+  if (!noms.includes(niv)) niv = "tots";
+  const g = document.querySelector('[data-grup="niv"]');
+  g.innerHTML = '<button type="button" class="pastilla" data-v="tots">Tots</button>' + (noms.length > 1 ? noms.map((n) => '<button type="button" class="pastilla" data-v="' + esc(n) + '">' + esc(n) + "</button>").join("") : "");
+  E.pastilles("niv", niv, (v) => { niv = v; desa("cf-niv", v); pintaGraella(); });
+}
 $("cerca").addEventListener("input", pintaGraella);
 
 // ---------------------------------------------------------------- transcripció i frases
@@ -394,7 +410,7 @@ async function activitat() {
 function pintaTransc(d) {
   linAra = -1;
   $("zona").innerHTML = '<div class="transc">' + d.linies.map((l, i) => '<button type="button" data-i="' + i + '" data-t="' + l[0] + '"><span class="h">' + durada(l[0]) + "</span><span>" + esc(l[1]) + "</span></button>").join("") + '</div><p class="font-sub">Toca una frase per anar a aquell moment del vídeo. ' + (d.font === "automàtic" ? "Són els subtítols automàtics de YouTube: hi pot haver errades." : "Són els subtítols del vídeo.") + "</p>";
-  $("zona").querySelectorAll(".transc button").forEach((b) => b.addEventListener("click", () => { finsA = null; $("teleOff").hidden = true; if (playerLlest) { player.seekTo(Number(b.dataset.t), true); player.playVideo(); } }));
+  $("zona").querySelectorAll(".transc button").forEach((b) => b.addEventListener("click", () => { finsA = null; $("teleOff").hidden = true; if (simple) marcSimple(ep, Number(b.dataset.t), true); else if (playerLlest) { player.seekTo(Number(b.dataset.t), true); player.playVideo(); } }));
   if (playerLlest) marcaLinia(ara());
 }
 function finalHTML(encerts, total, extra) {
@@ -556,6 +572,7 @@ E.pissarra($("bPissarra"));
     $("offText").textContent = "La llista d'episodis encara s'està preparant. Torna-hi d'aquí a una estona.";
     $("engega").hidden = true; $("zona").innerHTML = '<p class="buit">Encara no hi ha episodis.</p>'; return;
   }
+  posaNivells();
   pintaGraella();
   let pos = null; try { pos = JSON.parse(llegeix("cf-pos", "null")); } catch (e) {}
   const id = llegeix("cf-ep", ""), e = EPS.find((x) => x.id === id) || EPS[0];
