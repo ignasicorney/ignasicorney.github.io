@@ -69,6 +69,14 @@ body.pissarra .formatge{width:min(380px,40vw)}
       <button type="button" class="pastilla" data-v="7">7 (+ Catalunya i l'Empordà)</button>
     </div>
     <div class="fila" data-grup="cat" id="filaCats"><span class="et">Tema</span></div>
+    <div class="fila" data-grup="npreg" id="filaPreg"><span class="et">Preguntes</span>
+      <button type="button" class="pastilla" data-v="5">5</button>
+      <button type="button" class="pastilla" data-v="10">10</button>
+      <button type="button" class="pastilla" data-v="15">15</button>
+      <button type="button" class="pastilla" data-v="20">20</button>
+      <button type="button" class="pastilla" data-v="30">30</button>
+      <button type="button" class="pastilla" data-v="50">50</button>
+    </div>
     <div class="fila" data-grup="niv"><span class="et">Nivell</span>
       <button type="button" class="pastilla" data-v="0">Tots</button>
       <button type="button" class="pastilla" data-v="1">Fàcil</button>
@@ -80,7 +88,7 @@ body.pissarra .formatge{width:min(380px,40vw)}
   <div class="marc" id="marc"></div>
   <div class="carta" id="carta"></div>
 
-  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. 👥 <b>Dos jugadors</b>: al Formatges, per torns a la mateixa pantalla; qui encerta torna a girar, qui falla passa el torn, i guanya qui omple primer el formatge. ⚡ <b>Partida ràpida</b>: preguntes seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre.</footer>
+  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. 👥 <b>Dos jugadors</b>: al Formatges, per torns a la mateixa pantalla; qui encerta torna a girar, qui falla passa el torn, i guanya qui omple primer el formatge. ⚡ <b>Partida ràpida</b>: tria quantes preguntes vols (de 5 a 50) i respon-les seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre.</footer>
 </div>
 
 <script>
@@ -89,7 +97,8 @@ const { $, esc, barreja, llegeix, desa } = E;
 const CATS = window.TRIVIAL_CATS, BANC = window.TRIVIAL;
 const catDe = (id) => CATS.find((c) => c.id === id);
 const SEG_RAP = 20, SEG_FOR = 30, VIDES = 3;
-let N = 10;
+let N = Number(llegeix("tri-npreg", "10"));
+if (![5, 10, 15, 20, 30, 50].includes(N)) N = 10;
 let jug = llegeix("tri-jug", "1"), mode = llegeix("tri-mode", "formatges"), porc = llegeix("tri-porc", "6"), cat = llegeix("tri-cat", "tots"), niv = llegeix("tri-niv", "0");
 if (!["formatges", "rapida"].includes(mode)) mode = "formatges";
 if (!["6", "7"].includes(porc)) porc = "6";
@@ -146,6 +155,7 @@ function nova() {
   $("filaPorc").hidden = mode !== "formatges";
   $("filaJug").hidden = mode !== "formatges";
   $("filaCats").hidden = mode !== "rapida";
+  $("filaPreg").hidden = mode !== "rapida";
   if (mode === "rapida") P = { mode, qs: llistaRapida(N), i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false };
   else {
     P = { mode, cats: catsFormatge().map((c) => c.id), te: new Set(), vides: VIDES, fetes: 0, encerts: 0, errors: [], fase: "ruleta", q: null, fi: false, inici: Date.now(), jug: null, t: 0 };
@@ -278,7 +288,7 @@ function final() {
   const c = $("carta");
   let h = '<div class="final">';
   if (P.mode === "rapida") {
-    const { nou, rec } = E.record("trivial-rap-" + cat + "-" + niv, P.punts);
+    const { nou, rec } = E.record("trivial-rap-" + cat + "-" + niv + (P.qs.length === 10 ? "" : "-" + P.qs.length), P.punts);
     h += "<h2>Fi de la partida</h2><div class=\"gran\">" + P.punts + ' punts</div><p>' + P.encerts + " encerts de " + P.qs.length + '</p><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " punts") + "</p>";
     if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: true });
   } else if (P.jug) {
@@ -309,14 +319,15 @@ E.pastilles("jug", jug, (v) => { jug = v; desa("tri-jug", v); nova(); });
 $("sub").textContent = TOTAL_PREG.toLocaleString("ca-ES") + " preguntes de cultura general de tota mena";
 E.pastilles("porc", porc, (v) => { porc = v; desa("tri-porc", v); nova(); });
 E.pastilles("cat", cat, (v) => { cat = v; desa("tri-cat", v); nova(); });
+E.pastilles("npreg", String(N), (v) => { N = Number(v); desa("tri-npreg", v); nova(); });
 E.pastilles("niv", niv, (v) => { niv = v; desa("tri-niv", v); nova(); });
 nova();
 
 Directe.configura({
   joc: "trivial", nom: "Trivial", temps: 600, quantitat: { et: "Preguntes", v: [10, 15, 20, 30], def: 15 },
   tema: () => (cat === "tots" ? "Tots els temes" : catDe(cat).nom) + (niv !== "0" ? " · " + ["", "fàcil", "mitjà", "difícil"][niv] : ""),
-  prepara: (n) => { mode = "rapida"; marcaMode(mode); N = n || 15; nova(); N = 10; return { cat, niv, qs: P.qs }; },
-  juga: (d) => { mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaJug").hidden = true; $("filaCats").hidden = false; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => { mode = "rapida"; marcaMode(mode); const n0 = N; N = n || 15; nova(); N = n0; return { cat, niv, qs: P.qs }; },
+  juga: (d) => { mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaJug").hidden = true; $("filaCats").hidden = false; $("filaPreg").hidden = true; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>
