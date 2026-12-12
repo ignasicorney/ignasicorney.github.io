@@ -19,7 +19,7 @@ permalink: /jocs/memory/
 .mc .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
 .mc.gir .in,.mc.feta .in{transform:rotateY(180deg)}
 .mc .cara,.mc .dors{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.mc .dors{background:#2f5d3a radial-gradient(circle at 30% 25%,#4f8a5b 0 18%,transparent 19%),radial-gradient(circle at 70% 75%,#3f7a4c 0 22%,transparent 23%);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#e9f3e4}
+.mc .dors{background:radial-gradient(circle at 30% 25%,#4f8a5b 0 18%,transparent 19%),radial-gradient(circle at 70% 75%,#3f7a4c 0 22%,transparent 23%),#2f5d3a;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#e9f3e4}
 .mc .cara{transform:rotateY(180deg);background:#fff;display:flex;flex-direction:column}
 .mc .foto{flex:1;background:#eef2ea center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
 .mc .peu{padding:4px 6px;font-size:.78rem;line-height:1.15;text-align:center;font-weight:600;background:#fff}
@@ -114,17 +114,17 @@ const IMG = {};
 function urlFoto(s) {
   if (s.img) return Promise.resolve({ src: s.img, pag: "" });
   if (IMG[s.id]) return Promise.resolve(IMG[s.id]);
-  const k = "mem-foto-" + s.id;
+  const k = "mem-foto2-" + s.id;
   try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v && v.src) return Promise.resolve((IMG[s.id] = v)); } catch (e) {}
   const prova = (wiki, titol) => fetch("https://" + wiki + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titol.replace(/ /g, "_")))
-    .then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.thumbnail ? { src: j.thumbnail.source.replace(/\/\d+px-/, "/400px-"), pag: j.content_urls && j.content_urls.desktop ? j.content_urls.desktop.page : "" } : null)).catch(() => null);
+    .then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.thumbnail ? { src: j.thumbnail.source, pag: j.content_urls && j.content_urls.desktop ? j.content_urls.desktop.page : "" } : null)).catch(() => null);
   return prova("en", s.sci).then((r) => r || prova("ca", s.ca)).then((r) => {
     const v = r || { src: "", pag: "" };
     IMG[s.id] = v; if (v.src) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     return v;
   });
 }
-const precarrega = (src) => new Promise((ok) => { if (!src) return ok(); const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; });
+const precarrega = (v) => new Promise((ok) => { if (!v.src) return ok(); const im = new Image(); im.onload = () => ok(); im.onerror = () => { v.src = ""; ok(); }; im.src = v.src; });
 
 const nomDe = (s) => (ll === "sci" ? "<i>" + esc(s.sci) + "</i>" : esc(s[ll]));
 const peuDe = (s) => (mode === "iguals" ? nomDe(s) : "");
@@ -146,7 +146,7 @@ function comença(cartes, opc) {
   const ids = [...new Set(cartes.map((c) => c[0]))];
   $("carregant").hidden = false; $("tauler").innerHTML = "";
   const meva = S;
-  Promise.all(ids.map((id) => urlFoto(TOTES[id]).then((v) => precarrega(v.src)))).then(() => {
+  Promise.all(ids.map((id) => urlFoto(TOTES[id]).then((v) => precarrega(v)))).then(() => {
     if (S !== meva) return;
     $("carregant").hidden = true;
     pinta();
