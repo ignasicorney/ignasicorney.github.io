@@ -3,3 +3,4 @@ Allow: /
 Disallow: /editor/
 Disallow: /tauler/
 Sitemap: https://ignasicorney.github.io/sitemap.xml
+Sitemap: https://ignasicorney.github.io/totbisbal/sitemap.xml

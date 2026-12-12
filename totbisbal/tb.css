@@ -1,0 +1,106 @@
+/* Arxiu de totbisbal — amb l'aspecte de La TdG (12.12.2026) */
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fons);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding-top:24px}
+a{color:var(--accent)}
+h1{margin:0;font-size:1.6rem}
+.capcalera{display:flex;align-items:center;gap:14px}
+.podcast .logo-tdg{display:block;width:76px;height:76px;border-radius:6px}
+.titols{flex:1 1 0;min-width:0}
+.sub{color:var(--suau);margin:4px 0 0;font-size:.9rem}
+nav#nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+nav#nav a{text-decoration:none;color:var(--text);background:var(--targeta);border:1px solid var(--linia);border-radius:999px;padding:4px 12px;font-size:.88rem;white-space:nowrap}
+nav#nav a:hover{color:var(--accent);border-color:var(--accent)}
+nav#nav a.actiu{border-color:var(--accent);color:var(--accent);font-weight:600}
+section,article.peca{background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:16px;margin-bottom:16px}
+h2.sec{margin:0 0 6px;font-size:1.2rem}
+.avis{color:var(--suau);font-size:.9rem;margin:0 0 12px}
+.buit{color:var(--suau)}
+.petit{font-size:.85rem;margin:4px 0 0}
+.etiq{display:inline-block;font-size:.75rem;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;border:1px solid var(--linia);background:var(--targeta);color:var(--suau)}
+.coord{display:block;color:var(--suau);font-size:.85rem}
+.tel{display:block;font-weight:600;font-size:.92rem}
+.data{color:var(--suau);font-size:.85rem}
+/* Controls */
+.controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;align-items:end;margin:8px 0 14px}
+.controls label{display:flex;flex-direction:column;gap:2px;font-size:.8rem;color:var(--suau)}
+.controls label.cerca{grid-column:1/-1}
+.controls label.check{grid-column:1/-1;flex-direction:row;align-items:center;gap:6px;font-size:.9rem;color:var(--text)}
+input,select,button{font:inherit}
+.controls select,.controls input[type=search]{width:100%;height:2.25em;padding:6px 8px;border:1px solid var(--linia);border-radius:8px;background:var(--targeta);color:var(--text)}
+.resum{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:.9rem;color:var(--suau)}
+/* Llistes */
+.llista{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fitxa{background:var(--fons);border:1px solid var(--linia);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.95rem;line-height:1.45}
+.fitxa .tit{display:block;font-size:1rem}
+.fitxa audio{width:100%;margin:6px 0 2px}
+.fitxa details{margin-top:6px;font-size:.92rem}
+.fitxa details summary{cursor:pointer;color:var(--accent)}
+.fitxa.entitat,.fitxa:has(>img.logo){display:flex;gap:12px;align-items:flex-start}
+.fitxa img.logo{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:6px;flex:none}
+.fitxa.carrer.amb-foto{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px}
+.fitxa.carrer img{width:160px;height:auto;border-radius:6px}
+.fitxa.carrer p{margin:6px 0 0;font-size:.92rem}
+.element{padding:10px 0;border-bottom:1px solid var(--linia);display:flex;gap:12px}
+.element:last-child{border-bottom:0}
+.element .t{display:block;font-weight:600;font-size:1.02rem;text-decoration:none;color:var(--text)}
+.element .t:hover{color:var(--accent)}
+.element .ex{margin:2px 0 0;font-size:.9rem;color:#3c3c38}
+.element img.mini{width:96px;height:72px;object-fit:cover;border-radius:6px;flex:none}
+.any{margin:18px 0 4px;font-size:1rem;color:var(--accent)}
+.mes{display:block;margin:14px auto 0;padding:6px 16px;border:1px solid var(--linia);border-radius:999px;background:var(--targeta);cursor:pointer}
+.mes:hover{border-color:var(--accent);color:var(--accent)}
+.video{position:relative;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;margin:8px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{display:inline-block;margin-top:6px;padding:4px 12px;border:1px solid var(--accent);border-radius:999px;background:var(--targeta);color:var(--accent);cursor:pointer;font-size:.88rem}
+.arxiu{font-size:.8rem;color:var(--suau)}
+/* Peça */
+.ruta{margin:0 0 6px;font-size:.88rem}
+.ruta a{text-decoration:none}
+.titol{margin:0 0 8px;font-size:1.55rem;line-height:1.25}
+.entradeta{font-size:1.08rem;color:#3c3c38;margin:0 0 8px;font-weight:500}
+.meta{color:var(--suau);font-size:.9rem;margin:0 0 14px}
+.cos{font-size:1.04rem;line-height:1.65;max-width:46rem}
+.cos p{margin:0 0 1em}
+.cos blockquote{margin:1em 0;padding-left:1em;border-left:4px solid var(--accent)}
+.cos table{border-collapse:collapse;font-size:.9rem;display:block;overflow-x:auto}
+.cos td,.cos th{border:1px solid var(--linia);padding:4px 6px}
+.destacat{background:var(--fons);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:0 0 1em;font-size:.98rem}
+.foto-pral{margin:0 0 14px}
+.foto-pral img{max-width:100%;height:auto;border-radius:8px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.galeria img{width:100%;height:130px;object-fit:cover;border-radius:6px}
+.font{color:var(--suau);font-size:.85rem;margin:16px 0 0;border-top:1px solid var(--linia);padding-top:10px}
+.antseg{display:flex;justify-content:space-between;gap:12px;margin:0 0 16px;font-size:.9rem}
+.antseg a{max-width:48%;text-decoration:none;background:var(--targeta);border:1px solid var(--linia);border-radius:10px;padding:8px 12px}
+.antseg a[rel=next]{text-align:right;margin-left:auto}
+/* Portada */
+.intro p{margin:0 0 10px;max-width:50rem}
+.cerca-portada{display:flex;gap:8px;margin-top:12px}
+.cerca-portada input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--linia);border-radius:8px}
+.cerca-portada button{padding:8px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.targetes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.targeta{display:flex;flex-direction:column;gap:2px;background:var(--fons);border:1px solid var(--linia);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}
+.targeta:hover{border-color:var(--accent)}
+.targeta .emo{font-size:1.5rem}
+.targeta .num{color:var(--accent);font-weight:700;font-size:.9rem}
+.destacats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.dest{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--text);background:var(--fons);border:1px solid var(--linia);border-radius:10px;overflow:hidden;padding-bottom:10px}
+.dest img{width:100%;height:140px;object-fit:cover}
+.dest>*:not(img){margin:0 10px}
+.dest .etiq{align-self:flex-start;margin-top:8px}
+#efem .element{padding:6px 0}
+footer.peu-tdg{color:var(--suau);font-size:.85rem;padding-bottom:32px}
+mark{background:#f6dcd3;color:inherit}
+@media (max-width:600px){
+  .titol{font-size:1.3rem}
+  .fitxa.carrer.amb-foto{grid-template-columns:96px minmax(0,1fr)}
+  .fitxa.carrer img{width:96px}
+  .element img.mini{width:72px;height:56px}
+  .cos{font-size:1rem}
+  .antseg{flex-direction:column}
+  .antseg a{max-width:100%}
+}
