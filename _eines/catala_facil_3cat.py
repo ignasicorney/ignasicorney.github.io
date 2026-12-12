@@ -154,6 +154,17 @@ for dif, k, j in parells:
 for j, v in enumerate(videos3):
     if j not in usat3:
         REG.append("sense parella a YouTube: %s (%ss)" % (v["titol"], v["durada"]))
+# Títol curt de 3Cat («T1xC3 - La meva família»), nivell per temporada i ordre de la sèrie
+NIV = {1: "Acollida", 2: "Iniciació", 3: "Base"}
+for e in eps:
+    m = re.match(r"T(\d+)xC(\d+)\s*-\s*(.+)", e.get("titol3cat") or "")
+    if m:
+        e["temporada"], e["capitol"], e["titolCurt"] = int(m.group(1)), int(m.group(2)), m.group(3).strip()
+        e["nivell"] = NIV.get(e["temporada"], e.get("nivell"))
+eps.sort(key=lambda e: (e.get("temporada") or 9, e.get("capitol") or 999, e.get("num") or 0))
+for i, e in enumerate(eps):
+    e["num"] = i + 1
+d["episodis"] = eps
 json.dump(d, open(FP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 open(os.path.join(SORT, "registre-3cat.txt"), "w", encoding="utf-8").write(
     time.strftime("%d.%m.%Y %H:%M") + "\n" + "\n".join(REG) + "\n")

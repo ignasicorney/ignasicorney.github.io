@@ -182,7 +182,7 @@ body.pissarra .frase{font-size:2.1rem}
 const { $, esc, barreja, llegeix, desa, norm } = E;
 const DADES = "../dades/catala-facil/";
 const PREG = window.CF_PREG || {};
-const NIVELLS = {};
+const NIVELLS = { Acollida: "per a qui acaba d'arribar", "Iniciació": "per començar a parlar", Base: "per anar més enllà" };
 let EPS = [], ep = null, player = null, playerLlest = false, vistos = {}, transc = {}, act = llegeix("cf-act", "comprensio"), niv = llegeix("cf-niv", "tots");
 try { vistos = JSON.parse(llegeix("cf-vistos", "{}")) || {}; } catch (e) { vistos = {}; }
 if (!["comprensio", "completa", "pronuncia", "transcripcio"].includes(act)) act = "comprensio";
@@ -200,7 +200,7 @@ function lev(a, b) {
   for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
   return p[n];
 }
-function titolNet(t) { return net(String(t || "").replace(/\s*[|·–-]\s*Català fàcil.*$/i, "").replace(/#\S+/g, "")); }
+function titolNet(t) { if (t && typeof t === "object") return t.titolCurt || titolNet(t.titol); return net(String(t || "").replace(/\s*[|·–-]\s*Català fàcil.*$/i, "").replace(/#\S+/g, "")); }
 
 // ---------------------------------------------------------------- reproductor (YouTube)
 window.onYouTubeIframeAPIReady = function () {
@@ -278,15 +278,15 @@ function tria(e, marxa, inici) {
   desa("cf-ep", e.id);
   $("num").value = numEp(e);
   $("rotolNum").textContent = numEp(e);
-  $("rotolNom").textContent = titolNet(e.titol);
+  $("rotolNom").textContent = titolNet(e);
   $("rotolNiv").textContent = (e.nivell ? e.nivell + " · " : "") + durada(e.durada);
   const r = $("rotol"); r.classList.remove("amaga"); clearTimeout(r._t); r._t = setTimeout(() => r.classList.add("amaga"), 4000);
-  $("offTitol").textContent = numEp(e) + ". " + titolNet(e.titol);
+  $("offTitol").textContent = numEp(e) + ". " + titolNet(e);
   $("offText").textContent = (e.nivell || "") + (e.durada ? " · " + durada(e.durada) : "");
   if (!marxa) $("teleOff").hidden = false;
   carregaVideo(inici || 0, marxa);
   const f = $("fitxa"); f.hidden = false;
-  $("fTitol").textContent = numEp(e) + ". " + titolNet(e.titol);
+  $("fTitol").textContent = numEp(e) + ". " + titolNet(e);
   $("fMeta").innerHTML = (e.nivell ? '<span class="nivell ' + esc(e.nivell) + '">' + esc(e.nivell) + "</span>" : "") + [e.durada ? durada(e.durada) : "", dataCat(e.data)].filter(Boolean).join(" · ") + ' · <a href="https://www.youtube.com/watch?v=' + esc(e.id) + '" target="_blank" rel="noopener">Obre-ho a YouTube</a>';
   const desc = net(String(e.descripcio || "").split(/\n\s*\n/)[0].replace(/#\S+/g, "")).replace(/\s*https?:\/\/\S+/g, "");
   $("fDesc").textContent = desc; $("fDesc").classList.add("plega");
@@ -337,7 +337,7 @@ function pintaGraella() {
   for (const e of v) {
     const gn = e.nivell || "Altres";
     if (gn !== grup) { grup = gn; html += '<div class="grup">' + esc(gn) + (NIVELLS[gn] ? "<small>" + esc(NIVELLS[gn]) + "</small>" : "") + "</div>"; }
-    html += '<button type="button" class="ep' + (ep && ep.id === e.id ? " actiu" : "") + '" data-id="' + esc(e.id) + '"><span class="mini" style="background-image:url(https://i.ytimg.com/vi/' + esc(e.id) + '/mqdefault.jpg)"><b>' + numEp(e) + "</b>" + (vistos[e.id] ? '<span class="vist">✓ vist</span>' : "") + (e.durada ? "<i>" + durada(e.durada) + "</i>" : "") + '</span><span class="t">' + esc(titolNet(e.titol)) + "</span></button>";
+    html += '<button type="button" class="ep' + (ep && ep.id === e.id ? " actiu" : "") + '" data-id="' + esc(e.id) + '"><span class="mini" style="background-image:url(https://i.ytimg.com/vi/' + esc(e.id) + '/mqdefault.jpg)"><b>' + numEp(e) + "</b>" + (vistos[e.id] ? '<span class="vist">✓ vist</span>' : "") + (e.durada ? "<i>" + durada(e.durada) + "</i>" : "") + '</span><span class="t">' + esc(titolNet(e)) + "</span></button>";
   }
   g.innerHTML = html;
   g.querySelectorAll(".ep").forEach((b) => b.addEventListener("click", () => { tria(EPS.find((x) => x.id === b.dataset.id), true); $("tele").scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -418,7 +418,7 @@ function finalHTML(encerts, total, extra) {
   return '<div class="final"><h2>' + (pc >= 80 ? "Molt bé! 🎉" : pc >= 50 ? "Ben fet! 👍" : "A practicar una mica més 💪") + '</h2><div class="gran">' + encerts + " / " + total + "</div>" + (extra || "") + '<p><button class="boto" type="button" id="bTorna">↻ Torna-hi</button></p></div>';
 }
 function registra(tipus, encerts, total, detall) {
-  E.registra({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep.titol) + " · " + tipus, encerts, total, punts: encerts, detall });
+  E.registra({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts, total, punts: encerts, detall });
 }
 
 // ---- 1. Comprensió (preguntes preparades per a cada episodi)
