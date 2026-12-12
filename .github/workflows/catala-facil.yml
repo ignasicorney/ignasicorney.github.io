@@ -1,0 +1,33 @@
+name: Català fàcil (vídeos de 3CatCampus)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['_eines/catala_facil.py', '.github/workflows/catala-facil.yml']
+  schedule:
+    - cron: '23 5 * * 1'   # cada dilluns, per si 3CatCampus publica episodis nous
+permissions:
+  contents: write
+concurrency:
+  group: catala-facil
+  cancel-in-progress: false
+jobs:
+  llista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependències
+        run: pip install -q -U yt-dlp
+      - name: Llistar els episodis i baixar-ne els subtítols
+        run: python _eines/catala_facil.py jocs/dades/catala-facil
+      - name: Desar al repositori
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add jocs/dades/catala-facil
+          if git diff --cached --quiet; then echo "Sense canvis"; exit 0; fi
+          git commit -m "Català fàcil: llista d'episodis i transcripcions actualitzades"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
