@@ -1,0 +1,440 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/dictats/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Dictats en línia</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.tema-sel{font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:10px;background:#fff;flex:1 1 14em;min-width:0;width:100%;max-width:100%}
+.oficials{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:8px 14px;margin:0 0 10px}
+.oficials summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.oficials p{margin:6px 0;font-size:.9rem;color:var(--suau)}
+.enllacos{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.enllacos a{font-size:.88rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:3px 12px;background:#fff}
+.enllacos a:hover{border-color:var(--accent)}
+.carta h2{margin:0;font-size:1.25rem}
+.meta{color:var(--suau);font-size:.9rem;margin:2px 0 10px}
+.niv{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;border-radius:999px;padding:1px 8px;margin-right:6px;color:#fff;background:var(--blau);vertical-align:middle}
+.lector{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.lector .boto{font-size:.95rem}
+.frag{font-size:.9rem;color:var(--suau);margin-left:4px}
+.estat-veu{font-size:.85rem;color:var(--suau);min-height:1.2em;margin:0 0 6px}
+textarea#escrit{width:100%;min-height:11em;font:1.1rem/1.6 Georgia,"Times New Roman",serif;padding:10px 12px;border:2px solid var(--linia);border-radius:12px;resize:vertical;background:#fff;color:var(--text)}
+textarea#escrit:focus{outline:none;border-color:var(--accent)}
+.accions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.resultat{font:1.12rem/1.9 Georgia,"Times New Roman",serif;background:#fff;border:1px solid var(--linia);border-radius:12px;padding:10px 14px;margin:10px 0}
+.resultat .mal{background:var(--mal2);text-decoration:line-through;text-decoration-color:var(--mal);border-radius:4px;padding:0 2px}
+.resultat .corr{color:var(--ok);font-weight:700;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.95rem;margin:0 2px}
+.resultat .omesa{background:#ffe2c4;border-bottom:2px dashed #e07b1c;border-radius:4px;padding:0 2px}
+.resultat .sobra{color:var(--mal);text-decoration:line-through;opacity:.8}
+.resultat .punt.mal,.resultat .punt.omesa,.resultat .punt.sobra{font-weight:700;padding:0 4px}
+.resum{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.resum .xifra b{font-size:1.4rem}
+.llegenda{font-size:.82rem;color:var(--suau);margin:4px 0 0}
+.llegenda span{margin-right:10px}
+.llista-faltes{margin:8px 0 0;padding-left:1.2em;font-size:.95rem}
+.llista-faltes li{margin:2px 0}
+.text-bo{font:1.05rem/1.7 Georgia,"Times New Roman",serif;background:var(--ok2);border-radius:12px;padding:10px 14px;margin:8px 0 0}
+body.pissarra textarea#escrit,body.pissarra .resultat{font-size:1.6rem}
+body.pissarra .lector .boto{font-size:1.3rem}
+@media (max-width:639px){textarea#escrit{min-height:9em;font-size:1rem}.resultat{font-size:1rem}}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="../dades/dictats.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>✒️ Dictats</h1>
+    <p class="sub">Escolta, escriu i corregeix (de l'A2 al C2)</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <details class="oficials">
+    <summary>📚 Dictats en línia de la Generalitat</summary>
+    <p>Els dictats autocorrectius de llengua.gencat.cat, per nivells. S'obren al seu web.</p>
+    <div class="enllacos" id="oficials"></div>
+  </details>
+
+  <div class="tria">
+    <div class="fila" data-grup="niv"><span class="et">Nivell</span></div>
+    <div class="fila"><span class="et">Dictat</span><select id="selDictat" class="tema-sel" aria-label="Dictat"></select></div>
+    <div class="fila" data-grup="lect"><span class="et">Lectura</span>
+      <button type="button" class="pastilla" data-v="pausada">🐢 Pausada (per fragments)</button>
+      <button type="button" class="pastilla" data-v="seguida">🐇 Seguida</button>
+    </div>
+    <div class="fila"><span class="et">Opcions</span>
+      <button type="button" class="pastilla" id="bPunt" aria-pressed="true" title="A la lectura pausada, la veu diu els signes de puntuació">Diu la puntuació</button>
+      <button type="button" class="pastilla" id="bComptaPunt" aria-pressed="true" title="Els errors de puntuació compten com a faltes">Compta la puntuació</button>
+      <button type="button" class="pastilla" id="bLent" aria-pressed="false">Més a poc a poc</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <button class="boto clar" id="bNova" type="button">↻ Torna a començar</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta">
+    <h2 id="titol"></h2>
+    <p class="meta" id="meta"></p>
+    <div class="lector" id="lector"></div>
+    <p class="estat-veu" id="estatVeu"></p>
+    <div id="zonaEscriu">
+      <textarea id="escrit" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escriu aquí el dictat…" aria-label="El teu dictat"></textarea>
+      <div class="accions"><button type="button" class="boto" id="bCorregeix">✔ Corregeix</button></div>
+    </div>
+    <div id="zonaResultat" hidden></div>
+  </div>
+
+  <footer>Escolta el dictat i escriu-lo. A la lectura pausada, la veu llegeix el text a trossos i diu els signes de puntuació; a la seguida, el llegeix sencer. La correcció marca en vermell les paraules mal escrites (amb la forma bona en verd), en taronja les que falten i ratllades les que sobren. Compten els accents, les majúscules i, si es vol, la puntuació. Veu: AINA (Projecte Aina). Textos propis, amb el format dels <a href="https://llengua.gencat.cat/ca/serveis/aprendre_catala/recursos-per-al-professorat/dictats-en-linia/index.html" target="_blank" rel="noopener">dictats en línia</a> de la Generalitat de Catalunya. Normativa de l'IEC (2017).</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const D = window.DICTATS;
+let niv = llegeix("dic-niv", "b1");
+if (!D.nivells.some((x) => x.id === niv)) niv = "b1";
+let idDictat = llegeix("dic-id", "");
+let lectura = llegeix("dic-lect", "pausada");
+let diuPunt = llegeix("dic-punt", "1") === "1";
+let comptaPunt = llegeix("dic-cpunt", "1") === "1";
+let lent = llegeix("dic-lent", "0") === "1";
+let dictat = null, frags = [], iFrag = 0, enMarxa = false, torn = 0, corregit = false;
+
+// ---------- Veu: AINA (preferida), si no la veu catalana de l'aparell, si no una de reserva ----------
+const ESPAI_AINA = "projecte-aina/matxa-alvocat-tts-ca", VEU_AINA = ["central", "elia"];
+let AINA = null, AINA_API = null, ainaFalla = false, audio = null, VEU = null;
+function triaVeu() { if ("speechSynthesis" in window) VEU = speechSynthesis.getVoices().find((v) => /^ca(-|_|$)/i.test(v.lang)) || null; }
+if ("speechSynthesis" in window) { triaVeu(); speechSynthesis.addEventListener("voiceschanged", triaVeu); }
+const CAU = new Map();
+async function connectaAina() {
+  if (AINA_API || ainaFalla) return AINA_API;
+  try {
+    const { Client } = await import("https://cdn.jsdelivr.net/npm/@gradio/client@2.7.1/+esm");
+    AINA = await Client.connect(ESPAI_AINA);
+    const info = await AINA.view_api();
+    const noms = Object.keys(info.named_endpoints || {});
+    const ep = noms.find((n) => /tts|synth|predict|generat|infer/i.test(n)) || noms[0];
+    const tots = [...Object.entries(info.named_endpoints || {}), ...Object.entries(info.unnamed_endpoints || {}).map(([k, v]) => [Number(k), v])];
+    const canvi = tots.find(([n, d]) => n !== ep && (d.parameters || []).length === 1 && /accent|dialect|varietat|variant/i.test(JSON.stringify(d.parameters[0])));
+    AINA_API = { nom: ep, canviAccent: canvi ? canvi[0] : null, accent: null };
+  } catch (e) { console.warn("AINA no respon", e); ainaFalla = true; }
+  return AINA_API;
+}
+let cuaAina = Promise.resolve();
+function generaAina(text) {
+  if (CAU.has(text)) return CAU.get(text);
+  const p = cuaAina.then(async () => {
+    if (!(await connectaAina())) throw new Error("AINA no respon");
+    if (AINA_API.canviAccent !== null && AINA_API.accent !== VEU_AINA[0]) { await AINA.predict(AINA_API.canviAccent, [VEU_AINA[0]]); AINA_API.accent = VEU_AINA[0]; }
+    const r = await AINA.predict(AINA_API.nom, [text, VEU_AINA[0], VEU_AINA[1], 0.2, 0.89]);
+    const sortida = (r.data || []).find((x) => x && (x.url || x.path)) || (r.data || [])[0];
+    const url = sortida && (sortida.url || sortida);
+    if (!url || typeof url !== "string") throw new Error("AINA no ha tornat cap àudio");
+    return URL.createObjectURL(await (await fetch(url)).blob());
+  });
+  cuaAina = p.catch(() => {});
+  p.catch(() => CAU.delete(text));
+  CAU.set(text, p);
+  return p;
+}
+function calla() {
+  torn++;
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+}
+function sona(src, t) {
+  return new Promise((ok) => {
+    if (t !== torn) return ok(false);
+    audio = new Audio(src);
+    audio.preservesPitch = true; audio.mozPreservesPitch = true; audio.webkitPreservesPitch = true;
+    audio.playbackRate = lent ? 0.75 : 0.92;
+    audio.onended = () => ok(true);
+    audio.onerror = () => ok(false);
+    audio.play().catch(() => ok(false));
+  });
+}
+function parlaAparell(text, t) {
+  return new Promise((ok) => {
+    if (t !== torn) return ok(false);
+    try {
+      const u = new SpeechSynthesisUtterance(text); u.voice = VEU; u.lang = VEU.lang; u.rate = lent ? 0.65 : 0.82;
+      u.onend = () => ok(true); u.onerror = () => ok(false);
+      speechSynthesis.speak(u);
+    } catch (e) { ok(false); }
+  });
+}
+// Diu un text i acaba quan la veu ha acabat (false si s'ha aturat)
+async function parla(text, t) {
+  if (!ainaFalla) {
+    if (!CAU.has(text)) estat("⏳ Preparant la veu…");
+    try { const url = await generaAina(text); estat(""); if (t !== torn) return false; return await sona(url, t); }
+    catch (e) { estat(""); }
+  }
+  if (t !== torn) return false;
+  if (VEU) return parlaAparell(text, t);
+  const ok = await sona("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ca&q=" + encodeURIComponent(text), t);
+  if (!ok && t === torn) estat("🔇 No s'ha pogut fer sonar la veu. Cal connexió a internet o una veu catalana a l'aparell.");
+  return ok;
+}
+const espera = (ms, t) => new Promise((ok) => setTimeout(() => ok(t === torn), ms));
+function estat(t) { $("estatVeu").textContent = t || ""; }
+
+// ---------- Fragments i puntuació dictada ----------
+const NOM_PUNT = { ",": "coma", ".": "punt", ";": "punt i coma", ":": "dos punts", "?": "interrogant", "!": "exclamació", "«": "obre cometes", "»": "tanca cometes", "(": "obre parèntesi", ")": "tanca parèntesi", "…": "punts suspensius" };
+function trossos(text) {
+  // Primer per signes de puntuació; els trossos llargs, cada 6-8 paraules
+  const parts = text.match(/[^,;:.!?]+[,;:.!?]*/g) || [text];
+  const res = [];
+  parts.forEach((p) => {
+    const ws = p.trim().split(/\s+/);
+    if (ws.length <= 9) { res.push(ws.join(" ")); return; }
+    const n = Math.ceil(ws.length / 7), mida = Math.ceil(ws.length / n);
+    for (let i = 0; i < ws.length; i += mida) res.push(ws.slice(i, i + mida).join(" "));
+  });
+  return res.filter(Boolean);
+}
+function perDir(frag, darrer) {
+  if (!diuPunt) return frag;
+  let t = frag.replace(/([,;:.!?«»()…])/g, (m) => " " + NOM_PUNT[m] + " ");
+  if (darrer) t = t.replace(/punt\s*$/, "punt final");
+  return t.replace(/\s+/g, " ").trim() + ".";
+}
+const textsPerDir = () => lectura === "seguida" ? (dictat.text.match(/[^.!?]+[.!?]+/g) || [dictat.text]).map((s) => s.trim()) : frags.map((f, i) => perDir(f, i === frags.length - 1));
+function preparaVeus() { if (ainaFalla) return; textsPerDir().slice(0, 4).forEach((t) => generaAina(t).catch(() => {})); }
+
+// ---------- Lector ----------
+function pintaLector() {
+  const L = $("lector");
+  if (lectura === "seguida") {
+    L.innerHTML = '<button type="button" class="boto" id="bPlay">' + (enMarxa ? "⏸ Atura" : "▶ Escolta el dictat") + "</button>";
+  } else {
+    L.innerHTML = '<button type="button" class="boto" id="bPlay">' + (enMarxa ? "⏸ Atura" : iFrag === 0 ? "▶ Comença" : iFrag >= frags.length ? "▶ Torna-hi des del principi" : "▶ Continua") + "</button>" +
+      '<button type="button" class="boto clar" id="bAnt" title="Fragment anterior"' + (iFrag <= 0 ? " disabled" : "") + ">⏮</button>" +
+      '<button type="button" class="boto clar" id="bRep" title="Repeteix el darrer fragment"' + (iFrag <= 0 ? " disabled" : "") + ">↺ Repeteix</button>" +
+      '<button type="button" class="boto clar" id="bSeg" title="Fragment següent"' + (iFrag >= frags.length ? " disabled" : "") + ">⏭</button>" +
+      '<span class="frag">Fragment ' + Math.min(iFrag, frags.length) + " de " + frags.length + "</span>";
+  }
+  $("bPlay").addEventListener("click", () => enMarxa ? atura() : (lectura === "seguida" ? llegeixSeguit() : llegeixPausat()));
+  const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+  on("bAnt", () => { atura(); iFrag = Math.max(0, iFrag - 2); diuUn(); });
+  on("bRep", () => { atura(); iFrag = Math.max(0, iFrag - 1); diuUn(); });
+  on("bSeg", () => { atura(); diuUn(); });
+}
+function atura() { calla(); enMarxa = false; pintaLector(); }
+async function diuUn() {
+  if (iFrag >= frags.length) return;
+  const t = torn, i = iFrag;
+  iFrag++; pintaLector();
+  await parla(perDir(frags[i], i === frags.length - 1), t);
+}
+async function llegeixPausat() {
+  if (iFrag >= frags.length) iFrag = 0;
+  calla(); enMarxa = true; pintaLector();
+  const t = torn;
+  $("escrit").focus({ preventScroll: true });
+  while (iFrag < frags.length && t === torn) {
+    const i = iFrag;
+    if (i + 1 < frags.length && !ainaFalla) generaAina(perDir(frags[i + 1], i + 1 === frags.length - 1)).catch(() => {});
+    iFrag++; pintaLector();
+    if (!(await parla(perDir(frags[i], i === frags.length - 1), t))) break;
+    // Temps per escriure: segons les paraules del fragment
+    const n = frags[i].split(/\s+/).length;
+    if (!(await espera((lent ? 1600 : 1200) * n + 1500, t))) break;
+  }
+  if (t === torn) { enMarxa = false; pintaLector(); }
+}
+async function llegeixSeguit() {
+  calla(); enMarxa = true; pintaLector();
+  const t = torn, fr = textsPerDir();
+  for (let i = 0; i < fr.length && t === torn; i++) {
+    if (i + 1 < fr.length && !ainaFalla) generaAina(fr[i + 1]).catch(() => {});
+    if (!(await parla(fr[i], t))) break;
+    if (!(await espera(350, t))) break;
+  }
+  if (t === torn) { enMarxa = false; pintaLector(); }
+}
+
+// ---------- Correcció ----------
+function netejaEntrada(s) {
+  return String(s).replace(/[’`´]/g, "'").replace(/l\s*[.·•]\s*l/g, "l·l").replace(/L\s*[.·•]\s*L/g, "L·L").replace(/[“”"]/g, (m) => m).replace(/[–—]/g, "-");
+}
+function tokens(s) {
+  return (netejaEntrada(s).match(/[\p{L}\p{N}·'\-]+|[.,;:!?¡¿«»"“”()…]/gu) || []).map((x) => x.replace(/^-+|-+$/g, "") || x);
+}
+const esPunt = (t) => !/[\p{L}\p{N}]/u.test(t);
+const plega = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/·/g, "");
+const cometes = (t) => /^["“”«»]$/.test(t) ? "«" : t;
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let ant = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const ara = [i]; for (let j = 1; j <= n; j++) ara[j] = Math.min(ant[j] + 1, ara[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = ara; }
+  return ant[n];
+}
+function iguals(a, b) { return a === b || (esPunt(a) && esPunt(b) && cometes(a) === cometes(b)); }
+function semblants(a, b) {
+  if (esPunt(a) !== esPunt(b)) return false;
+  if (esPunt(a)) return true;
+  const pa = plega(a), pb = plega(b);
+  return pa === pb || lev(pa, pb) <= Math.max(1, Math.floor(Math.max(pa.length, pb.length) / 3));
+}
+// Alineació de les paraules del text bo (b) amb les de l'alumne (a)
+function alinea(b, a) {
+  const n = b.length, m = a.length, C = [];
+  for (let i = 0; i <= n; i++) { C.push(new Float32Array(m + 1)); C[i][0] = i; }
+  for (let j = 0; j <= m; j++) C[0][j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const s = iguals(b[i - 1], a[j - 1]) ? 0 : semblants(b[i - 1], a[j - 1]) ? 1 : 2.5;
+    C[i][j] = Math.min(C[i - 1][j - 1] + s, C[i - 1][j] + 1, C[i][j - 1] + 1);
+  }
+  const ops = []; let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0) {
+      const s = iguals(b[i - 1], a[j - 1]) ? 0 : semblants(b[i - 1], a[j - 1]) ? 1 : 2.5;
+      if (C[i][j] === C[i - 1][j - 1] + s && s < 2.5) { ops.push(s === 0 ? { t: "ok", b: b[i - 1] } : { t: "mal", b: b[i - 1], a: a[j - 1] }); i--; j--; continue; }
+    }
+    if (i > 0 && (j === 0 || C[i][j] === C[i - 1][j] + 1)) { ops.push({ t: "omesa", b: b[i - 1] }); i--; }
+    else { ops.push({ t: "sobra", a: a[j - 1] }); j--; }
+  }
+  return fusiona(ops.reverse());
+}
+// «aprop» per «a prop» (o a l'inrevés) és una sola falta, no dues
+function fusiona(ops) {
+  const res = [];
+  for (let k = 0; k < ops.length; k++) {
+    const o = ops[k], q = ops[k + 1];
+    if (q && !esPunt(o.b || o.a) && !esPunt(q.b || q.a)) {
+      const bs = [o, q].filter((x) => x.b).map((x) => x.b), as = [o, q].filter((x) => x.a).map((x) => x.a);
+      const parell = (o.t === "omesa" && q.t === "mal") || (o.t === "mal" && q.t === "omesa") || (o.t === "sobra" && q.t === "mal") || (o.t === "mal" && q.t === "sobra");
+      if (parell && plega(bs.join("")) === plega(as.join(""))) { res.push({ t: "mal", b: bs.join(" "), a: as.join(" ") }); k++; continue; }
+    }
+    res.push(o);
+  }
+  return res;
+}
+const juntaAmbAnterior = (t) => /^[.,;:!?»)…]$/.test(t);
+function corregeix() {
+  const escrit = $("escrit").value;
+  if (!escrit.trim()) { $("escrit").focus(); return; }
+  atura();
+  const ops = alinea(tokens(dictat.text), tokens(escrit));
+  let html = "", obert = false, faltesP = 0, faltesO = 0, bones = 0, totalP = 0;
+  const llista = [];
+  ops.forEach((o) => {
+    const p = esPunt(o.b || o.a);
+    if (!p && o.b) totalP++;
+    const compta = !p || comptaPunt;
+    const espai = (x) => { const r = juntaAmbAnterior(x) || html === "" || obert ? "" : " "; obert = /^[«(¡¿]$/.test(x); return r; };
+    if (o.t === "ok") { if (!p) bones++; html += espai(o.b) + esc(o.b); return; }
+    if (p) { if (comptaPunt) faltesP++; } else faltesO++;
+    const cls = p ? " punt" : "";
+    if (o.t === "mal") {
+      html += espai(o.b) + '<span class="mal' + cls + '">' + esc(o.a) + '</span><span class="corr">' + esc(o.b) + "</span>";
+      if (compta) llista.push(o.a + " → " + o.b);
+    } else if (o.t === "omesa") {
+      html += espai(o.b) + '<span class="omesa' + cls + '" title="Hi falta">' + esc(o.b) + "</span>";
+      if (compta) llista.push("(hi falta) " + (p ? (NOM_PUNT[o.b] || o.b) : o.b));
+    } else {
+      html += espai(o.a) + '<span class="sobra' + cls + '" title="Sobra">' + esc(o.a) + "</span>";
+      if (compta) llista.push("(sobra) " + (p ? (NOM_PUNT[o.a] || o.a) : o.a));
+    }
+  });
+  const faltes = faltesO + faltesP;
+  const pc = totalP ? Math.round((bones / totalP) * 100) : 0;
+  corregit = true;
+  $("zonaEscriu").hidden = true;
+  const z = $("zonaResultat"); z.hidden = false;
+  z.innerHTML =
+    '<div class="resum">' +
+      '<span class="xifra"><b>' + faltes + "</b> <small>" + (faltes === 1 ? "falta" : "faltes") + "</small></span>" +
+      (comptaPunt ? '<span class="xifra"><b>' + faltesO + "</b> <small>d'ortografia</small></span>" + '<span class="xifra"><b>' + faltesP + "</b> <small>de puntuació</small></span>" : "") +
+      '<span class="xifra"><b>' + pc + "%</b> <small>paraules bé</small></span>" +
+    "</div>" +
+    (faltes === 0 ? "<p><b>🎉 Perfecte! Cap falta.</b></p>" : "") +
+    '<div class="resultat">' + html + "</div>" +
+    '<p class="llegenda"><span><span class="mal" style="background:var(--mal2);text-decoration:line-through">mal escrita</span> → <b style="color:var(--ok)">bona</b></span><span style="background:#ffe2c4;border-bottom:2px dashed #e07b1c">hi falta</span> <span style="color:var(--mal);text-decoration:line-through">sobra</span></p>' +
+    (llista.length ? "<details><summary>Llista de faltes (" + llista.length + ")</summary><ol class=\"llista-faltes\">" + llista.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol></details>" : "") +
+    '<details><summary>Mostra el text correcte</summary><div class="text-bo">' + esc(dictat.text) + "</div></details>" +
+    '<div class="accions"><button type="button" class="boto" id="bAltra">↻ Torna-hi</button><button type="button" class="boto clar" id="bSegD">Dictat següent →</button></div>';
+  $("bAltra").addEventListener("click", () => comenca(true));
+  $("bSegD").addEventListener("click", seguentDictat);
+  z.scrollIntoView({ behavior: "smooth", block: "start" });
+  const nivNom = (D.nivells.find((x) => x.id === dictat.n) || {}).nom || "";
+  const detall = (faltes ? "Faltes: " + llista.join(" | ") : "Sense faltes") + " · Lectura " + lectura;
+  if (window.Directe) Directe.progres({ punts: bones, encerts: bones, total: totalP, fet: true, detall: faltes + " faltes" });
+  E.registra({ joc: "dictats", tema: nivNom + " · " + dictat.titol + " (" + dictat.tema + ")", encerts: bones, total: totalP, punts: bones, detall });
+  try { localStorage.removeItem("dic-esb-" + dictat.id); } catch (e) {}
+}
+
+// ---------- Tria de nivell i de dictat ----------
+function omplSelector() {
+  const s = $("selDictat"), ds = D.textos.filter((x) => x.n === niv);
+  s.innerHTML = ds.map((x, i) => '<option value="' + x.id + '">' + (i + 1) + ". " + esc(x.titol) + " — " + esc(x.tema) + "</option>").join("");
+  if (!ds.some((x) => x.id === idDictat)) idDictat = ds[0].id;
+  s.value = idDictat;
+}
+function seguentDictat() {
+  const ds = D.textos.filter((x) => x.n === niv), i = ds.findIndex((x) => x.id === idDictat);
+  idDictat = ds[(i + 1) % ds.length].id; desa("dic-id", idDictat); $("selDictat").value = idDictat; comenca(true);
+}
+function comenca(netejar) {
+  calla(); enMarxa = false; corregit = false; iFrag = 0;
+  dictat = D.textos.find((x) => x.id === idDictat) || D.textos[0];
+  frags = trossos(dictat.text);
+  const nv = D.nivells.find((x) => x.id === dictat.n);
+  $("titol").textContent = dictat.titol;
+  $("meta").innerHTML = '<span class="niv">' + esc(nv.nom) + "</span>" + esc(nv.llarg) + " · " + esc(dictat.tema) + " · " + dictat.text.split(/\s+/).length + " paraules";
+  $("zonaEscriu").hidden = false; $("zonaResultat").hidden = true; $("zonaResultat").innerHTML = "";
+  $("escrit").value = netejar ? "" : llegeix("dic-esb-" + dictat.id, "");
+  estat("");
+  pintaLector();
+  preparaVeus();
+}
+$("escrit").addEventListener("input", () => { if (dictat) desa("dic-esb-" + dictat.id, $("escrit").value); });
+
+// Pastilles de nivell
+$("oficials").innerHTML = D.oficials.map((o) => '<a href="' + o.url + '" target="_blank" rel="noopener">' + esc(o.nom) + " ↗</a>").join("");
+document.querySelector('[data-grup="niv"]').insertAdjacentHTML("beforeend", D.nivells.map((x) => '<button type="button" class="pastilla" data-v="' + x.id + '" title="' + esc(x.llarg) + '">' + x.nom + "</button>").join(""));
+E.pastilles("niv", niv, (v) => { niv = v; desa("dic-niv", v); omplSelector(); desa("dic-id", idDictat); comenca(true); });
+E.pastilles("lect", lectura, (v) => { lectura = v; desa("dic-lect", v); atura(); iFrag = 0; pintaLector(); preparaVeus(); });
+const commuta = (id, get, set, clau) => { const b = $(id); b.setAttribute("aria-pressed", String(get())); b.addEventListener("click", () => { set(!get()); b.setAttribute("aria-pressed", String(get())); desa(clau, get() ? "1" : "0"); }); };
+commuta("bPunt", () => diuPunt, (v) => { diuPunt = v; atura(); preparaVeus(); }, "dic-punt");
+commuta("bComptaPunt", () => comptaPunt, (v) => { comptaPunt = v; if (corregit) corregeix(); }, "dic-cpunt");
+commuta("bLent", () => lent, (v) => { lent = v; if (audio) audio.playbackRate = v ? 0.75 : 0.92; }, "dic-lent");
+$("selDictat").addEventListener("change", (e) => { idDictat = e.target.value; desa("dic-id", idDictat); comenca(false); });
+$("bCorregeix").addEventListener("click", corregeix);
+$("bNova").addEventListener("click", () => comenca(true));
+E.pissarra($("bPissarra"));
+omplSelector();
+comenca(false);
+
+Directe.configura({
+  joc: "dictats", nom: "Dictats", temps: 900,
+  tema: () => { const d = D.textos.find((x) => x.id === idDictat) || D.textos[0]; return (D.nivells.find((x) => x.id === d.n) || {}).nom + " · " + d.titol; },
+  prepara: () => ({ id: idDictat, lectura }),
+  juga: (d) => {
+    const t = D.textos.find((x) => x.id === d.id); if (!t) return;
+    niv = t.n; idDictat = t.id; lectura = d.lectura || lectura;
+    document.querySelectorAll('[data-grup="niv"] .pastilla').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === niv)));
+    document.querySelectorAll('[data-grup="lect"] .pastilla').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === lectura)));
+    omplSelector(); comenca(true);
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
