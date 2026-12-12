@@ -47,6 +47,30 @@ for u in PAGINES:
     for i in trobats:
         if i not in ids:
             ids.append(i)
+# Més capítols: variants de les pàgines (temporades, paginació) i l'API de 3Cat amb l'identificador del programa
+BASE = "https://www.3cat.cat/3cat/catala-facil/capitols/"
+variants = [BASE + q for q in ("?temporada=3", "?temporada=PUTEMP_3", "?pagina=2", "?pagina=3", "?temporada=3&pagina=2",
+                                "temporada/3/", "temporada-3/", "?ordre=capitol&pagina=2")]
+html0 = baixa(BASE)
+pistes = sorted(set(re.findall(r'(?:href|"url")\s*[=:]\s*"([^"]*(?:temporada|pagina|page)[^"]*)"', html0)))[:40]
+REG.append("pistes de navegació: " + " | ".join(pistes))
+for x in pistes:
+    if x.startswith("/"):
+        variants.append("https://www.3cat.cat" + x)
+progs = set(re.findall(r'"(?:programatv_id|programa_id|id_programa|programaId|idPrograma)"\s*:\s*"?(\d+)', html0))
+apis = sorted(set(re.findall(r'https?://api[^"\s]*3cat\.cat[^"\s]*', html0)))[:20]
+REG.append("programes: %s · API vistes: %s" % (sorted(progs), " | ".join(apis)))
+for pid in progs:
+    for q in ("https://api.3cat.cat/videos?_format=json&programatv_id=%s&items_pagina=200&ordre=capitol&version=2.0" % pid,
+              "https://api.3cat.cat/videos?_format=json&programatv_id=%s&items_pagina=200&pagina=2&ordre=capitol&version=2.0" % pid):
+        variants.append(q)
+for u in variants:
+    html = baixa(u)
+    nous = [i for i in re.findall(r"/video/(\d{6,8})/", html) + re.findall(r'"id"\s*:\s*"?(\d{7})\b', html) if i not in ids]
+    REG.append("variant %s: %d nous" % (u, len(set(nous))))
+    for i in nous:
+        if i not in ids:
+            ids.append(i)
 print("Identificadors de 3Cat:", len(ids))
 
 
