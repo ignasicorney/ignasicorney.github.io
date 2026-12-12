@@ -1,0 +1,629 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/verbs/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<meta name="referrer" content="no-referrer">
+<title>Els verbs: conjugador, teoria i exercicis</title>
+<link rel="stylesheet" href="../estil.css">
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="motor.js"></script>
+<script src="teoria.js"></script>
+<script src="oracions.js"></script>
+<style>
+.pestanyes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;border-bottom:1px solid var(--linia);padding-bottom:10px}
+.pestanyes .pastilla{font-size:1.02rem;padding:8px 14px}
+.llengues{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+[hidden]{display:none!important}
+/* conjugador */
+.cerca{position:relative;display:flex;gap:8px;flex-wrap:wrap}
+.cerca .camp{flex:1;min-width:12em}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sugg button,.vbtn{font:inherit;font-size:.95rem;padding:4px 11px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer;color:var(--accent)}
+.vcap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.vcap h2{margin:0;font-size:1.9rem}
+.etiq{display:inline-block;font-size:.82rem;padding:2px 9px;border-radius:999px;background:#f0ede6;color:#444;margin:2px 4px 2px 0}
+.etiq a,.etiq button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline}
+.llegenda{font-size:.85rem;color:var(--suau);margin:4px 0 10px}
+.irr{color:#b4462c;font-weight:700}
+.mode-t{margin:18px 0 8px;font-size:1.15rem;border-bottom:2px solid var(--accent);display:inline-block;padding-bottom:2px}
+.graella{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+.tc{background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 10px 6px}
+.tc.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--groc2)}
+.tc h3{margin:0 0 4px;font-size:.98rem;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.tc h3 .mini{all:unset;cursor:pointer;font-size:.85rem;opacity:.8}
+.tc table{width:100%;border-collapse:collapse;font-size:.98rem}
+.tc td{padding:2px 0;vertical-align:top}
+.tc td.pr{color:var(--suau);font-size:.8rem;width:38%;padding-right:6px}
+.tc td.fo{font-weight:500}
+.tc .alt{color:var(--suau);font-size:.8rem;font-weight:400}
+.np{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:10px 12px}
+.np .e{display:block;font-style:normal;font-size:.78rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em}
+.tria details summary{cursor:pointer;font-size:.92rem;color:var(--accent);padding:4px 0}
+.tria details[open] summary{margin-bottom:6px}
+.avis-c{background:#fff7e6;border:1px solid #f2d79a;border-radius:10px;padding:8px 12px;margin:10px 0}
+/* teoria */
+.teo{display:grid;gap:14px}
+@media (min-width:760px){.teo{grid-template-columns:220px 1fr}}
+.teo-ind h4{margin:8px 0 4px;font-size:.78rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em}
+.teo-ind button{all:unset;display:block;cursor:pointer;padding:5px 9px;border-radius:8px;font-size:.95rem;line-height:1.25}
+.teo-ind button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.teo-ind button:hover:not([aria-pressed="true"]){background:#f0ede6}
+@media (max-width:759px){.teo-ind{display:flex;flex-wrap:wrap;gap:4px}.teo-ind h4{width:100%}.teo-ind button{border:1px solid var(--linia);background:#fff;border-radius:999px;padding:4px 10px;font-size:.88rem}}
+.fitxa-t{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:14px 16px;line-height:1.55}
+.fitxa-t h2{margin:0 0 8px;font-size:1.35rem}
+.fitxa-t table.tt,.fitxa-t table.mt{border-collapse:collapse;margin:8px 0;font-size:.95rem}
+.fitxa-t table.tt td,.fitxa-t table.tt th,.fitxa-t table.mt td,.fitxa-t table.mt th{border:1px solid var(--linia);padding:4px 9px;text-align:left}
+.fitxa-t table.mt th{background:#f6f5f2}
+.taula-scroll{overflow-x:auto}
+.botons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* exercicis */
+.tria .xips-t{display:flex;flex-wrap:wrap;gap:5px}
+.tria .xips-t .pastilla{font-size:.86rem;padding:4px 10px}
+.tria .sub-et{font-size:.75rem;color:var(--suau);margin-right:2px}
+.frase-e{font-size:1.4rem;line-height:1.6;margin:6px 0 4px}
+.frase-e .buit{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent);font-weight:700}
+.frase-e .buit.ok{color:var(--ok);border-color:var(--ok)}
+.frase-e .buit.mal{color:var(--mal);border-color:var(--mal)}
+.frase-e .inf{color:var(--suau);font-style:italic;font-size:1.1rem}
+.resp-e{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.resp-e .camp{flex:1;min-width:10em;max-width:24em}
+.consulta{font:inherit;font-size:.9rem;border:1px dashed var(--linia);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--accent)}
+.solucio{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f1ec}
+.solucio b.bona{color:var(--ok);font-size:1.15rem}
+/* finestra */
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.45);display:flex;align-items:flex-start;justify-content:center;z-index:9000;padding:4vh 10px;overflow:auto}
+.modal .dins{background:var(--fons);border-radius:16px;max-width:900px;width:100%;padding:12px 14px 18px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal .tanca{position:sticky;top:0;float:right;font:inherit;font-size:1.2rem;border:1px solid var(--linia);background:#fff;border-radius:999px;width:2.2em;height:2.2em;cursor:pointer;z-index:2}
+body.pissarra .frase-e{font-size:2.3rem}
+body.pissarra .frase-e .inf{font-size:1.7rem}
+body.pissarra .resp-e .camp{font-size:1.8rem}
+@media (max-width:600px){.frase-e{font-size:1.2rem}.vcap h2{font-size:1.5rem}.pestanyes .pastilla{font-size:.95rem;padding:7px 11px}}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1 id="titol">🔁 Els verbs</h1>
+    <p class="sub" id="subtitol">Conjugador, teoria i exercicis</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div class="llengues" data-grup="ll" data-no-directe>
+    <button type="button" class="pastilla" data-v="ca">Català</button>
+    <button type="button" class="pastilla" data-v="es">Castellano</button>
+  </div>
+  <div id="jocs-jo"></div>
+
+  <nav class="pestanyes" data-grup="vista" data-no-directe>
+    <button type="button" class="pastilla" data-v="conj" id="pConj">🔎 Conjugador</button>
+    <button type="button" class="pastilla" data-v="teo" id="pTeo">📘 Teoria</button>
+    <button type="button" class="pastilla" data-v="exer" id="pExer">✍️ Exercicis</button>
+  </nav>
+
+  <section id="sConj">
+    <div class="cerca">
+      <input id="qVerb" class="camp" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button class="boto" id="bConj" type="button">Conjuga</button>
+    </div>
+    <div class="sugg" id="sugg"></div>
+    <div id="resConj"></div>
+  </section>
+
+  <section id="sTeo" hidden>
+    <div class="teo"><nav class="teo-ind" id="teoInd"></nav><div id="teoCos"></div></div>
+  </section>
+
+  <section id="sExer" hidden>
+    <div class="tria">
+      <div class="fila" data-grup="niv"><span class="et" id="etNiv">Nivell</span></div>
+      <div class="fila"><span class="et" id="etTemps">Temps</span><details id="detT"><summary id="resT"></summary><div class="xips-t" id="xipsT"></div></details></div>
+      <div class="fila" data-grup="resp"><span class="et" id="etResp">Resposta</span>
+        <button type="button" class="pastilla" data-v="escriu" id="rEscriu">✍️ Escriu</button>
+        <button type="button" class="pastilla" data-v="tria" id="rTria">🔘 Tria</button>
+      </div>
+      <div class="fila"><span class="et" id="etOpc">Opcions</span>
+        <button type="button" class="pastilla" id="bMostra" aria-pressed="true">🏷️ Mostra el temps</button>
+      </div>
+    </div>
+    <div class="marc">
+      <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">10</span></small></span>
+      <span class="xifra"><b id="nPunts">0</b> <small id="etEnc">encerts</small></span>
+      <span class="xifra" title="Seguits"><b id="nRatxa">0</b> <small>🔥</small></span>
+      <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+      <button class="boto clar bPissarra" id="bPissarra" type="button">⛶ Pissarra</button>
+    </div>
+    <div class="carta" id="carta"></div>
+  </section>
+
+  <footer id="peu"></footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, tria, llegeix, desa } = E;
+const V = window.Verbs;
+
+// ------------------------------------------------------------------ textos
+const TXT = {
+  ca: {
+    titol: "🔁 Els verbs", sub: "Conjugador, teoria i exercicis amb oracions", conj: "🔎 Conjugador", teo: "📘 Teoria", exer: "✍️ Exercicis",
+    ph: "Escriu un verb o una forma: anar, tinc, vam fer…", bConj: "Conjuga", carregant: "Carregant els verbs…", cercant: "Cercant la forma…",
+    noTrobat: (q) => "No trobo «" + q + "». Comprova com l'has escrit o tria un dels suggeriments.", esForma: (f) => "«" + f + "» és una forma de:",
+    model: "Es conjuga com", esModel: "Verb model", conjug: ["1a conjugació", "2a conjugació", "3a conjugació"], incoatiu: "incoatiu (com servir)", pur: "pur (com sentir)",
+    marcades: (n) => n ? "En vermell, les " + n + " formes que s'aparten del model regular (irregularitats i canvis ortogràfics). Passa-hi per sobre per veure la forma regular." : "Totes les formes són regulars.",
+    regular: "forma regular", noPers: "Formes no personals", inf: "Infinitiu", ger: "Gerundi", part: "Participi", infC: "Infinitiu compost", gerC: "Gerundi compost",
+    teoT: "Teoria d'aquest temps", practT: "Practica aquest temps", obre: "Obre-ho al conjugador", models: "Verbs models",
+    niv: "Nivell", temps: "Temps", resp: "Resposta", opc: "Opcions", escriu: "✍️ Escriu", tria: "🔘 Tria", mostra: "🏷️ Mostra el temps", nova: "↻ Nova partida", pissarra: "⛶ Pissarra", enc: "encerts",
+    nivells: [["a1", "A1 · Per començar", 1], ["eso", "ESO", 2], ["batx", "Batxillerat", 3]],
+    preset: { a1: ["ip", "pp", "pf", "if", "im"], eso: ["ip", "ii", "pp", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], batx: ["ip", "ii", "pp", "is", "if", "ic", "pf", "pq", "pa", "pap", "fp", "cp", "sp", "si", "spf", "spq", "im"] },
+    capTemps: "Tria almenys un temps.", escriuAqui: "Escriu la forma del verb", comprova: "Comprova", consulta: "💡 Consulta el conjugador", seguent: "Següent →", final: "Resultats",
+    ok: ["Molt bé!", "Correcte!", "Perfecte!", "Exacte!"], mal: "No és correcte.", accent: "Gairebé: compte amb l'accent.", bona: "La resposta correcta:", tambe: "També és correcte:",
+    veure: (v) => "🔎 Veure «" + v + "» al conjugador", teoBtn: "📘 Teoria del temps", ambCons: (n) => n + " amb consulta", repassar: "Per repassar:", tornaJugar: "↻ Torna a jugar",
+    persona: ["1a persona del singular", "2a persona del singular", "3a persona del singular", "1a persona del plural", "2a persona del plural", "3a persona del plural"],
+    imP: [null, "tu", "vostè", "nosaltres", "vosaltres", "vostès"], neg: "imperatiu negatiu", infTxt: "infinitiu", gerTxt: "gerundi", partTxt: "participi",
+    peu: "Formes del català central amb les variants normatives (valencià i balear) com a alternatives: diccionari de <a href=\"https://github.com/Softcatala/catalan-dict-tools\" target=\"_blank\" rel=\"noopener\">Softcatalà</a> (LGPL), més de 10.000 verbs. Teoria i oracions pròpies.",
+    nomJoc: "Els verbs", tot: "tots els temps"
+  },
+  es: {
+    titol: "🔁 Los verbos", sub: "Conjugador, teoría y ejercicios con oraciones", conj: "🔎 Conjugador", teo: "📘 Teoría", exer: "✍️ Ejercicios",
+    ph: "Escribe un verbo o una forma: andar, tuve, hubiera…", bConj: "Conjugar", carregant: "Cargando los verbos…", cercant: "Buscando la forma…",
+    noTrobat: (q) => "No encuentro «" + q + "». Comprueba cómo lo has escrito o elige una sugerencia.", esForma: (f) => "«" + f + "» es una forma de:",
+    model: "Se conjuga como", esModel: "Verbo modelo", conjug: ["1.ª conjugación", "2.ª conjugación", "3.ª conjugación"], incoatiu: "", pur: "",
+    marcades: (n) => n ? "En rojo, las " + n + " formas que se apartan del modelo regular (irregularidades y cambios ortográficos). Pasa el ratón por encima para ver la forma regular." : "Todas las formas son regulares.",
+    regular: "forma regular", noPers: "Formas no personales", inf: "Infinitivo", ger: "Gerundio", part: "Participio", infC: "Infinitivo compuesto", gerC: "Gerundio compuesto",
+    teoT: "Teoría de este tiempo", practT: "Practica este tiempo", obre: "Ábrelo en el conjugador", models: "Verbos modelo",
+    niv: "Nivel", temps: "Tiempos", resp: "Respuesta", opc: "Opciones", escriu: "✍️ Escribe", tria: "🔘 Elige", mostra: "🏷️ Muestra el tiempo", nova: "↻ Nueva partida", pissarra: "⛶ Pizarra", enc: "aciertos",
+    nivells: [["b", "1.º y 2.º ESO", 1], ["eso", "3.º y 4.º ESO", 2], ["batx", "Bachillerato", 3]],
+    preset: { b: ["ip", "ii", "is", "if", "pf", "im"], eso: ["ip", "ii", "is", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], batx: ["ip", "ii", "is", "if", "ic", "pf", "pq", "pa", "fp", "cp", "sp", "si", "sf", "spf", "spq", "sfc", "im"] },
+    capTemps: "Elige al menos un tiempo.", escriuAqui: "Escribe la forma del verbo", comprova: "Comprobar", consulta: "💡 Consulta el conjugador", seguent: "Siguiente →", final: "Resultados",
+    ok: ["¡Muy bien!", "¡Correcto!", "¡Perfecto!", "¡Exacto!"], mal: "No es correcto.", accent: "Casi: cuidado con la tilde.", bona: "La respuesta correcta:", tambe: "También es correcto:",
+    veure: (v) => "🔎 Ver «" + v + "» en el conjugador", teoBtn: "📘 Teoría del tiempo", ambCons: (n) => n + " con consulta", repassar: "Para repasar:", tornaJugar: "↻ Juega otra vez",
+    persona: ["1.ª persona del singular", "2.ª persona del singular", "3.ª persona del singular", "1.ª persona del plural", "2.ª persona del plural", "3.ª persona del plural"],
+    imP: [null, "tú", "usted", "nosotros", "vosotros", "ustedes"], neg: "imperativo negativo", infTxt: "infinitivo", gerTxt: "gerundio", partTxt: "participio",
+    peu: "Formas del español peninsular (sin voseo): modelos verbales de <a href=\"https://github.com/jaumeortola/spanish-dict-tools\" target=\"_blank\" rel=\"noopener\">spanish-dict-tools</a> (Jaume Ortolà, LGPL), más de 8.500 verbos. Teoría y oraciones propias.",
+    nomJoc: "Los verbos", tot: "todos los tiempos"
+  }
+};
+
+// ------------------------------------------------------------------ estat
+const qs0 = new URLSearchParams(location.search);
+let ll = qs0.get("ll") === "es" || qs0.get("ll") === "ca" ? qs0.get("ll") : llegeix("verbs-ll", "ca");
+let vista = ["conj", "teo", "exer"].includes(qs0.get("vista")) ? qs0.get("vista") : llegeix("verbs-vista", "conj");
+let resp = llegeix("verbs-resp", "escriu"), mostra = llegeix("verbs-mostra", "1") === "1";
+let D = null, N = 10, P = null, fitxa = null;
+const t = () => TXT[ll];
+const Temps = (k) => V.TEMPS[ll].find((x) => x.k === k);
+function nomTemps(k, curt) {
+  const T = Temps(k); if (!T) return k;
+  if (curt) return T.n + (T.m === "sub" ? (ll === "ca" ? " (subj.)" : " (subj.)") : "");
+  if (ll === "ca") return T.n + (T.m === "sub" ? " de subjuntiu" : ["ip", "ii", "pf", "pq"].includes(k) ? " d'indicatiu" : "");
+  return T.n + (T.m === "sub" ? " de subjuntivo" : T.m === "ind" ? " de indicativo" : "");
+}
+const nivells = () => t().nivells;
+let niv = llegeix("verbs-niv-" + ll, nivells()[ll === "ca" ? 0 : 1][0]);
+let sel = (llegeix("verbs-temps-" + ll, "") || "").split(",").filter(Boolean);
+
+// ------------------------------------------------------------------ llengua i pestanyes
+const marcaLl = E.pastilles("ll", ll, (v) => { if (v === ll) return; canviaLl(v); });
+function canviaLl(v, despres) {
+  ll = v; desa("verbs-ll", v);
+  const u = new URL(location.href); u.searchParams.set("ll", v); u.searchParams.delete("v"); history.replaceState(null, "", u);
+  niv = llegeix("verbs-niv-" + ll, nivells()[ll === "ca" ? 0 : 1][0]);
+  sel = (llegeix("verbs-temps-" + ll, "") || "").split(",").filter(Boolean);
+  marcaLl(v); textos(); D = null;
+  return inicia(despres);
+}
+const marcaVista = E.pastilles("vista", vista, (v) => mostraVista(v));
+function mostraVista(v) {
+  vista = v; desa("verbs-vista", v); marcaVista(v);
+  $("sConj").hidden = v !== "conj"; $("sTeo").hidden = v !== "teo"; $("sExer").hidden = v !== "exer";
+  musica();
+  if (v === "exer" && D && !P) nova();
+  if (v === "conj") setTimeout(() => { if (!$("resConj").innerHTML) $("qVerb").focus(); }, 30);
+}
+function musica() {
+  if (!window.Musica) return;
+  if (vista === "exer" && !$("modal")) Musica.engega(); else Musica.atura();
+}
+["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => setTimeout(musica, 0), true));
+document.addEventListener("visibilitychange", () => setTimeout(musica, 80));
+
+function textos() {
+  const T = t();
+  document.documentElement.lang = ll;
+  document.title = ll === "ca" ? "Els verbs: conjugador, teoria i exercicis" : "Los verbos: conjugador, teoría y ejercicios";
+  $("titol").textContent = T.titol; $("subtitol").textContent = T.sub;
+  $("pConj").textContent = T.conj; $("pTeo").textContent = T.teo; $("pExer").textContent = T.exer;
+  $("qVerb").placeholder = T.ph; $("bConj").textContent = T.bConj;
+  $("etNiv").textContent = T.niv; $("etTemps").textContent = T.temps; $("etResp").textContent = T.resp; $("etOpc").textContent = T.opc;
+  $("rEscriu").textContent = T.escriu; $("rTria").textContent = T.tria; $("bMostra").textContent = T.mostra;
+  $("bNova").textContent = T.nova; $("bPissarra").textContent = T.pissarra; $("etEnc").textContent = T.enc;
+  $("peu").innerHTML = T.peu;
+  // nivells
+  const fn = document.querySelector('[data-grup="niv"]');
+  fn.querySelectorAll(".pastilla").forEach((b) => b.remove());
+  nivells().forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pastilla"; b.dataset.v = k; b.textContent = nom; fn.appendChild(b); });
+  if (!nivells().some((n) => n[0] === niv)) niv = nivells()[0][0];
+  E.pastilles("niv", niv, (v) => { niv = v; desa("verbs-niv-" + ll, v); sel = t().preset[v].slice(); desaSel(); pintaXips(); nova(); });
+  if (!sel.length) sel = T.preset[niv].slice();
+  pintaXips();
+}
+function desaSel() { desa("verbs-temps-" + ll, sel.join(",")); }
+function pintaXips() {
+  const T = V.TEMPS[ll], modes = V.MODES[ll];
+  let h = "";
+  ["ind", "sub", "imp"].forEach((m) => {
+    const ts = T.filter((x) => x.m === m);
+    h += '<span class="sub-et">' + esc(modes[m]) + ":</span>" + ts.map((x) => '<button type="button" class="pastilla" data-k="' + x.k + '" aria-pressed="' + sel.includes(x.k) + '">' + esc(x.n) + "</button>").join("");
+  });
+  $("xipsT").innerHTML = h;
+  resumT();
+  $("xipsT").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.k;
+    sel = sel.includes(k) ? sel.filter((x) => x !== k) : sel.concat(k);
+    b.setAttribute("aria-pressed", String(sel.includes(k)));
+    desaSel(); resumT(); nova();
+  }));
+}
+function resumT() {
+  const n = sel.length, tot = V.TEMPS[ll].length;
+  $("resT").textContent = (n === tot ? t().tot : sel.map((k) => nomTemps(k, true)).join(", ") || "—") + " · " + (ll === "ca" ? "canvia-ho" : "cámbialo");
+}
+
+// ------------------------------------------------------------------ conjugador
+function descSlot(s) {
+  const T = t();
+  if (s === "N0000") return T.infTxt;
+  if (s === "G0000") return T.gerTxt;
+  if (s.startsWith("P00")) return T.partTxt + (ll === "ca" ? { SM: " (masculí singular)", SF: " (femení singular)", PM: " (masculí plural)", PF: " (femení plural)" } : { SM: " (masculino singular)", SF: " (femenino singular)", PM: " (masculino plural)", PF: " (femenino plural)" })[s.slice(3, 5)];
+  if (s[0] === "M") { const i = ["02S", "03S", "01P", "02P", "03P"].indexOf(s.slice(1, 4)) + 1; return Temps("im").n + " (" + T.imP[i] + ")"; }
+  const tk = V.TEMPS[ll].find((x) => x.s === s.slice(0, 2));
+  return (tk ? nomTemps(tk.k) : s) + ", " + T.persona[V.P6.indexOf(s.slice(2, 4))];
+}
+function suggeriments() {
+  const q = $("qVerb").value;
+  if (!D || V.net(q).length < 2) { $("sugg").innerHTML = ""; return; }
+  const l = V.suggereix(D, q, 8);
+  $("sugg").innerHTML = l.map((v) => '<button type="button" data-v="' + esc(v) + '">' + esc(v) + "</button>").join("");
+}
+$("qVerb").addEventListener("input", suggeriments);
+$("qVerb").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); conjuga($("qVerb").value); } });
+$("bConj").addEventListener("click", () => conjuga($("qVerb").value));
+$("sugg").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) conjuga(b.dataset.v); });
+
+function conjuga(text, focusK) {
+  if (!D) return;
+  const q = V.net(text); if (!q) return;
+  let inf = V.resol(D, q);
+  if (!inf) {
+    // «vam fer», «he anat»: prova l'última paraula
+    const paraules = q.split(" ");
+    if (paraules.length > 1) { const u = paraules[paraules.length - 1]; inf = V.resol(D, u); if (!inf) { const r = V.invers(D, u); if (r.length) inf = r[0][0]; } }
+  }
+  if (inf) {
+    $("qVerb").value = inf; $("sugg").innerHTML = "";
+    desa("verbs-darrer-" + ll, inf);
+    const u = new URL(location.href); u.searchParams.set("v", inf); history.replaceState(null, "", u);
+    $("resConj").innerHTML = taulaVerb(inf, focusK);
+    lligaTaula($("resConj"));
+    return;
+  }
+  $("resConj").innerHTML = '<p class="avis-c">' + esc(t().cercant) + "</p>";
+  setTimeout(() => {
+    const r = V.invers(D, q);
+    if (!r.length) { $("resConj").innerHTML = '<p class="avis-c">' + esc(t().noTrobat(text.trim())) + "</p>"; return; }
+    if (r.length === 1 || r.every((x) => x[0] === r[0][0]) && r.length < 3) {
+      $("resConj").innerHTML = '<p class="avis-c">' + esc(t().esForma(q)) + " <b>" + esc(r[0][0]) + "</b> · " + r.map((x) => esc(descSlot(x[1]))).join("; ") + "</p>" + taulaVerb(r[0][0]);
+      lligaTaula($("resConj"));
+    } else {
+      const per = {}; r.forEach(([v, s]) => { (per[v] = per[v] || []).push(descSlot(s)); });
+      $("resConj").innerHTML = '<div class="avis-c">' + esc(t().esForma(q)) + "<ul>" + Object.keys(per).map((v) => '<li><button type="button" class="vbtn" data-conj="' + esc(v) + '">' + esc(v) + "</button> " + esc(per[v].join("; ")) + "</li>").join("") + "</ul></div>";
+    }
+  }, 30);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-conj]");
+  if (!b) return;
+  e.preventDefault();
+  const dinsModal = b.closest(".modal");
+  if (dinsModal || vista === "exer") { finestraVerb(b.dataset.conj, b.dataset.k); return; }
+  mostraVista("conj"); conjuga(b.dataset.conj, b.dataset.k);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function celaHtml(formes, marca) {
+  if (!formes || !formes.length) return "—";
+  const [p, ...resta] = formes;
+  const tit = marca ? ' class="irr" title="' + esc(t().regular + ": " + marca) + '"' : "";
+  return "<span" + tit + ">" + esc(p) + "</span>" + (resta.length ? ' <span class="alt">(' + esc(resta.join(", ")) + ")</span>" : "");
+}
+function taulaVerb(inf, focusK) {
+  const T = t(), e = D.v[inf], mk = V.marques(D, inf), np = V.noPersonals(D, inf);
+  // tenir, venir i derivats, tot i acabar en -ir, són de la 2a conjugació
+  const conjN = /ar$/.test(inf) ? 0 : ll === "ca" && /[tv]enir$/.test(inf) ? 1 : /[ií]r$/.test(inf) ? 2 : 1;
+  let et = '<span class="etiq">' + esc(T.conjug[conjN]) + "</span>";
+  const mod = V.model(D, inf);
+  if (mod && mod !== inf) et += '<span class="etiq">' + esc(T.model) + ' <button type="button" data-conj="' + esc(mod) + '">' + esc(mod) + "</button></span>";
+  else if (mod === inf) et += '<span class="etiq">' + esc(T.esModel) + "</span>";
+  if (ll === "ca" && conjN === 2 && mk.ref && mk.dif <= 16) et += '<span class="etiq">' + esc(mk.ref === "servir" ? T.incoatiu : T.pur) + "</span>";
+  const nMarques = Object.keys(mk.m).length;
+  let h = '<div class="vcap"><h2>' + esc(inf) + "</h2>" + (np.inf.length > 1 ? '<span class="alt">(' + esc(np.inf.slice(1).join(", ")) + ")</span>" : "") + "</div><div>" + et + "</div>";
+  h += '<p class="llegenda">' + esc(T.marcades(nMarques)) + "</p>";
+  const mP = mk.m.P00SM;
+  const e_ = (x) => '<em class="e">' + esc(x) + "</em>";
+  h += '<div class="np"><div>' + e_(T.inf) + esc(np.inf[0]) + "</div><div>" + e_(T.ger) + celaHtml(np.ger, mk.m.G0000) + "</div><div>" + e_(T.part) + celaHtml(np.part, mP) + (np.partF.length ? ' <span class="alt">· ' + esc(np.partF.join(", ")) + "</span>" : "") + "</div>" +
+    "<div>" + e_(T.infC) + esc(np.infC[0] || "—") + "</div><div>" + e_(T.gerC) + esc(np.gerC[0] || "—") + "</div></div>";
+  const modes = V.MODES[ll];
+  ["ind", "sub", "imp"].forEach((m) => {
+    h += '<div><h3 class="mode-t">' + esc(modes[m]) + '</h3></div><div class="graella">';
+    V.TEMPS[ll].filter((x) => x.m === m).forEach((x) => {
+      const f = V.temps(D, inf, x.k);
+      const pers = x.k === "im" ? T.imP : V.PERS[ll];
+      let files = "";
+      f.forEach((cel, i) => {
+        if (x.k === "im" && i === 0) return;
+        let marca = null;
+        if (x.s) marca = mk.m[x.s + V.P6[i] + "0"];
+        else if (x.k === "im") marca = mk.m[["", "M02S0", "M03S0", "M01P0", "M02P0", "M03P0"][i]];
+        // compostos: es mostra la primera combinació (i, en castellà, també la de -se)
+        let formes = cel;
+        if (!x.s && x.k !== "im") formes = ll === "es" && ["spq"].includes(x.k) ? [cel[0], cel[1]].filter(Boolean) : [cel[0]];
+        const html = (x.comp && mP && formes.length) ? formes.map((fx, j) => { const sp = fx.lastIndexOf(" "); return (j ? ' <span class="alt">(' : "") + esc(fx.slice(0, sp + 1)) + '<span class="irr" title="' + esc(T.regular + ": " + mP) + '">' + esc(fx.slice(sp + 1)) + "</span>" + (j ? ")</span>" : ""); }).join("") : celaHtml(formes, marca);
+        files += '<tr><td class="pr">' + esc(pers[i]) + '</td><td class="fo">' + html + "</td></tr>";
+      });
+      h += '<div class="tc' + (focusK === x.k ? " focus" : "") + '" id="tc-' + x.k + '"><h3><span>' + esc(x.n) + '</span><span><button type="button" class="mini" data-teo="' + x.k + '" title="' + esc(T.teoT) + '">📘</button> <button type="button" class="mini" data-practica="' + x.k + '" title="' + esc(T.practT) + '">✍️</button></span></h3><table>' + files + "</table></div>";
+    });
+    h += "</div>";
+  });
+  return h;
+}
+function lligaTaula(cont, focusK) {
+  const f = cont.querySelector(".tc.focus");
+  if (f) setTimeout(() => f.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+}
+document.addEventListener("click", (e) => {
+  const bt = e.target.closest("[data-teo]");
+  if (bt) { e.preventDefault(); if (bt.closest(".modal") || P && vista === "exer") finestraTeoria(bt.dataset.teo); else { tancaModal(); mostraVista("teo"); obreFitxa(bt.dataset.teo); window.scrollTo({ top: 0, behavior: "smooth" }); } return; }
+  const bp = e.target.closest("[data-practica]");
+  if (bp) { e.preventDefault(); tancaModal(); practica(bp.dataset.practica); }
+});
+function practica(k) {
+  sel = [k]; desaSel(); pintaXips(); mostraVista("exer"); nova(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ------------------------------------------------------------------ teoria
+function pintaIndex() {
+  const TE = TEORIA[ll];
+  $("teoInd").innerHTML = TE.grups.map((g) => "<h4>" + esc(g.nom) + "</h4>" + g.f.map((k) => '<button type="button" data-f="' + k + '" aria-pressed="' + (k === fitxa) + '">' + esc(TE.f[k].t.replace(/ d'indicatiu| de subjuntiu| de indicativo| de subjuntivo/, "")) + "</button>").join("")).join("");
+  $("teoInd").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { obreFitxa(b.dataset.f); if (innerWidth < 760) $("teoCos").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+function fitxaHtml(k) {
+  const TE = TEORIA[ll], F = TE.f[k], T = t();
+  if (!F) return "";
+  let h = '<div class="fitxa-t"><h2>' + esc(F.t) + "</h2>" + F.h.replace(/\[([^\]]+)\]/g, (a, v) => '<button type="button" class="vbtn" data-conj="' + esc(v) + '">' + esc(v) + "</button>");
+  if (Temps(k) && D) {
+    const ms = TE.models.filter((m) => D.v[m]);
+    const files = ms.map((m) => V.temps(D, m, k));
+    const pers = k === "im" ? T.imP : V.PERS[ll];
+    h += "<h3>" + esc(T.models) + '</h3><div class="taula-scroll"><table class="mt"><tr><th></th>' + ms.map((m) => '<th><button type="button" class="vbtn" data-conj="' + esc(m) + '" data-k="' + k + '">' + esc(m) + "</button></th>").join("") + "</tr>";
+    for (let i = 0; i < 6; i++) {
+      if (k === "im" && i === 0) continue;
+      h += "<tr><th>" + esc(pers[i]) + "</th>" + files.map((f) => "<td>" + esc((f[i] || [])[0] || "—") + (ll === "es" && k === "si" && f[i][1] ? " / " + esc(f[i][1]) : "") + "</td>").join("") + "</tr>";
+    }
+    h += '</table></div><div class="botons"><button type="button" class="boto" data-practica="' + k + '">✍️ ' + esc(T.practT) + "</button></div>";
+  }
+  return h + "</div>";
+}
+function obreFitxa(k) {
+  fitxa = k; desa("verbs-fitxa-" + ll, k);
+  $("teoCos").innerHTML = fitxaHtml(k);
+  $("teoInd").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === k)));
+}
+
+// ------------------------------------------------------------------ finestra (consulta sense sortir de l'exercici)
+function obreModal(html) {
+  tancaModal();
+  const m = document.createElement("div");
+  m.className = "modal"; m.id = "modal";
+  m.innerHTML = '<div class="dins" role="dialog" aria-modal="true"><button type="button" class="tanca" aria-label="Tanca">✕</button>' + html + "</div>";
+  document.body.appendChild(m);
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest(".tanca")) tancaModal(); });
+  musica();
+  const f = m.querySelector(".tc.focus"); if (f) setTimeout(() => f.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+}
+function tancaModal() { const m = $("modal"); if (m) { m.remove(); musica(); const i = $("resp"); if (i && !i.disabled) i.focus(); } }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tancaModal(); });
+function finestraVerb(inf, k) { obreModal(taulaVerb(inf, k)); }
+function finestraTeoria(k) { obreModal(fitxaHtml(k)); }
+
+// ------------------------------------------------------------------ exercicis
+function nivN() { const n = nivells().find((x) => x[0] === niv); return n ? n[2] : 2; }
+function distractors(q) {
+  const acc = new Set(q.bones.map((x) => V.net(x)));
+  const llista = [], afegeix = (f) => { if (f && !acc.has(V.net(f)) && !llista.includes(f)) llista.push(f); };
+  const k = q.neg ? "sp" : q.k;
+  const mk = V.marques(D, q.inf), T = Temps(k);
+  if (T && T.s) afegeix(mk.m[T.s + V.P6[q.p] + "0"]);
+  if (q.k === "im" && !q.neg) afegeix(q.inf);
+  if (q.neg) { const im = V.temps(D, q.inf, "im")[q.p]; afegeix(im && im[0]); }
+  const mateix = V.temps(D, q.inf, k).map((c) => c && c[0]).filter(Boolean);
+  barreja(mateix).slice(0, 3).forEach(afegeix);
+  const altres = barreja(V.TEMPS[ll].filter((x) => x.k !== k && x.k !== "im" && !!x.comp === !!(T && T.comp))).map((x) => (V.temps(D, q.inf, x.k)[q.p] || [])[0]);
+  altres.forEach(afegeix);
+  const ops = llista.slice(0, 3); ops.push(q.bones[0]);
+  return barreja(ops);
+}
+function generaQs(n) {
+  const O = ORACIONS[ll], ts = sel.filter((k) => O.marcs[k]);
+  if (!ts.length) return [];
+  const accs = O.accions.filter((a) => a[2] >= 1 && a[2] <= nivN() && D.v[a[0]]);
+  const vistes = new Set(), qs = [];
+  let intents = 0, darrer = "";
+  while (qs.length < n && intents < n * 80) {
+    intents++;
+    const k = intents > n * 20 ? tria(ts) : ts[qs.length % ts.length];
+    const m = tria(O.marcs[k]);
+    let text, p, neg = false, subj = "";
+    if (Array.isArray(m)) { text = m[0]; p = m[1]; neg = m[2] === "neg"; } else { text = m; const s = tria(O.subjectes); subj = s[0]; p = s[1]; }
+    const pool = accs.filter((a) => !(k === "im" && a[3] === "n") && a[0] !== darrer);
+    if (!pool.length) continue;
+    const a = tria(pool);
+    const cel = (V.temps(D, a[0], neg ? "sp" : k) || [])[p];
+    if (!cel || !cel.length) continue;
+    const frase = text.replace("{S}", subj).replace("{C}", a[1]).replace(/\s+([.,!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    const clau = frase + "|" + a[0], clau2 = a[0] + "|" + k + "|" + p + "|" + neg;
+    if (vistes.has(clau) || vistes.has(clau2)) continue;
+    vistes.add(clau); vistes.add(clau2); darrer = a[0];
+    const q = { k, p, neg, inf: a[0], frase, bones: cel.slice() };
+    q.ops = distractors(q);
+    qs.push(q);
+  }
+  return barreja(qs);
+}
+function nomTema() {
+  const T = t(), nn = nivells().find((x) => x[0] === niv);
+  const tt = sel.length === V.TEMPS[ll].length ? T.tot : sel.length > 3 ? sel.length + (ll === "ca" ? " temps" : " tiempos") : sel.map((k) => nomTemps(k, true)).join(", ");
+  return (ll === "ca" ? "Català" : "Castellano") + " · " + (nn ? nn[1] : "") + " · " + tt;
+}
+function nova() {
+  if (!D) return;
+  const qs = generaQs(N);
+  P = { qs, i: 0, punts: 0, ratxa: 0, cons: 0, errors: [], fi: false, resp: null, directe: false };
+  $("nN").textContent = qs.length;
+  pinta();
+}
+function etiquetaQ(q) {
+  const T = t();
+  let et = "";
+  if (mostra || q.k === "im") et = q.neg ? T.neg : nomTemps(q.k);
+  if (q.k === "im") et += " · " + T.imP[q.p];
+  return et;
+}
+function pinta() {
+  const c = $("carta"), T = t();
+  $("nPreg").textContent = Math.min(P.i + 1, P.qs.length); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
+  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.qs.length, fet: P.fi });
+  if (!P.qs.length) { c.innerHTML = '<p class="avis-c">' + esc(T.capTemps) + "</p>"; return; }
+  if (P.fi) {
+    const n = P.qs.length;
+    c.innerHTML = '<div class="final"><h2>' + esc(T.final) + '</h2><div class="gran">' + P.punts + " / " + n + "</div>" +
+      (P.cons ? '<p class="record">' + esc(T.ambCons(P.cons)) + "</p>" : "") +
+      (P.errors.length ? '<div class="errors"><b>' + esc(T.repassar) + "</b><ul>" + P.errors.map((e) => "<li>" + esc(e.inf) + " · " + esc(e.neg ? T.neg : nomTemps(e.k)) + " (" + esc(e.k === "im" ? T.imP[e.p] : T.persona[e.p]) + "): <b>" + esc(e.bones[0]) + "</b>" + (e.escrit ? ' <s style="color:var(--mal)">' + esc(e.escrit) + "</s>" : "") + ' <button type="button" class="vbtn" data-conj="' + esc(e.inf) + '" data-k="' + (e.neg ? "sp" : e.k) + '">🔎</button></li>').join("") + "</ul></div>" : "") +
+      (P.directe ? "" : '<p><button class="boto" type="button" id="bTorna">' + esc(T.tornaJugar) + "</button></p>") + "</div>";
+    const bt = $("bTorna"); if (bt) bt.addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i], r = P.resp;
+  const buit = r ? '<span class="buit ' + (r.ok ? "ok" : "mal") + '">' + esc(r.ok ? r.escrit || q.bones[0] : q.bones[0]) + "</span>" : '<span class="buit">&nbsp;</span>';
+  const parts = q.frase.split("___");
+  let h = '<div class="preg-et">' + esc(etiquetaQ(q)) + '</div><p class="frase-e">' + esc(parts[0]) + buit + ' <span class="inf">(' + esc(q.inf) + ")</span>" + esc(parts[1] || "") + "</p>";
+  if (!r) {
+    if (resp === "tria") h += '<div class="opcions">' + q.ops.map((o, i) => '<button type="button" class="opcio" data-o="' + i + '">' + esc(o) + "</button>").join("") + "</div>";
+    else h += '<div class="resp-e"><input id="resp" class="camp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="' + esc(T.escriuAqui) + '"><button class="boto" type="button" id="bComprova">' + esc(T.comprova) + "</button></div>";
+    if (!P.directe) h += '<p><button type="button" class="consulta" id="bCons">' + esc(T.consulta) + "</button></p>";
+  } else {
+    h += '<div class="solucio"><div class="avis ' + (r.ok ? "ok" : "mal") + '">' + esc(r.ok ? tria(T.ok) : r.accent ? T.accent : T.mal) + "</div>" +
+      (r.ok ? "" : "<p>" + esc(T.bona) + ' <b class="bona">' + esc(q.bones[0]) + "</b>" + (r.escrit ? ' · <s style="color:var(--mal)">' + esc(r.escrit) + "</s>" : "") + "</p>") +
+      (q.bones.length > 1 && (Temps(q.neg ? "sp" : q.k).s || q.k === "im" || q.k === "pp" || ll === "es") ? '<p class="record">' + esc(T.tambe) + " " + esc(q.bones.slice(r.ok && r.escrit ? 0 : 1).filter((x) => x !== r.escrit).join(", ")) + "</p>" : "") +
+      '<p class="record">' + esc(q.inf) + " · " + esc(q.neg ? T.neg : nomTemps(q.k)) + " · " + esc(q.k === "im" ? T.imP[q.p] : T.persona[q.p]) + "</p>" +
+      '<div class="botons"><button type="button" class="vbtn" data-conj="' + esc(q.inf) + '" data-k="' + (q.neg ? "sp" : q.k) + '">' + esc(T.veure(q.inf)) + '</button><button type="button" class="vbtn" data-teo="' + (q.neg ? "im" : q.k) + '">' + esc(T.teoBtn) + "</button></div></div>" +
+      '<div class="peu"><span></span><button class="boto" type="button" id="bSeg">' + esc(T.seguent) + "</button></div>";
+  }
+  c.innerHTML = h;
+  if (!r) {
+    if (resp === "tria") c.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => respon(q.ops[Number(b.dataset.o)])));
+    else {
+      const inp = $("resp"); if (!matchMedia("(pointer:coarse)").matches || P.i > 0) setTimeout(() => inp.focus(), 30);
+      const ves = () => { if (inp.value.trim()) respon(inp.value); };
+      $("bComprova").addEventListener("click", ves);
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ves(); } });
+    }
+    const bc = $("bCons");
+    if (bc) bc.addEventListener("click", () => { if (!q.cons) { q.cons = true; P.cons++; } finestraVerb(q.inf, q.neg ? "sp" : q.k); });
+  } else {
+    const bs = $("bSeg"); setTimeout(() => bs.focus(), 30);
+    bs.addEventListener("click", () => {
+      P.i++; P.resp = null;
+      if (P.i >= P.qs.length) { P.fi = true; registra(); }
+      pinta();
+    });
+  }
+}
+function respon(text) {
+  const q = P.qs[P.i];
+  let a = V.net(text).replace(/[.!¡?¿]+$/g, "").replace(/^[¡¿]+/, "");
+  const bones = q.bones.map((x) => V.net(x));
+  // si hi han escrit el subjecte o el «no» de davant, es treu
+  if (!bones.includes(a)) { const s = a.replace(/^(no|jo|tu|ell|ella|vostè|nosaltres|vosaltres|ells|elles|vostès|yo|tú|él|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes)\s+/, ""); if (bones.includes(s)) a = s; }
+  const ok = bones.includes(a);
+  const accent = !ok && bones.some((b) => V.senseAccents(b) === V.senseAccents(a));
+  if (ok) { P.punts++; P.ratxa++; } else { P.ratxa = 0; P.errors.push(Object.assign({}, q, { escrit: text.trim() })); }
+  P.resp = { ok, accent, escrit: ok ? q.bones[bones.indexOf(a)] : text.trim() };
+  pinta();
+}
+function registra() {
+  if (P.directe) return;
+  const T = t();
+  const detall = (P.cons ? T.ambCons(P.cons) + ". " : "") + P.errors.map((e) => e.inf + " · " + (e.neg ? T.neg : nomTemps(e.k, true)) + " · " + (e.k === "im" ? T.imP[e.p] : (e.p + 1) + (e.p < 3 ? "s" : "p")) + ": " + e.bones[0] + " ← " + e.escrit).join("; ");
+  E.registra({ joc: "verbs", tema: nomTema(), encerts: P.punts, total: P.qs.length, punts: P.punts, detall: detall.slice(0, 900) });
+}
+
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+const marcaResp = E.pastilles("resp", resp, (v) => { resp = v; desa("verbs-resp", v); if (P && !P.resp && !P.fi) pinta(); });
+$("bMostra").setAttribute("aria-pressed", String(mostra));
+$("bMostra").addEventListener("click", () => { mostra = !mostra; desa("verbs-mostra", mostra ? "1" : "0"); $("bMostra").setAttribute("aria-pressed", String(mostra)); if (P && !P.fi) pinta(); });
+document.addEventListener("keydown", (e) => {
+  if (vista !== "exer" || e.target.closest("input,textarea,select,.modal,#jocs-dialeg,.dr-panell")) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= 4) { const b = document.querySelector('.opcio[data-o="' + (n - 1) + '"]'); if (b) { e.preventDefault(); b.click(); } }
+});
+
+// ------------------------------------------------------------------ arrencada
+function inicia(despres) {
+  $("resConj").innerHTML = '<p class="avis-c">' + esc(t().carregant) + "</p>";
+  $("carta").innerHTML = "";
+  P = null;
+  return V.carrega(ll).then((d) => {
+    D = d;
+    const v = qs0.get("v") && ll === (qs0.get("ll") || ll) ? qs0.get("v") : llegeix("verbs-darrer-" + ll, ll === "ca" ? "anar" : "ir");
+    conjuga(v);
+    fitxa = llegeix("verbs-fitxa-" + ll, "conj");
+    if (!TEORIA[ll].f[fitxa]) fitxa = "conj";
+    pintaIndex(); obreFitxa(fitxa);
+    if (despres) despres(); else if (vista === "exer") nova();
+  }).catch((e) => { $("resConj").innerHTML = '<p class="avis-c">' + esc(e.message) + "</p>"; });
+}
+textos();
+if (innerWidth >= 700) $("detT").open = true;
+mostraVista(vista);
+inicia();
+
+Directe.configura({
+  joc: "verbs", nom: "Els verbs", temps: 420, quantitat: { et: "Preguntes", v: [5, 10, 15, 20, 30], def: 10 },
+  tema: nomTema,
+  prepara: (n) => { const qs = generaQs(n || 10); return { ll, resp, mostra, qs, tema: nomTema() }; },
+  juga: (d) => {
+    const comenca = () => {
+      resp = d.resp || "escriu"; mostra = d.mostra !== false; marcaResp(resp); $("bMostra").setAttribute("aria-pressed", String(mostra));
+      mostraVista("exer");
+      P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, cons: 0, errors: [], fi: false, resp: null, directe: true };
+      $("nN").textContent = P.qs.length; pinta();
+    };
+    if (d.ll && d.ll !== ll) canviaLl(d.ll, comenca); else if (!D) V.carrega(ll).then((x) => { D = x; comenca(); }); else comenca();
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
