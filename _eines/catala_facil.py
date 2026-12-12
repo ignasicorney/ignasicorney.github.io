@@ -22,11 +22,18 @@ CLIENTS = ["tv_simply", "web_embedded", "mweb", "default"]
 XA = "youtube:lang=ca"
 
 
+BLOQ = [False]   # YouTube demana «confirma que no ets un bot»: no cal insistir-hi
+
+
 def ytj(*args, client=None):
+    if BLOQ[0] and client:
+        return None
     xa = XA + (";player_client=" + client if client else "")
     r = subprocess.run(["yt-dlp", "--no-warnings", "--extractor-args", xa, "-J", *args], capture_output=True, text=True)
     if r.returncode != 0:
         REG.append("yt-dlp %s %s: %s" % (client or "", args[-1], r.stderr.strip()[-300:]))
+        if "bot" in r.stderr and client:
+            BLOQ[0] = True
         print("yt-dlp:", r.stderr[-500:], file=sys.stderr)
         return None
     try:
@@ -120,6 +127,8 @@ def subtitols(vid):
     for f in glob.glob("/tmp/cf_*"):
         os.remove(f)
     # Primer els subtítols fets a mà; si no n'hi ha, els automàtics
+    if BLOQ[0]:
+        return ""
     for opcio, font in (("--write-subs", "manual"), ("--write-auto-subs", "automàtic")):
       for c in CLIENTS:
         r = subprocess.run(["yt-dlp", "--no-warnings", "--extractor-args", XA + ";player_client=" + c,
@@ -128,6 +137,9 @@ def subtitols(vid):
                             "https://www.youtube.com/watch?v=" + vid], capture_output=True, text=True)
         if r.returncode != 0:
             REG.append("subtítols %s %s %s: %s" % (font, c, vid, r.stderr.strip()[-300:]))
+            if "bot" in r.stderr:
+                BLOQ[0] = True
+                return ""
             time.sleep(1)
             continue
         fitx = glob.glob("/tmp/cf_%s*.vtt" % vid)
