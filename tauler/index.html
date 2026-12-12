@@ -1098,10 +1098,10 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   const hora = tz => new Intl.DateTimeFormat("ca", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // ================= Organigrama del centre, curs 2026-27 (16.11.2026) =================
-  const ORG = [
+  const ORG = [   // 12.12.2026: tutor de 1r E, Lluís Amorós (abans Anna Puigmiquel)
     ["Equip directiu", [["Director", "Jordi Ferrer"], ["Cap d'estudis", "Cristina Gaya"], ["Cap d'estudis adjunt", "Montse Morales"], ["Cap d'estudis d'FP", "Marc Arimany"], ["Coordinadora pedagògica", "Marta Nogué"], ["Secretària", "Nuri Cassanyes"], ["Administradora", "Coral·lí Jou"]]],
     ["Coordinacions de nivell", [["1r d'ESO", "Cristina Botó"], ["2n d'ESO", "Samy Abad"], ["3r d'ESO", "Pau Campos"], ["4t d'ESO", "Òscar Canudas"], ["Batxillerat", "Jaume Català"], ["Cicles", "Gisela Rodríguez"]]],
-    ["Tutors d'ESO", [["1r A", "Natzaret Gallego"], ["1r B", "Neus Comas"], ["1r C", "Mireia Calm"], ["1r D", "Mònica Llach"], ["1r E", "Anna Puigmiquel"], ["1r F", "Sònia Jiménez"], ["1r G", "Raquel Guàrdia"],
+    ["Tutors d'ESO", [["1r A", "Natzaret Gallego"], ["1r B", "Neus Comas"], ["1r C", "Mireia Calm"], ["1r D", "Mònica Llach"], ["1r E", "Lluís Amorós"], ["1r F", "Sònia Jiménez"], ["1r G", "Raquel Guàrdia"],
       ["2n A", "Daniel Oliveras"], ["2n B", "Jordi Ferrer B"], ["2n C", "David Gálvez"], ["2n D", "Laura Fuentes"], ["2n E", "Jordi Botó"], ["2n F", "Estel Nonell"], ["2n G", "Xavier Marcó"],
       ["3r A", "Anna Conde"], ["3r B", "Pep Bartrina"], ["3r C", "Núria Múñoz"], ["3r D", "Fabiana Vila"], ["3r E", "Robert Fabrellas"], ["3r F", "Andrea Rubio"], ["3r G", "Albert Cordonet"], ["3r H", "Roser Pijoan"],
       ["4t A", "Pere Saballs"], ["4t B", "Sandra Soto"], ["4t C", "Emma Martí"], ["4t D", "Gabriel Artero"], ["4t E", "Diego Terol"], ["4t F", "Anna Masclans"], ["4t G", "Rachid el Bekkaoui"]]],
@@ -1155,7 +1155,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // Correus de l'organigrama (16.11.2026): del directori del compte d'ieslabisbal.cat, o a mà amb ✏️
   // 16.11.2026: ✉️ al costat del tutor (grup i grup d'origen), amb el correu de l'organigrama
   const mailTutor = n => orgMail(n) ? ' <a href="#" class="mail-al" data-mail="' + esc(orgMail(n)) + '" title="Escriu a ' + esc(n) + " (" + esc(orgMail(n)) + ')" aria-label="Escriu un correu a ' + esc(n) + '">✉️</a>' : "";
-  const orgMail = n => (typeof dades !== "undefined" && dades && dades.orgCorreus && dades.orgCorreus[n]) || "";
+  // 12.12.2026: correus fixos (els posats a mà o trobats al directori manen)
+  const ORG_CORREUS_FIXOS = { "Lluís Amorós": "lamoros@ieslabisbal.cat" };
+  const orgMail = n => (typeof dades !== "undefined" && dades && dades.orgCorreus && dades.orgCorreus[n]) || ORG_CORREUS_FIXOS[n] || "";
   function posaOrgMail(n, email) { dades.orgCorreus = dades.orgCorreus || {}; if (email) dades.orgCorreus[n] = email; else delete dades.orgCorreus[n]; }
   const tokensNom = t => senseAccents(t).replace(/[·.'’]/g, "").replace(/-/g, " ").split(/\s+/).filter(Boolean);
   // Pistes per als noms repetits: «Jordi Ferrer B» és Jordi Ferrer Bonet; el director, «Jordi Ferrer», és l'altre
