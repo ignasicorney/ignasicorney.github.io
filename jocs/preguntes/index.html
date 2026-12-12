@@ -256,7 +256,7 @@ async function carregaJSON(nom) { if (!DADES[nom]) DADES[nom] = await (await fet
 async function carregaTemes() {
   const bancs = await carregaJSON("bancs.json");
   TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => n[0]), fes: (niv, n) => preguntesBanc(b, niv, n) }));
-  TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos"], fes: preguntesVerbs });
+  TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos", "Modelo: fichas verbales (Kahoot!)"], fes: (niv, n) => niv === 4 ? fitxesVerbals(n) : preguntesVerbs(niv, n) });
   TEMES.push({ id: "es-oracion", ll: "es", titol: "Análisis de la oración simple", ic: "🔎", nivells: ["Nivel 1: sujeto, CD, CI, atributo y CC", "Nivel 2: régimen, predicativo y agente", "Nivel 3: impersonales y valores de «se»", "Nivel 4: clasificación de oraciones", "Repaso: todo mezclado"], fes: preguntesSintaxi });
   TEMES.push({ id: "es-literatura", ll: "es", titol: "Literatura: autores y obras", ic: "📚", nivells: ["Autores y obras", "Épocas y movimientos"], fes: (niv, n) => preguntesLit("es", niv, n) });
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
@@ -391,6 +391,10 @@ function forma(v, t, p) {
   if (t === "imp") return v.imp[p === 1 ? 0 : 1];
   const i = Number(t.slice(1));
   return t[0] === "s" ? v.s[i][p] : HABER[i][p] + " " + v.part;
+}
+// Model del Kahoot! de fitxes verbals de l'Ignasi (banc fix, sense repeticions)
+async function fitxesVerbals(n) {
+  return barreja((await carregaJSON("fitxes-verbals-es.json")).slice()).slice(0, n).map(presenta);
 }
 async function preguntesVerbs(niv, n) {
   const V = await verbs();
