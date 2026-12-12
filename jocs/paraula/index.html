@@ -92,6 +92,7 @@ body.pissarra .cont{max-width:1500px}
   <div class="tria">
     <button type="button" class="pastilla" data-m="dia" title="Les mateixes paraules per a tothom, cada dia">📅 Del dia</button>
     <button type="button" class="pastilla" data-m="lliure" title="Tantes com vulguis">♾️ Lliure</button>
+    <button type="button" class="boto clar" id="bNovaLl" hidden data-no-directe title="Deixa aquesta partida i en comença una de nova">↻ Partida nova</button>
     <button type="button" class="boto clar" id="bPissarra" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
   </div>
   <div class="taulers" id="taulers"></div>
@@ -117,7 +118,7 @@ if (mode !== "dia" && mode !== "lliure") mode = "dia";
 if (![4, 5, 6, 7].includes(L)) L = 5;
 if (![1, 2, 4].includes(K)) K = 1;
 const DADES = {};
-let partida = null, fila = [], cur = 0, dolenta = false, animaFila = -1;
+let partida = null, fila = [], cur = 0, dolenta = false, animaFila = -1, segurNova = false;
 const buida = () => { fila = Array(L).fill(""); cur = 0; dolenta = false; };
 
 function norm(s) {
@@ -163,6 +164,7 @@ async function comenca(nova) {
     est = { sols, intents: [], fi: false };
   }
   partida = { ...est, clau };
+  if (nova && mode === "lliure") desaPartida(); // la partida nova queda desada de seguida
   buida(); animaFila = -1;
   pinta(); pintaFinal();
 }
@@ -182,6 +184,8 @@ function pinta() {
   document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === mode)));
   document.querySelectorAll("[data-l]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.l) === L)));
   document.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.k) === K)));
+  $("bNovaLl").hidden = mode !== "lliure" || partida.fi;
+  if (!segurNova) $("bNovaLl").textContent = "↻ Partida nova";
   $("sub").textContent = L + " lletres, " + (K === 1 ? "1 paraula" : K + " paraules alhora") + ", " + INTENTS[K] + " intents";
   const N = INTENTS[K];
   const t = $("taulers");
@@ -320,6 +324,14 @@ document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click"
 document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", canvia((x) => { mode = x.dataset.m; desa("par-m", mode); })));
 document.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", canvia((x) => { L = Number(x.dataset.l); desa("par-l", String(L)); })));
 document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", canvia((x) => { K = Number(x.dataset.k); desa("par-k", String(K)); })));
+$("bNovaLl").onclick = () => {
+  // Si la partida ja té intents, demana confirmació abans de deixar-la.
+  if (partida.intents.length && !segurNova) {
+    segurNova = true; $("bNovaLl").textContent = "Segur? Deixaràs aquesta partida";
+    setTimeout(() => { segurNova = false; pinta(); }, 4000); return;
+  }
+  segurNova = false; comenca(true).catch(errCarrega);
+};
 $("bPissarra").onclick = () => {
   const on = document.body.classList.toggle("pissarra");
   try {

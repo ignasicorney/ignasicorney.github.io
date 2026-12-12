@@ -158,7 +158,7 @@ let ll = llegeix("lle-ll", "ca"), mode = llegeix("lle-m", "dia");
 if (ll !== "ca" && ll !== "es") ll = "ca";
 if (mode !== "dia" && mode !== "lliure") mode = "dia";
 const DADES = {};
-let joc = null, escrit = "", ordre = [];
+let joc = null, escrit = "", ordre = [], segurNova = false;
 
 function norm(s) {
   return [...s.toLowerCase()].map((c) => {
@@ -197,6 +197,7 @@ async function comenca(nova) {
   sol.sort((a, b) => a.localeCompare(b, ll));
   joc = { ...est, clau, sol, centre: c, lletres: [...S], total: sol.reduce((s, n) => s + punts(n, new Set(n).size === 7), 0), informat: est.trobades.length };
   ordre = joc.lletres.filter((x) => x !== c);
+  if (nova) desaJoc(); // el joc nou queda desat de seguida: si es recarrega la pàgina, no torna l'anterior
   escrit = "";
   $("sig").hidden = true; sigActual = "";
   pintaFlor(); pinta();
@@ -235,9 +236,11 @@ function pinta() {
   $("peuSol").textContent = joc.vist ? (ll === "ca" ? "En vermell, les que no has trobat." : "En rojo, las que no has encontrado.") : "";
   $("bSol").hidden = joc.vist;
   $("bSol").textContent = "Mostra les solucions";
-  // Acabat (solucions vistes o totes trobades): sempre es pot començar un altre joc; des del del dia, passa al mode lliure.
-  $("bNova").hidden = !(joc.vist || (joc.sol.length && joc.trobades.length === joc.sol.length));
-  $("bNova").textContent = mode === "lliure" ? "↻ Un altre joc" : "↻ Un altre joc (mode lliure)";
+  // En mode lliure sempre es pot començar un joc nou; en el del dia, només un cop acabat (i passa al mode lliure).
+  const acabat = joc.vist || (joc.sol.length && joc.trobades.length === joc.sol.length);
+  $("bNova").hidden = !(acabat || mode === "lliure");
+  $("bNova").classList.toggle("fort", !!acabat);
+  if (!segurNova) $("bNova").textContent = mode === "lliure" ? (acabat ? "↻ Un altre joc" : "↻ Joc nou") : "↻ Un altre joc (mode lliure)";
   $("bPista").hidden = joc.vist || joc.trobades.length === joc.sol.length;
   if (joc.pistes) $("nTutis").textContent += " · 💡 " + joc.pistes + " " + TXT[ll].pistes;
   pintaPista(); pintaGraella();
@@ -452,7 +455,15 @@ $("bSol").onclick = () => {
   if (!segur) { segur = true; $("bSol").textContent = mode === "dia" ? "Segur? Avui ja no en podràs trobar més" : "Segur?"; setTimeout(() => { segur = false; if (!joc.vist) $("bSol").textContent = "Mostra les solucions"; }, 4000); return; }
   segur = false; informa(); joc.vist = true; desaJoc(); pinta();
 };
-$("bNova").onclick = () => { informa(); if (mode !== "lliure") { mode = "lliure"; desa("lle-m", mode); } comenca(true); };
+$("bNova").onclick = () => {
+  // Si hi ha un joc lliure a mig fer, demana confirmació abans de deixar-lo.
+  const acabat = joc.vist || (joc.sol.length && joc.trobades.length === joc.sol.length);
+  if (!acabat && joc.trobades.length && !segurNova) {
+    segurNova = true; $("bNova").textContent = "Segur? Deixaràs aquest joc";
+    setTimeout(() => { segurNova = false; if (joc) pinta(); }, 4000); return;
+  }
+  segurNova = false; informa(); if (mode !== "lliure") { mode = "lliure"; desa("lle-m", mode); } comenca(true);
+};
 $("chSig").checked = llegeix("lle-sig", "1") === "1";
 $("chSig").onchange = () => { desa("lle-sig", $("chSig").checked ? "1" : "0"); if (!$("chSig").checked) $("sig").hidden = true; };
 $("llista").addEventListener("click", (e) => { const li = e.target.closest("li[data-n]"); if (li) mostraSig(li.dataset.n); });
