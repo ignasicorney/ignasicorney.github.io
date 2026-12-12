@@ -190,7 +190,7 @@ for e in tots:
     if es_cf(e.get("title")) or (a and a.get("es_cf")):
         videos[vid] = {"id": vid, "titol": e.get("title"), "durada": e.get("duration"), "llistes": []}
         ordre.append(vid)
-    elif a is None and (e.get("duration") or 0) >= 120:
+    elif False and a is None and (e.get("duration") or 0) >= 120:   # desactivat: YouTube bloqueja GitHub i feia perdre 40 minuts
         info = ytj("--skip-download", "https://www.youtube.com/watch?v=" + vid)
         time.sleep(1)
         if info and es_cf((info.get("description") or "") + " " + " ".join(info.get("tags") or [])):
