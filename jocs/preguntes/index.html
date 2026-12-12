@@ -124,6 +124,8 @@ body.pissarra .opcio{font-size:1.6rem;min-height:96px}
 .hprofe{font:inherit;font-size:.85rem;color:var(--accent);background:#fff;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto;white-space:nowrap}header .tornar~.hprofe{margin-left:6px}@media(max-width:600px){header .hprofe,header .tornar~.hprofe{margin-left:auto}}
 </style>
 <script src="../comu.js"></script>
+<script src="../verbs/motor.js"></script>
+<script src="../verbs/oracions.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -257,11 +259,12 @@ async function carregaJSON(nom) { if (!DADES[nom]) DADES[nom] = await (await fet
 async function carregaTemes() {
   const bancs = await carregaJSON("bancs.json");
   TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => n[0]), fes: (niv, n) => preguntesBanc(b, niv, n) }));
-  TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos", "Modelo: fichas verbales (Kahoot!)"], fes: (niv, n) => niv === 4 ? fitxesVerbals(n) : preguntesVerbs(niv, n) });
+  TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos", "Modelo: fichas verbales (Kahoot!)", "Oraciones: 1.º y 2.º ESO", "Oraciones: 3.º y 4.º ESO", "Oraciones: Bachillerato"], fes: (niv, n) => niv === 4 ? fitxesVerbals(n) : niv >= 5 ? preguntesOracions("es", niv - 5, n) : preguntesVerbs(niv, n) });
+  TEMES.push({ id: "ca-verbs", ll: "ca", titol: "Formes verbals", ic: "🔁", nivells: ["Nivell 1: A1 · per començar", "Nivell 2: ESO", "Nivell 3: Batxillerat", "Nivell 4: tots els temps"], fes: (niv, n) => preguntesOracions("ca", niv, n) });
   TEMES.push({ id: "es-oracion", ll: "es", titol: "Análisis de la oración simple", ic: "🔎", nivells: ["Nivel 1: sujeto, CD, CI, atributo y CC", "Nivel 2: régimen, predicativo y agente", "Nivel 3: impersonales y valores de «se»", "Nivel 4: clasificación de oraciones", "Repaso: todo mezclado"], fes: preguntesSintaxi });
   TEMES.push({ id: "es-literatura", ll: "es", titol: "Literatura: autores y obras", ic: "📚", nivells: ["Autores y obras", "Épocas y movimientos"], fes: (niv, n) => preguntesLit("es", niv, n) });
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
-  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
+  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-verbs", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
   TEMES.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
   // Cap pregunta repetida dins d'una partida, sigui quin sigui el tema
   TEMES.forEach((t) => { const fes = t.fes; t.fes = async (niv, n) => { const vistes = new Set(); return (await fes(niv, n * 2)).filter((q) => { const k = q.p + "|" + q.o[q.c]; return !vistes.has(k) && vistes.add(k); }).slice(0, n); }; });
@@ -272,8 +275,16 @@ function presenta(q) {   // q: {p, o[] (la primera és la bona), e} → opcions 
   const ix = barreja(q.o.map((_, i) => i));
   return { p: q.p, o: ix.map((i) => q.o[i]), c: ix.indexOf(0), e: q.e || "" };
 }
+// Preguntes ja vistes (al navegador i, amb el correu, al servidor): primer les no vistes, després les que fa més temps
+let VISTES_PQ = null;
 async function preguntesBanc(b, niv, n) {
-  return barreja(b.nivells[niv][1]).slice(0, n).map(presenta);
+  if (!VISTES_PQ) VISTES_PQ = Jocs.vistes("preguntes");
+  const llista = b.nivells[niv][1], clau = (q) => b.id + "|" + q.p + "|" + q.o[0];
+  const noves = barreja(llista.filter((q) => !VISTES_PQ.te(clau(q))));
+  const velles = llista.filter((q) => VISTES_PQ.te(clau(q))).sort((x, y) => VISTES_PQ.quan(clau(x)) - VISTES_PQ.quan(clau(y)));
+  const tria = noves.concat(velles).slice(0, n);
+  tria.forEach((q) => VISTES_PQ.afegeix(clau(q)));
+  return tria.map(presenta);
 }
 
 // --- Análisis de la oración simple (corpus propio en oracions-es.json)
@@ -440,6 +451,66 @@ async function preguntesVerbs(niv, n) {
   return out;
 }
 
+// --- Formes verbals amb oracions: motor i corpus del joc «Els verbs» (català: Softcatalà; castellà: spanish-dict-tools)
+const OR_NIV = {
+  ca: [["ip", "pp", "pf", "if", "im"], ["ip", "ii", "pp", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], ["ip", "ii", "pp", "is", "if", "ic", "pf", "pq", "pa", "pap", "fp", "cp", "sp", "si", "spf", "spq", "im"], null],
+  es: [["ip", "ii", "is", "if", "pf", "im"], ["ip", "ii", "is", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], ["ip", "ii", "is", "if", "ic", "pf", "pq", "pa", "fp", "cp", "sp", "si", "sf", "spf", "spq", "sfc", "im"]]
+};
+const OR_DIF = { ca: [1, 2, 3, 3], es: [1, 2, 3] };
+const OR_IMP = { ca: [null, "tu", "vostè", "nosaltres", "vosaltres", "vostès"], es: [null, "tú", "usted", "nosotros", "vosotros", "ustedes"] };
+const OR_PERS = { ca: ["1a sing.", "2a sing.", "3a sing.", "1a plural", "2a plural", "3a plural"], es: PERS_C };
+function nomTempsOr(ll, k, neg) {
+  const T = Verbs.TEMPS[ll].find((x) => x.k === k);
+  if (neg) return ll === "ca" ? "Imperatiu negatiu" : "Imperativo negativo";
+  if (!T) return k;
+  if (ll === "ca") return T.n + (T.m === "sub" ? " de subjuntiu" : ["ip", "ii", "pf", "pq"].includes(k) ? " d'indicatiu" : "");
+  return T.n + (T.m === "sub" ? " de subjuntivo" : T.m === "ind" ? " de indicativo" : "");
+}
+async function preguntesOracions(ll, niv, n) {
+  const V = window.Verbs, O = window.ORACIONS && window.ORACIONS[ll];
+  if (!V || !O) return [];
+  const D = await V.carrega(ll);
+  const ts = (OR_NIV[ll][niv] || V.TEMPS[ll].map((x) => x.k)).filter((k) => O.marcs[k]);
+  const dif = OR_DIF[ll][niv] || 3;
+  const accs = O.accions.filter((a) => a[2] >= 1 && a[2] <= dif && D.v[a[0]]);
+  const vistes = new Set(), out = [];
+  let intents = 0, darrer = "";
+  while (out.length < n && intents++ < n * 80) {
+    const k = tria(ts), m = tria(O.marcs[k]);
+    let text, p, neg = false, subj = "";
+    if (Array.isArray(m)) { text = m[0]; p = m[1]; neg = m[2] === "neg"; } else { text = m; const sj = tria(O.subjectes); subj = sj[0]; p = sj[1]; }
+    const pool = accs.filter((a) => !(k === "im" && a[3] === "n") && a[0] !== darrer);
+    if (!pool.length) continue;
+    const a = tria(pool), kk = neg ? "sp" : k;
+    const cel = (V.temps(D, a[0], kk) || [])[p];
+    if (!cel || !cel.length) continue;
+    const frase = text.replace("{S}", subj).replace("{C}", a[1]).replace(/\s+([.,!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    const clau = a[0] + "|" + k + "|" + p + "|" + neg;
+    if (vistes.has(frase + "|" + a[0]) || vistes.has(clau)) continue;
+    // Distractors: la forma regular si és irregular, altres persones del mateix temps i la mateixa persona d'altres temps;
+    // cap no pot ser una de les formes acceptades (variants incloses)
+    const acc = new Set(cel.map((x) => V.net(x))), dist = [];
+    const posa = (f) => { if (f && !acc.has(V.net(f)) && !dist.includes(f)) dist.push(f); };
+    const T = V.TEMPS[ll].find((x) => x.k === kk), mk = V.marques(D, a[0]);
+    const reg = T && T.s ? mk.m[T.s + V.P6[p] + "0"] : null;
+    if (reg && reg.length >= 3 && /[aeiouàèéíòóúü]/.test(reg)) posa(reg);   // la forma regularitzada, si és versemblant
+    if (k === "im" && !neg) posa(a[0]);
+    if (neg) { const im = V.temps(D, a[0], "im")[p]; posa(im && im[0]); }
+    barreja(V.temps(D, a[0], kk).map((c) => c && c[0]).filter(Boolean)).slice(0, 3).forEach(posa);
+    barreja(V.TEMPS[ll].filter((x) => x.k !== kk && x.k !== "im" && !!x.comp === !!(T && T.comp))).forEach((x) => posa(((V.temps(D, a[0], x.k) || [])[p] || [])[0]));
+    if (dist.length < 3) continue;
+    vistes.add(frase + "|" + a[0]); vistes.add(clau); darrer = a[0];
+    const nt = nomTempsOr(ll, k, neg), et = nt + (k === "im" ? " · " + OR_IMP[ll][p] : "");
+    const bona = cel[0], altres = cel.slice(1);
+    out.push(presenta({
+      p: (ll === "ca" ? "Completa (" : "Completa (") + et + "): " + frase.replace("___", "_____") + " [" + a[0] + "]",
+      o: [bona].concat(dist.slice(0, 3)),
+      e: "«" + bona + "»: " + (k === "im" ? OR_IMP[ll][p] : OR_PERS[ll][p]) + ", " + nt.charAt(0).toLowerCase() + nt.slice(1) + " de «" + a[0] + "»." + (altres.length ? (ll === "ca" ? " També és correcte: " : " También es correcto: ") + altres.join(", ") + "." : "")
+    }));
+  }
+  return out;
+}
+
 // =============================================================================
 // PANTALLA INICIAL
 // =============================================================================
@@ -452,8 +523,8 @@ function inici() {
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
   h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="60">Totes</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
   h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema' + (t.id === temaDestacat ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3><div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
-  h.push('<p class="petit">🔁 Dubtes de conjugació? <a href="../verbs/?ll=' + filtreLl + '">Consulta el conjugador</a>.</p>');
-  h.push('<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA).</p>');
+  h.push('<p class="petit">🔁 ' + (filtreLl === "ca" ? 'Conjugador i teoria dels verbs: <a href="../verbs/?ll=ca">Els verbs</a>' : 'Conjugador y teoría de los verbos: <a href="../verbs/?ll=es">Los verbos</a>') + '.</p>');
+  h.push(filtreLl === "ca" ? '<p class="petit">Les formes verbals surten del diccionari de Softcatalà (català central, amb les variants normatives com a alternatives) i les oracions, del joc «Els verbs».</p>' : '<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA); les oraciones, del joc «Los verbos» (spanish-dict-tools).</p>');
   app().innerHTML = h.join("");
   document.querySelectorAll("[data-ll]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.ll === filtreLl)); b.onclick = () => { filtreLl = b.dataset.ll; desa("pq-ll", filtreLl); inici(); }; });
   $("selN").value = llegeix("pq-n", "10");

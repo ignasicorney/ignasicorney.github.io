@@ -53,6 +53,50 @@
       for (const r of cua) { try { await api("/api/resultat", { body: r }); } catch (e) { if (!/llista|desconeguda|identifica/.test(e.message)) resta.push(r); } }
       desa("jocs-cua", resta);
     },
+    // -------------------------------------------------------------------------
+    // Preguntes ja vistes d'un joc (perquè no tornin a sortir fins que s'hagin
+    // vist les altres). Es desen al navegador i, si l'alumne s'ha identificat
+    // amb el correu, també al servidor: així compten a tots els dispositius.
+    // Es guarda una empremta curta de cada pregunta, per ordre (la darrera, al final).
+    vistes(joc, max) {
+      max = max || 8000;
+      const clauLocal = "vistes-" + joc;
+      const emp = (t) => { let h1 = 5381, h2 = 52711; const s = String(t); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 33) ^ c; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36).slice(0, 3); };
+      let ordre = (llegeix(clauLocal) || []).filter((x) => typeof x === "string");
+      let set = new Set(ordre);
+      let temp = null;
+      const desaLocal = () => { if (ordre.length > max) { ordre = ordre.slice(-max); set = new Set(ordre); } desa(clauLocal, ordre); };
+      const pujaServ = () => {
+        clearTimeout(temp);
+        temp = setTimeout(() => { const jo = Jocs.jo(); if (jo && jo.token) api("/api/vistes", { body: { token: jo.token, joc, claus: ordre } }).catch(() => {}); }, 2500);
+      };
+      const V = {
+        emp,
+        te: (t) => set.has(emp(t)),
+        afegeix(t) { const e = emp(t); if (set.has(e)) ordre = ordre.filter((x) => x !== e); else set.add(e); ordre.push(e); desaLocal(); pujaServ(); },
+        // Allibera la meitat més antiga (o la fracció que es digui) de les preguntes donades
+        allibera(textos, fraccio) {
+          const es = new Set(textos.map(emp)), dins = ordre.filter((x) => es.has(x));
+          const fora = new Set(dins.slice(0, Math.max(1, Math.ceil(dins.length * (fraccio || 0.5)))));
+          ordre = ordre.filter((x) => !fora.has(x)); set = new Set(ordre); desaLocal(); pujaServ();
+        },
+        // Ordre en què es van veure (per triar primer les que fa més temps)
+        quan: (t) => ordre.indexOf(emp(t)),
+        // Porta les del servidor (altres dispositius) i hi puja les d'aquí
+        async sincronitza() {
+          const jo = Jocs.jo(); if (!jo || !jo.token) return;
+          try {
+            const r = await api("/api/vistes", { body: { token: jo.token, joc } });
+            const serv = (r && r.claus) || [];
+            const nou = serv.filter((x) => !set.has(x));
+            if (nou.length || ordre.some((x) => !serv.includes(x))) { ordre = serv.filter((x) => !set.has(x)).concat(ordre); ordre = [...new Set(ordre)]; set = new Set(ordre); desaLocal(); pujaServ(); }
+          } catch (e) {}
+        },
+        migra(textos) { (textos || []).forEach((t) => { const e = emp(t); if (!set.has(e)) { set.add(e); ordre.push(e); } }); desaLocal(); }
+      };
+      V.sincronitza();
+      return V;
+    },
     // Caixa petita «Jugues com a …» per a qualsevol joc: <div id="jocs-jo"></div>
     pintaJo() {
       const el = document.getElementById("jocs-jo");

@@ -143,6 +143,8 @@ export class Registre {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS codis (correu TEXT PRIMARY KEY, codi TEXT NOT NULL, caduca INTEGER NOT NULL, intents INTEGER NOT NULL, enviats TEXT NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tokens (token TEXT PRIMARY KEY, correu TEXT NOT NULL, creat INTEGER NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS config (clau TEXT PRIMARY KEY, valor TEXT NOT NULL)`);
+    // 13.12.2026: preguntes ja vistes per cada alumne (correu) i joc, compartides entre dispositius
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS vistes (correu TEXT NOT NULL, joc TEXT NOT NULL, claus TEXT NOT NULL, quan INTEGER NOT NULL, PRIMARY KEY (correu, joc))`);
   }
   files(cursor) { return [...cursor]; }
   classe(codi) { const r = this.files(this.sql.exec("SELECT * FROM classes WHERE codi = ?", codi)); return r[0] ? { ...r[0], alumnes: JSON.parse(r[0].alumnes), correus: JSON.parse(r[0].correus || "{}") } : null; }
@@ -283,6 +285,21 @@ export class Registre {
     if (p === "/api/qui" && req.method === "POST") {
       const q = this.qui(cos.token);
       return q ? json(q) : error("Cal tornar-te a identificar amb el correu.", 401);
+    }
+
+    // Preguntes ja vistes (amb claus: les desa; sense: les retorna)
+    if (p === "/api/vistes" && req.method === "POST") {
+      const q = this.qui(cos.token);
+      if (!q) return error("Cal tornar-te a identificar amb el correu.", 401);
+      const joc = textNet(cos.joc, 30);
+      if (!joc) return error("Falta el joc");
+      if (Array.isArray(cos.claus)) {
+        const claus = cos.claus.filter((x) => typeof x === "string" && /^[0-9a-z]{1,16}$/.test(x)).slice(-8000);
+        this.sql.exec("INSERT OR REPLACE INTO vistes (correu, joc, claus, quan) VALUES (?, ?, ?, ?)", q.correu, joc, JSON.stringify(claus), Date.now());
+        return json({ ok: true, n: claus.length });
+      }
+      const r = this.files(this.sql.exec("SELECT claus FROM vistes WHERE correu = ? AND joc = ?", q.correu, joc))[0];
+      return json({ claus: r ? JSON.parse(r.claus) : [] });
     }
 
     // Resultats
