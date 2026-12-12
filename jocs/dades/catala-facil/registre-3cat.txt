@@ -1,0 +1,92 @@
+12.12.2026 13:50
+pàgina https://www.3cat.cat/tv3/sx3/catala-facil/capitols/: 12 identificadors
+pàgina https://www.3cat.cat/tv3/sx3/catala-facil/: 8 identificadors
+pàgina https://www.3cat.cat/3cat/catala-facil/capitols/: 42 identificadors
+pàgina https://www.3cat.cat/3cat/coleccio/30698/: 18 identificadors
+pàgina https://www.3cat.cat/campus/: 0 identificadors
+3Cat 6400206 · T1xC1 - Qui soc? · 650s · 240 línies
+3Cat 6400207 · T1xC2 - Com estàs? · 572s · 216 línies
+3Cat 6400220 · T1xC3 - La meva família · 487s · 163 línies
+3Cat 6400214 · T1xC4 - Casa meva · 405s · 139 línies
+3Cat 6400219 · T1xC5 - El meu carrer · 570s · 197 línies
+3Cat 6400217 · T1xC6 - On és? · 453s · 155 línies
+3Cat 6400224 · T1xC7 - El meu dia · 592s · 221 línies
+3Cat 6400218 · T1xC8 - La meva feina · 517s · 196 línies
+3Cat 6400223 · T1xC9 - Omplir la nevera · 573s · 227 línies
+3Cat 6400225 · T1xC10 - Anar a comprar · 433s · 142 línies
+3Cat 6400226 · T1xC11 - Les parts del cos · 500s · 178 línies
+3Cat 6400230 · T1xC12 - Fer tràmits · 524s · 175 línies
+3Cat 6399947 · T2xC1 - Hola! · 432s · 163 línies
+3Cat 6399949 · T2xC2 - Ens presentem? · 477s · 167 línies
+3Cat 6399946 · T2xC3 - Estic bé! · 374s · 128 línies
+3Cat 6399954 · T2xC4 - Els familiars propers · 431s · 168 línies
+3Cat 6399962 · T2xC5 - Buscar feina · 441s · 148 línies
+3Cat 6399959 · T2xC6 - Anem a classe! · 385s · 138 línies
+3Cat 6399960 · T2xC7 - Compto fins a 20! · 426s · 153 línies
+3Cat 6399964 · T2xC8 - Compartim pis? · 459s · 144 línies
+3Cat 6399961 · T2xC9 - M'he perdut! · 423s · 141 línies
+3Cat 6399956 · T2xC10 - El meu barri · 353s · 118 línies
+3Cat 6399958 · T2xC11 - M'agrada fer regals · 368s · 120 línies
+3Cat 6399955 · T2xC12 - Ens vestim de gala · 433s · 144 línies
+3Cat 6407538 · T3xC1 - Disfressar-se per Carnestoltes · 499s · 173 línies
+3Cat 6407539 · T3xC2 - Celebrar Sant Jordi · 559s · 208 línies
+3Cat 6407536 · T3xC3 - Com arribar a Montserrat · 553s · 165 línies
+3Cat 6407537 · T3xC4 - Fer una mona de Pasqua · 439s · 157 línies
+3Cat 6407535 · T3xC5 - Anar de calçotada · 468s · 166 línies
+3Cat 6407868 · T3xC6 - Esmorzar de forquilla · 637s · 217 línies
+3Cat 6407864 · T3xC7 - Visitar la Tarragona romana · 430s · 144 línies
+3Cat 6407870 · T3xC8 - Anar a buscar bolets · 559s · 197 línies
+3Cat 6407865 · T3xC9 - Trobar el tió de Nadal · 467s · 156 línies
+3Cat 6407866 · T3xC10 - Practicar el ball de bastons · 411s · 147 línies
+3Cat 6408303 · T3xC11 - Ser un país de botiguers · 585s · 192 línies
+3Cat 6408300 · T3xC12 - Comprar productes de temporada · 441s · 155 línies
+3Cat 6408304 · T3xC13 - Decorar la casa · 585s · 202 línies
+3Cat 6408305 · T3xC14 - Treure's el carnet de la biblioteca · 416s · 135 línies
+3Cat 6408306 · T3xC15 - Gestionar els dies de la setmana · 532s · 183 línies
+3Cat 6408516 · T3xC16 - Organitzar-se la vida amb un nadó · 555s · 171 línies
+3Cat 6408505 · T3xC17 - Preparar la tornada a la feina · 521s · 194 línies
+3Cat 6408514 · T3xC18 - Entendre el mapa del metro · 496s · 173 línies
+3Cat 6420088 · Resumir un llibre · 240s · 85 línies
+aparellat: Com explicar com estàs i d'on ets en català | Català fàcil | ⇄ T1xC9 - Omplir la nevera (dif. 0s)
+aparellat: Com parlar de la família en català | Català fàcil | 3CatCamp ⇄ T2xC1 - Hola! (dif. 0s)
+aparellat: Com és el carnaval a Catalunya? | Català fàcil | 3CatCampus ⇄ T1xC11 - Les parts del cos (dif. 0s)
+aparellat: Què són els afores? I el centre? Què vol dir la paraula "bar ⇄ T2xC4 - Els familiars propers (dif. 0s)
+aparellat: Què és el tió de Nadal? | Català fàcil | 3CatCampus ⇄ T3xC5 - Anar de calçotada (dif. 0s)
+aparellat: Què és el verb "caldre"? | Català fàcil | 3CatCampus ⇄ T3xC15 - Gestionar els dies de la setmana (dif. 0s)
+aparellat: Què vol dir "una mica" i què significa "molt"? | Català fàci ⇄ T3xC16 - Organitzar-se la vida amb un nadó (dif. 0s)
+aparellat: Com saludar i presentar-se en català | Català fàcil | 3CatCa ⇄ T1xC1 - Qui soc? (dif. 1s)
+aparellat: La família i els pronoms possessius en català | Català fàcil ⇄ T1xC3 - La meva família (dif. 1s)
+aparellat: Com es diuen les parts de la casa en català | Català fàcil | ⇄ T1xC4 - Casa meva (dif. 1s)
+aparellat: Com descriure el carrer on vius en català | Català fàcil | 3 ⇄ T1xC2 - Com estàs? (dif. 1s)
+aparellat: Com demanar indicacions en català | Català fàcil | 3CatCampu ⇄ T1xC6 - On és? (dif. 1s)
+aparellat: Com s'anomenen les parts del dia i les hores en català | Cat ⇄ T1xC7 - El meu dia (dif. 1s)
+aparellat: Com es diuen els dies de la setmana i els oficis en català | ⇄ T1xC8 - La meva feina (dif. 1s)
+aparellat: Com entendre ofertes i preus en català | Català fàcil | 3Cat ⇄ T1xC10 - Anar a comprar (dif. 1s)
+aparellat: Com demanar ajuda en català | Català fàcil | 3CatCampus ⇄ T1xC12 - Fer tràmits (dif. 1s)
+aparellat: Com presentar-se i descriure qui ets en català | Català fàci ⇄ T2xC2 - Ens presentem? (dif. 1s)
+aparellat: Com explicar com estem en català | Català fàcil | 3CatCampus ⇄ T2xC3 - Estic bé! (dif. 1s)
+aparellat: Com parlar dels oficis i la feina en català | Català fàcil | ⇄ T2xC5 - Buscar feina (dif. 1s)
+aparellat: Com fer servir els possessius en català | Català fàcil | 3Ca ⇄ T2xC6 - Anem a classe! (dif. 1s)
+aparellat: Com es diuen els números del 10 al 20 en català | Català fàc ⇄ T2xC7 - Compto fins a 20! (dif. 1s)
+aparellat: Com conviure millor en un pis compartit | Català fàcil | 3Ca ⇄ T2xC8 - Compartim pis? (dif. 1s)
+aparellat: Com donar indicacions en català | Català fàcil | 3CatCampus ⇄ T2xC9 - M'he perdut! (dif. 1s)
+aparellat: Com fer servir els adverbis de lloc en català | Català fàcil ⇄ T2xC10 - El meu barri (dif. 1s)
+aparellat: Com parlar del que ens agrada en català | Català fàcil | 3Ca ⇄ T2xC11 - M'agrada fer regals (dif. 1s)
+aparellat: Com es diuen les peces de roba en català | Català fàcil | 3C ⇄ T2xC12 - Ens vestim de gala (dif. 1s)
+aparellat: Per què el 23 d'abril és un dia tan important? | Català fàci ⇄ T3xC2 - Celebrar Sant Jordi (dif. 1s)
+aparellat: Qui és la Moreneta? | Català fàcil | 3CatCampus ⇄ T3xC3 - Com arribar a Montserrat (dif. 1s)
+aparellat: Què és una mona de Pasqua? | Català fàcil | 3CatCampus ⇄ T3xC4 - Fer una mona de Pasqua (dif. 1s)
+aparellat: Què és un capipota i un fricandó? Com es menja un esmorzar d ⇄ T3xC6 - Esmorzar de forquilla (dif. 1s)
+aparellat: Què és anar a buscar bolets? | Català fàcil | 3CatCampus ⇄ T3xC8 - Anar a buscar bolets (dif. 1s)
+aparellat: Què són els bastoners? Per què és un ball tan famós del folk ⇄ T3xC10 - Practicar el ball de bastons (dif. 1s)
+aparellat: Quan fem servir "tu" i quan fem servir "vostè"? | Català fàc ⇄ T3xC11 - Ser un país de botiguers (dif. 1s)
+aparellat: "Quant val?" és segurament la pregunta més important quan an ⇄ T3xC12 - Comprar productes de temporada (dif. 1s)
+aparellat: Quina és la diferència entre "aquest" i "aquell"? | Català f ⇄ T3xC13 - Decorar la casa (dif. 1s)
+aparellat: Què vol dir "molt"? Quina diferència hi ha entre "poc" i "ge ⇄ T3xC14 - Treure's el carnet de la biblioteca (dif. 1s)
+aparellat: Quan comença la primavera: al març o a l'abril? I quan acaba ⇄ T3xC17 - Preparar la tornada a la feina (dif. 1s)
+aparellat: Quan fem servir "quan" i quan fem servir "quant"? | Català f ⇄ T3xC18 - Entendre el mapa del metro (dif. 1s)
+aparellat: Com fer-se parella de fet? | Català fàcil | 3CatCampus ⇄ T1xC5 - El meu carrer (dif. 1s)
+aparellat: Com explicar al metge quina part del cos et fa mal en català ⇄ T3xC1 - Disfressar-se per Carnestoltes (dif. 2s)
+aparellat: Com saludar i presentar-se a un càsting en català | Català f ⇄ T3xC7 - Visitar la Tarragona romana (dif. 2s)
+aparellat: Per què les calçotades són tan importants a Catalunya? | Cat ⇄ T3xC9 - Trobar el tió de Nadal (dif. 2s)
+sense parella a YouTube: Resumir un llibre (240s)

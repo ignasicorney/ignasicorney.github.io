@@ -154,9 +154,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 1,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400206",
+   "titol3cat": "T1xC1 - Qui soc?",
+   "descripcio": "Bon dia! Qui ets? Com et dius? En aquest capítol aprenem com saludar en català, com presentar-se i els números de l'1 al 10."
   },
   {
    "id": "aFSlglu_W2U",
@@ -169,9 +172,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 2,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400223",
+   "titol3cat": "T1xC9 - Omplir la nevera",
+   "descripcio": "Què és l'esmorzar? I el sopar? En aquest capítol parlem dels verbs \"menjar\", \"cuinar\" i \"comprar\" a partir d'alguns aliments, a més d'aprendre el nom dels mesos i les estacions de l'any."
   },
   {
    "id": "QC3wnEKr4ms",
@@ -184,9 +190,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 3,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400220",
+   "titol3cat": "T1xC3 - La meva família",
+   "descripcio": "El meu pare, la meva mare, el meu germà, la meva filla... En aquest capítol parlem de la família i coneixem els pronoms possessius."
   },
   {
    "id": "uZgKju-R3Jo",
@@ -199,9 +208,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 4,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400214",
+   "titol3cat": "T1xC4 - Casa meva",
+   "descripcio": "La cuina, el lavabo, el menjador... En aquest capítol parlem de les parts de la casa i coneixem els verbs \"dormir\", \"menjar\", \"cuinar\", \"descansar\" o \"dutxar-se\"."
   },
   {
    "id": "LIApu5B7Nv4",
@@ -214,9 +226,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 5,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400207",
+   "titol3cat": "T1xC2 - Com estàs?",
+   "descripcio": "Estic bé! O estic malament...? En aquest capítol t'ensenyem a explicar com estàs, d'on ets i quants anys tens. A més, coneixem els números del 10 al 30."
   },
   {
    "id": "oBW-dpY0MDo",
@@ -229,9 +244,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 6,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400217",
+   "titol3cat": "T1xC6 - On és?",
+   "descripcio": "On vas? Dreta o esquerra? Amunt o avall? En aquest capítol parlem de com demanar informació per anar a un lloc, coneixem verbs com \"caminar\" o \"girar\" i descobrim el nom d'establiments comercials d'una ciutat."
   },
   {
    "id": "dLv7LjAnRKU",
@@ -244,9 +262,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 7,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400224",
+   "titol3cat": "T1xC7 - El meu dia",
+   "descripcio": "Què és el matí? I la nit? A quina hora comença la tarda? En aquest capítol expliquem de les parts del dia, parlem de les nostres aficions amb el verb \"agradar\" i descobrim què vol dir \"cada dia\", \"sempre\" o \"mai\"."
   },
   {
    "id": "OnQiscxqikk",
@@ -259,9 +280,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 8,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400218",
+   "titol3cat": "T1xC8 - La meva feina",
+   "descripcio": "Dilluns és el primer dia de la setmana? Quins dies són el cap de setmana? Quins dies es treballa i quins no? En aquest capítol parlem de la feina, d'alguns oficis i dels horaris laborals, i aprenem l'ús de preposicions com \"a\", \"de\" o \"des de\"."
   },
   {
    "id": "38zlicd-EzA",
@@ -289,9 +313,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 10,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400225",
+   "titol3cat": "T1xC10 - Anar a comprar",
+   "descripcio": "Què és un producte barat? I un de car? El verb \"valer\" vol dir el mateix que el verb \"costar\"? En aquest capítol aprenem a anar de compres i descobrim els noms dels colors en català, a més de peces de vestir."
   },
   {
    "id": "s5-iduz75tk",
@@ -304,9 +331,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 11,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6407538",
+   "titol3cat": "T3xC1 - Disfressar-se per Carnestoltes",
+   "descripcio": "Com és el Carnaval a Catalunya? En aquest capítol, descobrim qui és el rei Carnestoltes i repassem per què afegim una essa (s) a les paraules per formar-ne el plural. També aprenem fórmules per explicar de què treballem o què hem estudiat."
   },
   {
    "id": "JtzrfFYeDR0",
@@ -319,9 +349,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 12,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6400230",
+   "titol3cat": "T1xC12 - Fer tràmits",
+   "descripcio": "Em pots ajudar? Què necessito? En aquest capítol aprenem a tramitar documents oficials i a fer servir els verbs \"necessitar\", \"caldre\" o \"demanar\" per tal de resoldre tràmits administratius."
   },
   {
    "id": "eQAmsp0JtrM",
@@ -334,9 +367,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 13,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6407864",
+   "titol3cat": "T3xC7 - Visitar la Tarragona romana",
+   "descripcio": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? En aquest episodi, centrat íntegrament a Tarragona, descobrim la ciutat romana més important del territori català, aprenem conceptes importants dins una ciutat i repassem l'ús del verb \"anar\"."
   },
   {
    "id": "c27fGNryVAQ",
@@ -349,9 +385,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 14,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399949",
+   "titol3cat": "T2xC2 - Ens presentem?",
+   "descripcio": "Què vol dir \"qui ets\"? És el mateix que \"com et dius\"? Explicar qui ets i dir el teu nom és una de les coses més importants a l'hora de presentar-te. En aquest capítol descobrirem els verbs \"ser\" i \"estar\", els pronoms personals i els números de l'1 al 10."
   },
   {
    "id": "EcGD0DiilUE",
@@ -364,9 +403,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 15,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399946",
+   "titol3cat": "T2xC3 - Estic bé!",
+   "descripcio": "Què és un apòstrof? Quan cal escriure l'article \"el\" i quan cal fer servir l'article \"la\"? En aquest capítol descobrirem els articles definits i la seva flexió de gènere, a part de descobrir els estats d'ànim i aprofundir en la diferència entre els verbs \"ser\" i \"estar\"."
   },
   {
    "id": "UTbS7EY8Dck",
@@ -379,9 +421,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 16,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399947",
+   "titol3cat": "T2xC1 - Hola!",
+   "descripcio": "Quan es deixa de dir \"bon dia\"? Quina és la diferència entre \"fins després\" i \"fins aviat\"? En aquest primer capítol aprenem les salutacions més importants de la llengua catalana, útils per a tots els moments de la vida i molt importants per arribar i anar-se'n de qualsevol lloc."
   },
   {
    "id": "UT5PAKmUVk8",
@@ -394,9 +439,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 17,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399962",
+   "titol3cat": "T2xC5 - Buscar feina",
+   "descripcio": "Vol dir el mateix \"soc metge\" que \"treballo de metge\"? Per què algú que no té feina \"està a l'atur\", en comptes de \"ser a l'atur\"? En aquest capítol aprenem noms de molts oficis, aprofundim en la flexió de gènere i entenem la diferència entre la essa simple i la essa doble."
   },
   {
    "id": "5n7qPjUlLPs",
@@ -409,9 +457,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 18,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399959",
+   "titol3cat": "T2xC6 - Anem a classe!",
+   "descripcio": "Quina és la diferència entre \"meu\" i \"teu\"? I quan es fan servir les formes \"meves\" i \"teves\"? En aquest episodi aprenem consells per apuntar-se a cursos de català per a adults i, a la vegada, aprofundim en els pronoms possessius i la flexió de gènere."
   },
   {
    "id": "DfDApkzK1gY",
@@ -424,9 +475,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 19,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399960",
+   "titol3cat": "T2xC7 - Compto fins a 20!",
+   "descripcio": "Per què el número 13 es diu \"tretze\" i no es diu \"deu-i-tres\", com sí que passa amb el 23, \"vint-i-tres\"? En aquest capítol aprenem els números a partir del 10 i també la flexió de nombre en els articles definits, com per exemple la diferència entre \"el\" i \"els\"."
   },
   {
    "id": "_1KJLSx0JIY",
@@ -439,9 +493,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 20,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399964",
+   "titol3cat": "T2xC8 - Compartim pis?",
+   "descripcio": "Com es diu la part de la casa on cuinem? És el mateix un menjador que un saló? En aquest capítol aprenem el nom de les parts de la casa i aprofundim en els pronoms possessius com \"meu\", \"teu\" o \"nostre\". A més, coneixem consells per compartir pis amb algú."
   },
   {
    "id": "wDbN-__pSag",
@@ -454,9 +511,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 21,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399961",
+   "titol3cat": "T2xC9 - M'he perdut!",
+   "descripcio": "Què vol dir \"gira a la dreta\"? Quina és la diferència entre \"més endavant\" o \"aquí mateix\"? En aquest capítol aprenem vocabulari bàsic per moure's per la ciutat, a part de conèixer elements com els passos zebra o els semàfors, i també descobrim consells per treure's el carnet de conduir."
   },
   {
    "id": "6MF60jRBgLA",
@@ -469,9 +529,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 22,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399956",
+   "titol3cat": "T2xC10 - El meu barri",
+   "descripcio": "Quina és la diferència entre \"a prop\" i \"lluny\"? I entre \"davant\" i \"darrere\"? En aquest episodi aprenem a explicar on vivim i aprofundim en els adverbis de lloc, molt importants per donar indicacions, explicar on és casa nostra o definir on ens trobem. A més, coneixem la tradició d'engalanar carrers per festes."
   },
   {
    "id": "XcXziUrOQQ0",
@@ -484,9 +547,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 23,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399958",
+   "titol3cat": "T2xC11 - M'agrada fer regals",
+   "descripcio": "Com es conjuga el verb \"fer\"? En aquest episodi parlem dels usos d'aquest verb i aprenem a comparar objectes que ens agraden més que d'altres. També repassem quines són les quatre estacions de l'any: tardor, hivern, primavera i estiu."
   },
   {
    "id": "o9cA1ANFBGA",
@@ -499,9 +565,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 24,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6399955",
+   "titol3cat": "T2xC12 - Ens vestim de gala",
+   "descripcio": "De quin color són les llimones? I els cocos? Quina és la diferència entre un objecte \"negre\" i una cosa \"negra\"? En aquest capítol aprenem els noms dels colors primaris i descobrim com es diuen les peces de vestir més importants, com la camisa, els pantalons o els mitjons."
   },
   {
    "id": "0YeJtgqeUHU",
@@ -509,9 +578,12 @@
    "durada": 500,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 25,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6400226",
+   "titol3cat": "T1xC11 - Les parts del cos",
+   "descripcio": "Què tens? Com et trobes? Què et fa mal? En aquest capítol aprenem a explicar quins problemes de salut patim i a conèixer parts del cos com el cap, el coll, la cama, el braç o l'esquena."
   },
   {
    "id": "UNQB8r4QKbs",
@@ -519,9 +591,12 @@
    "durada": 560,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 26,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407539",
+   "titol3cat": "T3xC2 - Celebrar Sant Jordi",
+   "descripcio": "Per què el 23 d'abril és un dia tan important? En aquest capítol vivim una diada de Sant Jordi des de dins, explorem l'origen de la llegenda i, a més, aprenem com es construeixen alguns comparatius en català."
   },
   {
    "id": "jK9BOBIXnpU",
@@ -529,9 +604,12 @@
    "durada": 554,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 27,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407536",
+   "titol3cat": "T3xC3 - Com arribar a Montserrat",
+   "descripcio": "Qui és la Moreneta? Per què Montserrat és una muntanya sagrada per als catalans? En aquest episodi repassem tots els mitjans de transport possibles per arribar-hi i descobrim la diferència entre un tren, un avió o un autobús."
   },
   {
    "id": "JfjUZb3OoPs",
@@ -539,9 +617,12 @@
    "durada": 440,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 28,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407537",
+   "titol3cat": "T3xC4 - Fer una mona de Pasqua",
+   "descripcio": "Què és una mona de Pasqua? Per què algunes són un brioix i unes altres són figures de xocolata? Què és un padrí? En aquest episodi descobrim per què el Dilluns de Pasqua és un dia festiu a Catalunya i repassem quan s'utilitza l'apòstrof en català."
   },
   {
    "id": "kLUevCQv7pc",
@@ -549,9 +630,12 @@
    "durada": 469,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 29,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407865",
+   "titol3cat": "T3xC9 - Trobar el tió de Nadal",
+   "descripcio": "Què és el tió de Nadal? Per què és una tradició tan important a casa nostra? En aquest episodi anem al bosc a buscar un tió i aprenem a fer servir els adjectius superlatius, com \"grandíssim\" o \"petitíssim\"."
   },
   {
    "id": "kegZh3Gd_rc",
@@ -559,9 +643,12 @@
    "durada": 638,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 30,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407868",
+   "titol3cat": "T3xC6 - Esmorzar de forquilla",
+   "descripcio": "Què és un capipota? I un fricandó? Com es menja un esmorzar de forquilla? En aquest episodi explorem alguns dels plats més coneguts de la gastronomia catalana i descobrim l'origen dels productes autòctons més valorats del territori català."
   },
   {
    "id": "RVS2AITL9bQ",
@@ -569,9 +656,12 @@
    "durada": 431,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 31,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6399954",
+   "titol3cat": "T2xC4 - Els familiars propers",
+   "descripcio": "Què és un oncle? Com se'n diu en català del pare del nostre pare? Quina diferència hi ha entre una cosina i una tia? En aquest capítol descobrim el vocabulari de la família i aprenem a descriure físicament els altres amb adjectius com \"gran\", \"petit\", \"alt\" o \"baix\"."
   },
   {
    "id": "ufFWxd2L4Ts",
@@ -579,9 +669,12 @@
    "durada": 560,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 32,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407870",
+   "titol3cat": "T3xC8 - Anar a buscar bolets",
+   "descripcio": "Què és anar a buscar bolets? Vol dir el mateix que anar a caçar bolets? En aquest episodi ens endinsem al bosc per trobar gírgoles, pinetells o rovellons, i també repassem els adverbis de temps, com \"mai\", \"sovint\" o \"sempre\"."
   },
   {
    "id": "bhjtx5Lp_GA",
@@ -589,9 +682,12 @@
    "durada": 468,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 33,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407535",
+   "titol3cat": "T3xC5 - Anar de calçotada",
+   "descripcio": "Per què les calçotades són tan importants a Catalunya? En aquest capítol anem al mercat per comprar les verdures, la carn i les begudes necessàries per celebrar-ne una."
   },
   {
    "id": "yl5zpj_4NVI",
@@ -599,9 +695,12 @@
    "durada": 412,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 34,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6407866",
+   "titol3cat": "T3xC10 - Practicar el ball de bastons",
+   "descripcio": "Què són els bastoners? Per què és un ball tan famós del folklore català? En aquest episodi aprenem a ballar el ball de bastons i repassem el nom d'algunes de les parts del cos, com l'esquena, els braços, les cames o les espatlles."
   },
   {
    "id": "oRxO7ML6GZ4",
@@ -609,9 +708,12 @@
    "durada": 586,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 35,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408303",
+   "titol3cat": "T3xC11 - Ser un país de botiguers",
+   "descripcio": "Quan fem servir \"tu\" i quan fem servir \"vostè\"? En aquest capítol descobrim la diferència entre el registre formal i el registre informal, a part de continuar aprofundint en les perífrasis d'obligació."
   },
   {
    "id": "ViomyzbJMUQ",
@@ -619,9 +721,12 @@
    "durada": 442,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 36,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408300",
+   "titol3cat": "T3xC12 - Comprar productes de temporada",
+   "descripcio": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar. En aquest episodi anirem al mercat per comprar fruites i verdures de temporada. També repassarem les estacions de l'any i aprendrem les contraccions més comunes en català, com \"al\" o \"pel\"."
   },
   {
    "id": "swPT0INw4pQ",
@@ -634,9 +739,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 37,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6408304",
+   "titol3cat": "T3xC13 - Decorar la casa",
+   "descripcio": "Quina és la diferència entre \"aquest\" i \"aquell\"? I entre un armari i una calaixera? En aquest episodi descobrim el nom bàsic d'uns quants mobles de la llar, aprofundim en els demostratius i repassem els articles indefinits."
   },
   {
    "id": "73fq4Q1dThU",
@@ -649,9 +757,12 @@
     }
    ],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 38,
-   "nivell": "Entorn A1"
+   "nivell": "Entorn A1",
+   "id3cat": "6408305",
+   "titol3cat": "T3xC14 - Treure's el carnet de la biblioteca",
+   "descripcio": "Què vol dir \"molt\"? Quina diferència hi ha entre \"poc\" i \"gens\"? En aquest capítol descobrim els adverbis de quantitat i comencem a descobrir les expressions de lloc, com \"a baix\", \"a dalt\", \"a l'esquerra\" o \"a la dreta\"."
   },
   {
    "id": "bSH-IoCoypw",
@@ -684,9 +795,12 @@
    "durada": 522,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 41,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408505",
+   "titol3cat": "T3xC17 - Preparar la tornada a la feina",
+   "descripcio": "Quan comença la primavera: al març o a l'abril? I quan acaba l'estiu? En aquest capítol afrontem la tornada a la feina repassant els mesos de l'any i aprenem a comptar a partir de 100."
   },
   {
    "id": "OBWPnSWgjfQ",
@@ -694,9 +808,12 @@
    "durada": 497,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 42,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408514",
+   "titol3cat": "T3xC18 - Entendre el mapa del metro",
+   "descripcio": "Quan fem servir \"quan\" i quan fem servir \"quant\"? En aquest episodi baixem al metro de Barcelona per aprendre a fer-lo servir, fer transbords i conèixer els colors de les línies. També repassem com parlem de temps i quants cops diem \"quan\" i \"quant\" al llarg del capítol."
   },
   {
    "id": "_vZbZ4_pJkk",
@@ -729,9 +846,12 @@
    "durada": 532,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 45,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408306",
+   "titol3cat": "T3xC15 - Gestionar els dies de la setmana",
+   "descripcio": "Quina és la diferència entre el vespre i la nit? Quins dies de la setmana són el cap de setmana? En aquest capítol repassem les parts del dia en català i recordem els dies de la setmana, de dilluns a diumenge, per tal d'organitzar-nos bé l'agenda."
   },
   {
    "id": "oN6wkX1to84",
@@ -769,9 +889,12 @@
    "durada": 555,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 49,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6408516",
+   "titol3cat": "T3xC16 - Organitzar-se la vida amb un nadó",
+   "descripcio": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"? En aquest capítol aprenem a dir les hores en català i refresquem els adverbis de temps com \"abans\", \"ara\" i \"després\"."
   },
   {
    "id": "X_UY7JyeNuc",
@@ -839,9 +962,12 @@
    "durada": 569,
    "llistes": [],
    "es_cf": true,
-   "subtitols": "",
+   "subtitols": "3Cat",
    "num": 56,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Vida quotidiana i cultura",
+   "id3cat": "6400219",
+   "titol3cat": "T1xC5 - El meu carrer",
+   "descripcio": "A quin pis vius? Quina és la teva adreça? Què hi ha al teu carrer? En aquest capítol parlem del tipus d'edificis i d'elements que hi ha al carrer, i també aprenem els nombres ordinals en català."
   },
   {
    "id": "AwcVsVVUpGE",

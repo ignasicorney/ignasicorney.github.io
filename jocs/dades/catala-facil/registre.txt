@@ -1,4 +1,4 @@
-12.12.2026 12:08
+12.12.2026 13:45
 yt-dlp  https://www.youtube.com/watch?v=d5y4ZTKm7qU: ERROR: [youtube] d5y4ZTKm7qU: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=pB9K5-Ue8aw: ERROR: [youtube] pB9K5-Ue8aw: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=VSwf5FmIUp0: ERROR: [youtube] VSwf5FmIUp0: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
@@ -36,7 +36,7 @@ yt-dlp  https://www.youtube.com/watch?v=7uVxoOE7twI: ERROR: [youtube] 7uVxoOE7tw
 yt-dlp  https://www.youtube.com/watch?v=wXeTWRK7S3Y: ERROR: [youtube] wXeTWRK7S3Y: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=_B2DfyoUYiE: ERROR: [youtube] _B2DfyoUYiE: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=rcqQ0b9LAxA: ERROR: [youtube] rcqQ0b9LAxA: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
-yt-dlp  https://www.youtube.com/watch?v=b-C0zi8qUMY: ERROR: [youtube] b-C0zi8qUMY: Inicia la sessió per confirmar que ets una persona. Això ajuda a protegir la nostra comunitat dels bots
+yt-dlp  https://www.youtube.com/watch?v=b-C0zi8qUMY: ERROR: [youtube] b-C0zi8qUMY: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=qzPDcNIq9WQ: ERROR: [youtube] qzPDcNIq9WQ: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=IyViluSnziQ: ERROR: [youtube] IyViluSnziQ: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=9cZX0ROz1xk: ERROR: [youtube] 9cZX0ROz1xk: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
@@ -65,8 +65,8 @@ yt-dlp  https://www.youtube.com/watch?v=XWO154qTQ3o: ERROR: [youtube] XWO154qTQ3
 yt-dlp  https://www.youtube.com/watch?v=DXMFEUHxKCc: ERROR: [youtube] DXMFEUHxKCc: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=J0Lr6DU4MlU: ERROR: [youtube] J0Lr6DU4MlU: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=YA3LSABUgSk: ERROR: [youtube] YA3LSABUgSk: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
-yt-dlp  https://www.youtube.com/watch?v=2HbHKkzRh2M: ERROR: [youtube] 2HbHKkzRh2M: Inicia la sessió per confirmar que ets una persona. Això ajuda a protegir la nostra comunitat dels bots
-yt-dlp  https://www.youtube.com/watch?v=pHNTnRYJl64: ERROR: [youtube] pHNTnRYJl64: Inicia la sessió per confirmar que ets una persona. Això ajuda a protegir la nostra comunitat dels bots
+yt-dlp  https://www.youtube.com/watch?v=2HbHKkzRh2M: ERROR: [youtube] 2HbHKkzRh2M: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
+yt-dlp  https://www.youtube.com/watch?v=pHNTnRYJl64: ERROR: [youtube] pHNTnRYJl64: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=S6cvidecAHs: ERROR: [youtube] S6cvidecAHs: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=Y3YX52z64Ww: ERROR: [youtube] Y3YX52z64Ww: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=l0Gds6zqK00: ERROR: [youtube] l0Gds6zqK00: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
@@ -128,7 +128,7 @@ yt-dlp  https://www.youtube.com/watch?v=FfxgPLSCshE: ERROR: [youtube] FfxgPLSCsh
 yt-dlp  https://www.youtube.com/watch?v=uab3T9zod4Y: ERROR: [youtube] uab3T9zod4Y: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=po2ePe_owic: ERROR: [youtube] po2ePe_owic: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=XK_DT756lZg: ERROR: [youtube] XK_DT756lZg: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
-yt-dlp  https://www.youtube.com/watch?v=HXynvnSS8X8: ERROR: [youtube] HXynvnSS8X8: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
+yt-dlp  https://www.youtube.com/watch?v=HXynvnSS8X8: ERROR: [youtube] HXynvnSS8X8: Inicia la sessió per confirmar que ets una persona. Això ajuda a protegir la nostra comunitat dels bots
 yt-dlp  https://www.youtube.com/watch?v=1Gxva4WTPos: ERROR: [youtube] 1Gxva4WTPos: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=idFmXQb4nuM: ERROR: [youtube] idFmXQb4nuM: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
 yt-dlp  https://www.youtube.com/watch?v=PRbJhzsih3M: ERROR: [youtube] PRbJhzsih3M: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
