@@ -1,2 +1,2 @@
-12.12.2026 14:03
-yt-dlp tv_simply https://www.youtube.com/watch?v=t5V9URwCeVQ: ERROR: [youtube] t5V9URwCeVQ: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
+12.12.2026 14:19
+subtítols manual tv_simply x7UEZZQOb4E: ERROR: [youtube] x7UEZZQOb4E: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
