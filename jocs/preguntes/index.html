@@ -35,6 +35,7 @@ textarea{width:100%}
 .temes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .tema{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start}
 .tema h3{margin:0;font-size:1.05rem}
+.tema.destacat{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .tema .niv{display:flex;gap:6px;flex-wrap:wrap}
 .tema .niv button{font:inherit;font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--linia);background:#f6f5f2;cursor:pointer;text-align:left}
 .tema .niv button:hover{border-color:var(--accent);color:var(--accent)}
@@ -443,13 +444,15 @@ async function preguntesVerbs(niv, n) {
 // PANTALLA INICIAL
 // =============================================================================
 let filtreLl = llegeix("pq-ll", "es");
+let temaDestacat = params.get("tema") || "";   // ?tema=… obre la llengua del tema i el marca (des de «Consulta i pràctica»)
 function inici() {
   aturaRellotge(); Musica.atura();
   $("jocs-jo").style.display = "";
   const h = [];
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
   h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="60">Totes</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
-  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema"><h3>' + t.ic + " " + esc(t.titol) + '</h3><div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
+  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema' + (t.id === temaDestacat ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3><div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
+  h.push('<p class="petit">🔁 Dubtes de conjugació? <a href="../verbs/?ll=' + filtreLl + '">Consulta el conjugador</a>.</p>');
   h.push('<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA).</p>');
   app().innerHTML = h.join("");
   document.querySelectorAll("[data-ll]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.ll === filtreLl)); b.onclick = () => { filtreLl = b.dataset.ll; desa("pq-ll", filtreLl); inici(); }; });
@@ -462,6 +465,7 @@ function inici() {
   document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => practica({ tema: b.dataset.t, nivell: Number(b.dataset.n), n: Number($("selN").value) || 10, temps: Number($("selT").value) }));
   $("bUnir").onclick = () => entraSala($("codiSala").value.trim());
   $("codiSala").onkeydown = (e) => { if (e.key === "Enter") entraSala($("codiSala").value.trim()); };
+  const td = $("temaDestacat"); if (td) { td.scrollIntoView({ block: "center" }); temaDestacat = ""; }
 }
 
 // =============================================================================
@@ -973,7 +977,7 @@ carregaTemes().then(() => {
   if (params.get("sala")) entraSala(params.get("sala"));
   else if (params.get("tasca")) obreTasca(params.get("tasca"));
   else if (params.has("profe")) profe();
-  else inici();
+  else { const td = temaDestacat && tema(temaDestacat); if (td) filtreLl = td.ll; else temaDestacat = ""; inici(); }
 }).catch(() => { app().innerHTML = '<p class="avis-err">No s\'han pogut carregar les preguntes. Torna-ho a provar.</p>'; });
 </script>
 <script src="../violentometre.js"></script>
