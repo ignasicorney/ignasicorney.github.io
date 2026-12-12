@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Dependències
-        run: pip install -q -U yt-dlp
+        run: pip install -q -U yt-dlp numpy scipy
       - name: Llistar els episodis i baixar-ne els subtítols
         run: python _eines/catala_facil.py jocs/dades/catala-facil
       - name: Subtítols des de 3Cat (YouTube bloqueja GitHub)

@@ -50,7 +50,7 @@ window.CF_PREG = {
    }
   ]
  },
- "aFSlglu_W2U": {
+ "38zlicd-EzA": {
   "preg": [
    {
     "p": "Què hi ha de primer plat al dinar de la Mei i la Selena?",
@@ -205,7 +205,7 @@ window.CF_PREG = {
    }
   ]
  },
- "LIApu5B7Nv4": {
+ "aFSlglu_W2U": {
   "preg": [
    {
     "p": "Com està el Jan?",
@@ -397,66 +397,7 @@ window.CF_PREG = {
    }
   ]
  },
- "9YJr7neXKIU": {
-  "preg": [
-   {
-    "p": "Quant val una pinya?",
-    "o": [
-     "Un euro",
-     "Quatre euros",
-     "Dos euros"
-    ],
-    "c": 0,
-    "t": 22,
-    "fi": 37
-   },
-   {
-    "p": "Com paga la clienta a la fruiteria?",
-    "o": [
-     "En efectiu",
-     "Amb targeta",
-     "Amb el mòbil"
-    ],
-    "c": 0,
-    "t": 59,
-    "fi": 74
-   },
-   {
-    "p": "A quina hora tanca el forn?",
-    "o": [
-     "A dos quarts de sis de la tarda (17.30)",
-     "A les set del matí",
-     "A les cinc i vint-i-cinc"
-    ],
-    "c": 0,
-    "t": 139,
-    "fi": 154
-   },
-   {
-    "p": "Què hi ha a la bossa de color blanc?",
-    "o": [
-     "Unes vambes de color verd",
-     "Uns texans blaus",
-     "Uns mitjons grisos"
-    ],
-    "c": 0,
-    "t": 204,
-    "fi": 219
-   },
-   {
-    "p": "Quant li ha costat tot al Radi?",
-    "o": [
-     "Uns quaranta euros",
-     "Tres euros",
-     "Quatre euros"
-    ],
-    "c": 0,
-    "t": 309,
-    "fi": 324
-   }
-  ]
- },
- "s5-iduz75tk": {
+ "0YeJtgqeUHU": {
   "preg": [
    {
     "p": "Qui és el rei del Carnaval a Catalunya?",
@@ -552,7 +493,7 @@ window.CF_PREG = {
    }
   ]
  },
- "eQAmsp0JtrM": {
+ "RVS2AITL9bQ": {
   "preg": [
    {
     "p": "Com es deia Tarragona en temps dels romans?",
@@ -704,7 +645,7 @@ window.CF_PREG = {
    }
   ]
  },
- "UTbS7EY8Dck": {
+ "eQAmsp0JtrM": {
   "preg": [
    {
     "p": "D'on és el Lamine?",
@@ -749,6 +690,65 @@ window.CF_PREG = {
     "c": 0,
     "t": 254,
     "fi": 269
+   }
+  ]
+ },
+ "o9cA1ANFBGA": {
+  "preg": [
+   {
+    "p": "Quant val una pinya?",
+    "o": [
+     "Un euro",
+     "Quatre euros",
+     "Dos euros"
+    ],
+    "c": 0,
+    "t": 22,
+    "fi": 37
+   },
+   {
+    "p": "Com paga la clienta a la fruiteria?",
+    "o": [
+     "En efectiu",
+     "Amb targeta",
+     "Amb el mòbil"
+    ],
+    "c": 0,
+    "t": 59,
+    "fi": 74
+   },
+   {
+    "p": "A quina hora tanca el forn?",
+    "o": [
+     "A dos quarts de sis de la tarda (17.30)",
+     "A les set del matí",
+     "A les cinc i vint-i-cinc"
+    ],
+    "c": 0,
+    "t": 139,
+    "fi": 154
+   },
+   {
+    "p": "Què hi ha a la bossa de color blanc?",
+    "o": [
+     "Unes vambes de color verd",
+     "Uns texans blaus",
+     "Uns mitjons grisos"
+    ],
+    "c": 0,
+    "t": 204,
+    "fi": 219
+   },
+   {
+    "p": "Quant li ha costat tot al Radi?",
+    "o": [
+     "Uns quaranta euros",
+     "Tres euros",
+     "Quatre euros"
+    ],
+    "c": 0,
+    "t": 309,
+    "fi": 324
    }
   ]
  }

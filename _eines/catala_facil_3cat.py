@@ -132,25 +132,55 @@ for i in ids:
     time.sleep(0.5)
 print("Vídeos de Català fàcil a 3Cat:", len(videos3), "· amb subtítols:", sum(1 for v in videos3 if v["linies"]))
 
-# ---- 3. aparellar amb YouTube per la durada (el mateix vídeo dura el mateix)
+# ---- 3. aparellar amb YouTube: durada semblant (6 s com a molt) i, sobretot, contingut.
+# Molts capítols duren gairebé el mateix, i per això es compara el títol de YouTube amb el
+# text dels subtítols de 3Cat i es busca el millor repartiment global (algorisme hongarès).
+import unicodedata
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+STOP = set("catala facil 3catcampus campus quina quan fem servir diferencia entre vol dir com que els les per una amb "
+           "del dels son esta important tan significa sempre alguna cosa catalunya".split())
+
+
+def paraules(x):
+    x = unicodedata.normalize("NFD", (x or "").lower())
+    x = "".join(c for c in x if unicodedata.category(c) != "Mn")
+    return [w for w in re.findall(r"[a-z]{3,}", x) if w not in STOP]
+
+
 d = json.load(open(FP, encoding="utf-8"))
 eps = d["episodis"]
-parells = sorted(((abs((e.get("durada") or 0) - v["durada"]), k, j)
-                  for k, e in enumerate(eps) for j, v in enumerate(videos3) if v["durada"] and e.get("durada")))
-usatE, usat3 = set(), set()
-for dif, k, j in parells:
-    if dif > 6 or k in usatE or j in usat3:
-        continue
-    usatE.add(k); usat3.add(j)
-    e, v = eps[k], videos3[j]
-    e["id3cat"], e["titol3cat"] = v["id3"], v["titol"]
-    if not e.get("descripcio"):
-        e["descripcio"] = v["descripcio"]
-    if v["linies"]:
-        json.dump({"font": "3Cat", "linies": v["linies"]},
-                  open(os.path.join(TR, e["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
-        e["subtitols"] = "3Cat"
-    REG.append("aparellat: %s ⇄ %s (dif. %ss)" % (e["titol"][:60], v["titol"], dif))
+cos = [set(paraules(" ".join(t for _, t in v["linies"]) + " " + v["titol"] + " " + v["descripcio"])) for v in videos3]
+C = np.full((len(eps), len(videos3)), 1e6)
+for k, e in enumerate(eps):
+    tw = paraules(str(e.get("titol", "")).split("|")[0])
+    for j, v in enumerate(videos3):
+        dif = abs((e.get("durada") or 0) - (v["durada"] or 0))
+        if not v["durada"] or dif > 6:
+            continue
+        ov = sum(1 for w in tw if w in cos[j] or (len(w) >= 5 and any(b.startswith(w[:5]) for b in cos[j]))) / max(1, len(tw))
+        C[k, j] = -ov * 100 + dif * 2
+usat3 = set()
+for f in glob.glob(os.path.join(TR, "*.json")):
+    os.remove(f)
+for e in eps:
+    for c in ("id3cat", "titol3cat", "titolCurt", "temporada", "capitol"):
+        e.pop(c, None)
+    e["subtitols"] = ""
+if len(eps) and len(videos3):
+    for k, j in zip(*linear_sum_assignment(C)):
+        if C[k, j] >= 1e5:
+            continue
+        usat3.add(j)
+        e, v = eps[k], videos3[j]
+        e["id3cat"], e["titol3cat"] = v["id3"], v["titol"]
+        if not e.get("descripcio"):
+            e["descripcio"] = v["descripcio"]
+        if v["linies"]:
+            json.dump({"font": "3Cat", "linies": v["linies"]},
+                      open(os.path.join(TR, e["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+            e["subtitols"] = "3Cat"
+        REG.append("aparellat: %s ⇄ %s (%.0f)" % (e["titol"][:60], v["titol"], -C[k, j]))
 for j, v in enumerate(videos3):
     if j not in usat3:
         REG.append("sense parella a YouTube: %s (%ss)" % (v["titol"], v["durada"]))
@@ -161,6 +191,8 @@ for e in eps:
     if m:
         e["temporada"], e["capitol"], e["titolCurt"] = int(m.group(1)), int(m.group(2)), m.group(3).strip()
         e["nivell"] = NIV.get(e["temporada"], e.get("nivell"))
+    else:
+        e["nivell"] = "Altres"
 eps.sort(key=lambda e: (e.get("temporada") or 9, e.get("capitol") or 999, e.get("num") or 0))
 for i, e in enumerate(eps):
     e["num"] = i + 1

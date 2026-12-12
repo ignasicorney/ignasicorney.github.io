@@ -166,16 +166,16 @@
    "titolCurt": "Qui soc?"
   },
   {
-   "id": "LIApu5B7Nv4",
-   "titol": "Com descriure el carrer on vius en català | Català fàcil | 3CatCampus",
-   "durada": 571,
+   "id": "aFSlglu_W2U",
+   "titol": "Com explicar com estàs i d'on ets en català | Català fàcil | 3CatCampus",
+   "durada": 573,
    "llistes": [
     {
      "titol": "Català fàcil, entorn A1",
-     "pos": 25
+     "pos": 28
     }
    ],
-   "descripcio": "Estic bé! O estic malament...? En aquest capítol t'ensenyem a explicar com estàs, d'on ets i quants anys tens. A més, coneixem els números del 10 al 30.",
+   "descripcio": "Què és l'esmorzar? I el sopar? En aquest capítol parlem dels verbs \"menjar\", \"cuinar\" i \"comprar\" a partir d'alguns aliments, a més d'aprendre el nom dels mesos i les estacions de l'any.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -232,11 +232,16 @@
    "titolCurt": "Casa meva"
   },
   {
-   "id": "9R6V7tBUBVg",
-   "titol": "Com fer-se parella de fet? | Català fàcil | 3CatCampus",
-   "durada": 569,
-   "llistes": [],
-   "descripcio": "A quin pis vius? Quina és la teva adreça? Què hi ha al teu carrer? En aquest capítol parlem del tipus d'edificis i d'elements que hi ha al carrer, i també aprenem els nombres ordinals en català.",
+   "id": "LIApu5B7Nv4",
+   "titol": "Com descriure el carrer on vius en català | Català fàcil | 3CatCampus",
+   "durada": 571,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 25
+    }
+   ],
+   "descripcio": "Estic bé! O estic malament...? En aquest capítol t'ensenyem a explicar com estàs, d'on ets i quants anys tens. A més, coneixem els números del 10 al 30.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -315,21 +320,20 @@
    "titolCurt": "La meva feina"
   },
   {
-   "id": "aFSlglu_W2U",
-   "titol": "Com explicar com estàs i d'on ets en català | Català fàcil | 3CatCampus",
-   "durada": 573,
+   "id": "38zlicd-EzA",
+   "titol": "Com comprar aliments de temporada en català | Català fàcil | 3CatCampus",
+   "durada": 574,
    "llistes": [
     {
      "titol": "Català fàcil, entorn A1",
-     "pos": 28
+     "pos": 21
     }
    ],
-   "descripcio": "Què és l'esmorzar? I el sopar? En aquest capítol parlem dels verbs \"menjar\", \"cuinar\" i \"comprar\" a partir d'alguns aliments, a més d'aprendre el nom dels mesos i les estacions de l'any.",
-   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 9,
    "nivell": "Acollida",
+   "descripcio": "Cuinar, netejar, pelar, tallar... En aquest capítol aprenem el significat de verbs molt útils a la cuina. A la vegada repassem els àpats del dia i descobrim el nom d'aliments ideals per preparar les carmanyoles de cada dia.",
    "id3cat": "6400223",
    "titol3cat": "T1xC9 - Omplir la nevera",
    "temporada": 1,
@@ -359,11 +363,16 @@
    "titolCurt": "Anar a comprar"
   },
   {
-   "id": "0YeJtgqeUHU",
-   "titol": "Com és el carnaval a Catalunya? | Català fàcil | 3CatCampus",
-   "durada": 500,
-   "llistes": [],
-   "descripcio": "Què tens? Com et trobes? Què et fa mal? En aquest capítol aprenem a explicar quins problemes de salut patim i a conèixer parts del cos com el cap, el coll, la cama, el braç o l'esquena.",
+   "id": "s5-iduz75tk",
+   "titol": "Com explicar al metge quina part del cos et fa mal en català | Català fàcil | 3CatCampus",
+   "durada": 501,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 19
+    }
+   ],
+   "descripcio": "Com és el Carnaval a Catalunya? En aquest capítol, descobrim qui és el rei Carnestoltes i repassem per què afegim una essa (s) a les paraules per formar-ne el plural. També aprenem fórmules per explicar de què treballem o què hem estudiat.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -398,16 +407,16 @@
    "titolCurt": "Fer tràmits"
   },
   {
-   "id": "UTbS7EY8Dck",
-   "titol": "Com parlar de la família en català | Català fàcil | 3CatCampus",
-   "durada": 432,
+   "id": "eQAmsp0JtrM",
+   "titol": "Com saludar i presentar-se a un càsting en català | Català fàcil | 3CatCampus",
+   "durada": 428,
    "llistes": [
     {
      "titol": "Català fàcil, entorn A1",
-     "pos": 14
+     "pos": 17
     }
    ],
-   "descripcio": "Quan es deixa de dir \"bon dia\"? Quina és la diferència entre \"fins després\" i \"fins aviat\"? En aquest primer capítol aprenem les salutacions més importants de la llengua catalana, útils per a tots els moments de la vida i molt importants per arribar i anar-se'n de qualsevol lloc.",
+   "descripcio": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? En aquest episodi, centrat íntegrament a Tarragona, descobrim la ciutat romana més important del territori català, aprenem conceptes importants dins una ciutat i repassem l'ús del verb \"anar\".",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -464,11 +473,16 @@
    "titolCurt": "Estic bé!"
   },
   {
-   "id": "RVS2AITL9bQ",
-   "titol": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? | Català fàcil | 3CatCampus",
-   "durada": 431,
-   "llistes": [],
-   "descripcio": "Què és un oncle? Com se'n diu en català del pare del nostre pare? Quina diferència hi ha entre una cosina i una tia? En aquest capítol descobrim el vocabulari de la família i aprenem a descriure físicament els altres amb adjectius com \"gran\", \"petit\", \"alt\" o \"baix\".",
+   "id": "UTbS7EY8Dck",
+   "titol": "Com parlar de la família en català | Català fàcil | 3CatCampus",
+   "durada": 432,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 14
+    }
+   ],
+   "descripcio": "Quan es deixa de dir \"bon dia\"? Quina és la diferència entre \"fins després\" i \"fins aviat\"? En aquest primer capítol aprenem les salutacions més importants de la llengua catalana, útils per a tots els moments de la vida i molt importants per arribar i anar-se'n de qualsevol lloc.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -481,11 +495,16 @@
    "titolCurt": "Els familiars propers"
   },
   {
-   "id": "ViomyzbJMUQ",
-   "titol": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar | Català fàcil | 3CatCampus",
+   "id": "UT5PAKmUVk8",
+   "titol": "Com parlar dels oficis i la feina en català | Català fàcil | 3CatCampus",
    "durada": 442,
-   "llistes": [],
-   "descripcio": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar. En aquest episodi anirem al mercat per comprar fruites i verdures de temporada. També repassarem les estacions de l'any i aprendrem les contraccions més comunes en català, com \"al\" o \"pel\".",
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 13
+    }
+   ],
+   "descripcio": "Vol dir el mateix \"soc metge\" que \"treballo de metge\"? Per què algú que no té feina \"està a l'atur\", en comptes de \"ser a l'atur\"? En aquest capítol aprenem noms de molts oficis, aprofundim en la flexió de gènere i entenem la diferència entre la essa simple i la essa doble.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -630,32 +649,33 @@
    "titolCurt": "M'agrada fer regals"
   },
   {
-   "id": "_vZbZ4_pJkk",
-   "titol": "Per què \"haver de\" significa sempre una obligació? Com es fa servir? | Català fàcil | 3CatCampus",
-   "durada": 435,
-   "llistes": [],
+   "id": "9YJr7neXKIU",
+   "titol": "Com entendre ofertes i preus en català | Català fàcil | 3CatCampus",
+   "durada": 434,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 20
+    }
+   ],
+   "descripcio": "Què és un producte barat? I un de car? El verb \"valer\" vol dir el mateix que el verb \"costar\"? En aquest capítol aprenem a anar de compres i descobrim els noms dels colors en català, a més de peces de vestir.",
+   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 24,
    "nivell": "Iniciació",
    "id3cat": "6399955",
    "titol3cat": "T2xC12 - Ens vestim de gala",
-   "descripcio": "De quin color són les llimones? I els cocos? Quina és la diferència entre un objecte \"negre\" i una cosa \"negra\"? En aquest capítol aprenem els noms dels colors primaris i descobrim com es diuen les peces de vestir més importants, com la camisa, els pantalons o els mitjons.",
    "temporada": 2,
    "capitol": 12,
    "titolCurt": "Ens vestim de gala"
   },
   {
-   "id": "s5-iduz75tk",
-   "titol": "Com explicar al metge quina part del cos et fa mal en català | Català fàcil | 3CatCampus",
-   "durada": 501,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 19
-    }
-   ],
-   "descripcio": "Com és el Carnaval a Catalunya? En aquest capítol, descobrim qui és el rei Carnestoltes i repassem per què afegim una essa (s) a les paraules per formar-ne el plural. També aprenem fórmules per explicar de què treballem o què hem estudiat.",
+   "id": "0YeJtgqeUHU",
+   "titol": "Com és el carnaval a Catalunya? | Català fàcil | 3CatCampus",
+   "durada": 500,
+   "llistes": [],
+   "descripcio": "Què tens? Com et trobes? Què et fa mal? En aquest capítol aprenem a explicar quins problemes de salut patim i a conèixer parts del cos com el cap, el coll, la cama, el braç o l'esquena.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -685,17 +705,18 @@
    "titolCurt": "Celebrar Sant Jordi"
   },
   {
-   "id": "Kkq1CJkoec8",
-   "titol": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"?  | Català fàcil | 3CatCampus",
-   "durada": 556,
+   "id": "CIdIZhIx2uk",
+   "titol": "Què vol dir \"una mica\" i què significa \"molt\"? | Català fàcil | 3CatCampus",
+   "durada": 555,
    "llistes": [],
+   "descripcio": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"? En aquest capítol aprenem a dir les hores en català i refresquem els adverbis de temps com \"abans\", \"ara\" i \"després\".",
+   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 27,
    "nivell": "Base",
    "id3cat": "6407536",
    "titol3cat": "T3xC3 - Com arribar a Montserrat",
-   "descripcio": "Qui és la Moreneta? Per què Montserrat és una muntanya sagrada per als catalans? En aquest episodi repassem tots els mitjans de transport possibles per arribar-hi i descobrim la diferència entre un tren, un avió o un autobús.",
    "temporada": 3,
    "capitol": 3,
    "titolCurt": "Com arribar a Montserrat"
@@ -718,11 +739,11 @@
    "titolCurt": "Fer una mona de Pasqua"
   },
   {
-   "id": "bhjtx5Lp_GA",
-   "titol": "Què és el tió de Nadal? | Català fàcil | 3CatCampus",
-   "durada": 468,
+   "id": "kLUevCQv7pc",
+   "titol": "Per què les calçotades són tan importants a Catalunya? | Català fàcil | 3CatCampus",
+   "durada": 469,
    "llistes": [],
-   "descripcio": "Per què les calçotades són tan importants a Catalunya? En aquest capítol anem al mercat per comprar les verdures, la carn i les begudes necessàries per celebrar-ne una.",
+   "descripcio": "Què és el tió de Nadal? Per què és una tradició tan important a casa nostra? En aquest episodi anem al bosc a buscar un tió i aprenem a fer servir els adjectius superlatius, com \"grandíssim\" o \"petitíssim\".",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -752,16 +773,11 @@
    "titolCurt": "Esmorzar de forquilla"
   },
   {
-   "id": "eQAmsp0JtrM",
-   "titol": "Com saludar i presentar-se a un càsting en català | Català fàcil | 3CatCampus",
-   "durada": 428,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 17
-    }
-   ],
-   "descripcio": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? En aquest episodi, centrat íntegrament a Tarragona, descobrim la ciutat romana més important del territori català, aprenem conceptes importants dins una ciutat i repassem l'ús del verb \"anar\".",
+   "id": "RVS2AITL9bQ",
+   "titol": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? | Català fàcil | 3CatCampus",
+   "durada": 431,
+   "llistes": [],
+   "descripcio": "Què és un oncle? Com se'n diu en català del pare del nostre pare? Quina diferència hi ha entre una cosina i una tia? En aquest capítol descobrim el vocabulari de la família i aprenem a descriure físicament els altres amb adjectius com \"gran\", \"petit\", \"alt\" o \"baix\".",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -791,11 +807,11 @@
    "titolCurt": "Anar a buscar bolets"
   },
   {
-   "id": "kLUevCQv7pc",
-   "titol": "Per què les calçotades són tan importants a Catalunya? | Català fàcil | 3CatCampus",
-   "durada": 469,
+   "id": "bhjtx5Lp_GA",
+   "titol": "Què és el tió de Nadal? | Català fàcil | 3CatCampus",
+   "durada": 468,
    "llistes": [],
-   "descripcio": "Què és el tió de Nadal? Per què és una tradició tan important a casa nostra? En aquest episodi anem al bosc a buscar un tió i aprenem a fer servir els adjectius superlatius, com \"grandíssim\" o \"petitíssim\".",
+   "descripcio": "Per què les calçotades són tan importants a Catalunya? En aquest capítol anem al mercat per comprar les verdures, la carn i les begudes necessàries per celebrar-ne una.",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -842,16 +858,11 @@
    "titolCurt": "Ser un país de botiguers"
   },
   {
-   "id": "UT5PAKmUVk8",
-   "titol": "Com parlar dels oficis i la feina en català | Català fàcil | 3CatCampus",
+   "id": "ViomyzbJMUQ",
+   "titol": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar | Català fàcil | 3CatCampus",
    "durada": 442,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 13
-    }
-   ],
-   "descripcio": "Vol dir el mateix \"soc metge\" que \"treballo de metge\"? Per què algú que no té feina \"està a l'atur\", en comptes de \"ser a l'atur\"? En aquest capítol aprenem noms de molts oficis, aprofundim en la flexió de gènere i entenem la diferència entre la essa simple i la essa doble.",
+   "llistes": [],
+   "descripcio": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar. En aquest episodi anirem al mercat per comprar fruites i verdures de temporada. També repassarem les estacions de l'any i aprendrem les contraccions més comunes en català, com \"al\" o \"pel\".",
    "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
@@ -908,16 +919,20 @@
    "titolCurt": "Treure's el carnet de la biblioteca"
   },
   {
-   "id": "2sE5Tlx_lno",
-   "titol": "Què és el verb \"caldre\"? | Català fàcil | 3CatCampus",
-   "durada": 532,
-   "llistes": [],
-   "descripcio": "Quina és la diferència entre el vespre i la nit? Quins dies de la setmana són el cap de setmana? En aquest capítol repassem les parts del dia en català i recordem els dies de la setmana, de dilluns a diumenge, per tal d'organitzar-nos bé l'agenda.",
-   "data": null,
+   "id": "bSH-IoCoypw",
+   "titol": "Quina diferència hi ha entre vespre i nit? Quins dies són cap de setmana? | Català fàcil-3CatCampus",
+   "durada": 533,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 3
+    }
+   ],
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 39,
    "nivell": "Base",
+   "descripcio": "Què és la tos? Què vol dir el verb \"refredar-se\"? En aquest episodi aprenem el nom d'algunes malalties, repassem els noms de les parts del cos i fem memòria d'algunes frases útils per parlar amb un metge en una visita.",
    "id3cat": "6408306",
    "titol3cat": "T3xC15 - Gestionar els dies de la setmana",
    "temporada": 3,
@@ -925,16 +940,15 @@
    "titolCurt": "Gestionar els dies de la setmana"
   },
   {
-   "id": "CIdIZhIx2uk",
-   "titol": "Què vol dir \"una mica\" i què significa \"molt\"? | Català fàcil | 3CatCampus",
-   "durada": 555,
+   "id": "Kkq1CJkoec8",
+   "titol": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"?  | Català fàcil | 3CatCampus",
+   "durada": 556,
    "llistes": [],
-   "descripcio": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"? En aquest capítol aprenem a dir les hores en català i refresquem els adverbis de temps com \"abans\", \"ara\" i \"després\".",
-   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 40,
    "nivell": "Base",
+   "descripcio": "Qui és la Moreneta? Per què Montserrat és una muntanya sagrada per als catalans? En aquest episodi repassem tots els mitjans de transport possibles per arribar-hi i descobrim la diferència entre un tren, un avió o un autobús.",
    "id3cat": "6408516",
    "titol3cat": "T3xC16 - Organitzar-se la vida amb un nadó",
    "temporada": 3,
@@ -976,21 +990,15 @@
    "titolCurt": "Entendre el mapa del metro"
   },
   {
-   "id": "9YJr7neXKIU",
-   "titol": "Com entendre ofertes i preus en català | Català fàcil | 3CatCampus",
-   "durada": 434,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 20
-    }
-   ],
-   "descripcio": "Què és un producte barat? I un de car? El verb \"valer\" vol dir el mateix que el verb \"costar\"? En aquest capítol aprenem a anar de compres i descobrim els noms dels colors en català, a més de peces de vestir.",
-   "data": null,
+   "id": "_vZbZ4_pJkk",
+   "titol": "Per què \"haver de\" significa sempre una obligació? Com es fa servir? | Català fàcil | 3CatCampus",
+   "durada": 435,
+   "llistes": [],
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 43,
    "nivell": "Base",
+   "descripcio": "De quin color són les llimones? I els cocos? Quina és la diferència entre un objecte \"negre\" i una cosa \"negra\"? En aquest capítol aprenem els noms dels colors primaris i descobrim com es diuen les peces de vestir més importants, com la camisa, els pantalons o els mitjons.",
    "id3cat": "6408504",
    "titol3cat": "T3xC19 - Deixar d'arribar tard",
    "temporada": 3,
@@ -998,17 +1006,18 @@
    "titolCurt": "Deixar d'arribar tard"
   },
   {
-   "id": "AwcVsVVUpGE",
-   "titol": "Anar al metge | Català fàcil | 3CatCampus",
-   "durada": 533,
+   "id": "2sE5Tlx_lno",
+   "titol": "Què és el verb \"caldre\"? | Català fàcil | 3CatCampus",
+   "durada": 532,
    "llistes": [],
+   "descripcio": "Quina és la diferència entre el vespre i la nit? Quins dies de la setmana són el cap de setmana? En aquest capítol repassem les parts del dia en català i recordem els dies de la setmana, de dilluns a diumenge, per tal d'organitzar-nos bé l'agenda.",
+   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 44,
    "nivell": "Base",
    "id3cat": "6408529",
    "titol3cat": "T3xC21 - Empadronar-se i fer tràmits",
-   "descripcio": "Què és el verb \"caldre\"? En aquest capítol aprenem verbs d'obligació en català i descobrim quins tràmits administratius són necessaris per fer el padró.",
    "temporada": 3,
    "capitol": 21,
    "titolCurt": "Empadronar-se i fer tràmits"
@@ -1022,9 +1031,9 @@
    "subtitols": "3Cat",
    "num": 45,
    "nivell": "Base",
+   "descripcio": "Qui és la Moreneta? Per què Montserrat és una muntanya sagrada per als catalans? En aquest episodi repassem tots els mitjans de transport possibles per arribar-hi i descobrim la diferència entre un tren, un avió o un autobús.",
    "id3cat": "6408531",
    "titol3cat": "T3xC22 - Demanar permís per tallar el carrer",
-   "descripcio": "Qui és la Moreneta? Per què Montserrat és una muntanya sagrada per als catalans? En aquest episodi repassem tots els mitjans de transport possibles per arribar-hi i descobrim la diferència entre un tren, un avió o un autobús.",
    "temporada": 3,
    "capitol": 22,
    "titolCurt": "Demanar permís per tallar el carrer"
@@ -1038,9 +1047,9 @@
    "subtitols": "3Cat",
    "num": 46,
    "nivell": "Base",
+   "descripcio": "\"Regatejar\" significa negociar el preu d'alguna cosa amb algú. En aquest capítol repassem els números a partir del 100 mentre comprem productes de segona mà en una aplicació mòbil. També fem memòria d'alguns mobles i objectes de la casa.",
    "id3cat": "6408530",
    "titol3cat": "T3xC23 - Regatejar en una app de segona mà",
-   "descripcio": "\"Regatejar\" significa negociar el preu d'alguna cosa amb algú. En aquest capítol repassem els números a partir del 100 mentre comprem productes de segona mà en una aplicació mòbil. També fem memòria d'alguns mobles i objectes de la casa.",
    "temporada": 3,
    "capitol": 23,
    "titolCurt": "Regatejar en una app de segona mà"
@@ -1054,9 +1063,9 @@
    "subtitols": "3Cat",
    "num": 47,
    "nivell": "Base",
+   "descripcio": "Quan cal parlar amb llenguatge formal? En aquest capítol repassem l'ús del tractament de vostè i descobrim frases útils per demanar un augment de sou al nostre cap.",
    "id3cat": "6408528",
    "titol3cat": "T3xC24 - Demanar un augment de sou",
-   "descripcio": "Quan cal parlar amb llenguatge formal? En aquest capítol repassem l'ús del tractament de vostè i descobrim frases útils per demanar un augment de sou al nostre cap.",
    "temporada": 3,
    "capitol": 24,
    "titolCurt": "Demanar un augment de sou"
@@ -1087,30 +1096,24 @@
    "subtitols": "3Cat",
    "num": 49,
    "nivell": "Base",
+   "descripcio": "Què significa ser \"millor que\" o \"pitjor que\"? En aquest episodi aprenem a comparar coses segons si ens agraden més o menys, o molt o poc. També repassem l'estructura de les frases interrogatives en català.",
    "id3cat": "6408535",
    "titol3cat": "T3xC26 - Superar la crisi dels 40",
-   "descripcio": "Què significa ser \"millor que\" o \"pitjor que\"? En aquest episodi aprenem a comparar coses segons si ens agraden més o menys, o molt o poc. També repassem l'estructura de les frases interrogatives en català.",
    "temporada": 3,
    "capitol": 26,
    "titolCurt": "Superar la crisi dels 40"
   },
   {
-   "id": "38zlicd-EzA",
-   "titol": "Com comprar aliments de temporada en català | Català fàcil | 3CatCampus",
-   "durada": 574,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 21
-    }
-   ],
+   "id": "a23aIXe84Yc",
+   "titol": "Com cuinar les carmanyoles de la setmana? | Català fàcil | 3CatCampus",
+   "durada": 575,
+   "llistes": [],
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 50,
    "nivell": "Base",
    "id3cat": "6408537",
    "titol3cat": "T3xC27 - Cuinar les carmanyoles de la setmana",
-   "descripcio": "Cuinar, netejar, pelar, tallar... En aquest capítol aprenem el significat de verbs molt útils a la cuina. A la vegada repassem els àpats del dia i descobrim el nom d'aliments ideals per preparar les carmanyoles de cada dia.",
    "temporada": 3,
    "capitol": 27,
    "titolCurt": "Cuinar les carmanyoles de la setmana"
@@ -1124,9 +1127,9 @@
    "subtitols": "3Cat",
    "num": 51,
    "nivell": "Base",
+   "descripcio": "Quan fem servir el pronom interrogatiu \"quin\" o \"quina\"? En aquest capítol aprendrem més fórmules interrogatives en català i també repassarem el nom d'alguns documents necessaris per dur a terme tràmits administratius relacionats amb un vehicle.",
    "id3cat": "6408540",
    "titol3cat": "T3xC28 - Recuperar el vehicle del dipòsit",
-   "descripcio": "Quan fem servir el pronom interrogatiu \"quin\" o \"quina\"? En aquest capítol aprendrem més fórmules interrogatives en català i també repassarem el nom d'alguns documents necessaris per dur a terme tràmits administratius relacionats amb un vehicle.",
    "temporada": 3,
    "capitol": 28,
    "titolCurt": "Recuperar el vehicle del dipòsit"
@@ -1140,9 +1143,9 @@
    "subtitols": "3Cat",
    "num": 52,
    "nivell": "Base",
+   "descripcio": "Quina és la diferència entre \"si us plau\" i \"per favor\"? En aquest capítol repassem les diverses maneres de demanar ajuda en català, descobrim frases de cortesia molt útils i explorem les formes de tractar bé els veïns.",
    "id3cat": "6408538",
    "titol3cat": "T3xC29 - Com demanar ajuda als veïns",
-   "descripcio": "Quina és la diferència entre \"si us plau\" i \"per favor\"? En aquest capítol repassem les diverses maneres de demanar ajuda en català, descobrim frases de cortesia molt útils i explorem les formes de tractar bé els veïns.",
    "temporada": 3,
    "capitol": 29,
    "titolCurt": "Com demanar ajuda als veïns"
@@ -1156,9 +1159,9 @@
    "subtitols": "3Cat",
    "num": 53,
    "nivell": "Base",
+   "descripcio": "Què cal per treure's la T-mobilitat? En aquest capítol fem tràmits administratius per internet, repassem fórmules per demanar ajuda i aprenem l'ús dels accents en català.",
    "id3cat": "6408539",
    "titol3cat": "T3xC30 - Treure's la T-mobilitat",
-   "descripcio": "Què cal per treure's la T-mobilitat? En aquest capítol fem tràmits administratius per internet, repassem fórmules per demanar ajuda i aprenem l'ús dels accents en català.",
    "temporada": 3,
    "capitol": 30,
    "titolCurt": "Treure's la T-mobilitat"
@@ -1172,51 +1175,42 @@
    "subtitols": "3Cat",
    "num": 54,
    "nivell": "Base",
+   "descripcio": "Genoll, espatlla, abdominals, cuixes, braços... En aquest episodi repassem el nom d'algunes parts del cos mentre fem exercici, a més de repassar la funció del \"quant\" interrogatiu i aprendre quan fem servir el verb \"trobar-se\".",
    "id3cat": "6408761",
    "titol3cat": "T3xC31 - Com posar-se en forma al gimnàs",
-   "descripcio": "Genoll, espatlla, abdominals, cuixes, braços... En aquest episodi repassem el nom d'algunes parts del cos mentre fem exercici, a més de repassar la funció del \"quant\" interrogatiu i aprendre quan fem servir el verb \"trobar-se\".",
    "temporada": 3,
    "capitol": 31,
    "titolCurt": "Com posar-se en forma al gimnàs"
   },
   {
-   "id": "x7UEZZQOb4E",
-   "titol": "Què vol dir \"donar un cop de mà\"? Què significa \"demanar auxili\"? | Català fàcil | 3CatCampus",
-   "durada": 568,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 2
-    }
-   ],
+   "id": "9R6V7tBUBVg",
+   "titol": "Com fer-se parella de fet? | Català fàcil | 3CatCampus",
+   "durada": 569,
+   "llistes": [],
+   "descripcio": "A quin pis vius? Quina és la teva adreça? Què hi ha al teu carrer? En aquest capítol parlem del tipus d'edificis i d'elements que hi ha al carrer, i també aprenem els nombres ordinals en català.",
+   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 55,
    "nivell": "Base",
    "id3cat": "6408766",
    "titol3cat": "T3xC32 - Fer-se parella de fet",
-   "descripcio": "El casament, el divorci, fer-se parella de fet... En aquest episodi descobrim el nom dels tràmits més comuns relacionats amb la unió legal entre persones, i a més repassem l'ús del verb \"caldre\" com a sinònim de verb d'obligació.",
    "temporada": 3,
    "capitol": 32,
    "titolCurt": "Fer-se parella de fet"
   },
   {
-   "id": "bSH-IoCoypw",
-   "titol": "Quina diferència hi ha entre vespre i nit? Quins dies són cap de setmana? | Català fàcil-3CatCampus",
+   "id": "AwcVsVVUpGE",
+   "titol": "Anar al metge | Català fàcil | 3CatCampus",
    "durada": 533,
-   "llistes": [
-    {
-     "titol": "Català fàcil, entorn A1",
-     "pos": 3
-    }
-   ],
+   "llistes": [],
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 56,
    "nivell": "Base",
+   "descripcio": "Què és el verb \"caldre\"? En aquest capítol aprenem verbs d'obligació en català i descobrim quins tràmits administratius són necessaris per fer el padró.",
    "id3cat": "6408764",
    "titol3cat": "T3xC33 - Anar al metge",
-   "descripcio": "Què és la tos? Què vol dir el verb \"refredar-se\"? En aquest episodi aprenem el nom d'algunes malalties, repassem els noms de les parts del cos i fem memòria d'algunes frases útils per parlar amb un metge en una visita.",
    "temporada": 3,
    "capitol": 33,
    "titolCurt": "Anar al metge"
@@ -1235,22 +1229,28 @@
    "subtitols": "3Cat",
    "num": 57,
    "nivell": "Base",
+   "descripcio": "L'últim repàs abans de l'examen: en aquest capítol, que té forma de concurs, posem a prova uns quants alumnes del nivell A1 de català i repassem tots els temes del curs.",
    "id3cat": "6423026",
    "titol3cat": "T3xC34 - Repàs general",
-   "descripcio": "L'últim repàs abans de l'examen: en aquest capítol, que té forma de concurs, posem a prova uns quants alumnes del nivell A1 de català i repassem tots els temes del curs.",
    "temporada": 3,
    "capitol": 34,
    "titolCurt": "Repàs general"
   },
   {
-   "id": "a23aIXe84Yc",
-   "titol": "Com cuinar les carmanyoles de la setmana? | Català fàcil | 3CatCampus",
-   "durada": 575,
-   "llistes": [],
+   "id": "x7UEZZQOb4E",
+   "titol": "Què vol dir \"donar un cop de mà\"? Què significa \"demanar auxili\"? | Català fàcil | 3CatCampus",
+   "durada": 568,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 2
+    }
+   ],
    "es_cf": true,
    "subtitols": "",
    "num": 58,
-   "nivell": "Vida quotidiana i cultura"
+   "nivell": "Altres",
+   "descripcio": "El casament, el divorci, fer-se parella de fet... En aquest episodi descobrim el nom dels tràmits més comuns relacionats amb la unió legal entre persones, i a més repassem l'ús del verb \"caldre\" com a sinònim de verb d'obligació."
   }
  ]
 }
