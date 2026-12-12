@@ -101,7 +101,10 @@ if (!["0", "1", "2", "3"].includes(niv)) niv = "0";
 $("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="pastilla" data-v="tots">🎲 Tots</button>' + CATS.map((c) => '<button type="button" class="pastilla" data-v="' + c.id + '">' + c.ic + " " + esc(c.nom) + "</button>").join(""));
 
 // ---------------------------------------------------------------- preguntes
-const usades = new Set();
+// Preguntes ja vistes: es desen al navegador perquè no tornin a sortir en altres partides
+// fins que s'hagin vist totes les d'aquell tema (llavors el tema torna a començar).
+const usades = new Set((() => { try { return JSON.parse(llegeix("tri-vistes", "[]")); } catch (e) { return []; } })());
+const desaVistes = () => desa("tri-vistes", JSON.stringify([...usades]));
 function fesPregunta(c, q) { const ops = barreja(q.slice(1, 5)); return { cat: c, text: q[0], bona: q[1], ops, niv: q[5] }; }
 const GEN = window.TRIVIAL_GEN || {};
 const clauGen = (it) => it.clau || it.q;
@@ -118,10 +121,10 @@ function triaDe(c) {
   if (!fonts.length) { const q = E.tria(BANC[c]); return fesPregunta(c, q); }
   // Meitat de les vegades, pregunta escrita a mà; l'altra meitat, una família generada (totes amb el mateix pes)
   let cands = fonts.filter((f) => f.lliures.length);
-  if (!cands.length) { fonts.forEach((f) => f.pool.forEach((x) => usades.delete(x.k))); fonts.forEach((f) => { f.lliures = f.pool; }); cands = fonts; }
+  if (!cands.length) { fonts.forEach((f) => f.pool.forEach((x) => usades.delete(x.k))); fonts.forEach((f) => { f.lliures = f.pool; }); cands = fonts; desaVistes(); }
   const ma = cands.find((f) => f.ma), gen = cands.filter((f) => !f.ma);
   const f = ma && (!gen.length || Math.random() < 0.5) ? ma : E.tria(gen);
-  const x = E.tria(f.lliures); usades.add(x.k);
+  const x = E.tria(f.lliures); usades.add(x.k); desaVistes();
   if (f.ma) return fesPregunta(c, x.q);
   return { cat: c, text: x.it.q, bona: x.it.bona, ops: barreja([x.it.bona].concat(x.it.f())), niv: x.it.niv };
 }
