@@ -751,5 +751,400 @@ window.CF_PREG = {
     "fi": 324
    }
   ]
+ },
+ "LIApu5B7Nv4": {
+  "preg": [
+   {
+    "p": "Quina és l'adreça del Roger?",
+    "o": [
+     "Avinguda Diagonal, 69",
+     "Carrer de la Pietat, 8",
+     "Plaça del Rei, 3"
+    ],
+    "c": 0,
+    "t": 6,
+    "fi": 21
+   },
+   {
+    "p": "A quin pis viu el Roger?",
+    "o": [
+     "Al setè",
+     "Al tercer",
+     "Al quart"
+    ],
+    "c": 0,
+    "t": 143,
+    "fi": 158
+   },
+   {
+    "p": "En quin barri viu la Suyin?",
+    "o": [
+     "Al barri Gòtic",
+     "Al Raval",
+     "A l'Eixample"
+    ],
+    "c": 0,
+    "t": 245,
+    "fi": 260
+   },
+   {
+    "p": "Quants barris hi ha a Barcelona?",
+    "o": [
+     "73",
+     "36",
+     "12"
+    ],
+    "c": 0,
+    "t": 327,
+    "fi": 342
+   }
+  ]
+ },
+ "s5-iduz75tk": {
+  "preg": [
+   {
+    "p": "Què li ha passat al noi de la sala d'espera?",
+    "o": [
+     "Ha tingut una caiguda amb la moto",
+     "Té al·lèrgia",
+     "Té febre"
+    ],
+    "c": 0,
+    "t": 57,
+    "fi": 72
+   },
+   {
+    "p": "Quanta febre té la Yasmina?",
+    "o": [
+     "38 graus",
+     "36 graus",
+     "40 graus"
+    ],
+    "c": 0,
+    "t": 188,
+    "fi": 203
+   },
+   {
+    "p": "A quin número truquem si tenim una emergència mèdica?",
+    "o": [
+     "Al 112",
+     "Al 061",
+     "Al 010"
+    ],
+    "c": 0,
+    "t": 206,
+    "fi": 221
+   },
+   {
+    "p": "Què té el Jonas?",
+    "o": [
+     "Mal de coll i una infecció",
+     "Febre i tos",
+     "Mal d'esquena"
+    ],
+    "c": 0,
+    "t": 315,
+    "fi": 330
+   },
+   {
+    "p": "Cada quantes hores s'ha de prendre el medicament?",
+    "o": [
+     "Cada vuit hores",
+     "Cada dotze hores",
+     "Un cop al dia"
+    ],
+    "c": 0,
+    "t": 402,
+    "fi": 417
+   }
+  ]
+ },
+ "UTbS7EY8Dck": {
+  "preg": [
+   {
+    "p": "Qui són els sogres?",
+    "o": [
+     "El pare i la mare de la parella",
+     "Els germans de la parella",
+     "Els veïns"
+    ],
+    "c": 0,
+    "t": 5,
+    "fi": 20
+   },
+   {
+    "p": "Com es diu el germà gran de la Brigitte?",
+    "o": [
+     "Amadou",
+     "Mamadou",
+     "Antoine"
+    ],
+    "c": 0,
+    "t": 82,
+    "fi": 97
+   },
+   {
+    "p": "Com és la mare de la Brigitte?",
+    "o": [
+     "Molt alta",
+     "Baixeta",
+     "Rossa"
+    ],
+    "c": 0,
+    "t": 228,
+    "fi": 243
+   },
+   {
+    "p": "Quants anys té la germana de la Brigitte?",
+    "o": [
+     "Setze",
+     "Vint",
+     "Dotze"
+    ],
+    "c": 0,
+    "t": 297,
+    "fi": 312
+   }
+  ]
+ },
+ "UT5PAKmUVk8": {
+  "preg": [
+   {
+    "p": "Què és el SOC?",
+    "o": [
+     "Una oficina per buscar feina",
+     "Una escola de teatre",
+     "Una empresa d'informàtica"
+    ],
+    "c": 0,
+    "t": 5,
+    "fi": 20
+   },
+   {
+    "p": "De què treballa la Lucía?",
+    "o": [
+     "D'informàtica i disseny web",
+     "De metgessa",
+     "De professora"
+    ],
+    "c": 0,
+    "t": 81,
+    "fi": 96
+   },
+   {
+    "p": "Què ha estudiat la Lucía?",
+    "o": [
+     "Teatre i informàtica",
+     "Medicina",
+     "Disseny de moda"
+    ],
+    "c": 0,
+    "t": 204,
+    "fi": 219
+   },
+   {
+    "p": "Quan comença a treballar la Lucía?",
+    "o": [
+     "Dilluns",
+     "Demà",
+     "D'aquí a un mes"
+    ],
+    "c": 0,
+    "t": 344,
+    "fi": 359
+   }
+  ]
+ },
+ "5n7qPjUlLPs": {
+  "preg": [
+   {
+    "p": "Què estudia el Roger al començament?",
+    "o": [
+     "El teòric del carnet de conduir",
+     "Català",
+     "Matemàtiques"
+    ],
+    "c": 0,
+    "t": 5,
+    "fi": 20
+   },
+   {
+    "p": "Qui ofereix cursos gratuïts d'A1 i A2?",
+    "o": [
+     "El Consorci per a la Normalització Lingüística",
+     "L'Ajuntament",
+     "El SOC"
+    ],
+    "c": 0,
+    "t": 93,
+    "fi": 108
+   },
+   {
+    "p": "Quina diferència hi ha entre «aula» i «classe»?",
+    "o": [
+     "L'aula és el lloc on es fa la classe",
+     "Són la mateixa cosa",
+     "La classe és un lloc més gran"
+    ],
+    "c": 0,
+    "t": 133,
+    "fi": 148
+   },
+   {
+    "p": "Quin jugador del Barça va aprendre català en menys d'un any?",
+    "o": [
+     "Silvinho",
+     "Lamine Yamal",
+     "Messi"
+    ],
+    "c": 0,
+    "t": 317,
+    "fi": 332
+   }
+  ]
+ },
+ "DfDApkzK1gY": {
+  "preg": [
+   {
+    "p": "Quina bona notícia té la Margot?",
+    "o": [
+     "S'ha tret l'A2 de català",
+     "Té una feina nova",
+     "Fa anys"
+    ],
+    "c": 0,
+    "t": 59,
+    "fi": 74
+   },
+   {
+    "p": "On van a comprar les figures del pessebre?",
+    "o": [
+     "A la Fira de Santa Llúcia",
+     "A un supermercat",
+     "Al mercat de la Boqueria"
+    ],
+    "c": 0,
+    "t": 113,
+    "fi": 128
+   },
+   {
+    "p": "Quants animals tenen?",
+    "o": [
+     "Dotze",
+     "Onze",
+     "Tretze"
+    ],
+    "c": 0,
+    "t": 143,
+    "fi": 158
+   },
+   {
+    "p": "Quina figura del pessebre fa caca?",
+    "o": [
+     "El caganer",
+     "El pastor",
+     "El bou"
+    ],
+    "c": 0,
+    "t": 240,
+    "fi": 255
+   }
+  ]
+ },
+ "_1KJLSx0JIY": {
+  "preg": [
+   {
+    "p": "Com es diuen els companys de pis?",
+    "o": [
+     "L'Ahmed i la Lian",
+     "El Saïd i la Lupe",
+     "El John i la Brigitte"
+    ],
+    "c": 0,
+    "t": 8,
+    "fi": 23
+   },
+   {
+    "p": "Quantes conjugacions verbals hi ha en català?",
+    "o": [
+     "Tres",
+     "Dues",
+     "Quatre"
+    ],
+    "c": 0,
+    "t": 91,
+    "fi": 106
+   },
+   {
+    "p": "Quina solució troben per netejar el pis?",
+    "o": [
+     "Una roda de tasques",
+     "Contractar algú",
+     "Netejar-ho tot junts el diumenge"
+    ],
+    "c": 0,
+    "t": 184,
+    "fi": 199
+   },
+   {
+    "p": "Què fan junts al final?",
+    "o": [
+     "Miren la tele",
+     "Van al cinema",
+     "Netegen la terrassa"
+    ],
+    "c": 0,
+    "t": 349,
+    "fi": 364
+   }
+  ]
+ },
+ "wDbN-__pSag": {
+  "preg": [
+   {
+    "p": "On vol anar l'Esperanza?",
+    "o": [
+     "A Puigcerdà",
+     "A Barcelona",
+     "A Girona"
+    ],
+    "c": 0,
+    "t": 115,
+    "fi": 130
+   },
+   {
+    "p": "Per què no hi ha anat?",
+    "o": [
+     "Ha perdut l'últim tren",
+     "Té el cotxe espatllat",
+     "Està malalta"
+    ],
+    "c": 0,
+    "t": 138,
+    "fi": 153
+   },
+   {
+    "p": "Quantes hores trigaria a arribar-hi caminant?",
+    "o": [
+     "40 hores",
+     "4 hores",
+     "14 hores"
+    ],
+    "c": 0,
+    "t": 157,
+    "fi": 172
+   },
+   {
+    "p": "On ha de girar a l'esquerra al final de la pràctica?",
+    "o": [
+     "Al tercer fanal",
+     "Al semàfor",
+     "A la plaça"
+    ],
+    "c": 0,
+    "t": 234,
+    "fi": 249
+   }
+  ]
  }
 };
