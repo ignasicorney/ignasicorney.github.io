@@ -20,6 +20,7 @@ permalink: /jocs/verbs/
 <script src="motor.js"></script>
 <script src="teoria.js"></script>
 <script src="oracions.js"></script>
+<script src="veu.js"></script>
 <style>
 .pestanyes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;border-bottom:1px solid var(--linia);padding-bottom:10px}
 .pestanyes .pastilla{font-size:1.02rem;padding:8px 14px}
@@ -85,6 +86,7 @@ permalink: /jocs/verbs/
 .modal{position:fixed;inset:0;background:rgba(20,20,20,.45);display:flex;align-items:flex-start;justify-content:center;z-index:9000;padding:4vh 10px;overflow:auto}
 .modal .dins{background:var(--fons);border-radius:16px;max-width:900px;width:100%;padding:12px 14px 18px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .modal .tanca{position:sticky;top:0;float:right;font:inherit;font-size:1.2rem;border:1px solid var(--linia);background:#fff;border-radius:999px;width:2.2em;height:2.2em;cursor:pointer;z-index:2}
+.frase-e .veu{font:inherit;font-size:1.05rem;line-height:1;border:1px solid var(--linia);background:#fff;border-radius:999px;padding:5px 11px;margin-left:8px;cursor:pointer;color:var(--accent);vertical-align:middle;min-width:2.6em}
 body.pissarra .frase-e{font-size:2.3rem}
 body.pissarra .frase-e .inf{font-size:1.7rem}
 body.pissarra .resp-e .camp{font-size:1.8rem}
@@ -163,7 +165,7 @@ const TXT = {
     marcades: (n) => n ? "En vermell, les " + n + " formes que s'aparten del model regular (irregularitats i canvis ortogràfics). Passa-hi per sobre per veure la forma regular." : "Totes les formes són regulars.",
     regular: "forma regular", noPers: "Formes no personals", inf: "Infinitiu", ger: "Gerundi", part: "Participi", infC: "Infinitiu compost", gerC: "Gerundi compost",
     teoT: "Teoria d'aquest temps", practT: "Practica aquest temps", obre: "Obre-ho al conjugador", models: "Verbs models",
-    niv: "Nivell", temps: "Temps", resp: "Resposta", opc: "Opcions", escriu: "✍️ Escriu", tria: "🔘 Tria", mostra: "🏷️ Mostra el temps", nova: "↻ Nova partida", pissarra: "⛶ Pissarra", enc: "encerts",
+    niv: "Nivell", temps: "Temps", resp: "Resposta", opc: "Opcions", escriu: "✍️ Escriu", tria: "🔘 Tria", mostra: "🏷️ Mostra el temps", escolta: "Escolta l'oració", nova: "↻ Nova partida", pissarra: "⛶ Pissarra", enc: "encerts",
     nivells: [["a1", "A1 · Per començar", 1], ["eso", "ESO", 2], ["batx", "Batxillerat", 3]],
     preset: { a1: ["ip", "pp", "pf", "if", "im"], eso: ["ip", "ii", "pp", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], batx: ["ip", "ii", "pp", "is", "if", "ic", "pf", "pq", "pa", "pap", "fp", "cp", "sp", "si", "spf", "spq", "im"] },
     capTemps: "Tria almenys un temps.", escriuAqui: "Escriu la forma del verb", comprova: "Comprova", consulta: "💡 Consulta el conjugador", seguent: "Següent →", final: "Resultats",
@@ -182,7 +184,7 @@ const TXT = {
     marcades: (n) => n ? "En rojo, las " + n + " formas que se apartan del modelo regular (irregularidades y cambios ortográficos). Pasa el ratón por encima para ver la forma regular." : "Todas las formas son regulares.",
     regular: "forma regular", noPers: "Formas no personales", inf: "Infinitivo", ger: "Gerundio", part: "Participio", infC: "Infinitivo compuesto", gerC: "Gerundio compuesto",
     teoT: "Teoría de este tiempo", practT: "Practica este tiempo", obre: "Ábrelo en el conjugador", models: "Verbos modelo",
-    niv: "Nivel", temps: "Tiempos", resp: "Respuesta", opc: "Opciones", escriu: "✍️ Escribe", tria: "🔘 Elige", mostra: "🏷️ Muestra el tiempo", nova: "↻ Nueva partida", pissarra: "⛶ Pizarra", enc: "aciertos",
+    niv: "Nivel", temps: "Tiempos", resp: "Respuesta", opc: "Opciones", escriu: "✍️ Escribe", tria: "🔘 Elige", mostra: "🏷️ Muestra el tiempo", escolta: "Escucha la oración", nova: "↻ Nueva partida", pissarra: "⛶ Pizarra", enc: "aciertos",
     nivells: [["b", "1.º y 2.º ESO", 1], ["eso", "3.º y 4.º ESO", 2], ["batx", "Bachillerato", 3]],
     preset: { b: ["ip", "ii", "is", "if", "pf", "im"], eso: ["ip", "ii", "is", "if", "ic", "pf", "pq", "fp", "cp", "sp", "si", "spf", "spq", "im"], batx: ["ip", "ii", "is", "if", "ic", "pf", "pq", "pa", "fp", "cp", "sp", "si", "sf", "spf", "spq", "sfc", "im"] },
     capTemps: "Elige al menos un tiempo.", escriuAqui: "Escribe la forma del verbo", comprova: "Comprobar", consulta: "💡 Consulta el conjugador", seguent: "Siguiente →", final: "Resultados",
@@ -233,7 +235,7 @@ function mostraVista(v) {
 }
 function musica() {
   if (!window.Musica) return;
-  if (vista === "exer" && !$("modal")) Musica.engega(); else Musica.atura();
+  if (vista === "exer" && !$("modal") && !(window.Veu && Veu.parlant())) Musica.engega(); else Musica.atura();
 }
 ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => setTimeout(musica, 0), true));
 document.addEventListener("visibilitychange", () => setTimeout(musica, 80));
@@ -509,8 +511,21 @@ function etiquetaQ(q) {
   if (q.k === "im") et += " · " + T.imP[q.p];
   return et;
 }
+// ------------------------------------------------------------------ veu de les oracions
+let veuUsada = false;
+function textVeu(q, r) {
+  const forma = r ? (r.ok ? r.escrit || q.bones[0] : q.bones[0]) : "…";
+  return q.frase.replace("___", forma).replace(/\s+…/, "…").replace(/^…\s*/, "… ");
+}
+async function escolta(text, boto) {
+  veuUsada = true;
+  if (window.Musica) Musica.atura();
+  await Veu.parla(text, ll, boto);
+  musica();
+}
 function pinta() {
   const c = $("carta"), T = t();
+  if (window.Veu) Veu.atura();
   $("nPreg").textContent = Math.min(P.i + 1, P.qs.length); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
   if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.qs.length, fet: P.fi });
   if (!P.qs.length) { c.innerHTML = '<p class="avis-c">' + esc(T.capTemps) + "</p>"; return; }
@@ -526,7 +541,8 @@ function pinta() {
   const q = P.qs[P.i], r = P.resp;
   const buit = r ? '<span class="buit ' + (r.ok ? "ok" : "mal") + '">' + esc(r.ok ? r.escrit || q.bones[0] : q.bones[0]) + "</span>" : '<span class="buit">&nbsp;</span>';
   const parts = q.frase.split("___");
-  let h = '<div class="preg-et">' + esc(etiquetaQ(q)) + '</div><p class="frase-e">' + esc(parts[0]) + buit + ' <span class="inf">(' + esc(q.inf) + ")</span>" + esc(parts[1] || "") + "</p>";
+  let h = '<div class="preg-et">' + esc(etiquetaQ(q)) + '</div><p class="frase-e">' + esc(parts[0]) + buit + ' <span class="inf">(' + esc(q.inf) + ")</span>" + esc(parts[1] || "") +
+    (window.Veu ? '<button type="button" class="veu" id="bVeu" aria-label="' + esc(T.escolta) + '" title="' + esc(T.escolta) + '">🔊</button>' : "") + "</p>";
   if (!r) {
     if (resp === "tria") h += '<div class="opcions">' + q.ops.map((o, i) => '<button type="button" class="opcio" data-o="' + i + '">' + esc(o) + "</button>").join("") + "</div>";
     else h += '<div class="resp-e"><input id="resp" class="camp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="' + esc(T.escriuAqui) + '"><button class="boto" type="button" id="bComprova">' + esc(T.comprova) + "</button></div>";
@@ -540,6 +556,8 @@ function pinta() {
       '<div class="peu"><span></span><button class="boto" type="button" id="bSeg">' + esc(T.seguent) + "</button></div>";
   }
   c.innerHTML = h;
+  const bv = $("bVeu"), tv = textVeu(q, r);
+  if (bv) { bv.addEventListener("click", () => escolta(tv, bv)); if (veuUsada) Veu.prepara(tv, ll); }
   if (!r) {
     if (resp === "tria") c.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => respon(q.ops[Number(b.dataset.o)])));
     else {
