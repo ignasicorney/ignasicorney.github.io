@@ -1,0 +1,225 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/memory/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Memory de les Gavarres · Plantes i ocells</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.tauler{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));user-select:none;touch-action:manipulation}
+@media (min-width:760px){.tauler{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}}
+.mc{all:unset;box-sizing:border-box;position:relative;aspect-ratio:3/4;cursor:pointer;perspective:800px;display:block}
+.mc .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.mc.gir .in,.mc.feta .in{transform:rotateY(180deg)}
+.mc .cara,.mc .dors{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mc .dors{background:#2f5d3a radial-gradient(circle at 30% 25%,#4f8a5b 0 18%,transparent 19%),radial-gradient(circle at 70% 75%,#3f7a4c 0 22%,transparent 23%);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#e9f3e4}
+.mc .cara{transform:rotateY(180deg);background:#fff;display:flex;flex-direction:column}
+.mc .foto{flex:1;background:#eef2ea center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
+.mc .peu{padding:4px 6px;font-size:.78rem;line-height:1.15;text-align:center;font-weight:600;background:#fff}
+.mc .text{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:700;font-size:clamp(.85rem,2.4vw,1.05rem);line-height:1.2;background:#f7f4ea;color:#2f3b2a}
+.mc .text.pista{font-weight:500;font-size:clamp(.72rem,2vw,.9rem)}
+.mc .text i{font-weight:600}
+.mc.feta .cara{outline:3px solid var(--ok2,#9fd49a)}
+.mc.mal .cara{outline:3px solid #e8a3a3}
+.mc:focus-visible{outline:3px solid var(--accent);border-radius:10px}
+.carregant{color:var(--suau);padding:10px 0}
+.apres{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.apres li{padding:5px 8px;border-radius:8px;background:#f3f1ec;font-size:.9rem}
+.apres li small{color:var(--suau)}
+.apres a{color:inherit}
+body.pissarra .tauler{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.pissarra .mc .peu{font-size:1rem}
+body.pissarra .mc .text{font-size:1.3rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="../dades/gavarres.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🌿 Memory de les Gavarres</h1>
+    <p class="sub">Plantes i ocells del massís</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="grup"><span class="et">Cartes</span>
+      <button type="button" class="pastilla" data-v="plantes">🌳 Plantes</button>
+      <button type="button" class="pastilla" data-v="ocells">🐦 Ocells</button>
+      <button type="button" class="pastilla" data-v="tot">🌿🐦 Barrejades</button>
+    </div>
+    <div class="fila" data-grup="mode"><span class="et">Parelles</span>
+      <button type="button" class="pastilla" data-v="nom">Imatge i nom</button>
+      <button type="button" class="pastilla" data-v="iguals">Dues imatges iguals</button>
+      <button type="button" class="pastilla" data-v="pista">Imatge i pista</button>
+    </div>
+    <div class="fila" data-grup="ll"><span class="et">Noms</span>
+      <button type="button" class="pastilla" data-v="ca">Català</button>
+      <button type="button" class="pastilla" data-v="es">Castellano</button>
+      <button type="button" class="pastilla" data-v="sci">Científic</button>
+    </div>
+    <div class="fila" data-grup="n"><span class="et">Mida</span>
+      <button type="button" class="pastilla" data-v="6">6 parelles</button>
+      <button type="button" class="pastilla" data-v="8">8</button>
+      <button type="button" class="pastilla" data-v="10">10</button>
+      <button type="button" class="pastilla" data-v="12">12</button>
+      <button type="button" class="pastilla" data-v="15">15</button>
+      <button type="button" class="pastilla" data-v="18">18</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nFetes">0</b> <small>/ <span id="nTotal">8</span> parelles</small></span>
+    <span class="xifra"><b id="nIntents">0</b> <small>intents</small></span>
+    <span class="xifra"><b id="rellotge">0:00</b></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <p class="carregant" id="carregant" hidden>Carregant les imatges…</p>
+    <div class="tauler" id="tauler"></div>
+    <p class="avis" id="avis"></p>
+    <ul class="apres" id="apres"></ul>
+  </div>
+
+  <footer>Gira dues cartes: si fan parella, es queden girades. «Imatge i nom»: cada planta o ocell amb el seu nom (en català, en castellà o el científic). «Imatge i pista»: amb una característica, en català. Fotos: Viquipèdia i Wikimedia Commons (llicències lliures); toca el nom de cada espècie, al final, per veure'n la pàgina i l'autoria.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+let grup = llegeix("mem-grup", "plantes"), mode = llegeix("mem-mode", "nom"), ll = llegeix("mem-ll", "ca"), N = Number(llegeix("mem-n", "8"));
+if (!["plantes", "ocells", "tot"].includes(grup)) grup = "plantes";
+if (!["nom", "iguals", "pista"].includes(mode)) mode = "nom";
+if (!["ca", "es", "sci"].includes(ll)) ll = "ca";
+if (![6, 8, 10, 12, 15, 18].includes(N)) N = 8;
+const TOTES = {}; ["plantes", "ocells"].forEach((g) => GAVARRES[g].forEach((s) => (TOTES[s.id] = Object.assign({ g }, s))));
+const especiesDe = (g) => (g === "tot" ? GAVARRES.plantes.concat(GAVARRES.ocells) : GAVARRES[g]).map((s) => s.id);
+let S = null, rellotge = null, bloqueig = false;
+
+// ---- Imatges: la carta pròpia si n'hi ha; si no, la foto de la Viquipèdia (desada al navegador)
+const IMG = {};
+function urlFoto(s) {
+  if (s.img) return Promise.resolve({ src: s.img, pag: "" });
+  if (IMG[s.id]) return Promise.resolve(IMG[s.id]);
+  const k = "mem-foto-" + s.id;
+  try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v && v.src) return Promise.resolve((IMG[s.id] = v)); } catch (e) {}
+  const prova = (wiki, titol) => fetch("https://" + wiki + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titol.replace(/ /g, "_")))
+    .then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.thumbnail ? { src: j.thumbnail.source.replace(/\/\d+px-/, "/400px-"), pag: j.content_urls && j.content_urls.desktop ? j.content_urls.desktop.page : "" } : null)).catch(() => null);
+  return prova("en", s.sci).then((r) => r || prova("ca", s.ca)).then((r) => {
+    const v = r || { src: "", pag: "" };
+    IMG[s.id] = v; if (v.src) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    return v;
+  });
+}
+const precarrega = (src) => new Promise((ok) => { if (!src) return ok(); const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; });
+
+const nomDe = (s) => (ll === "sci" ? "<i>" + esc(s.sci) + "</i>" : esc(s[ll]));
+const peuDe = (s) => (mode === "iguals" ? nomDe(s) : "");
+const textCarta = (s) => (mode === "pista" ? '<div class="text pista">' + esc(s.pista) + "</div>" : '<div class="text">' + nomDe(s) + "</div>");
+const temaText = () => ({ plantes: "Plantes", ocells: "Ocells", tot: "Plantes i ocells" }[grup]) + " · " + ({ nom: "imatge i nom", iguals: "imatges iguals", pista: "imatge i pista" }[mode]) + (mode === "nom" || mode === "iguals" ? " (" + { ca: "català", es: "castellano", sci: "científic" }[ll] + ")" : "");
+
+function reparteix(n) {
+  const ids = barreja(especiesDe(grup)).slice(0, Math.min(n, especiesDe(grup).length));
+  const cartes = [];
+  ids.forEach((id) => { cartes.push({ id, t: "img" }); cartes.push({ id, t: mode === "iguals" ? "img" : "txt" }); });
+  return barreja(cartes).map((c) => [c.id, c.t]);
+}
+function comença(cartes, opc) {
+  clearInterval(rellotge);
+  if (opc) { grup = opc.grup; mode = opc.mode; ll = opc.ll; marcaTot(); }
+  S = { cartes: cartes.map(([id, t]) => ({ id, t, feta: false })), oberta: [], intents: 0, errors: 0, t0: null, fi: false };
+  $("avis").textContent = ""; $("apres").innerHTML = "";
+  $("rellotge").textContent = "0:00";
+  const ids = [...new Set(cartes.map((c) => c[0]))];
+  $("carregant").hidden = false; $("tauler").innerHTML = "";
+  const meva = S;
+  Promise.all(ids.map((id) => urlFoto(TOTES[id]).then((v) => precarrega(v.src)))).then(() => {
+    if (S !== meva) return;
+    $("carregant").hidden = true;
+    pinta();
+  });
+}
+function nova() { comença(reparteix(N)); }
+function pinta() {
+  const tz = $("tauler");
+  tz.innerHTML = S.cartes.map((c, i) => {
+    const s = TOTES[c.id], f = IMG[c.id] || { src: s.img || "" };
+    const cara = c.t === "img"
+      ? '<div class="foto"' + (f.src ? ' style="background-image:url(&quot;' + esc(f.src) + '&quot;)"' : "") + ">" + (f.src ? "" : s.g === "ocells" ? "🐦" : "🌿") + "</div>" + (peuDe(s) || !f.src ? '<div class="peu">' + (peuDe(s) || nomDe(s)) + "</div>" : "")
+      : textCarta(s);
+    return '<button type="button" class="mc' + (c.feta ? " feta" : S.oberta.includes(i) ? " gir" : "") + '" data-i="' + i + '" aria-label="Carta ' + (i + 1) + '"><span class="in"><span class="dors">' + ({ plantes: "🍃", ocells: "🪶", tot: "🌿" }[grup]) + '</span><span class="cara">' + cara + "</span></span></button>";
+  }).join("");
+  tz.querySelectorAll(".mc").forEach((b) => b.addEventListener("click", () => gira(Number(b.dataset.i))));
+  compta();
+}
+function compta() {
+  const fetes = S.cartes.filter((c) => c.feta).length / 2, total = S.cartes.length / 2;
+  $("nFetes").textContent = fetes; $("nTotal").textContent = total; $("nIntents").textContent = S.intents;
+  if (window.Directe) Directe.progres({ punts: punts(), encerts: fetes, total, fet: S.fi, detall: S.intents + " intents" });
+}
+const punts = () => Math.max(0, (S.cartes.filter((c) => c.feta).length / 2) * 100 - S.errors * 15);
+const boto = (i) => document.querySelector('.mc[data-i="' + i + '"]');
+function gira(i) {
+  const c = S.cartes[i];
+  if (S.fi || bloqueig || c.feta || S.oberta.includes(i)) return;
+  if (!S.t0) { S.t0 = Date.now(); rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); }
+  S.oberta.push(i); boto(i).classList.add("gir");
+  if (S.oberta.length < 2) return;
+  S.intents++;
+  const [a, b] = S.oberta;
+  if (S.cartes[a].id === S.cartes[b].id) {
+    S.cartes[a].feta = S.cartes[b].feta = true; S.oberta = [];
+    [a, b].forEach((k) => { boto(k).classList.remove("gir"); boto(k).classList.add("feta"); });
+    const s = TOTES[S.cartes[a].id];
+    $("avis").className = "avis ok"; $("avis").innerHTML = "✔ " + esc(s.ca) + " · " + esc(s.es) + " · <i>" + esc(s.sci) + "</i>";
+    if (S.cartes.every((x) => x.feta)) acaba();
+    compta();
+  } else {
+    S.errors++; bloqueig = true;
+    [a, b].forEach((k) => boto(k).classList.add("mal"));
+    compta();
+    setTimeout(() => { [a, b].forEach((k) => { const x = boto(k); if (x) x.classList.remove("gir", "mal"); }); S.oberta = []; bloqueig = false; }, 1100);
+  }
+}
+function acaba() {
+  S.fi = true; clearInterval(rellotge);
+  const t = Math.round((Date.now() - S.t0) / 1000), mm = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"), n = S.cartes.length / 2;
+  const { nou, rec } = E.record("memory-" + grup + "-" + mode + "-" + n, S.intents, true);
+  E.registra({ joc: "memory", tema: temaText() + " · " + n + " parelles", encerts: n, total: n, punts: punts(), detall: S.intents + " intents (" + S.errors + " errors) en " + mm });
+  $("avis").className = "avis ok";
+  $("avis").innerHTML = "🏆 Totes les parelles en " + S.intents + " intents i " + mm + (nou ? " · nou rècord!" : rec ? " · rècord: " + rec + " intents" : "");
+  const ids = [...new Set(S.cartes.map((c) => c.id))];
+  $("apres").innerHTML = ids.map((id) => { const s = TOTES[id], p = (IMG[id] || {}).pag; return "<li>" + (p ? '<a href="' + esc(p) + '" target="_blank" rel="noopener">' : "") + "<b>" + esc(s.ca) + "</b>" + (p ? "</a>" : "") + " · " + esc(s.es) + " · <i>" + esc(s.sci) + "</i><br><small>" + esc(s.pista) + "</small></li>"; }).join("");
+}
+const marques = {};
+function marcaTot() { marques.grup && marques.grup(grup); marques.mode && marques.mode(mode); marques.ll && marques.ll(ll); marques.n && marques.n(String(N)); }
+marques.grup = E.pastilles("grup", grup, (v) => { grup = v; desa("mem-grup", v); nova(); });
+marques.mode = E.pastilles("mode", mode, (v) => { mode = v; desa("mem-mode", v); nova(); });
+marques.ll = E.pastilles("ll", ll, (v) => { ll = v; desa("mem-ll", v); if (S && !S.t0) nova(); else if (S) pinta(); });
+marques.n = E.pastilles("n", String(N), (v) => { N = Number(v); desa("mem-n", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+nova();
+Directe.configura({
+  joc: "memory", nom: "Memory de les Gavarres", temps: 360, quantitat: { et: "Parelles", v: [6, 8, 10, 12, 15, 18], def: 8 },
+  tema: temaText,
+  prepara: (n) => ({ grup, mode, ll, cartes: reparteix(n || 8) }),
+  juga: (d) => comença(d.cartes, d)
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
