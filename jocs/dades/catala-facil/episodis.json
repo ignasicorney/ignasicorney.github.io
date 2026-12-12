@@ -1,0 +1,872 @@
+{
+ "actualitzat": "2026-12-12",
+ "llistes": [
+  {
+   "id": "PLBnVPop0WKCs",
+   "titol": "3CatCampus: Fusteria"
+  },
+  {
+   "id": "PLGueafKeJ0uw",
+   "titol": "No et perdis cap dels cursos disponibles"
+  },
+  {
+   "id": "PLRnIte5dq4kc",
+   "titol": "3CatCampus: Anàlisi de text"
+  },
+  {
+   "id": "PL023QS28jPQ2eR0zeDsOWrSAzu_FtT8-_",
+   "titol": "Català fàcil, entorn A1"
+  },
+  {
+   "id": "PLWyTHfGeQWXM",
+   "titol": "Viu en Català"
+  },
+  {
+   "id": "PL023QS28jPQ3gc_cGGmXHqtE5O3zcSX5_",
+   "titol": "3CatCampus: Cançonarres - Teoria musical"
+  },
+  {
+   "id": "PL023QS28jPQ1IYXvD35hOV09rR9pgxOcQ",
+   "titol": "3CatCampus: Els acords de Cançonarres"
+  },
+  {
+   "id": "PL023QS28jPQ2C-PyPL7X3BPsQItGkMY3x",
+   "titol": "3CatCampus: Operacions matemàtiques 2"
+  },
+  {
+   "id": "PL023QS28jPQ1Mn-RTjbXMdOCXTEY7U9vz",
+   "titol": "3CatCampus: Les mates del dia a dia"
+  },
+  {
+   "id": "PL023QS28jPQ1m0RrmpBWD4n_OS8X1LdUk",
+   "titol": "3CatCampus: Memòria democràtica"
+  },
+  {
+   "id": "PL023QS28jPQ2s82qoULOMWdc2eAbiSN-J",
+   "titol": "3CatCampus: Llengua i societat"
+  },
+  {
+   "id": "PL023QS28jPQ34KWq0qzkb2ljvxYBi32kD",
+   "titol": "3CatCampus: Tècniques d'estudi"
+  },
+  {
+   "id": "PL023QS28jPQ0piTgLSquKO0BcA2u-dKu2",
+   "titol": "3CatCampus: Lectura en veu alta"
+  },
+  {
+   "id": "PL023QS28jPQ0kVZaT8fD1CVdozFG1GKtt",
+   "titol": "3CatCampus: Pronoms febles"
+  },
+  {
+   "id": "PL023QS28jPQ2K4N85a7atMc-ILRwWqhAF",
+   "titol": "3CatCampus: Resolució de problemes"
+  },
+  {
+   "id": "PL023QS28jPQ2qw1ALPvGhia7Mn4Qvev6k",
+   "titol": "3CatCampus: Geometria"
+  },
+  {
+   "id": "PL023QS28jPQ1k8aUPlUpewe8bf5uSIAZ2",
+   "titol": "3CatCampus: Lèxic i semàntica"
+  },
+  {
+   "id": "PL023QS28jPQ2yoytepn4kgGBzPVnumpLi",
+   "titol": "3CatCampus: Química: la taula periòdica"
+  },
+  {
+   "id": "PL023QS28jPQ3yuBrCK-bN4l3cN4NskGlY",
+   "titol": "3CatCampus: Literatura universal"
+  },
+  {
+   "id": "PL023QS28jPQ1ichs8xF2JJdMPXGCB0d9s",
+   "titol": "3CatCampus: Morfosintaxi"
+  },
+  {
+   "id": "PL023QS28jPQ1QSTKJrn3Sa5Y4FhpjOjEM",
+   "titol": "3CatCampus: Teoria musical"
+  },
+  {
+   "id": "PL023QS28jPQ3O-Uq8pLrrdvRUko7o5mTk",
+   "titol": "3CatCampus: Entendre el canvi climàtic"
+  },
+  {
+   "id": "PL023QS28jPQ2YCCZuNHgEwLIx4jFu7lph",
+   "titol": "3CatCampus: Biologia"
+  },
+  {
+   "id": "PL023QS28jPQ1itF-lspaJKe3vu2c-T3-s",
+   "titol": "3CatCampus: Literatura catalana"
+  },
+  {
+   "id": "PL023QS28jPQ3n1axOsw2SGgWMk7Q6fmCC",
+   "titol": "3CatCampus: Moments clau de la història de Catalunya"
+  },
+  {
+   "id": "PL023QS28jPQ3yuAG4OEVA4OUS0XtUSGfM",
+   "titol": "3CatCampus: Tècniques i trucs per estudiar"
+  },
+  {
+   "id": "PL023QS28jPQ1yc4O3ZMIOgTQCkqO4GBqI",
+   "titol": "3CatCampus: STEM"
+  },
+  {
+   "id": "PL023QS28jPQ0bAIQUj2ZDmlCpIH58kfIU",
+   "titol": "3CatCampus: Economia bàsica i educació financera"
+  },
+  {
+   "id": "PL023QS28jPQ3j9SnByC0gpqVtG9HLOsHy",
+   "titol": "3CatCampus: Robòtica"
+  },
+  {
+   "id": "PL023QS28jPQ094LZ2u0Ckznyw8ug3syFd",
+   "titol": "3CatCampus: Educació mediàtica"
+  },
+  {
+   "id": "PL023QS28jPQ1ybECDibJ4-Zp2sMKEEV_a",
+   "titol": "3CatCampus: Grans compositors"
+  },
+  {
+   "id": "PL023QS28jPQ0XINsJDfonQOk7Cu9jW2kD",
+   "titol": "3CatCampus: Física: el moviment"
+  },
+  {
+   "id": "PL023QS28jPQ1y5K8Fg1iNtRjyP7eRWNYa",
+   "titol": "3CatCampus: Química: la matèria"
+  },
+  {
+   "id": "PL023QS28jPQ1l2oUCSfKoVJVAIGIe7Iyx",
+   "titol": "3CatCampus: Grans artistes universals"
+  },
+  {
+   "id": "PL023QS28jPQ1za5HvI0kJTvIWsh6W5TtQ",
+   "titol": "3CatCampus: Geografia"
+  }
+ ],
+ "episodis": [
+  {
+   "id": "t5V9URwCeVQ",
+   "titol": "L'últim repàs abans de l'examen | Català Fàcil",
+   "durada": 1353,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 1
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "x7UEZZQOb4E",
+   "titol": "Què vol dir \"donar un cop de mà\"? Què significa \"demanar auxili\"? | Català fàcil | 3CatCampus",
+   "durada": 568,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 2
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "bSH-IoCoypw",
+   "titol": "Quina diferència hi ha entre vespre i nit? Quins dies són cap de setmana? | Català fàcil-3CatCampus",
+   "durada": 533,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 3
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "73fq4Q1dThU",
+   "titol": "Què vol dir \"molt\"? Quina diferència hi ha entre \"poc\" i \"gens\"? | Català fàcil | 3CatCampus",
+   "durada": 417,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 4
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "swPT0INw4pQ",
+   "titol": "Quina és la diferència entre \"aquest\" i \"aquell\"? | Català fàcil | 3CatCampus",
+   "durada": 586,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 5
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "o9cA1ANFBGA",
+   "titol": "What clothing items are called in Catalan",
+   "durada": 434,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 6
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "XcXziUrOQQ0",
+   "titol": "How to talk about what we like in Catalan",
+   "durada": 369,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 7
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "6MF60jRBgLA",
+   "titol": "How to use adverbs of place in Catalan",
+   "durada": 354,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 8
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "wDbN-__pSag",
+   "titol": "How to give directions in Catalan",
+   "durada": 424,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 9
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "_1KJLSx0JIY",
+   "titol": "How parts of the house are named in Catalan",
+   "durada": 460,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 10
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "DfDApkzK1gY",
+   "titol": "What the numbers from 10 to 20 are called in Catalan",
+   "durada": 427,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 11
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "5n7qPjUlLPs",
+   "titol": "How to use possessives in Catalan",
+   "durada": 386,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 12
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "UT5PAKmUVk8",
+   "titol": "How to talk about trades and work in Catalan",
+   "durada": 442,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 13
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "UTbS7EY8Dck",
+   "titol": "How to talk about family in Catalan",
+   "durada": 432,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 14
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "EcGD0DiilUE",
+   "titol": "How to explain how we are in Catalan",
+   "durada": 375,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 15
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "c27fGNryVAQ",
+   "titol": "How to introduce yourself and describe who you are in Catalan",
+   "durada": 478,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 16
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "eQAmsp0JtrM",
+   "titol": "How to greet and introduce yourself at a casting in Catalan",
+   "durada": 428,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 17
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "JtzrfFYeDR0",
+   "titol": "How to ask for help in Catalan",
+   "durada": 525,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 18
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "s5-iduz75tk",
+   "titol": "How to tell the doctor which part of your body hurts in Catalan",
+   "durada": 501,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 19
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "9YJr7neXKIU",
+   "titol": "How to understand offers and prices in Catalan",
+   "durada": 434,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 20
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "38zlicd-EzA",
+   "titol": "How to buy seasonal food in Catalan",
+   "durada": 574,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 21
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "OnQiscxqikk",
+   "titol": "What the days of the week and professions are called in Catalan",
+   "durada": 518,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 22
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "dLv7LjAnRKU",
+   "titol": "What the parts of the day and hours are called in Catalan",
+   "durada": 593,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 23
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "oBW-dpY0MDo",
+   "titol": "How to ask for directions in Catalan",
+   "durada": 454,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 24
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "LIApu5B7Nv4",
+   "titol": "How to describe the street where you live in catalan",
+   "durada": 571,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 25
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "uZgKju-R3Jo",
+   "titol": "What the parts of the house are called in Catalan",
+   "durada": 406,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 26
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "QC3wnEKr4ms",
+   "titol": "The family and possessive pronouns in Catalan",
+   "durada": 488,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 27
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "aFSlglu_W2U",
+   "titol": "How to explain how you are and where you are from in Catalan",
+   "durada": 573,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 28
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "KA_UJg-l450",
+   "titol": "How to greet and introduce yourself in Catalan",
+   "durada": 651,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 29
+    }
+   ],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "AwcVsVVUpGE",
+   "titol": "Anar al metge | Català fàcil | 3CatCampus",
+   "durada": 533,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "9R6V7tBUBVg",
+   "titol": "Com fer-se parella de fet? | Català fàcil | 3CatCampus",
+   "durada": 569,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "pRZTKmuthNI",
+   "titol": "Com posar-se en forma al gimnàs? | Català fàcil | 3CatCampus",
+   "durada": 488,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "w3RevnjT0qU",
+   "titol": "Què cal per treure's la T-mobilitat i altres tràmits? | Català fàcil | 3CatCampus",
+   "durada": 474,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "F1TfUNHl5eM",
+   "titol": "Quina és la diferència entre \"si us plau\" i \"per favor\"? | Català fàcil | 3CatCampus",
+   "durada": 513,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "69j7y7P8RSo",
+   "titol": "Quan fem servir el pronom interrogatiu \"quin\" o \"quina\"? | Català fàcil | 3CatCampus",
+   "durada": 497,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "a23aIXe84Yc",
+   "titol": "Com cuinar les carmanyoles de la setmana? | Català fàcil | 3CatCampus",
+   "durada": 575,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "X_UY7JyeNuc",
+   "titol": "Què significa ser \"millor que\" o \"pitjor que\"? | Català fàcil | 3CatCampus",
+   "durada": 612,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "CIdIZhIx2uk",
+   "titol": "Què vol dir \"una mica\" i què significa \"molt\"? | Català fàcil | 3CatCampus",
+   "durada": 555,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "75A5R0V00gI",
+   "titol": "Quan cal parlar amb llenguatge formal? | Català fàcil | 3CatCampus",
+   "durada": 511,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "Ay2y-PMzcco",
+   "titol": "\"Regatejar\" significa negociar el preu d'alguna cosa amb algú | Català fàcil | 3CatCampus",
+   "durada": 485,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "oN6wkX1to84",
+   "titol": "Què és una cita? I un permís públic? | Català fàcil | 3CatCampus",
+   "durada": 369,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "2sE5Tlx_lno",
+   "titol": "Què és el verb \"caldre\"? | Català fàcil | 3CatCampus",
+   "durada": 532,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "_vZbZ4_pJkk",
+   "titol": "Per què \"haver de\" significa sempre una obligació? Com es fa servir? | Català fàcil | 3CatCampus",
+   "durada": 435,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "OBWPnSWgjfQ",
+   "titol": "Quan fem servir \"quan\" i quan fem servir \"quant\"? | Català fàcil | 3CatCampus",
+   "durada": 497,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "CHeiaBe76fw",
+   "titol": "Quan comença la primavera: al març o a l'abril? I quan acaba l'estiu? | Català fàcil | 3CatCampus",
+   "durada": 522,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "Kkq1CJkoec8",
+   "titol": "Quina hora és \"dos quarts de dotze\"? Què vol dir \"un quart de cinc\"?  | Català fàcil | 3CatCampus",
+   "durada": 556,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "ViomyzbJMUQ",
+   "titol": "\"Quant val?\" és segurament la pregunta més important quan anem a comprar | Català fàcil | 3CatCampus",
+   "durada": 442,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "oRxO7ML6GZ4",
+   "titol": "Quan fem servir \"tu\" i quan fem servir \"vostè\"? | Català fàcil | 3CatCampus",
+   "durada": 586,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "yl5zpj_4NVI",
+   "titol": "Què són els bastoners? Per què és un ball tan famós del folklore català? | Català fàcil | 3CatCampus",
+   "durada": 412,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "bhjtx5Lp_GA",
+   "titol": "Què és el tió de Nadal? | Català fàcil | 3CatCampus",
+   "durada": 468,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "ufFWxd2L4Ts",
+   "titol": "Què és anar a buscar bolets? | Català fàcil | 3CatCampus",
+   "durada": 560,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "RVS2AITL9bQ",
+   "titol": "Què són els afores? I el centre? Què vol dir la paraula \"barri\"? | Català fàcil | 3CatCampus",
+   "durada": 431,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "kegZh3Gd_rc",
+   "titol": "Què és un capipota i un fricandó? Com es menja un esmorzar de forquilla? | Català fàcil | 3CatCampus",
+   "durada": 638,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "kLUevCQv7pc",
+   "titol": "Per què les calçotades són tan importants a Catalunya? | Català fàcil | 3CatCampus",
+   "durada": 469,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "JfjUZb3OoPs",
+   "titol": "Què és una mona de Pasqua? | Català fàcil | 3CatCampus",
+   "durada": 440,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "jK9BOBIXnpU",
+   "titol": "Qui és la Moreneta? | Català fàcil | 3CatCampus",
+   "durada": 554,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "UNQB8r4QKbs",
+   "titol": "Per què el 23 d'abril és un dia tan important? | Català fàcil | 3CatCampus",
+   "durada": 560,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  },
+  {
+   "id": "0YeJtgqeUHU",
+   "titol": "Com és el carnaval a Catalunya? | Català fàcil | 3CatCampus",
+   "durada": 500,
+   "llistes": [],
+   "es_cf": true,
+   "num": null,
+   "nivell": "",
+   "subtitols": ""
+  }
+ ]
+}
