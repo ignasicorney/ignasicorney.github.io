@@ -432,7 +432,13 @@ function comenca(netejar) {
   pintaLector();
   preparaVeus();
 }
-$("escrit").addEventListener("input", () => { if (dictat) desa("dic-esb-" + dictat.id, $("escrit").value); });
+$("escrit").addEventListener("input", () => { if (dictat) desa("dic-esb-" + dictat.id, $("escrit").value); enCursD(); });
+// Dictat a mitges: el que porta escrit sense corregir
+function enCursD() {
+  if (!dictat || corregit) return;
+  const t = $("escrit").value.trim(), n = t ? t.split(/\s+/).length : 0;
+  E.enCurs(n ? { joc: "dictats", tema: (cursDe(dictat).nom || "") + " (" + (nivDe(dictat).nom || "") + ") · " + dictat.titol + " (" + dictat.tema + ")", encerts: 0, punts: 0, total: dictat.text.split(/\s+/).length, senseNota: true, movs: 2, detall: "Sense corregir: " + n + " paraules escrites: «" + t.slice(0, 600) + "»" } : null);
+}
 
 // Pastilles de nivell
 document.querySelector('[data-grup="niv"]').insertAdjacentHTML("beforeend", D.cursos.map((x) => '<button type="button" class="pastilla" data-v="' + x.id + '" title="' + esc(x.llarg) + '">' + x.nom + "</button>").join(""));

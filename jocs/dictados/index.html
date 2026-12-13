@@ -418,7 +418,13 @@ function comenca(netejar) {
   estat("");
   pintaLector();
 }
-$("escrit").addEventListener("input", () => { if (dictat) desa("dsp-esb-" + dictat.id, $("escrit").value); });
+$("escrit").addEventListener("input", () => { if (dictat) desa("dsp-esb-" + dictat.id, $("escrit").value); enCursD(); });
+// Dictado a medias: lo que lleva escrito sin corregir
+function enCursD() {
+  if (!dictat || corregit) return;
+  const t = $("escrit").value.trim(), n = t ? t.split(/\s+/).length : 0;
+  E.enCurs(n ? { joc: "dictados", tema: ((D.niveles.find((x) => x.id === dictat.n) || {}).nom || "") + " · " + dictat.titulo + " (" + dictat.tema + ")", encerts: 0, punts: 0, total: dictat.text.split(/\s+/).length, senseNota: true, movs: 2, detall: "Sin corregir: " + n + " palabras escritas: «" + t.slice(0, 600) + "»" } : null);
+}
 
 document.querySelector('[data-grup="niv"]').insertAdjacentHTML("beforeend", D.niveles.map((x) => '<button type="button" class="pastilla" data-v="' + x.id + '" title="' + esc(x.largo) + '">' + x.nom + "</button>").join(""));
 E.pastilles("niv", niv, (v) => { niv = v; desa("dsp-niv", v); omplSelector(); desa("dsp-id", idDictat); comenca(true); });

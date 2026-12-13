@@ -87,7 +87,10 @@ function grupsLit() {
   LIT.autors.filter((a) => a.ll === ll && a.ep.length === 1).forEach((a) => { (per[a.ep[0]] = per[a.ep[0]] || []).push(nomCurt(a.nom).length > 16 && a.clau ? a.clau[0] : nomCurt(a.nom)); });
   return Object.keys(per).filter((k) => per[k].length >= 4).map((k) => [k, per[k]]);
 }
+// Partida a mitges: després de cada intent
+function enCursC() { if (!P.fi) E.enCurs({ joc: "connexions", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + { lit: "autors per èpoques", llengua: "llengua i literatura", barreja: "barreja" }[tema], encerts: P.resolts.length, punts: 0, total: 4, movs: P.intents.length + 1, detall: P.resolts.length + (P.resolts.length === 1 ? " grup trobat, " : " grups trobats, ") + P.errors + (P.errors === 1 ? " error" : " errors") }); }
 function nova() {
+  E.abandona();
   const lit = barreja(grupsLit()), lng = barreja(GRUPS[ll]);
   const triats = tema === "lit" ? lit.slice(0, 4) : tema === "llengua" ? lng.slice(0, 4) : lit.slice(0, 2).concat(lng.slice(0, 2));
   const grups = triats.map(([nom, v]) => ({ nom, paraules: barreja(v).slice(0, 4) }));
@@ -136,6 +139,7 @@ function comprova() {
   if (max === 4) {
     P.resolts.push(gs[0]); P.sel.clear();
     if (P.resolts.length === 4) { P.fi = true; acaba(); }
+    enCursC();
     return pinta(["ok", "✔ " + esc(P.grups[gs[0]].nom)]);
   }
   P.errors++;
@@ -145,6 +149,7 @@ function comprova() {
     for (let k = 0; k < 4; k++) if (!P.resolts.includes(k)) P.resolts.push(k);
     P.fi = true; acaba(); return pinta();
   }
+  enCursC();
   setTimeout(() => pinta(["mal", max === 3 ? "Gairebé! N'hi ha tres d'un mateix grup." : "No és un grup."]), 320);
 }
 function acaba() {

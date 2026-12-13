@@ -138,6 +138,7 @@ function nova() {
   if (tema === "atzar" && !ATZAR) { carregaAtzar.then(nova); return; }
   if (!munt.length) munt = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w))));
   const w = munt.pop();
+  E.abandona();
   P = { w, dites: new Set(), errors: 0, fi: false, pista: false };
   pinta();
 }
@@ -173,6 +174,7 @@ function juga(l) {
   P.dites.add(l);
   if (![...P.w.p].some((c) => base(c) === l)) P.errors++;
   const falten = [...P.w.p].filter((c) => esLletra(c) && !P.dites.has(base(c)));
+  if (!DIR && falten.length && P.errors < MAX) E.enCurs({ joc: "penjat", tema: { ca: "Català", es: "Castellano", tot: "Català i castellano" }[ll] + " · " + nomTema(), encerts: 0, punts: 0, total: 1, senseNota: true, movs: P.dites.size, detall: P.w.p + " · " + P.dites.size + " lletres dites, " + P.errors + " errors" });
   if (!falten.length || P.errors >= MAX) {
     P.fi = true;
     if (!falten.length) guany++; else perd++;

@@ -288,6 +288,7 @@ function envia() {
     const encertades = partida.sols.filter((x, b) => resoltA(b) >= 0).length;
     if (window.Jocs) Jocs.registra({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: encertades, total: K, punts: totes ? INTENTS[K] + 1 - partida.intents.length : 0, detall: (totes ? "Resolt en " + partida.intents.length + " intents" : "No resolt") + ": " + partida.sols.map((x) => x[0]).join(", ") });
   }
+  if (!partida.fi && !DIRW && window.Jocs) Jocs.enCurs({ joc: "paraula", tema: (ll === "ca" ? "Català" : "Castellano") + " · " + L + " lletres · " + K + (K === 1 ? " paraula" : " paraules") + " · " + (mode === "dia" ? "del dia" : "lliure"), encerts: partida.sols.filter((x, b) => resoltA(b) >= 0).length, punts: 0, total: K, movs: partida.intents.length + 1, detall: partida.intents.length + " de " + INTENTS[K] + " intents: " + partida.intents.join(", ") });
   desaPartida();
   if (window.Directe && DIRW) {
     const enc = partida.sols.filter((x, b) => resoltA(b) >= 0).length, totes = enc === K, ara = enc * 10 + (totes ? INTENTS[K] + 1 - partida.intents.length : 0);
