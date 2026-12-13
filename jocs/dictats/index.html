@@ -21,6 +21,15 @@ permalink: /jocs/dictats/
 .enllacos{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .enllacos a{font-size:.88rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:3px 12px;background:#fff}
 .enllacos a:hover{border-color:var(--accent)}
+.cataleg{margin:10px 0 6px;border-top:1px solid var(--linia);padding-top:10px}
+.cataleg input{font:inherit;font-size:16px;width:100%;padding:9px 12px;border:2px solid var(--linia);border-radius:10px;background:#fff;color:var(--text)}
+.cataleg input:focus{outline:none;border-color:var(--accent)}
+.cataleg .enllacos button{font:inherit;font-size:.88rem;min-height:36px;border:1px solid var(--linia);border-radius:999px;padding:3px 12px;background:#fff;color:var(--accent);cursor:pointer}
+.cataleg .enllacos button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-llista{list-style:none;margin:6px 0 0;padding:0;max-height:22em;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:4px 12px}
+.cat-llista a{color:var(--text);text-decoration:none;display:block;padding:6px 2px;border-bottom:1px solid var(--linia)}
+.cat-llista a:hover{color:var(--accent)}
+.cat-llista .niv{font-size:.68rem}
 .carta h2{margin:0;font-size:1.25rem}
 .meta{color:var(--suau);font-size:.9rem;margin:2px 0 10px}
 .niv{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;border-radius:999px;padding:1px 8px;margin-right:6px;color:#fff;background:var(--blau);vertical-align:middle}
@@ -66,6 +75,12 @@ body.pissarra .lector .boto{font-size:1.3rem}
     <summary>📚 Dictats en línia de la Generalitat</summary>
     <p>Els dictats autocorrectius de llengua.gencat.cat, per nivells. S'obren al seu web.</p>
     <div class="enllacos" id="oficials"></div>
+    <div class="cataleg">
+      <input id="cat-q" type="search" placeholder="Cerca entre els 379 dictats per títol…" aria-label="Cerca dictats oficials per títol">
+      <div class="enllacos" id="cat-niv" role="group" aria-label="Nivell"></div>
+      <p class="frag" id="cat-n"></p>
+      <ul class="cat-llista" id="cat-llista"></ul>
+    </div>
   </details>
 
   <div class="tria">
@@ -434,6 +449,28 @@ Directe.configura({
     omplSelector(); comenca(true);
   }
 });
+</script>
+<script src="../dades/dictats-oficials.js"></script>
+<script>
+{
+  const URL0 = "https://www.gencat.cat/llengua/dictats/dictat_geco_tot.html?captaclau=";
+  const COL = { B1: "#2e9e6b", B2: "#2b7bbf", C1: "#8a4fbf", C2: "#c2410c" };
+  const L = (window.DICTATS_OFICIALS || []).map(([id, t, n]) => ({ id, t, n }));
+  const e = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nm = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/·/g, "").toLowerCase();
+  const q = document.getElementById("cat-q"), niv = document.getElementById("cat-niv"), ll = document.getElementById("cat-llista"), cn = document.getElementById("cat-n");
+  let lv = "tots";
+  niv.innerHTML = ["tots", "B1", "B2", "C1", "C2"].map((k) => '<button type="button" data-lv="' + k + '" aria-pressed="' + (k === "tots") + '">' + (k === "tots" ? "Tots" : k) + "</button>").join("");
+  const pinta = () => {
+    const c = nm(q.value.trim());
+    const R = L.filter((o) => (lv === "tots" || o.n === lv) && (!c || nm(o.t).includes(c)));
+    ll.innerHTML = R.map((o) => '<li><a href="' + URL0 + o.id + '" target="_blank" rel="noopener"><span class="niv" style="background:' + COL[o.n] + '">' + o.n + "</span>" + e(o.t) + " ↗</a></li>").join("");
+    cn.textContent = R.length + (R.length === 1 ? " dictat" : " dictats");
+  };
+  niv.addEventListener("click", (ev) => { const b = ev.target.closest("[data-lv]"); if (!b) return; lv = b.dataset.lv; for (const x of niv.children) x.setAttribute("aria-pressed", x === b); pinta(); });
+  q.addEventListener("input", pinta);
+  pinta();
+}
 </script>
 <script src="../violentometre.js"></script>
 </body>
