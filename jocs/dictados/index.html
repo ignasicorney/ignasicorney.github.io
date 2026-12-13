@@ -55,6 +55,7 @@ body.pissarra .lector .boto{font-size:1.3rem}
 <script src="../dades/dictados.js"></script>
 <script src="../ortografia/dades-1.js"></script>
 <script src="../ortografia/dades-2.js"></script>
+<script src="../ortografia-1/dades.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -102,8 +103,11 @@ body.pissarra .lector .boto{font-size:1.3rem}
 "use strict";
 const { $, esc, llegeix, desa } = E;
 const D = window.DICTADOS;
-const UNIS = (window.ORTO && ORTO.unidades) || [];
-const uDe = (id) => UNIS.find((x) => x.id === id);
+// Els dictats de 1r (1.º ESO i «Tus faltas 1.º») van al Taller de 1r; la resta, al de 4t
+const UNIS4 = (window.ORTO && ORTO.unidades) || [], UNIS1 = (window.ORTO1 && ORTO1.unidades) || [];
+const de1 = () => !!dictat && (dictat.n === "1eso" || dictat.n === "taller1");
+const uDe = (id) => (de1() ? UNIS1 : UNIS4).find((x) => x.id === id);
+const rutaTaller = () => de1() ? "../ortografia-1/" : "../ortografia/";
 let niv = llegeix("dsp-niv", "1eso");
 if (!D.niveles.some((x) => x.id === niv)) niv = "1eso";
 let idDictat = llegeix("dsp-id", "");
@@ -314,6 +318,18 @@ function unitatDe(a, b) {
   return null;
 }
 
+// Unitats del Taller de 1r: les mateixes deteccions, amb les unitats que hi ha a 1r
+function unitatDe1(a, b) {
+  const pa = plega(a), pb = plega(b), la = a.toLowerCase(), lb = b.toLowerCase();
+  if (pb === "y" && pa === "i") return "grave";
+  if (/ç|ss|tx|ny/.test(la) && !/ç|ss|tx|ny/.test(lb)) return /tx|ny/.test(la) ? "cat" : "cz";
+  if (pa !== pb && pa.replace(/[csz]/g, "s") === pb.replace(/[csz]/g, "s")) return "cz";
+  if (/tut$/.test(pa) && /tud$/.test(pb)) return "cat";
+  const u = unitatDe(a, b);
+  if (u === "tilde" && /ó$/.test(lb) && !/ó$/.test(la) && pb.length > 3) return "pas";
+  const M = { diac: "grave", junt: "grave", ye: "grave", hom: "h", may: null };
+  return u in M ? M[u] : u;
+}
 const juntaAmbAnterior = (t) => /^[.,;:!?»)…]$/.test(t);
 function corregeix() {
   const escrit = $("escrit").value;
@@ -333,7 +349,7 @@ function corregeix() {
     if (o.t === "mal") {
       html += espai(o.b) + '<span class="mal' + cls + '">' + esc(o.a) + '</span><span class="corr">' + esc(o.b) + "</span>";
       if (compta) llista.push(o.a + " → " + o.b);
-      if (!p) { const u = unitatDe(o.a, o.b); if (u && uDe(u)) (perU[u] = perU[u] || []).push(o.b); }
+      if (!p) { const u = de1() ? unitatDe1(o.a, o.b) : unitatDe(o.a, o.b); if (u && uDe(u)) (perU[u] = perU[u] || []).push(o.b); }
     } else if (o.t === "omesa") {
       html += espai(o.b) + '<span class="omesa' + cls + '" title="Falta">' + esc(o.b) + "</span>";
       if (compta) llista.push("(falta) " + (p ? (NOM_PUNT[o.b] || o.b) : o.b));
@@ -350,7 +366,7 @@ function corregeix() {
   // Unidades del Taller: primero las de tus faltas; si no hay, las del dictado
   const usF = Object.keys(perU).sort((x, y) => perU[y].length - perU[x].length);
   const usD = dictat.u.filter((u) => uDe(u) && !usF.includes(u));
-  const xip = (u) => '<a href="../ortografia/#unidad-' + u + '">' + uDe(u).ic + " " + esc(uDe(u).t) + (perU[u] ? " · <b>" + perU[u].length + "</b>" : "") + "</a>";
+  const xip = (u) => '<a href="' + rutaTaller() + '#unidad-' + u + '">' + uDe(u).ic + " " + esc(uDe(u).t) + (perU[u] ? " · <b>" + perU[u].length + "</b>" : "") + "</a>";
   const practica = (usF.length || usD.length) ?
     '<div class="practica">' +
       (usF.length ? "<h4>📚 Repasa tus faltas en el Taller de ortografía</h4><div class=\"xips\">" + usF.map(xip).join("") + "</div>" : "") +

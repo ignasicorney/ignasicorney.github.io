@@ -3,6 +3,7 @@
 // «u» enlaza cada dictado con las unidades del Taller de ortografía
 // (jocs/ortografia), que se hicieron a partir de los errores reales de la clase.
 // Los dictados de 4.º ESO usan las mismas palabras que la clase escribió mal.
+// Los de 1.º ESO y «Tus faltas 1.º» enlazan con el Taller de 1.º (jocs/ortografia-1).
 window.DICTADOS = {
   niveles: [
     { id: "1eso", nom: "1.º ESO", largo: "Primero de ESO" },
@@ -95,23 +96,23 @@ window.DICTADOS = {
     { id: "b-lectura", n: "bach", titulo: "El valor de la lectura", tema: "Puntuación y conectores", u: ["diac", "junt"],
       text: "Leer no es solo descifrar palabras; es, sobre todo, aprender a mirar el mundo con otros ojos. Sin embargo, muchos jóvenes aseguran que no tienen tiempo para hacerlo. ¿Por qué ocurre esto? Quizá porque la lectura exige silencio y paciencia, dos bienes escasos en nuestra época. Aun así, quien descubre un buen libro rara vez abandona el hábito." },
     // ---------- Tus faltas 1.º: dictados con las palabras reales de 1.º A, 1.º I y 1.º J (pizarras del 15.11.2026) ----------
-    { id: "t1-pasado", n: "taller1", titulo: "Una tarde de tormenta", tema: "La tilde en el pasado (-ó, -ió)", u: ["tilde"],
+    { id: "t1-pasado", n: "taller1", titulo: "Una tarde de tormenta", tema: "La tilde en el pasado (-ó, -ió)", u: ["pas"],
       text: "Aquella tarde el cielo se oscureció de golpe. Mi hermano decidió volver a casa corriendo, pero tropezó y se cayó en un charco. Mi madre lo vio desde la ventana, salió con un paraguas y lo ayudó a levantarse. Él no se rindió: se sacudió el barro, empujó la puerta y subió a ducharse. Después comió un bocadillo y se durmió en el sofá." },
     { id: "t1-ia", n: "taller1", titulo: "El día de la excursión", tema: "La tilde en día, podía, raíz", u: ["ia"],
       text: "Aquel día María tenía muchas ganas de ir de excursión. Su abuela decía que en la montaña hacía frío, pero ella no quería llevar el abrigo. Por el camino vieron raíces enormes que salían de la tierra y oyeron pájaros de otros países. Todos sabían que la vuelta sería larga y que nadie podría quejarse. Al final, María reconoció que su abuela tenía razón." },
     { id: "t1-tilde", n: "taller1", titulo: "Mi móvil nuevo", tema: "Agudas, llanas y esdrújulas", u: ["tilde"],
       text: "Después de muchos meses, por fin tengo un móvil nuevo. Es más ligero que el teléfono antiguo y la batería dura casi todo el día. Mi padre dice que no es fácil usarlo con prudencia y que jamás debo llevarlo a clase. Allí solo usamos el portátil. Prácticamente todos mis amigos lo usan para ver vídeos de fútbol, pero yo prefiero escuchar música mientras hago los deberes." },
-    { id: "t1-diac", n: "taller1", titulo: "¿Tú sabes por qué?", tema: "Tildes catalanas: es, son, que, y", u: ["diac",  "ye",  "junt"],
+    { id: "t1-diac", n: "taller1", titulo: "¿Tú sabes por qué?", tema: "Tildes catalanas: es, son, que, y", u: ["grave"],
       text: "Mi amiga Laia es de Girona y su hermano Iván es mi compañero de clase. Los dos son muy simpáticos. Ayer Laia me preguntó: «¿Tú sabes por qué no ha venido Iván?». Le contesté que está enfermo desde el lunes, porque tiene fiebre. Esta tarde iremos a su casa y le llevaremos los deberes de Lengua y de Matemáticas. Si se encuentra mejor, jugaremos un rato a las cartas." },
     { id: "t1-bv", n: "taller1", titulo: "Un ratón en la cocina", tema: "B y V", u: ["bv"],
       text: "Mis primos iban a pasar el fin de semana en casa. Mi madre me dijo: «Debes ordenar tu habitación, porque no hay sitio para nadie». Cuando bajé a la cocina, vi un ratón. Tuvo tanto miedo como yo y se escondió debajo de la nevera. Mi padre lo atrapó con una caja y lo llevó al jardín. Al final fue una experiencia positiva: ahora la cocina está limpia y todo parece nuevo." },
-    { id: "t1-h", n: "taller1", titulo: "Hasta el fondo del mar", tema: "La H: hasta, hay, ahí, haber", u: ["h",  "hom"],
+    { id: "t1-h", n: "taller1", titulo: "Hasta el fondo del mar", tema: "La H: hasta, hay, ahí, haber", u: ["h"],
       text: "Hay barcos antiguos que se hundieron hace siglos y que todavía están ahí, en el fondo del mar. Para encontrarlos hay que haber estudiado mucho y hacer muchas pruebas. Los buzos bajan hasta las rocas con linternas y cámaras. Ahí abajo hace frío y no se oye nada. Cuando suben, explican lo que han visto. ¡Ay, cómo me gustaría ir con ellos algún día!" },
-    { id: "t1-czs", n: "taller1", titulo: "La pizarra mojada", tema: "C, Z, S: vez, quiso, pizarra", u: ["cat"],
+    { id: "t1-czs", n: "taller1", titulo: "La pizarra mojada", tema: "C, Z, S: vez, quiso, pizarra", u: ["cz"],
       text: "Esta mañana la profesora quiso escribir en la pizarra, pero estaba mojada y resbaladiza. Encima de la mesa había un recipiente lleno de agua que alguien había dejado abierto. Cada vez que pasa algo así, la clase recibe una advertencia. Esta vez nadie dijo nada, pero todos pensamos que había que tener mejor actitud. Al final, limpiamos el agua entre todos." },
     { id: "t1-gj", n: "taller1", titulo: "Coger el autobús", tema: "G, J, GU y QU", u: ["gj"],
       text: "Cuando quieres coger el autobús de las ocho, tienes que salir de casa muy pronto. Mi vecino siempre lo consigue, porque sigue un truco: deja la mochila preparada la noche anterior. Yo, en cambio, me agito y corro hasta la parada. Ayer el conductor me vio llegar y me esperó un minuto. Desde hoy pienso seguir el truco de mi vecino." },
-    { id: "t1-cat", n: "taller1", titulo: "Un partido en Cataluña", tema: "Palabras del catalán", u: ["cat",  "junt"],
+    { id: "t1-cat", n: "taller1", titulo: "Un partido en Cataluña", tema: "Palabras del catalán", u: ["cat", "grave"],
       text: "El partido comienza a las cinco y muchas familias ya esperan en las gradas. Se escucha música y los jugadores salen al campo. El equipo de Cataluña tiene que luchar mucho, porque el rival es muy bueno. Aunque pierde el primer tiempo, no se rinde. Al final marca dos goles y todos gritan de alegría. Ha sido una tarde fantástica." },
     { id: "t1-encl", n: "taller1", titulo: "Rendirse nunca", tema: "Pronombres pegados al verbo", u: ["encl"],
       text: "Mi entrenadora siempre nos dice que rendirse no es una opción. Si un ejercicio es difícil, hay que intentarlo otra vez. «Esta palabra se escribe con hache», nos recuerda también la profesora de Lengua cuando nos equivocamos. Las dos tienen razón: para aprender algo bien, primero hay que practicarlo y después repasarlo con calma." },

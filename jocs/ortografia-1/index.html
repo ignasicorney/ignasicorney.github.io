@@ -1,0 +1,688 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/ortografia-1/
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Taller de ortografía · 1.º ESO</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.nav .pastilla{font-size:.95rem}
+.grans{display:grid;gap:10px;margin-bottom:14px}
+@media (min-width:640px){.grans{grid-template-columns:repeat(3,1fr)}}
+.gran-b{all:unset;box-sizing:border-box;cursor:pointer;background:var(--targeta);border:2px solid var(--linia);border-radius:14px;padding:12px 14px}
+.gran-b:hover,.gran-b:focus-visible{border-color:var(--accent)}
+.gran-b b{display:block;font-size:1.08rem;color:var(--accent)}
+.gran-b span{font-size:.88rem;color:var(--suau)}
+.unitats{display:grid;gap:10px}
+@media (min-width:640px){.unitats{grid-template-columns:1fr 1fr}}
+.unitat{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:2.2rem 1fr;gap:2px 10px;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:10px 12px}
+.unitat:hover,.unitat:focus-visible{border-color:var(--accent)}
+.unitat .ic{font-size:1.6rem;grid-row:span 3;align-self:center;text-align:center}
+.unitat .tt{font-weight:600;line-height:1.25}
+.unitat .mini{font-size:.8rem;color:var(--suau)}
+.barra{display:block;height:7px;border-radius:99px;background:#ece9e2;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.teoria{line-height:1.55}
+.teoria h4{margin:14px 0 4px;color:var(--accent)}
+.teoria .ej{background:#f3f1ec;border-radius:8px;padding:6px 10px}
+.teoria .ojo{background:#fff4dc;border:1px solid #f2d79a;border-radius:8px;padding:6px 10px}
+.teoria ul{padding-left:20px;margin:6px 0}
+.tt{border-collapse:collapse;width:100%;font-size:.93rem;margin:6px 0}
+.tt td,.tt th{border:1px solid var(--linia);padding:5px 7px;text-align:left;vertical-align:top}
+.tt th{background:#f3f1ec}
+.taula-ample{overflow-x:auto}
+.reals{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.real{font-size:.86rem;background:#fff;border:1px solid var(--linia);border-radius:999px;padding:2px 9px}
+.real s{color:var(--mal)}
+.real b{color:var(--ok)}
+.tipus{display:grid;gap:8px;margin:10px 0}
+@media (min-width:640px){.tipus{grid-template-columns:1fr 1fr}}
+.tipus button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--linia);border-radius:10px;padding:9px 12px;background:#fff}
+.tipus button:hover,.tipus button:focus-visible{border-color:var(--accent)}
+.tipus button b{display:block}
+.tipus button span{font-size:.84rem;color:var(--suau)}
+.tipus button[disabled]{opacity:.45;cursor:default}
+.fila-q{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.frase{font-size:1.35rem;line-height:2.1;margin:6px 0 10px}
+.forat{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--accent);text-align:center;color:var(--accent);font-weight:700}
+.mal-w{background:var(--mal2);border-bottom:2px solid var(--mal);padding:0 3px;border-radius:4px}
+.paraula-gran{font-size:2rem;font-weight:700;letter-spacing:.03em;text-align:center;margin:6px 0 12px}
+.paraula-gran .forat{min-width:1.3em}
+.resp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.resp .camp{flex:1 1 260px}
+.mot{all:unset;cursor:pointer;padding:1px 2px;margin:0 -1px;border-radius:6px;border-bottom:2px solid transparent}
+.mot:hover{background:#f0ede6}
+.mot:focus-visible{outline:2px solid var(--accent)}
+.ed{font:inherit;font-size:1em;border:none;border-bottom:2px solid var(--groc);background:var(--groc2);border-radius:4px;padding:0 3px;width:auto;min-width:3ch}
+.ed:focus{outline:2px solid var(--accent)}
+.mot.ok,.ed.ok{background:var(--ok2);border-bottom-color:var(--ok)}
+.mot.mal,.ed.mal{background:var(--mal2);border-bottom-color:var(--mal)}
+.mot.falta{background:#ffe2c4;border-bottom-color:#e07b1c}
+.corr{display:inline-block;font-size:.9rem;font-weight:700;color:var(--ok);margin:0 4px}
+.retro{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.98rem}
+.retro.ok{background:#e9f6ee;border:1px solid var(--ok2)}
+.retro.mal{background:#fdeeea;border:1px solid var(--mal2)}
+.retro .pista{display:block;margin-top:4px;color:var(--suau);font-size:.9rem}
+.so{font:inherit;border:1px solid var(--linia);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.so:hover{border-color:var(--accent)}
+.llista-f{columns:2 220px;padding-left:18px;margin:6px 0}
+.llista-f li{break-inside:avoid;margin:2px 0}
+.llista-f s{color:var(--mal)}
+.llista-f b{color:var(--ok)}
+.petit{font-size:.86rem;color:var(--suau)}
+.prog-u{display:grid;grid-template-columns:2rem 1fr 4.2rem;gap:4px 8px;align-items:center;margin:4px 0;font-size:.92rem}
+.prog-u > span:nth-child(2){display:block;min-width:0}.prog-u .petit{display:block;margin-bottom:2px}
+.prog-u .pc{text-align:right;font-variant-numeric:tabular-nums}
+.graf{width:100%;height:auto;background:#fff;border:1px solid var(--linia);border-radius:10px}
+.seg-t{border-collapse:collapse;width:100%;font-size:.9rem}
+.seg-t th,.seg-t td{border-bottom:1px solid var(--linia);padding:5px 6px;text-align:left;vertical-align:top}
+.seg-t th{font-size:.78rem;text-transform:uppercase;color:var(--suau);letter-spacing:.03em}
+.seg-t tr.clic{cursor:pointer}
+.seg-t tr.clic:hover{background:#f6f3ec}
+.evo{font-variant-numeric:tabular-nums;white-space:nowrap}
+.n-ok{color:var(--ok);font-weight:600}.n-mig{color:#b07d00;font-weight:600}.n-mal{color:var(--mal);font-weight:600}
+.selc{font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:10px;background:#fff}
+.xip{display:inline-block;font-size:.84rem;background:#fff4dc;border:1px solid #f2d79a;border-radius:999px;padding:1px 8px;margin:2px 3px 2px 0}
+body.pissarra .frase{font-size:2.2rem}
+body.pissarra .paraula-gran{font-size:3.2rem}
+@media (max-width:600px){.frase{font-size:1.15rem;line-height:1.9}.paraula-gran{font-size:1.6rem}.llista-f{columns:1}}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="dades.js"></script>
+<script src="../dades/dictados.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>✍️ Taller de ortografía</h1>
+    <p class="sub">Castellano · 1.º ESO · teoría y mucha práctica</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+  <div class="nav" id="nav">
+    <button type="button" class="pastilla" data-v="inici">📚 Unidades</button>
+    <button type="button" class="pastilla" data-v="prova">🎯 Prueba de nivel</button>
+    <button type="button" class="pastilla" data-v="errors">🔁 Mis errores</button>
+    <button type="button" class="pastilla" data-v="progres">📈 Mi progreso</button>
+    <button type="button" class="pastilla" data-v="seg" id="navSeg" hidden>👩‍🏫 Seguimiento</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa y letra grande" style="margin-left:auto">⛶ Pizarra</button>
+  </div>
+  <div id="vista"></div>
+  <footer>Ejercicios hechos a partir de los errores reales de los exámenes de 1.º A, 1.º I y 1.º J. Para 4.º ESO hay <a href="../ortografia/">otro taller</a>. Norma: <i>Ortografía de la lengua española</i> (RAE y ASALE, 2010). Si te identificas con el correo del instituto, el profesor verá tus resultados y los errores que tienes que trabajar.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, tria } = E;
+const ORTO = window.ORTO1;
+const UNIDADES = ORTO.unidades.slice();
+const TXT = { id: "txt", ic: "📝", t: "Textos para corregir", reales: [], items: [], reglas: [], textos: ORTO.textos,
+  teoria: "<p>Textos cortos con las mismas faltas que habéis hecho vosotros en los exámenes. Cada texto tiene varias. Toca cada palabra incorrecta, escríbela bien y comprueba.</p><p>Es el ejercicio más parecido a lo que te pasará en un examen: aquí nadie te dice qué tipo de falta buscar.</p>" };
+UNIDADES.push(TXT);
+const uDe = (id) => UNIDADES.find((u) => u.id === id);
+// Pista corta que sale al corregir cada ejercicio
+const PISTA = {
+  pas: "El pasado de él/ella es agudo y acaba en vocal: decidió, comió, empujó. Pero fue, dio, vio, sin tilde.",
+  ia: "La í fuerte junto a a, e, o lleva siempre tilde: día, podía, país, raíz, María.",
+  tilde: "Agudas: tilde si acaban en vocal, -n, -s. Llanas: si NO acaban así. Esdrújulas: siempre.",
+  grave: "En castellano no hay à, è, ò. Es, son, que sin tilde; la conjunción es «y»; tú (persona) / tu (de ti).",
+  bv: "Imperfecto -aba con b; iba, iban; habían, debes con b; tuvo, lleva, nuevo, positiva con v.",
+  h: "hasta, hay, haber, hacer, hundir llevan h; ahí (lugar), ay (¡ay!); iban, echar sin h.",
+  cz: "z delante de a, o, u; c delante de e, i (vez → veces). No existen ç ni ss. quiso con s.",
+  gj: "Verbos en -ger con g (coger). gu delante de e, i (sigue); qu delante de e, i (quieres); cuando con c.",
+  cat: "En castellano: ch (no tx), ñ (no ny), z/c (no ç), s (no ss), cua (no qua), -tud (no -tut), y (no i).",
+  encl: "El pronombre detrás del verbo va pegado, sin guion: intentarlo, rendirse. Delante, separado: se escribe.",
+  txt: "Revisa tildes, b/v, h y las letras catalanas."
+};
+const TIPUS = {
+  tria:   { nom: "🅰️ Elige la correcta", desc: "Frases con hueco: toca la forma buena." },
+  forat:  { nom: "🔤 Completa la letra", desc: "¿b o v? ¿con tilde o sin? Elige lo que falta." },
+  escriu: { nom: "✍️ Corrige la palabra", desc: "La palabra marcada está mal: escríbela bien." },
+  caza:   { nom: "🔍 Detecta y corrige", desc: "Encuentra la falta en la frase y corrígela." },
+  dictat: { nom: "🎧 Dictado de palabras", desc: "Escucha la frase y escribe la palabra que falta." },
+  frase:  { nom: "🗣️ Dictado de frases", desc: "Escucha y escribe la frase entera." },
+  regla:  { nom: "🧠 ¿Por qué? (teoría)", desc: "Preguntas sobre las reglas." },
+  text:   { nom: "📝 Corrige el texto", desc: "Textos con varias faltas." },
+  mezcla: { nom: "🎲 Todo mezclado", desc: "De todos los tipos." }
+};
+const ESCOLTA = ["dictat", "frase"];
+
+// ------------------------------------------------------------------- estadístiques locals
+const CLAU = "orto1-est";
+let EST = (() => { try { return JSON.parse(localStorage.getItem(CLAU) || "null") || {}; } catch (e) { return {}; } })();
+EST.it = EST.it || {}; EST.ses = EST.ses || []; EST.prova = EST.prova || [];
+const desaEst = () => { try { EST.ses = EST.ses.slice(-300); EST.prova = EST.prova.slice(-60); localStorage.setItem(CLAU, JSON.stringify(EST)); } catch (e) {} };
+const hash = (s) => { let h1 = 5381, h2 = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 33) ^ c; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36).slice(0, 3); };
+function marca(it, ok) {
+  if (!it || !it.k) return;
+  const e = EST.it[it.k] || [0, 0, 0, 0];            // [encerts, errors, caixa 0-5, quan]
+  if (ok) { e[0]++; e[2] = Math.min(5, e[2] + 1); } else { e[1]++; e[2] = 0; }
+  e[3] = Date.now(); EST.it[it.k] = e;
+}
+
+// ------------------------------------------------------------------- ítems
+const LL = "A-Za-zÁÉÍÓÚÜÑáéíóúüñçàèòï·'\\-";
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const reParaula = (w) => new RegExp("(^|[^" + LL + "])(" + reEsc(w) + ")(?=$|[^" + LL + "])");
+const ITEMS = {};
+UNIDADES.forEach((u) => {
+  ITEMS[u.id] = u.items.map((s) => { const [b, m, f] = s.split("|"); return { u: u.id, b, m: m.split("/"), f, k: hash(u.id + "|" + b + "|" + f) }; });
+});
+const totsItems = () => UNIDADES.flatMap((u) => ITEMS[u.id]);
+const itemPerClau = (() => { const m = {}; totsItems().forEach((it) => { m[it.k] = it; }); return (k) => m[k]; })();
+const posa = (f, b, html) => f.replace(reParaula(b), (x, a) => a + html);
+
+// Tria primer els ítems que toca repassar (mai vistos, fallats, fa temps)
+function triaItems(llista, n) {
+  const ara = Date.now();
+  const pes = (it) => { const e = EST.it[it.k]; if (!e) return Math.random() * 2; return 2 + e[2] * 3 - Math.min(3, (ara - e[3]) / 864e5) + Math.random() * 2; };
+  return llista.map((it) => [pes(it), it]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+}
+
+// ------------------------------------------------------------------- constructors de preguntes (objectes simples: es poden enviar en directe)
+function diff(a, b) {
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return { pre: a.slice(0, i), ma: a.slice(i, a.length - j), mb: b.slice(i, b.length - j), post: a.slice(a.length - j) };
+}
+function fesForat(it) {
+  for (const w of barreja(it.m)) {
+    const d = diff(it.b, w);
+    if ((d.ma || d.mb) && d.ma.length <= 3 && d.mb.length <= 3 && !/[\s'’\-·]/.test(d.ma + d.mb)) return { pre: d.pre, post: d.post, o: [d.ma, d.mb], w };
+  }
+  return null;
+}
+function fesPregunta(it, k) {
+  const base = { k, u: it.u, ik: it.k, b: it.b, f: it.f };
+  const w = tria(it.m);
+  if (k === "tria") return Object.assign(base, { o: barreja([it.b].concat(it.m).filter((x, i, v) => v.indexOf(x) === i)).slice(0, 4) });
+  if (k === "forat") { const fo = fesForat(it); return fo ? Object.assign(base, fo) : fesPregunta(it, "tria"); }
+  if (k === "escriu" || k === "caza") return Object.assign(base, { w });
+  if (k === "dictat" || k === "frase") return base;
+  return fesPregunta(it, "tria");
+}
+function preguntaRegla(u, r) { return { k: "regla", u: u.id, p: r[0], o: barreja([r[1]].concat(r[2])), c: r[1], e: r[3] }; }
+function preguntaText(t) { return { k: "text", u: "txt", t }; }
+
+function tipusPossibles(tipus, ambEscolta) {
+  if (tipus !== "mezcla") return [tipus];
+  const v = ["tria", "tria", "forat", "escriu", "escriu", "caza", "caza"];
+  if (ambEscolta) v.push("dictat");
+  return v;
+}
+// Una tanda: unitats (ids), tipus, quantitat
+function fesTanda(ids, tipus, n, ambEscolta) {
+  const qs = [];
+  if (tipus === "regla") {
+    const totes = ids.flatMap((id) => uDe(id).reglas.map((r) => [uDe(id), r]));
+    barreja(totes).slice(0, n).forEach(([u, r]) => qs.push(preguntaRegla(u, r)));
+    return qs;
+  }
+  if (tipus === "text") { barreja(ORTO.textos).slice(0, n).forEach((t) => qs.push(preguntaText(t))); return qs; }
+  const pool = ids.flatMap((id) => ITEMS[id] || []);
+  const its = barreja(triaItems(pool, n));
+  const tps = tipusPossibles(tipus, ambEscolta);
+  its.forEach((it) => qs.push(fesPregunta(it, tria(tps))));
+  if (tipus === "mezcla") {
+    // Hi afegeix alguna pregunta de teoria i, si hi és, algun text
+    const reg = ids.flatMap((id) => uDe(id).reglas.map((r) => [uDe(id), r]));
+    const nr = Math.min(reg.length, Math.round(n / 8));
+    barreja(reg).slice(0, nr).forEach(([u, r], i) => qs.splice(Math.min(qs.length, 2 + i * 7), 1, preguntaRegla(u, r)));
+    if (ids.includes("txt") && ORTO.textos.length) qs.splice(qs.length - 1, 1, preguntaText(tria(ORTO.textos)));
+  }
+  return qs.slice(0, n);
+}
+
+// ------------------------------------------------------------------- veu (castellà)
+let VEU = null;
+function triaVeu() { if (!("speechSynthesis" in window)) return; const vs = speechSynthesis.getVoices(); VEU = vs.find((v) => /^es-ES/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang)) || null; }
+if ("speechSynthesis" in window) { triaVeu(); speechSynthesis.onvoiceschanged = () => { triaVeu(); if (V.vista === "unitat") pinta(); }; }
+function parla(t, lent) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  try {
+    const u = new SpeechSynthesisUtterance(t); u.lang = VEU ? VEU.lang : "es-ES"; u.rate = lent ? 0.7 : 0.92;
+    try { if (VEU) u.voice = VEU; } catch (e) {}
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ------------------------------------------------------------------- comparació de respostes
+const net = (s) => String(s || "").normalize("NFC").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
+const netP = (s) => net(s).replace(/^[¿¡«"(]+|[.,;:!?»")]+$/g, "");
+function igual(b, v, u) { const a = netP(b), c = netP(v); return u === "may" ? a === c : a.toLocaleLowerCase("es") === c.toLocaleLowerCase("es"); }
+const paraules = (s) => net(s).split(" ").map((w) => w.replace(/^[¿¡«"(—-]+|[.,;:!?»")—]+$/g, "")).filter(Boolean);
+// Compara una frase dictada paraula per paraula (LCS); retorna les paraules dolentes
+function comparaFrase(model, escrit) {
+  const A = paraules(model), B = paraules(escrit);
+  const eq = (x, y, i) => i === 0 ? x.toLocaleLowerCase("es") === y.toLocaleLowerCase("es") : x === y;
+  const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = eq(A[i], B[j], i) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const res = []; let i = 0, j = 0;
+  while (i < A.length && j < B.length) {
+    if (eq(A[i], B[j], i)) { res.push({ w: A[i], ok: true }); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) { res.push({ w: A[i], ok: false }); i++; }
+    else j++;
+  }
+  while (i < A.length) res.push({ w: A[i++], ok: false });
+  const bones = res.filter((r) => r.ok).length;
+  return { res, mal: Math.max(res.length - bones, B.length - bones) };
+}
+// Frase amb {mal|bé} → peces
+function analitza(f) {
+  const peces = [], re = /\{([^|}]+)\|([^}]+)\}|([^\s{]+)|(\s+)/g; let m;
+  while ((m = re.exec(f))) {
+    if (m[1] !== undefined) peces.push({ t: m[1], c: m[1] === m[2] ? null : m[2] });
+    else if (m[3] !== undefined) {
+      const mm = m[3].match(/^([¿¡«"(]*)(.*?)([.,;:!?»")]*)$/);
+      if (mm[1]) peces.push({ s: mm[1] }); if (mm[2]) peces.push({ t: mm[2], c: null }); if (mm[3]) peces.push({ s: mm[3] });
+    } else peces.push({ s: " " });
+  }
+  return peces;
+}
+
+// ------------------------------------------------------------------- estat de la pàgina
+const V = { vista: "inici", u: null, n: Number(E.llegeix("orto1-n", "20")) || 20, S: null, seg: null };
+const nav = document.querySelectorAll("#nav .pastilla");
+function marcaNav() { nav.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === (V.vista === "unitat" || V.vista === "sessio" ? "inici" : V.vista)))); }
+nav.forEach((b) => b.addEventListener("click", () => { if (V.S && !V.S.fi && V.vista === "sessio" && !confirm("¿Salir de la tanda? Se perderá lo que llevas.")) return; V.S = null; V.vista = b.dataset.v; if (V.vista === "seg") segCarrega(); pinta(); }));
+function mostraSeg() { $("navSeg").hidden = !(window.Jocs && Jocs.clauProfe()); }
+
+function domini(id) {
+  const its = ITEMS[id] || []; if (!its.length) return null;
+  let fets = 0, b = 0; its.forEach((it) => { const e = EST.it[it.k]; if (e) { fets++; if (e[2] >= 2) b++; } });
+  return { pc: Math.round(100 * b / its.length), fets, n: its.length };
+}
+const NPROVA = UNIDADES.filter((u) => u.items.length).length * 2;
+function errorsPendents() { return totsItems().filter((it) => { const e = EST.it[it.k]; return e && e[1] > 0 && e[2] < 3; }); }
+
+function pinta() {
+  marcaNav(); mostraSeg();
+  const v = $("vista");
+  if (V.vista === "inici") return pintaInici(v);
+  if (V.vista === "unitat") return pintaUnitat(v);
+  if (V.vista === "sessio") return pintaSessio(v);
+  if (V.vista === "prova") return pintaProva(v);
+  if (V.vista === "errors") return pintaErrors(v);
+  if (V.vista === "progres") return pintaProgres(v);
+  if (V.vista === "seg") return pintaSeg(v);
+}
+
+function pintaInici(v) {
+  const pend = errorsPendents().length, darrera = EST.prova[EST.prova.length - 1];
+  let h = '<div class="grans">' +
+    '<button type="button" class="gran-b" data-a="prova"><b>🎯 Prueba de nivel</b><span>' + (darrera ? "Última nota: " + coma(darrera.nota) + " · Hazla cada semana para ver cómo mejoras." : NPROVA + " preguntas de todas las unidades. Hazla ahora y repítela cada semana.") + "</span></button>" +
+    '<button type="button" class="gran-b" data-a="errors"><b>🔁 Mis errores' + (pend ? " (" + pend + ")" : "") + "</b><span>" + (pend ? "Las palabras que has fallado vuelven hasta que las domines." : "Aquí irán las palabras que falles.") + "</span></button>" +
+    '<button type="button" class="gran-b" data-a="mezcla"><b>🎲 Mezcla de todo</b><span>' + V.n + " preguntas de todas las unidades y de todos los tipos.</span></button></div>";
+  h += '<h3 style="margin:6px 0 8px">Unidades <span class="petit">· cada una con teoría y siete tipos de ejercicios</span></h3><div class="unitats">';
+  UNIDADES.forEach((u, i) => {
+    const d = domini(u.id);
+    const mida = u.id === "txt" ? u.textos.length + " textos con " + u.textos.reduce((s, t) => s + (t.match(/\{/g) || []).length, 0) + " faltas" : u.items.length + " palabras · " + u.reglas.length + " preguntas de teoría";
+    h += '<button type="button" class="unitat" data-u="' + u.id + '"><span class="ic">' + u.ic + '</span><span class="tt">' + (i + 1) + ". " + esc(u.t) + '</span><span class="mini">' + mida + (d && d.fets ? " · dominas el " + d.pc + " %" : "") + "</span>" +
+      (d ? '<span class="barra"><i style="width:' + d.pc + '%"></i></span>' : "<span></span>") + "</button>";
+  });
+  h += "</div>";
+  v.innerHTML = h;
+  v.querySelectorAll("[data-u]").forEach((b) => b.addEventListener("click", () => { V.u = b.dataset.u; V.vista = "unitat"; pinta(); window.scrollTo(0, 0); }));
+  v.querySelector('[data-a="prova"]').addEventListener("click", () => { V.vista = "prova"; pinta(); });
+  v.querySelector('[data-a="errors"]').addEventListener("click", () => { V.vista = "errors"; pinta(); });
+  v.querySelector('[data-a="mezcla"]').addEventListener("click", () => comenca({ ids: UNIDADES.map((u) => u.id), tipus: "mezcla", n: V.n, titol: "Mezcla de todo", tema: "Mezcla de todo" }));
+}
+
+function selN() { return '<label class="petit">Preguntas <select class="selc" id="selN">' + [10, 20, 30, 50].map((x) => "<option" + (x === V.n ? " selected" : "") + ">" + x + "</option>").join("") + "</select></label>"; }
+function lligaN() { const s = $("selN"); if (s) s.addEventListener("change", () => { V.n = Number(s.value); E.desa("orto1-n", String(V.n)); }); }
+
+function pintaUnitat(v) {
+  const u = uDe(V.u), d = domini(u.id), te = !!VEU;
+  let h = '<div class="fila-q"><button type="button" class="boto clar" id="bTorna">← Unidades</button><span class="petit">' + (d ? "Dominas " + d.pc + " % · has practicado " + d.fets + " de " + d.n + " palabras" : "") + "</span></div>";
+  h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
+  if (u.reales.length) h += '<h4>✏️ Errores reales de la clase</h4><div class="reals">' + u.reales.map((r) => '<span class="real"><s>' + esc(r[0]) + "</s> → <b>" + esc(r[1]) + "</b></span>").join("") + "</div>";
+  const dics = ((window.DICTADOS || {}).textos || []).filter((x) => (x.n === "taller1" || x.n === "1eso") && x.u.includes(u.id));
+  if (dics.length) h += '<h4>✒️ Dictados con estas palabras</h4><div class="reals">' + dics.map((x) => '<a class="real" href="../dictados/#d-' + x.id + '">' + esc(x.titulo) + " · " + esc((DICTADOS.niveles.find((n) => n.id === x.n) || {}).nom || "") + "</a>").join("") + "</div>";
+  h += "</div></div>";
+  h += '<div class="carta" style="margin-top:12px"><div class="fila-q"><h3 style="margin:0">Practica</h3>' + selN() + "</div><div class=\"tipus\">";
+  const tps = u.id === "txt" ? ["text"] : ["tria", "forat", "escriu", "caza", "dictat", "frase", "regla", "mezcla"];
+  tps.forEach((k) => {
+    const off = (ESCOLTA.includes(k) && !te) || (k === "regla" && !u.reglas.length);
+    h += '<button type="button" data-k="' + k + '"' + (off ? " disabled" : "") + "><b>" + TIPUS[k].nom + "</b><span>" + (off && ESCOLTA.includes(k) ? "Este navegador no tiene voz en castellano." : TIPUS[k].desc) + "</span></button>";
+  });
+  h += "</div></div>";
+  v.innerHTML = h; lligaN();
+  $("bTorna").addEventListener("click", () => { V.vista = "inici"; pinta(); });
+  v.querySelectorAll(".tipus button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.k;
+    comenca({ ids: [u.id], tipus: k, n: k === "text" ? Math.min(V.n, ORTO.textos.length) : V.n, titol: u.t + " · " + TIPUS[k].nom.replace(/^\S+\s/, ""), tema: u.t.split(" (")[0] + " · " + TIPUS[k].nom.replace(/^\S+\s/, "") });
+  }));
+}
+
+// ------------------------------------------------------------------- sessió
+function comenca(cfg, qsDonades) {
+  const qs = qsDonades || fesTanda(cfg.ids, cfg.tipus, cfg.n, !!VEU);
+  if (!qs.length) { alert("No hay ejercicios para esta selección."); return; }
+  if (qs.some((q) => ESCOLTA.includes(q.k)) && window.Musica) Musica.atura();
+  V.S = { cfg, qs, i: 0, ok: 0, fallos: [], perU: {}, fi: false, resp: null };
+  V.vista = "sessio"; pinta(); window.scrollTo(0, 0);
+}
+function anota(q, ok, escrit, faltes) {
+  const S = V.S;
+  const pu = S.perU[q.u] || (S.perU[q.u] = [0, 0]);
+  if (faltes) { pu[0] += faltes[0]; pu[1] += faltes[1]; } else { pu[0] += ok ? 1 : 0; pu[1]++; }
+  if (ok) S.ok++;
+  if (q.ik) marca(itemPerClau(q.ik), ok);
+  if (!ok && q.k !== "regla" && q.k !== "text") S.fallos.push({ b: q.b, w: escrit || "", u: q.u, ik: q.ik });
+  desaEst();
+  if (window.Directe) Directe.progres({ punts: S.ok * 100, encerts: S.ok, total: S.qs.length, fet: false, detall: S.fallos.length + " fallos" });
+}
+function marcSessio() {
+  const S = V.S;
+  return '<div class="marc"><span class="xifra"><b>' + Math.min(S.i + 1, S.qs.length) + "</b> <small>/ " + S.qs.length + '</small></span><span class="xifra"><b>' + S.ok + '</b> <small>bien</small></span><span class="petit" style="flex:1">' + esc(S.cfg.titol) + '</span><button class="boto clar" id="bSurt" type="button">✕ Salir</button></div>';
+}
+function pintaSessio(v) {
+  const S = V.S;
+  if (S.fi) return pintaFinal(v);
+  const q = S.qs[S.i];
+  if (q.k === "forat" && !q.oB) q.oB = barreja(q.o.slice());
+  let h = marcSessio() + '<div class="carta" id="cq"><div class="preg-et">' + TIPUS[q.k].nom + (q.u !== "txt" && uDe(q.u) ? " · " + esc(uDe(q.u).t) : "") + "</div>";
+  const fet = !!S.resp;
+  if (q.k === "tria") {
+    h += '<p class="frase">' + posa(esc(q.f), esc(q.b), fet ? '<span class="forat">' + esc(q.b) + "</span>" : '<span class="forat"> ? </span>') + '</p><div class="opcions">' +
+      q.o.map((o, i) => '<button type="button" class="opcio' + (fet ? (o === q.b ? " ok" : o === S.resp.v ? " mal" : "") : "") + '" data-o="' + i + '"' + (fet ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+  } else if (q.k === "forat") {
+    const forat = fet ? '<span class="forat">' + esc(q.o[0] || "") + "</span>" : '<span class="forat"> _ </span>';
+    h += '<p class="frase">' + posa(esc(q.f), esc(q.b), "<b>" + esc(q.pre) + forat + esc(q.post) + "</b>") + "</p>" +
+      '<div class="paraula-gran">' + esc(q.pre) + forat + esc(q.post) + '</div><div class="opcions">' +
+      q.oB.map((o) => '<button type="button" class="opcio' + (fet ? (o === q.o[0] ? " ok" : q.pre + o + q.post === S.resp.v ? " mal" : "") : "") + '" data-v="' + esc(o) + '" style="text-align:center;font-size:1.4rem"' + (fet ? " disabled" : "") + ">" + (o ? esc(o) : "(nada)") + "</button>").join("") + "</div>";
+  } else if (q.k === "escriu") {
+    h += '<p class="frase">' + posa(esc(q.f), esc(q.b), '<span class="mal-w">' + esc(q.w) + "</span>") + "</p>" +
+      '<div class="resp"><input class="camp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la palabra bien" value="' + (fet ? esc(S.resp.v) : "") + '"' + (fet ? " disabled" : "") + ">" + (fet ? "" : '<button class="boto" id="bOk" type="button">Comprobar</button>') + "</div>";
+  } else if (q.k === "dictat") {
+    h += '<div class="fila-q"><button type="button" class="so" data-so="1">🔊 Escuchar</button><button type="button" class="so" data-so="2">🐢 Despacio</button></div>' +
+      '<p class="frase">' + posa(esc(q.f), esc(q.b), fet ? '<span class="forat">' + esc(q.b) + "</span>" : '<span class="forat"> ? </span>') + "</p>" +
+      '<div class="resp"><input class="camp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la palabra que falta" value="' + (fet ? esc(S.resp.v) : "") + '"' + (fet ? " disabled" : "") + ">" + (fet ? "" : '<button class="boto" id="bOk" type="button">Comprobar</button>') + "</div>";
+  } else if (q.k === "frase") {
+    h += '<div class="fila-q"><button type="button" class="so" data-so="1">🔊 Escuchar</button><button type="button" class="so" data-so="2">🐢 Despacio</button><span class="petit">Escribe la frase entera, con mayúscula, tildes y punto.</span></div>' +
+      (fet ? '<p class="frase">' + S.resp.html + "</p>" : "") +
+      '<div class="resp"><input class="camp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe lo que oyes" value="' + (fet ? esc(S.resp.v) : "") + '"' + (fet ? " disabled" : "") + ">" + (fet ? "" : '<button class="boto" id="bOk" type="button">Comprobar</button>') + "</div>";
+  } else if (q.k === "regla") {
+    h += '<p class="preg">' + esc(q.p) + '</p><div class="opcions">' + q.o.map((o, i) => '<button type="button" class="opcio' + (fet ? (o === q.c ? " ok" : o === S.resp.v ? " mal" : "") : "") + '" data-o="' + i + '"' + (fet ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+  } else if (q.k === "caza" || q.k === "text") {
+    if (!q.peces) q.peces = analitza(q.k === "text" ? q.t : posa(q.f, q.b, "{" + q.w + "|" + q.b + "}"));
+    const nf = q.peces.filter((p) => p.c).length;
+    h += '<p class="petit">' + (q.k === "text" ? "Este texto tiene " + nf + " faltas." : "Esta frase tiene una falta.") + " Toca cada palabra incorrecta y escríbela bien.</p><p class=\"frase\" id=\"fr\">";
+    q.peces.forEach((p, i) => {
+      if (p.s !== undefined) { h += esc(p.s); return; }
+      if (!fet) { h += p.ed != null ? '<input class="ed" data-i="' + i + '" value="' + esc(p.ed) + '" size="' + Math.max(3, p.ed.length + 1) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' : '<button type="button" class="mot" data-i="' + i + '">' + esc(p.t) + "</button>"; return; }
+      const canviat = p.ed != null && net(p.ed) !== p.t;
+      if (p.c) { const be = canviat && igual(p.c, p.ed, q.u === "txt" ? "may" : q.u); h += '<span class="' + (be ? "mot ok" : canviat ? "mot mal" : "mot falta") + '">' + esc(canviat ? p.ed : p.t) + "</span>" + (be ? "" : '<span class="corr">→ ' + esc(p.c) + "</span>"); }
+      else h += '<span class="mot' + (canviat ? " mal" : "") + '">' + esc(canviat ? p.ed : p.t) + "</span>" + (canviat ? '<span class="corr">→ ' + esc(p.t) + "</span>" : "");
+    });
+    h += "</p>" + (fet ? "" : '<div class="peu"><span class="petit">Si te equivocas de palabra, vuelve a dejarla como estaba.</span><button class="boto" id="bOk" type="button">Comprobar</button></div>');
+  }
+  if (fet) h += '<div class="retro ' + (S.resp.ok ? "ok" : "mal") + '">' + S.resp.msg + '<span class="pista">💡 ' + esc(q.e || PISTA[q.u] || "") + '</span></div><div class="peu"><span></span><button class="boto" id="bSeg" type="button">' + (S.i + 1 < S.qs.length ? "Siguiente →" : "Ver resultado") + "</button></div>";
+  h += "</div>";
+  v.innerHTML = h;
+  $("bSurt").addEventListener("click", () => { if (!S.fi && S.i > 0 && !confirm("¿Salir de la tanda? Se perderá lo que llevas.")) return; V.S = null; V.vista = S.cfg.tornaA || (S.cfg.ids && S.cfg.ids.length === 1 ? "unitat" : "inici"); pinta(); });
+  lliga(q, v);
+}
+function lliga(q, v) {
+  const S = V.S, fet = !!S.resp;
+  const acaba = (ok, val, msg, faltes, extra) => { S.resp = Object.assign({ ok, v: val, msg }, extra || {}); anota(q, ok, val, faltes); pintaSessio(v); const b = $("bSeg"); if (b) b.focus({ preventScroll: true }); };
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { S.resp = null; S.i++; if (S.i >= S.qs.length) fiSessio(); pintaSessio(v); });
+  v.querySelectorAll("[data-so]").forEach((b) => b.addEventListener("click", () => parla(q.f, b.dataset.so === "2")));
+  if (fet) return;
+  if ((q.k === "dictat" || q.k === "frase") && !q.dit) { q.dit = true; setTimeout(() => parla(q.f), 250); }
+  if (q.k === "tria" || q.k === "regla") {
+    v.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => {
+      const o = q.o[Number(b.dataset.o)], bo = q.k === "tria" ? q.b : q.c, ok = o === bo;
+      acaba(ok, o, ok ? "✔ ¡Bien!" : "✘ No. " + (q.k === "tria" ? "Se escribe <b>" + esc(q.b) + "</b>." : "La respuesta es: <b>" + esc(q.c) + "</b>."));
+    }));
+  } else if (q.k === "forat") {
+    v.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => { const ok = b.dataset.v === q.o[0]; acaba(ok, q.pre + b.dataset.v + q.post, ok ? "✔ ¡Bien! <b>" + esc(q.b) + "</b>" : "✘ No. Se escribe <b>" + esc(q.b) + "</b> (no <s>" + esc(q.w) + "</s>)."); }));
+  } else if (q.k === "escriu" || q.k === "dictat") {
+    const inp = $("inp"); setTimeout(() => inp.focus({ preventScroll: true }), 30);
+    const fes = () => { const val = net(inp.value); if (!val) { inp.focus(); return; } const ok = igual(q.b, val, q.u); acaba(ok, val, ok ? "✔ ¡Bien! <b>" + esc(q.b) + "</b>" : "✘ Se escribe <b>" + esc(q.b) + "</b>" + (val ? " (has escrito <s>" + esc(val) + "</s>)" : "") + "."); };
+    $("bOk").addEventListener("click", fes); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") fes(); });
+  } else if (q.k === "frase") {
+    const inp = $("inp"); setTimeout(() => inp.focus({ preventScroll: true }), 30);
+    const fes = () => {
+      const val = net(inp.value); if (!val) { inp.focus(); return; }
+      const c = comparaFrase(q.f, val), mal = c.mal;
+      const html = c.res.map((r) => r.ok ? esc(r.w) : '<span class="mot falta">' + esc(r.w) + "</span>").join(" ");
+      const clau = c.res.find((r) => netP(r.w) === netP(q.b));
+      const ok = mal === 0;
+      acaba(ok, val, ok ? "✔ ¡Perfecto!" : "✘ " + mal + (mal === 1 ? " palabra mal" : " palabras mal") + ". En naranja, cómo se escriben." + (clau && !clau.ok ? " Fíjate sobre todo en <b>" + esc(q.b) + "</b>." : ""), null, { html });
+    };
+    $("bOk").addEventListener("click", fes); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") fes(); });
+  } else if (q.k === "caza" || q.k === "text") {
+    const fr = $("fr");
+    fr.addEventListener("click", (e) => { const b = e.target.closest("button.mot"); if (!b) return; const p = q.peces[Number(b.dataset.i)]; p.ed = p.t; pintaSessio(v); const inp = v.querySelector('input.ed[data-i="' + b.dataset.i + '"]'); if (inp) { inp.focus(); inp.select(); } });
+    fr.addEventListener("input", (e) => { const i = e.target.closest("input.ed"); if (!i) return; q.peces[Number(i.dataset.i)].ed = i.value; i.size = Math.max(3, i.value.length + 1); });
+    fr.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.closest("input.ed")) $("bOk").click(); });
+    fr.addEventListener("focusout", (e) => { const i = e.target.closest("input.ed"); if (!i) return; const p = q.peces[Number(i.dataset.i)]; if (net(i.value) === p.t || !net(i.value)) setTimeout(() => { if (document.activeElement !== i) { p.ed = null; pintaSessio(v); } }, 120); });
+    $("bOk").addEventListener("click", () => {
+      let bones = 0, tot = 0, males = 0; const errs = [];
+      q.peces.forEach((p) => {
+        if (p.t === undefined) return;
+        const canviat = p.ed != null && net(p.ed) !== p.t;
+        if (p.c) { tot++; if (canviat && igual(p.c, p.ed, q.u === "txt" ? "may" : q.u)) bones++; else errs.push({ b: p.c, w: canviat ? net(p.ed) : p.t }); }
+        else if (canviat) males++;
+      });
+      const ok = bones === tot && !males;
+      if (q.k === "text") errs.forEach((x) => S.fallos.push({ b: x.b, w: x.w, u: "txt" }));
+      acaba(ok, errs.map((x) => x.w).join(" "), ok ? "✔ ¡Perfecto! " + (tot > 1 ? "Has corregido las " + tot + " faltas." : "") : "✘ Has corregido " + bones + " de " + tot + (tot === 1 ? " falta" : " faltas") + (males ? " y has cambiado " + males + (males === 1 ? " palabra que estaba bien" : " palabras que estaban bien") : "") + ".", q.k === "text" ? [bones, tot] : null);
+    });
+  }
+}
+
+function coma(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+function fiSessio() {
+  const S = V.S; S.fi = true;
+  const n = S.qs.length, nota = n ? 10 * S.ok / n : 0;
+  EST.ses.push({ d: Date.now(), t: S.cfg.tema, ok: S.ok, n });
+  if (S.cfg.prova) {
+    const per = {}; Object.keys(S.perU).forEach((u) => { per[u] = S.perU[u]; });
+    EST.prova.push({ d: Date.now(), nota: Math.round(nota * 10) / 10, per });
+  }
+  desaEst();
+  const unitats = Object.keys(S.perU).map((u) => u + " " + S.perU[u][0] + "/" + S.perU[u][1]).join(", ");
+  const neteja = (s) => String(s).replace(/[,·←|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  const fallos = S.fallos.map((f) => neteja(f.b) + "←" + neteja(f.w || "?")).join(", ");
+  const detall = ("Unidades: " + unitats + (fallos ? " · Fallos: " + fallos : " · Sin fallos")).slice(0, 1900);
+  if (window.Directe) Directe.progres({ punts: S.ok * 100, encerts: S.ok, total: n, fet: true, detall: S.fallos.length + " fallos" });
+  E.registra({ joc: "ortografia", tema: "1.º ESO · " + (S.cfg.prova ? "Prueba de nivel" : S.cfg.tema), encerts: S.ok, total: n, punts: Math.round(nota * 10), detall });
+}
+function pintaFinal(v) {
+  const S = V.S, n = S.qs.length, nota = n ? 10 * S.ok / n : 0;
+  const cl = nota >= 8.7 ? "n-ok" : nota >= 5 ? "n-mig" : "n-mal";
+  const vistos = new Set();
+  const fallos = S.fallos.filter((f) => { const k = f.b + "|" + f.w; return !vistos.has(k) && vistos.add(k); });
+  let h = '<div class="carta final"><h2>' + (S.cfg.prova ? "Prueba de nivel" : "Fin de la tanda") + '</h2><div class="gran ' + cl + '">' + coma(nota) + '</div><p>' + S.ok + " de " + n + " bien</p>";
+  if (S.cfg.prova && EST.prova.length > 1) { const ant = EST.prova[EST.prova.length - 2].nota, dif = Math.round((nota - ant) * 10) / 10; h += "<p>" + (dif > 0 ? "📈 Has mejorado " + coma(dif) + " puntos respecto a la última prueba (" + coma(ant) + ")." : dif < 0 ? "📉 " + coma(-dif) + " puntos menos que la última vez (" + coma(ant) + "). ¡Repasa tus errores!" : "Igual que la última vez.") + "</p>"; }
+  if (fallos.length) h += '<div class="errors"><b>Tienes que trabajar estas palabras:</b><ul class="llista-f">' + fallos.map((f) => "<li><b>" + esc(f.b) + "</b>" + (f.w && f.w !== "?" && f.w !== f.b ? " (no <s>" + esc(f.w) + "</s>)" : "") + "</li>").join("") + "</ul></div>";
+  else h += "<p><b>🎉 ¡Sin fallos!</b></p>";
+  const perU = Object.keys(S.perU).filter((u) => uDe(u));
+  if (perU.length > 1) h += '<div style="text-align:left;margin-top:12px">' + perU.map((u) => { const [a, t] = S.perU[u]; const pc = t ? Math.round(100 * a / t) : 0; return '<div class="prog-u"><span>' + uDe(u).ic + '</span><span><span class="petit">' + esc(uDe(u).t) + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + a + "/" + t + "</span></div>"; }).join("") + "</div>";
+  h += '<div class="fila-q" style="justify-content:center;margin-top:14px">' + (S.fallos.some((f) => f.ik) ? '<button type="button" class="boto" id="bFallos">🔁 Repite solo los fallos</button>' : "") + '' + (S.cfg.directe ? "" : '<button type="button" class="boto clar" id="bAltra">↻ Otra tanda</button>') + '<button type="button" class="boto clar" id="bTornaF">← Volver</button></div>';
+  h += '<p class="petit">' + (window.Jocs && Jocs.jo() ? "✔ Resultado enviado al profesor." : "Identifícate con el correo del instituto (arriba) para que el profesor vea tus resultados.") + "</p></div>";
+  v.innerHTML = h;
+  const bf = $("bFallos"); if (bf) bf.addEventListener("click", () => { const its = [...new Set(S.fallos.filter((f) => f.ik).map((f) => f.ik))].map(itemPerClau).filter(Boolean); comenca(Object.assign({}, S.cfg, { titol: "Repaso de fallos", tema: "Repaso de fallos", prova: false }), barreja(its).map((it) => fesPregunta(it, tria(["escriu", "escriu", "forat", "caza"])))); });
+  const ba = $("bAltra"); if (ba) ba.addEventListener("click", () => { if (S.cfg.prova) return comencaProva(); if (S.cfg.errors) return comencaErrors(); comenca(S.cfg); });
+  $("bTornaF").addEventListener("click", () => { V.S = null; V.vista = S.cfg.tornaA || (S.cfg.ids && S.cfg.ids.length === 1 ? "unitat" : "inici"); pinta(); });
+}
+
+// ------------------------------------------------------------------- prova de nivell
+function comencaProva() {
+  const qs = [];
+  UNIDADES.filter((u) => u.items.length).forEach((u) => {
+    const its = barreja(triaItems(ITEMS[u.id], 6)).slice(0, 2);
+    its.forEach((it, i) => qs.push(fesPregunta(it, i === 0 ? "escriu" : tria(["tria", "forat", "caza"]))));
+  });
+  comenca({ ids: UNIDADES.map((u) => u.id), tipus: "prova", n: qs.length, titol: "Prueba de nivel", tema: "Prueba de nivel", prova: true, tornaA: "prova" }, barreja(qs));
+}
+function pintaProva(v) {
+  const P = EST.prova;
+  let h = '<div class="carta"><h2 style="margin-top:0">🎯 Prueba de nivel</h2><p>' + NPROVA + ' preguntas: dos de cada unidad, casi todas de escribir. Sirve para medir cómo mejoras: hazla ahora y repítela cada semana. Las preguntas cambian cada vez.</p><button type="button" class="boto" id="bProva">Empezar la prueba</button></div>';
+  if (P.length) h += '<div class="carta" style="margin-top:12px"><h3 style="margin-top:0">Tus pruebas</h3>' + grafic(P) + '<table class="seg-t" style="margin-top:8px"><tr><th>Fecha</th><th>Nota</th></tr>' + P.slice().reverse().map((p) => "<tr><td>" + data(p.d) + '</td><td class="' + clN(p.nota) + '">' + coma(p.nota) + "</td></tr>").join("") + "</table></div>";
+  v.innerHTML = h;
+  $("bProva").addEventListener("click", comencaProva);
+}
+const clN = (x) => x >= 8.7 ? "n-ok" : x >= 5 ? "n-mig" : "n-mal";
+function data(t) { const d = new Date(t); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear(); }
+function grafic(P) {
+  const W = 600, H = 170, m = 28, n = P.length;
+  const x = (i) => m + (n === 1 ? (W - 2 * m) / 2 : i * (W - 2 * m) / (n - 1)), y = (v) => H - 20 - v * (H - 40) / 10;
+  let s = '<svg class="graf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución de las notas">';
+  [0, 5, 10].forEach((g) => { s += '<line x1="' + m + '" x2="' + (W - 8) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e3e1db"/><text x="4" y="' + (y(g) + 4) + '" font-size="11" fill="#6b6b66">' + g + "</text>"; });
+  s += '<polyline fill="none" stroke="#b4462c" stroke-width="2.5" points="' + P.map((p, i) => x(i) + "," + y(p.nota)).join(" ") + '"/>';
+  P.forEach((p, i) => { s += '<circle cx="' + x(i) + '" cy="' + y(p.nota) + '" r="4.5" fill="#b4462c"/><text x="' + x(i) + '" y="' + (y(p.nota) - 9) + '" font-size="11" text-anchor="middle" fill="#1d1d1b">' + coma(p.nota) + "</text>"; });
+  return s + "</svg>";
+}
+
+// ------------------------------------------------------------------- els meus errors
+function comencaErrors() {
+  const its = errorsPendents().sort((a, b) => EST.it[a.k][2] - EST.it[b.k][2]).slice(0, V.n);
+  if (!its.length) return;
+  comenca({ ids: [], tipus: "errors", n: its.length, titol: "Mis errores", tema: "Mis errores", errors: true, tornaA: "errors" }, barreja(its).map((it) => fesPregunta(it, tria(["escriu", "escriu", "forat", "tria", "caza"]))));
+}
+function pintaErrors(v) {
+  const its = errorsPendents().sort((a, b) => EST.it[b.k][1] - EST.it[a.k][1]);
+  let h = '<div class="carta"><h2 style="margin-top:0">🔁 Mis errores</h2>';
+  if (!its.length) h += "<p>Todavía no tienes errores pendientes. Cuando falles una palabra, aparecerá aquí y volverá a salir hasta que la aciertes tres veces seguidas.</p>";
+  else h += "<p>Tienes <b>" + its.length + "</b> palabras pendientes. Vuelven a salir hasta que las aciertas tres veces seguidas.</p><div class=\"fila-q\">" + selN() + '<button type="button" class="boto" id="bErr">Practicar mis errores</button></div><ul class="llista-f">' +
+    its.map((it) => { const e = EST.it[it.k]; return "<li><b>" + esc(it.b) + '</b> <span class="petit">(no ' + esc(it.m[0]) + ") · " + e[1] + (e[1] === 1 ? " fallo" : " fallos") + " · " + "●".repeat(e[2]) + "○".repeat(3 - Math.min(3, e[2])) + "</span></li>"; }).join("") + "</ul>";
+  v.innerHTML = h + "</div>"; lligaN();
+  const b = $("bErr"); if (b) b.addEventListener("click", comencaErrors);
+}
+
+// ------------------------------------------------------------------- el meu progrés
+function pintaProgres(v) {
+  const tot = EST.ses.reduce((s, x) => s + x.n, 0), ok = EST.ses.reduce((s, x) => s + x.ok, 0);
+  let h = '<div class="carta"><h2 style="margin-top:0">📈 Mi progreso</h2><div class="marc"><span class="xifra"><b>' + EST.ses.length + '</b> <small>tandas</small></span><span class="xifra"><b>' + tot + '</b> <small>preguntas</small></span><span class="xifra"><b>' + (tot ? Math.round(100 * ok / tot) : 0) + ' %</b> <small>aciertos</small></span><span class="xifra"><b>' + errorsPendents().length + "</b> <small>errores pendientes</small></span></div>";
+  h += "<h3>Dominio por unidades</h3>";
+  UNIDADES.filter((u) => u.items.length).forEach((u) => { const d = domini(u.id); h += '<div class="prog-u"><span>' + u.ic + '</span><span><span class="petit">' + esc(u.t) + '</span><span class="barra"><i style="width:' + d.pc + '%"></i></span></span><span class="pc">' + d.pc + " %</span></div>"; });
+  if (EST.prova.length) h += "<h3>Pruebas de nivel</h3>" + grafic(EST.prova);
+  if (EST.ses.length) h += '<h3>Últimas tandas</h3><table class="seg-t"><tr><th>Fecha</th><th>Qué</th><th>Nota</th></tr>' + EST.ses.slice(-15).reverse().map((s) => "<tr><td>" + data(s.d) + "</td><td>" + esc(s.t) + '</td><td class="' + clN(10 * s.ok / s.n) + '">' + s.ok + "/" + s.n + "</td></tr>").join("") + "</table>";
+  h += '<p class="petit">Este resumen está guardado en este navegador. El profesor ve tus resultados en todos los dispositivos si te identificas con el correo.</p></div>';
+  v.innerHTML = h;
+}
+
+// ------------------------------------------------------------------- seguiment (professor)
+function parseDetall(d) {
+  const r = { u: {}, f: [] }; if (!d) return r;
+  const mu = d.match(/Unidades: ([^·]*)/); if (mu) mu[1].split(",").forEach((x) => { const m = x.trim().match(/^(\S+) (\d+)\/(\d+)$/); if (m) r.u[m[1]] = [Number(m[2]), Number(m[3])]; });
+  const mf = d.match(/Fallos: (.*)$/); if (mf) mf[1].split(", ").forEach((x) => { const p = x.split("←"); if (p[0]) r.f.push({ b: p[0].trim(), w: (p[1] || "").trim() }); });
+  return r;
+}
+async function segCarrega() {
+  V.seg = V.seg || { classes: null, cl: E.llegeix("orto-seg-cl", ""), res: null, al: null, err: "" };
+  const s = V.seg; s.err = "";
+  try {
+    if (!s.classes) s.classes = await Jocs.api("/api/classes", { profe: true });
+    if (!s.cl || !s.classes.some((c) => c.codi === s.cl)) s.cl = (s.classes[0] || {}).codi || "";
+    if (s.cl) s.res = (await Jocs.api("/api/resultats?classe=" + s.cl + "&des=0", { profe: true })).filter((r) => r.joc === "ortografia" || (r.joc === "directe" && /ortograf/i.test(r.tema || "")));
+  } catch (e) { s.err = e.message === "Failed to fetch" ? "No hay conexión con el servidor de los juegos." : e.message; }
+  if (V.vista === "seg") pinta();
+}
+function pintaSeg(v) {
+  const s = V.seg;
+  if (!window.Jocs || !Jocs.clauProfe()) { v.innerHTML = '<div class="carta"><p>Entra primero en el «Mode professor» (arriba a la derecha).</p></div>'; return; }
+  if (!s || (!s.classes && !s.err)) { v.innerHTML = '<div class="carta"><p class="petit">Cargando…</p></div>'; return; }
+  if (s.err) { v.innerHTML = '<div class="carta"><p class="avis mal">' + esc(s.err) + '</p><button class="boto clar" id="bRe" type="button">Volver a probar</button></div>'; $("bRe").onclick = () => { V.seg = null; segCarrega(); }; return; }
+  const c = s.classes.find((x) => x.codi === s.cl);
+  let h = '<div class="carta"><h2 style="margin-top:0">👩‍🏫 Seguimiento del taller de 1.º</h2><div class="fila-q"><label>Clase <select class="selc" id="selCl">' + s.classes.map((x) => '<option value="' + x.codi + '"' + (x.codi === s.cl ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + '</select></label><button class="boto clar" id="bRe" type="button">↻ Actualizar</button><button class="boto clar" id="bCopia" type="button">📋 Copiar resumen</button></div>';
+  if (!s.res) { v.innerHTML = h + '<p class="petit">Cargando resultados…</p></div>'; lligaSeg(v); return; }
+  // Agrupa per alumne
+  const A = {};
+  (c ? c.alumnes : []).forEach((a) => { A[a] = { ses: 0, n: 0, ok: 0, prova: [], f: {}, u: {}, darrer: 0 }; });
+  s.res.slice().sort((a, b) => a.quan - b.quan).forEach((r) => {
+    const a = A[r.alumne] || (A[r.alumne] = { ses: 0, n: 0, ok: 0, prova: [], f: {}, u: {}, darrer: 0 });
+    a.ses++; a.n += r.total; a.ok += r.encerts; a.darrer = Math.max(a.darrer, r.quan);
+    if (/Prueba de nivel$/.test(r.tema || "")) a.prova.push({ d: r.quan, nota: r.total ? Math.round(100 * r.encerts / r.total) / 10 : 0 });
+    const p = parseDetall(r.detall);
+    Object.keys(p.u).forEach((u) => { const x = a.u[u] || (a.u[u] = [0, 0]); x[0] += p.u[u][0]; x[1] += p.u[u][1]; });
+    p.f.forEach((f) => { const k = f.b; const x = a.f[k] || (a.f[k] = { n: 0, w: {} }); x.n++; if (f.w && f.w !== "?") x.w[f.w] = (x.w[f.w] || 0) + 1; });
+  });
+  s.A = A;
+  const noms = Object.keys(A).sort((x, y) => x.localeCompare(y, "ca"));
+  if (s.al && A[s.al]) return pintaSegAlumne(v, h, s.al, A[s.al]);
+  const senseRes = noms.filter((nm) => !A[nm].ses);
+  h += '<div class="taula-ample"><table class="seg-t"><tr><th>Alumno</th><th>Tandas</th><th>Preguntas</th><th>% bien</th><th>Pruebas de nivel</th><th>Errores más repetidos</th><th>Último día</th></tr>';
+  noms.forEach((nm) => {
+    const a = A[nm], pc = a.n ? Math.round(100 * a.ok / a.n) : null;
+    const top = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n).slice(0, 4);
+    h += '<tr class="clic" data-al="' + esc(nm) + '"><td><b>' + esc(nm) + "</b></td><td>" + a.ses + "</td><td>" + a.n + "</td><td>" + (pc == null ? "—" : '<span class="' + clN(pc / 10) + '">' + pc + " %</span>") + '</td><td class="evo">' + (a.prova.length ? a.prova.map((p) => '<span class="' + clN(p.nota) + '">' + coma(p.nota) + "</span>").join(" → ") : "—") + "</td><td>" + top.map((k) => '<span class="xip">' + esc(k) + (a.f[k].n > 1 ? " ×" + a.f[k].n : "") + "</span>").join("") + "</td><td>" + (a.darrer ? data(a.darrer) : "—") + "</td></tr>";
+  });
+  h += "</table></div>";
+  if (senseRes.length) h += '<p class="petit">Todavía no han practicado: ' + senseRes.map(esc).join(", ") + ".</p>";
+  // Errors de tota la classe
+  const C = {};
+  noms.forEach((nm) => Object.keys(A[nm].f).forEach((k) => { const x = C[k] || (C[k] = { n: 0, al: 0 }); x.n += A[nm].f[k].n; x.al++; }));
+  const topC = Object.keys(C).sort((x, y) => C[y].al - C[x].al || C[y].n - C[x].n).slice(0, 40);
+  if (topC.length) h += '<h3>Errores de la clase en el taller</h3><p class="petit">Entre paréntesis, cuántos alumnos la han fallado.</p><div>' + topC.map((k) => '<span class="xip">' + esc(k) + " (" + C[k].al + ")</span>").join("") + "</div>";
+  // Unitats de la classe
+  const UC = {}; noms.forEach((nm) => Object.keys(A[nm].u).forEach((u) => { const x = UC[u] || (UC[u] = [0, 0]); x[0] += A[nm].u[u][0]; x[1] += A[nm].u[u][1]; }));
+  const ucs = Object.keys(UC).filter((u) => uDe(u)).sort((x, y) => UC[x][0] / UC[x][1] - UC[y][0] / UC[y][1]);
+  if (ucs.length) h += "<h3>Unidades (de más floja a más fuerte)</h3>" + ucs.map((u) => { const pc = Math.round(100 * UC[u][0] / UC[u][1]); return '<div class="prog-u"><span>' + uDe(u).ic + '</span><span><span class="petit">' + esc(uDe(u).t) + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + pc + " %</span></div>"; }).join("");
+  v.innerHTML = h + '<p class="petit">Toca un alumno para ver su detalle. Para pasar las notas a la graella, usa «Jocs» en el Assistent de la Bitàcola (juego: Taller de ortografía).</p></div>';
+  lligaSeg(v);
+  v.querySelectorAll("[data-al]").forEach((tr) => tr.addEventListener("click", () => { s.al = tr.dataset.al; pinta(); window.scrollTo(0, 0); }));
+}
+function pintaSegAlumne(v, h, nm, a) {
+  h += '<div class="fila-q"><button class="boto clar" id="bTornaS" type="button">← Toda la clase</button><h3 style="margin:0">' + esc(nm) + "</h3></div>";
+  h += '<div class="marc"><span class="xifra"><b>' + a.ses + '</b> <small>tandas</small></span><span class="xifra"><b>' + a.n + '</b> <small>preguntas</small></span><span class="xifra"><b>' + (a.n ? Math.round(100 * a.ok / a.n) : 0) + ' %</b> <small>bien</small></span></div>';
+  if (a.prova.length) h += "<h4>Pruebas de nivel</h4>" + grafic(a.prova) + '<p class="petit">' + a.prova.map((p) => data(p.d) + ": " + coma(p.nota)).join(" · ") + "</p>";
+  const us = Object.keys(a.u).filter((u) => uDe(u));
+  if (us.length) h += "<h4>Por unidades</h4>" + us.map((u) => { const pc = Math.round(100 * a.u[u][0] / a.u[u][1]); return '<div class="prog-u"><span>' + uDe(u).ic + '</span><span><span class="petit">' + esc(uDe(u).t) + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + a.u[u][0] + "/" + a.u[u][1] + "</span></div>"; }).join("");
+  const fk = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n);
+  if (fk.length) h += "<h4>Errores a trabajar</h4><ul class=\"llista-f\">" + fk.map((k) => { const ws = Object.keys(a.f[k].w); return "<li><b>" + esc(k) + "</b>" + (a.f[k].n > 1 ? " ×" + a.f[k].n : "") + (ws.length ? ' <span class="petit">(escribió ' + ws.map((w) => "<s>" + esc(w) + "</s>").join(", ") + ")</span>" : "") + "</li>"; }).join("") + "</ul>";
+  v.innerHTML = h + "</div>";
+  lligaSeg(v);
+  $("bTornaS").addEventListener("click", () => { V.seg.al = null; pinta(); });
+}
+function lligaSeg(v) {
+  const s = V.seg;
+  const sc = $("selCl"); if (sc) sc.addEventListener("change", () => { s.cl = sc.value; s.res = null; s.al = null; E.desa("orto-seg-cl", s.cl); pinta(); segCarrega(); });
+  const br = $("bRe"); if (br) br.addEventListener("click", () => { s.res = null; pinta(); segCarrega(); });
+  const bc = $("bCopia"); if (bc) bc.addEventListener("click", () => {
+    if (!s.A) return;
+    const c = s.classes.find((x) => x.codi === s.cl);
+    const t = "Taller de ortografía 1.º ESO · " + (c ? c.nom : "") + "\n\n" + Object.keys(s.A).sort((x, y) => x.localeCompare(y, "ca")).map((nm) => {
+      const a = s.A[nm]; const top = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n).slice(0, 10);
+      return nm + ": " + a.ses + " tandas, " + a.n + " preguntas" + (a.n ? " (" + Math.round(100 * a.ok / a.n) + " % bien)" : "") + (a.prova.length ? " · pruebas: " + a.prova.map((p) => coma(p.nota)).join(" → ") : "") + (top.length ? " · a trabajar: " + top.join(", ") : "");
+    }).join("\n");
+    navigator.clipboard.writeText(t).then(() => { bc.textContent = "✔ Copiado"; setTimeout(() => { bc.textContent = "📋 Copiar resumen"; }, 1800); }).catch(() => alert(t));
+  });
+}
+
+// ------------------------------------------------------------------- en directe (tota la classe)
+Directe.configura({
+  joc: "ortografia", nom: "Taller de ortografía 1.º", temps: 900, quantitat: { et: "Preguntas", v: [10, 15, 20, 30], def: 15 },
+  tema: () => V.vista === "unitat" && V.u ? "Ortografía 1.º · " + uDe(V.u).t : "Ortografía 1.º · Mezcla de todo",
+  prepara: (n) => {
+    const ids = V.vista === "unitat" && V.u ? [V.u] : UNIDADES.map((u) => u.id);
+    const qs = fesTanda(ids, ids.length === 1 && ids[0] === "txt" ? "text" : "mezcla", n || 15, false);
+    const titol = ids.length === 1 ? uDe(ids[0]).t : "Mezcla de todo";
+    return { titol, qs };
+  },
+  juga: (d) => comenca({ ids: [], tipus: "mezcla", n: d.qs.length, titol: d.titol, tema: "Ortografía 1.º · " + d.titol, directe: true }, d.qs)
+});
+
+E.pissarra($("bPissarra"));
+{ const m = location.hash.match(/^#unidad-([\w-]+)$/); if (m && uDe(m[1])) { V.u = m[1]; V.vista = "unitat"; } }
+pinta();
+setTimeout(mostraSeg, 600);
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
