@@ -64,6 +64,8 @@
                   ritme: "x.xx.x.xx.x.xx.x", baix: "0.0.7.0.0.0.7.4.", k: "x...x...x...x...", s: "....x.......x...", h: "xxxxxxxxxxxxxxxx", volum: 0.6 },
     memory:     { bpm: 92, arrel: 62, escala: "major", pas: 12, penta: true, acords: [0, 3, 4, 0], ona: "sine", baixOna: "triangle", coixi: 0.8, pluck: true,
                   ritme: "x.xx.xx.x.x.", baix: "0.....4.....", k: "x.....x.....", s: "", h: "..x..x..x..x", volum: 0.9 },
+    ortografia: { bpm: 98, arrel: 62, escala: "doria", pas: 16, acords: [0, 3, 5, 4], ona: "triangle", baixOna: "sine", coixi: 0.7, pluck: true,
+                  ritme: "x.x.x..xx.x.x...", baix: "0...0.4.0...4...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.8 },
     general:    { bpm: 100, arrel: 60, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.8,
                   ritme: "x.x.x-..x.x.x-..", baix: "0...0...4...0...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 }
   };
