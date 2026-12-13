@@ -37,6 +37,8 @@ textarea{width:100%}
 .tema h3{margin:0;font-size:1.05rem}
 .tema.destacat{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .tema .niv{display:flex;gap:6px;flex-wrap:wrap}
+.tema .grup{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin:4px 0 -2px;padding-top:6px;border-top:1px dashed var(--linia)}
+.tema .grup:first-of-type{border-top:0;padding-top:0}
 .tema .niv button{font:inherit;font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--linia);background:#f6f5f2;cursor:pointer;text-align:left}
 .tema .niv button:hover{border-color:var(--accent);color:var(--accent)}
 .tema .eines{display:flex;gap:6px;flex-wrap:wrap}
@@ -261,18 +263,33 @@ async function carregaJSON(nom) { if (!DADES[nom]) DADES[nom] = await (await fet
 
 async function carregaTemes() {
   const bancs = await carregaJSON("bancs.json");
-  TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => n[0]), fes: (niv, n) => preguntesBanc(b, niv, n) }));
+  // Un nivell pot dur grup (curs) i id antic: [nom, preguntes, grup, idAntic]. Els grups es mostren com a subapartats dins del bloc.
+  TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => (n[2] ? n[2] + " · " : "") + n[0]), curts: b.nivells.map((n) => n[0]), grups: b.nivells.map((n) => n[2] || ""), fes: (niv, n) => preguntesBanc(b, niv, n) }));
+  // Àlies amagats per als ids antics (tasques ja assignades amb «es-orto4», enllaços ?tema=…)
+  bancs.forEach((b) => {
+    const antics = {};
+    b.nivells.forEach((n, i) => { if (n[3]) (antics[n[3]] = antics[n[3]] || []).push(i); });
+    Object.keys(antics).forEach((id) => { const ix = antics[id]; TEMES.push({ id, amagat: true, nou: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: ix.map((i) => (b.nivells[i][2] ? b.nivells[i][2] + " · " : "") + b.nivells[i][0]), fes: (niv, n) => preguntesBanc(b, ix[niv], n) }); });
+  });
   TEMES.push({ id: "es-verbos", ll: "es", titol: "Formas verbales", ic: "🔁", nivells: ["Nivel 1: verbos regulares", "Nivel 2: irregulares y compuestos", "Nivel 3: subjuntivo", "Nivel 4: todos los tiempos", "Modelo: fichas verbales (Kahoot!)", "Oraciones: 1.º y 2.º ESO", "Oraciones: 3.º y 4.º ESO", "Oraciones: Bachillerato"], eines: [["🔎 Conjugador", "../verbs/?ll=es&vista=conj"], ["📘 Teoría", "../verbs/?ll=es&vista=teo"], ["✍️ Ejercicios con oraciones", "../verbs/?ll=es&vista=exer"]], fes: (niv, n) => niv === 4 ? fitxesVerbals(n) : niv >= 5 ? preguntesOracions("es", niv - 5, n) : preguntesVerbs(niv, n) });
   TEMES.push({ id: "ca-verbs", ll: "ca", titol: "Formes verbals", ic: "🔁", nivells: ["Nivell 1: A1 · per començar", "Nivell 2: ESO", "Nivell 3: Batxillerat", "Nivell 4: tots els temps"], eines: [["🔎 Conjugador", "../verbs/?ll=ca&vista=conj"], ["📘 Teoria", "../verbs/?ll=ca&vista=teo"], ["✍️ Exercicis amb oracions", "../verbs/?ll=ca&vista=exer"]], fes: (niv, n) => preguntesOracions("ca", niv, n) });
   TEMES.push({ id: "es-oracion", ll: "es", titol: "Análisis de la oración simple", ic: "🔎", nivells: ["Nivel 1: sujeto, CD, CI, atributo y CC", "Nivel 2: régimen, predicativo y agente", "Nivel 3: impersonales y valores de «se»", "Nivel 4: clasificación de oraciones", "Repaso: todo mezclado"], fes: preguntesSintaxi });
   TEMES.push({ id: "es-literatura", ll: "es", titol: "Literatura: autores y obras", ic: "📚", nivells: ["Autores y obras", "Épocas y movimientos"], fes: (niv, n) => preguntesLit("es", niv, n) });
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
-  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-orto4", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-verbs", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
+  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-verbs", "ca-accentuacio", "ca-ortografia", "ca-literatura"];
   TEMES.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
   // Cap pregunta repetida dins d'una partida, sigui quin sigui el tema
   TEMES.forEach((t) => { const fes = t.fes; t.fes = async (niv, n) => { const vistes = new Set(); return (await fes(niv, n * 2)).filter((q) => { const k = q.p + "|" + q.o[q.c]; return !vistes.has(k) && vistes.add(k); }).slice(0, n); }; });
 }
 const tema = (id) => TEMES.find((t) => t.id === id);
+// Botons dels nivells; si el tema té grups (cursos), cada grup va amb el seu subtítol
+function nivellsTema(t) {
+  const boto = (i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc((t.curts || t.nivells)[i]) + "</button>";
+  if (!t.grups || !t.grups.some(Boolean)) return '<div class="niv">' + t.nivells.map((_, i) => boto(i)).join("") + "</div>";
+  const ordre = [];
+  t.grups.forEach((g) => { if (!ordre.includes(g)) ordre.push(g); });
+  return ordre.map((g) => (g ? '<div class="grup">' + esc(g) + "</div>" : "") + '<div class="niv">' + t.grups.map((x, i) => (x === g ? boto(i) : "")).join("") + "</div>").join("");
+}
 
 function presenta(q) {   // q: {p, o[] (la primera és la bona), e} → opcions barrejades
   const ix = barreja(q.o.map((_, i) => i));
@@ -282,7 +299,7 @@ function presenta(q) {   // q: {p, o[] (la primera és la bona), e} → opcions 
 let VISTES_PQ = null;
 async function preguntesBanc(b, niv, n) {
   if (!VISTES_PQ) VISTES_PQ = Jocs.vistes("preguntes");
-  const llista = b.nivells[niv][1], clau = (q) => b.id + "|" + q.p + "|" + q.o[0];
+  const llista = b.nivells[niv][1], idv = b.nivells[niv][3] || b.id, clau = (q) => idv + "|" + q.p + "|" + q.o[0];
   const noves = barreja(llista.filter((q) => !VISTES_PQ.te(clau(q))));
   const velles = llista.filter((q) => VISTES_PQ.te(clau(q))).sort((x, y) => VISTES_PQ.quan(clau(x)) - VISTES_PQ.quan(clau(y)));
   const tria = noves.concat(velles).slice(0, n);
@@ -525,7 +542,7 @@ function inici() {
   const h = [];
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
   h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="60">Totes</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
-  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl).map((t) => '<div class="tema' + (t.id === temaDestacat ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3>' + (t.eines ? '<div class="eines">' + t.eines.map((e) => '<a href="' + e[1] + '">' + esc(e[0]) + '</a>').join("") + '</div>' : '') + '<div class="niv">' + t.nivells.map((nv, i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc(nv) + "</button>").join("") + "</div></div>").join("") + "</div>");
+  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl && !t.amagat).map((t) => '<div class="tema' + (t.id === temaDestacat || (tema(temaDestacat) || {}).nou === t.id ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3>' + (t.eines ? '<div class="eines">' + t.eines.map((e) => '<a href="' + e[1] + '">' + esc(e[0]) + '</a>').join("") + '</div>' : '') + nivellsTema(t) + "</div>").join("") + "</div>");
   h.push('<p class="petit">🔁 ' + (filtreLl === "ca" ? 'Conjugador i teoria dels verbs: <a href="../verbs/?ll=ca">Els verbs</a>' : 'Conjugador y teoría de los verbos: <a href="../verbs/?ll=es">Los verbos</a>') + '.</p>');
   h.push(filtreLl === "ca" ? '<p class="petit">Les formes verbals surten del diccionari de Softcatalà (català central, amb les variants normatives com a alternatives) i les oracions, del joc «Els verbs».</p>' : '<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA); les oraciones, del joc «Los verbos» (spanish-dict-tools).</p>');
   app().innerHTML = h.join("");
@@ -757,7 +774,7 @@ async function panellProfe(pest) {
   $("bSurtP").onclick = () => { Jocs.posaClauProfe(null); inici(); };
   ({ directe: pDirecte, tasques: pTasques, resultats: pResultats, classes: pClasses })[pest]();
 }
-const optsTema = () => TEMES.map((t) => '<optgroup label="' + esc(t.ic + " " + t.titol) + '">' + t.nivells.map((n, i) => '<option value="' + t.id + "|" + i + '">' + esc(t.titol + " · " + n) + "</option>").join("") + "</optgroup>").join("");
+const optsTema = () => TEMES.filter((t) => !t.amagat).map((t) => '<optgroup label="' + esc(t.ic + " " + t.titol) + '">' + t.nivells.map((n, i) => '<option value="' + t.id + "|" + i + '">' + esc(t.titol + " · " + n) + "</option>").join("") + "</optgroup>").join("");
 const optsClasse = (amb) => (amb ? '<option value="">Sense desar resultats</option>' : "") + CLASSES.map((c) => '<option value="' + c.codi + '">' + esc(c.nom) + " (" + c.codi + ")</option>").join("");
 
 function pDirecte() {
