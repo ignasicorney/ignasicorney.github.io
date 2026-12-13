@@ -1,5 +1,5 @@
 // =============================================================================
-// Les cartes del memory de les Gavarres (les de l'Ignasi: 21 ocells i 19 plantes; el morró, pendent de la carta nova).
+// Les cartes del memory de les Gavarres (les de l'Ignasi: 21 ocells i 20 plantes).
 // Cada espècie: id (= nom del fitxer a jocs/memory/cartes/<grup>/), nom en català
 // tal com surt a la carta (ca), en castellà (es), nom científic (sci) i una pista.
 // Imatges: <id>-p.jpg (petita, per al tauler) i <id>.jpg (gran, per ampliar-la).
@@ -47,6 +47,7 @@ window.GAVARRES = {
     { id: "tarongina", ca: "Tarongina", es: "Toronjil", sci: "Melissa officinalis", pista: "Herba que fa olor de llimona; s'usa en infusions calmants." },
     { id: "bruc-boal", ca: "Bruc boal", es: "Brezo blanco", sci: "Erica arborea", pista: "Arbust de flors blanquinoses molt petites; de la soca se'n fan pipes." },
     { id: "argelaga-negra", ca: "Argelaga negra", es: "Aulaga negra", sci: "Calicotome spinosa", pista: "Mata molt punxosa de flors grogues." },
-    { id: "arboc", ca: "Arboç", es: "Madroño", sci: "Arbutus unedo", pista: "Fruits rodons, vermells i granulats: les cireres d'arboç." }
+    { id: "arboc", ca: "Arboç", es: "Madroño", sci: "Arbutus unedo", pista: "Fruits rodons, vermells i granulats: les cireres d'arboç." },
+    { id: "morro", ca: "Morró", es: "Pamplina", sci: "Stellaria media", pista: "Herba d'horts i marges, de flors blanques petites i tiges amb una filera de pèls; menjar d'ocells." }
   ]
 };
