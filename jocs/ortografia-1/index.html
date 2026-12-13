@@ -513,9 +513,21 @@ function pintaFinal(v) {
   else h += "<p><b>🎉 ¡Sin fallos!</b></p>";
   const perU = Object.keys(S.perU).filter((u) => uDe(u));
   if (perU.length > 1) h += '<div style="text-align:left;margin-top:12px">' + perU.map((u) => { const [a, t] = S.perU[u]; const pc = t ? Math.round(100 * a / t) : 0; return '<div class="prog-u"><span>' + uDe(u).ic + '</span><span><span class="petit">' + esc(uDe(u).t) + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + a + "/" + t + "</span></div>"; }).join("") + "</div>";
+  // Després de la prova de nivell: què han de practicar ara (unitats per sota del 80 %, de la pitjor a la millor)
+  if (S.cfg.prova) {
+    const fluixes = perU.map((u) => { const [a, t] = S.perU[u]; return { u, pc: t ? Math.round(100 * a / t) : 0 }; }).filter((x) => x.pc < 80).sort((x, y) => x.pc - y.pc);
+    const pend = errorsPendents().length;
+    if (fluixes.length || pend) {
+      h += '<div style="text-align:left;margin-top:16px"><h3 style="margin:0 0 6px">👉 Ahora practica</h3><p class="petit" style="margin:0 0 8px">' + (fluixes.length ? "Empieza por estas unidades: cada una tiene la teoría y siete tipos de ejercicios." : "Repasa las palabras que has fallado.") + '</p><div class="fila-q" style="flex-wrap:wrap;gap:8px">' +
+        fluixes.map((x) => '<button type="button" class="boto clar" data-pu="' + x.u + '">' + uDe(x.u).ic + " " + esc(uDe(x.u).t) + " (" + x.pc + " %)</button>").join("") +
+        (pend ? '<button type="button" class="boto" id="bAraErr">🔁 Mis errores (' + pend + ")</button>" : "") + "</div></div>";
+    }
+  }
   h += '<div class="fila-q" style="justify-content:center;margin-top:14px">' + (S.fallos.some((f) => f.ik) ? '<button type="button" class="boto" id="bFallos">🔁 Repite solo los fallos</button>' : "") + '' + (S.cfg.directe ? "" : '<button type="button" class="boto clar" id="bAltra">↻ Otra tanda</button>') + '<button type="button" class="boto clar" id="bTornaF">← Volver</button></div>';
   h += '<p class="petit">' + (window.Jocs && Jocs.jo() ? "✔ Resultado enviado al profesor." : "Identifícate con el correo del instituto (arriba) para que el profesor vea tus resultados.") + "</p></div>";
   v.innerHTML = h;
+  v.querySelectorAll("[data-pu]").forEach((b) => b.addEventListener("click", () => { V.S = null; V.u = b.dataset.pu; V.vista = "unitat"; pinta(); window.scrollTo(0, 0); }));
+  const be = $("bAraErr"); if (be) be.addEventListener("click", () => { V.S = null; V.vista = "errors"; pinta(); window.scrollTo(0, 0); });
   const bf = $("bFallos"); if (bf) bf.addEventListener("click", () => { const its = [...new Set(S.fallos.filter((f) => f.ik).map((f) => f.ik))].map(itemPerClau).filter(Boolean); comenca(Object.assign({}, S.cfg, { titol: "Repaso de fallos", tema: "Repaso de fallos", prova: false }), barreja(its).map((it) => fesPregunta(it, tria(["escriu", "escriu", "forat", "caza"])))); });
   const ba = $("bAltra"); if (ba) ba.addEventListener("click", () => { if (S.cfg.prova) return comencaProva(); if (S.cfg.errors) return comencaErrors(); comenca(S.cfg); });
   $("bTornaF").addEventListener("click", () => { V.S = null; V.vista = S.cfg.tornaA || (S.cfg.ids && S.cfg.ids.length === 1 ? "unitat" : "inici"); pinta(); });
