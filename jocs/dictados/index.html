@@ -116,7 +116,7 @@ let dictat = null, frags = [], iFrag = 0, enMarxa = false, torn = 0, corregit = 
 // Enlace desde el Taller de ortografía: #u-ID abre el primer dictado de esa unidad
 {
   const m = location.hash.match(/^#([ud])-([\w-]+)$/);
-  const t = m && D.textos.find((x) => m[1] === "d" ? x.id === m[2] : x.u.includes(m[2]));
+  const t = m && (m[1] === "d" ? D.textos.find((x) => x.id === m[2]) : (D.textos.find((x) => x.n === "taller" && x.u.includes(m[2])) || D.textos.find((x) => x.u.includes(m[2]))));   // el Taller és de 4t: primer els seus dictats
   if (t) { niv = t.n; idDictat = t.id; }
 }
 
