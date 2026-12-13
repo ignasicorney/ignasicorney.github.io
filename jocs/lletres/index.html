@@ -230,7 +230,7 @@ function pinta() {
   const tutis = joc.sol.filter((n) => new Set(n).size === 7);
   $("nTutis").textContent = joc.trobades.filter((n) => new Set(n).size === 7).length + "/" + tutis.length + " " + TXT[ll].tutis;
   $("barra").style.width = pct + "%";
-  if (window.Directe) Directe.progres({ punts: p, encerts: joc.trobades.length, total: joc.sol.length, fet: joc.trobades.length === joc.sol.length, detall: r });
+  if (window.Directe) Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + (mode === "dia" ? "del dia" : "lliure") + " · " + joc.z.toUpperCase()), punts: p, encerts: joc.trobades.length, total: joc.sol.length, fet: joc.trobades.length === joc.sol.length, detall: r });
   const mostra = joc.vist ? joc.sol : joc.trobades.slice().sort((a, b) => a.localeCompare(b, ll));
   $("llista").innerHTML = mostra.map((n) => '<li class="' + (new Set(n).size === 7 ? "tuti " : "") + (joc.vist && !joc.trobades.includes(n) ? "falta" : "") + '" data-n="' + esc(n) + '" title="Mostra el significat">' + esc(DADES[ll].mapa.get(n)) + "</li>").join("");
   $("peuSol").textContent = joc.vist ? (ll === "ca" ? "En vermell, les que no has trobat." : "En rojo, las que no has encontrado.") : "";

@@ -232,7 +232,7 @@ function nova() {
 }
 function pinta() {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: N, fet: P.fi, detall: P.trobades + " de " + P.totals + " faltes" });
+  if (window.Directe) Directe.progres({ tema: () => (ll === "ca" ? "Ortografia catalana" : "Ortografía castellana"), punts: P.punts, encerts: P.punts, total: N, fet: P.fi, detall: P.trobades + " de " + P.totals + " faltes" });
   const c = $("carta");
   if (P.fi) {
     const { nou, rec } = E.record("errors-" + ll, P.punts);

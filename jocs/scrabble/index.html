@@ -426,6 +426,8 @@ const elMeuTorn = () => !OL || (OL.fase === "joc" && J.torn === OL.jo);
 const actiu = () => !!J && !J.fi && visible && elMeuTorn() && !(OL && OL.esperant);
 
 function novaPartida(cfg) {
+  // La partida d'aquest aparell es desa i es pot reprendre; només queda a mitges si se'n comença una altra sense acabar-la
+  if (window.Jocs && J && !J.fi && !OL && J.punts.some((x) => x > 0)) { Jocs.enCurs({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, punts: Math.max(...J.punts), total: 0, detall: resum() }); Jocs.abandona(); }
   surtDeLinia();
   const bossa = [];
   for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });

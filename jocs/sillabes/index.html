@@ -78,7 +78,7 @@ function nova() {
 }
 function pinta(resp) {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: N, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => (ll === "ca" ? "Mètrica catalana" : "Métrica castellana"), punts: P.punts, encerts: P.punts, total: N, fet: P.fi });
   const c = $("carta");
   if (P.fi) {
     const { nou, rec } = E.record("sillabes-" + ll, P.punts);

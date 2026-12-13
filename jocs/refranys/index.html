@@ -188,7 +188,7 @@ function preguntes() {
 function nova() { P = { qs: preguntes(), i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 function pinta(resp) {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: N, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => ({ refranys: "Refranys", frases: "Frases fetes", falsos: "Falsos amics" }[tema] + (tema === "falsos" ? "" : dir === "ca" ? " · català → castellà" : " · castellà → català")), punts: P.punts, encerts: P.punts, total: N, fet: P.fi });
   const c = $("carta");
   if (P.fi) {
     const { nou, rec } = E.record("refranys-" + tema + "-" + dir, P.punts);

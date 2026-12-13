@@ -527,7 +527,7 @@ function pinta() {
   const c = $("carta"), T = t();
   if (window.Veu) Veu.atura();
   $("nPreg").textContent = Math.min(P.i + 1, P.qs.length); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.qs.length, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => (nomTema()), punts: P.punts, encerts: P.punts, total: P.qs.length, fet: P.fi });
   if (!P.qs.length) { c.innerHTML = '<p class="avis-c">' + esc(T.capTemps) + "</p>"; return; }
   if (P.fi) {
     const n = P.qs.length;

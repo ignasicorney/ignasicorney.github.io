@@ -223,7 +223,7 @@ function pinta() {
     b.classList.toggle("fet", queden <= 0);
   });
   $("nErr").textContent = est.errors;
-  if (window.Directe) { let bones = 0, buides = 0; for (let i = 0; i < 81; i++) if (!est.puzle[i]) { buides++; if (est.val[i] === est.sol[i]) bones++; } Directe.progres({ punts: bones, encerts: bones, total: buides, fet: est.acabat, detall: est.errors + " errors" }); }
+  if (window.Directe) { let bones = 0, buides = 0; for (let i = 0; i < 81; i++) if (!est.puzle[i]) { buides++; if (est.val[i] === est.sol[i]) bones++; } Directe.progres({ tema: () => ({ facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" }[est.niv]), punts: bones, encerts: bones, total: buides, fet: est.acabat, detall: est.errors + " errors" }); }
   $("bNotes").setAttribute("aria-pressed", String(notesOn));
   $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
 }

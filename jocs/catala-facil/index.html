@@ -417,6 +417,8 @@ function finalHTML(encerts, total, extra) {
   const pc = total ? Math.round(encerts / total * 100) : 0;
   return '<div class="final"><h2>' + (pc >= 80 ? "Molt bé! 🎉" : pc >= 50 ? "Ben fet! 👍" : "A practicar una mica més 💪") + '</h2><div class="gran">' + encerts + " / " + total + "</div>" + (extra || "") + '<p><button class="boto" type="button" id="bTorna">↻ Torna-hi</button></p></div>';
 }
+// Partida a mitges: després de cada resposta
+function enCursCF(tipus, fetes, ok, detall) { if (fetes < A.qs.length) E.enCurs({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts: ok, punts: ok, fetes, total: A.qs.length, detall }); }
 function registra(tipus, encerts, total, detall) {
   E.registra({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts, total, punts: encerts, detall });
 }
@@ -426,6 +428,7 @@ function comprensio() {
   const z = $("zona"), dades = PREG[ep.id] || PREG[String(numEp(ep))];
   const qs = dades && dades.preg ? dades.preg : [];
   if (!qs.length) { z.innerHTML = '<p class="buit">Encara no hi ha preguntes de comprensió per a aquest episodi.<br>Mentrestant, prova «👂 Escolta i completa» o «🗣️ Pronuncia».</p>'; return; }
+  E.abandona();
   A = { qs: qs.map((q) => ({ ...q, ord: barreja(q.o.map((_, i) => i)) })), i: 0, ok: 0, errors: [] };
   pintaPreg();
 }
@@ -439,7 +442,7 @@ function pintaPreg(resp) {
   z.innerHTML = '<div class="preg-et">Pregunta ' + (A.i + 1) + " de " + A.qs.length + " · encerts: " + A.ok + '</div><p class="preg">' + esc(q.p) + '</p><div class="opcions">' +
     q.ord.map((k) => '<button class="opcio' + (respost && k === q.c ? " ok" : respost && k === resp ? " mal" : "") + '" data-k="' + k + '"' + (respost ? " disabled" : "") + ">" + esc(q.o[k]) + "</button>").join("") + "</div>" +
     (respost ? '<div class="fitxa">' + (resp === q.c ? "✅ Correcte." : "❌ La resposta és: <b>" + esc(q.o[q.c]) + "</b>.") + (q.e ? " " + esc(q.e) : "") + (q.t != null ? ' <button type="button" class="clip" id="bMoment">▶ Mira aquest moment del vídeo</button>' : "") + '</div><div class="peu"><span></span><button class="boto" type="button" id="bSeg">' + (A.i + 1 < A.qs.length ? "Següent →" : "Resultat") + "</button></div>" : "");
-  if (!respost) z.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.k); if (k === q.c) A.ok++; else A.errors.push(q.p + " → " + q.o[q.c]); pintaPreg(k); }));
+  if (!respost) z.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.k); if (k === q.c) A.ok++; else A.errors.push(q.p + " → " + q.o[q.c]); enCursCF("Comprensió", A.i + 1, A.ok, A.errors.join(" | ")); pintaPreg(k); }));
   else {
     const m = $("bMoment"); if (m) m.addEventListener("click", () => fragment(q.t, q.fi || q.t + 12));
     $("bSeg").addEventListener("click", () => { A.i++; if (A.i >= A.qs.length) registra("Comprensió", A.ok, A.qs.length, A.errors.join(" | ")); pintaPreg(); });
@@ -465,6 +468,7 @@ function completa(d) {
     if (dis.length < 3) dis = dis.concat(barreja(totes.filter((x) => x !== w && !dis.includes(x))).slice(0, 3 - dis.length));
     return { c, w, o: barreja([w, ...dis]) };
   }).sort((a, b) => a.c.f.t - b.c.f.t);
+  E.abandona();
   A = { qs, i: 0, ok: 0, errors: [] };
   pintaForat();
 }
@@ -477,7 +481,7 @@ function pintaForat(resp) {
     q.o.map((o) => '<button class="opcio' + (respost && o === q.w ? " ok" : respost && o === resp ? " mal" : "") + '" data-o="' + esc(o) + '"' + (respost ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>" +
     (respost ? '<div class="peu"><span class="avis ' + (resp === q.w ? "ok" : "mal") + '">' + (resp === q.w ? "✅ Molt bé!" : "❌ Era «" + esc(q.w) + "».") + '</span><button class="boto" type="button" id="bSeg">' + (A.i + 1 < A.qs.length ? "Següent →" : "Resultat") + "</button></div>" : "");
   $("bClip").addEventListener("click", () => fragment(q.c.f.t, q.c.f.fi));
-  if (!respost) z.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => { const o = b.dataset.o; if (o === q.w) A.ok++; else A.errors.push(q.w); pintaForat(o); }));
+  if (!respost) z.querySelectorAll(".opcio").forEach((b) => b.addEventListener("click", () => { const o = b.dataset.o; if (o === q.w) A.ok++; else A.errors.push(q.w); enCursCF("Escolta i completa", A.i + 1, A.ok, A.errors.join(", ")); pintaForat(o); }));
   else { $("bSeg").addEventListener("click", () => { A.i++; if (A.i >= A.qs.length) registra("Escolta i completa", A.ok, A.qs.length, A.errors.length ? "Errades: " + A.errors.join(", ") : ""); pintaForat(); }); $("bSeg").focus({ preventScroll: true }); }
 }
 
@@ -489,6 +493,7 @@ function pronuncia(d) {
   const auto = barreja(d.frases.filter((f) => { const n = f.text.split(" ").length; return n >= 3 && n <= 11 && !/\d/.test(f.text); })).slice(0, Math.max(0, 6 - items.length)).sort((a, b) => a.t - b.t);
   items = items.concat(auto.map((f) => ({ text: f.text, t: f.t, fi: f.fi })));
   if (!items.length) { $("zona").innerHTML = '<p class="buit">Aquest episodi no té frases curtes per pronunciar.</p>'; return; }
+  E.abandona();
   A = { qs: items, i: 0, ok: 0, notes: [] };
   pintaPron();
 }
@@ -511,7 +516,7 @@ function pintaPron(res) {
   const seg = $("bSeg"); if (seg) seg.addEventListener("click", () => { if (res.pc >= 70) A.ok++; else A.notes.push(q.text + " (" + res.pc + " %)"); seguentPron(); });
   z.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.a === "1") A.ok++; else A.notes.push(q.text); seguentPron(); }));
 }
-function seguentPron() { A.i++; if (A.i >= A.qs.length) registra("Pronunciació", A.ok, A.qs.length, A.notes.length ? "A millorar: " + A.notes.join(" | ") : ""); pintaPron(); }
+function seguentPron() { A.i++; enCursCF("Pronunciació", A.i, A.ok, A.notes.join(" | ")); if (A.i >= A.qs.length) registra("Pronunciació", A.ok, A.qs.length, A.notes.length ? "A millorar: " + A.notes.join(" | ") : ""); pintaPron(); }
 function puntua(objectiu, dit) {
   const ob = objectiu.split(" ").map((w) => norm(w)), dw = paraules(dit);
   const usat = new Array(dw.length).fill(false);

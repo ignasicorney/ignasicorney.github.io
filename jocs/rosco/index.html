@@ -136,7 +136,7 @@ function pintaRoda() {
   });
   $("nOk").textContent = R.preg.filter((p) => p.estat === "ok").length;
   $("nMal").textContent = R.preg.filter((p) => p.estat === "mal").length;
-  if (window.Directe) { const ok = R.preg.filter((p) => p.estat === "ok").length; Directe.progres({ punts: ok, encerts: ok, total: R.preg.length, fet: R.acabat }); }
+  if (window.Directe) { const ok = R.preg.filter((p) => p.estat === "ok").length; Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema]), punts: ok, encerts: ok, total: R.preg.length, fet: R.acabat }); }
 }
 function pintaTemps() {
   const t = $("temps");

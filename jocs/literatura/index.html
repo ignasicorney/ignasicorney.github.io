@@ -309,7 +309,7 @@ function marcador() {
   $("nPreg").textContent = Math.min(partida.n, N_PREG);
   $("nPunts").textContent = partida.punts;
   $("nRatxa").textContent = partida.ratxa;
-  if (window.Directe) Directe.progres({ punts: partida.punts, encerts: partida.punts, total: N_PREG, fet: !!partida.fi });
+  if (window.Directe) Directe.progres({ tema: () => ({ autor: "Qui l'ha escrit?", obra: "Què va escriure?", epoca: "De quina època és?", ordre: "Ordena'ls" }[mode] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll]), punts: partida.punts, encerts: partida.punts, total: N_PREG, fet: !!partida.fi });
 }
 
 function pinta() {

@@ -32,6 +32,20 @@
   let ws = null, tancat = false, reintent = null, rellotge = null;
   let A = null;                 // alumne: { codi, nom, est, jugant, darrer }
   let PR = null;                // professor: { codi, est }
+  // Partides a mitges fora del directe: cada Directe.progres hi deixa l'estat (comu.js l'envia si l'alumne no acaba).
+  // p.tema pot ser una funció. Si els comptadors baixen o canvia el total, és una partida nova: l'anterior queda a mitges.
+  function enCursAuto(p) {
+    if (!window.Jocs || !Jocs.enCurs) return;
+    if (p.fet) { Jocs.enCurs(null); return; }
+    const joc = (location.pathname.match(/\/jocs\/([^/]+)/) || [])[1] || "joc";
+    let tema = "";
+    try { tema = typeof p.tema === "function" ? p.tema() : (p.tema || ""); } catch (e) {}
+    if (!tema) { const h = document.querySelector("h1"); tema = h ? h.textContent.trim() : ""; }
+    let ant = Jocs.enCursActual();
+    if (ant && ant.auto && (ant.joc !== joc || ant.total !== (p.total | 0) || (p.punts | 0) < (ant.punts | 0) || (p.encerts | 0) < (ant.encerts | 0))) { Jocs.abandona(); ant = null; }
+    Jocs.enCurs({ auto: true, joc, tema: String(tema).slice(0, 80), encerts: p.encerts | 0, punts: p.punts | 0, total: p.total | 0, movs: (ant && ant.auto ? ant.movs | 0 : 0) + 1, detall: p.detall || "" });
+  }
+
 
   const Directe = {
     actiu: false,
@@ -40,6 +54,7 @@
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", munta); else munta();
     },
     progres(p) {
+      if (!A || !A.est) { try { enCursAuto(p); } catch (e) {} }
       if (!A || !A.est || A.est.fase !== "joc") return;
       A.darrer = { t: "progres", punts: p.punts | 0, encerts: p.encerts | 0, total: p.total | 0, fet: !!p.fet, detall: p.detall || "" };
       if (p.fet) A.fet = true;

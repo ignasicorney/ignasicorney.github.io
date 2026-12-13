@@ -223,7 +223,7 @@ function pinta(resp) {
     c.innerHTML = '<div class="taulell"><div id="ruleta">' + formatgeSVG() + '</div><div>' + (P.jug ? '<p class="torn">Torn de ' + P.jug[P.t].ic + " " + esc(P.jug[P.t].nom) + "</p>" : "") + '<p class="guany">' + (P.te.size ? "Et falten " + (P.cats.length - P.te.size) + " porcions" : "Omple el formatge!") + '</p><button type="button" class="boto giro" id="bGira">🎡 Gira la ruleta</button></div></div>' + llegenda();
     $("bGira").addEventListener("click", gira);
     $("bGira").focus();
-    if (window.Directe) Directe.progres({ punts: P.te.size * 100, encerts: P.encerts, total: P.fetes, fet: false });
+    if (window.Directe) Directe.progres({ tema: () => (nomTema()), punts: P.te.size * 100, encerts: P.encerts, total: P.fetes, fet: false });
     return;
   }
   const q = P.mode === "rapida" ? P.qs[P.i] : P.q, cc = catDe(q.cat);
@@ -265,7 +265,7 @@ function respon(k, rapidesa) {
   const be = k >= 0 && q.ops[k] === q.bona;
   if (P.mode === "rapida") {
     if (be) { P.encerts++; P.ratxa++; P.punts += 50 + Math.round(50 * rapidesa); } else { P.ratxa = 0; P.errors.push(q); }
-    if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: P.i + 1 >= P.qs.length });
+    if (window.Directe) Directe.progres({ tema: () => (nomTema()), punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: P.i + 1 >= P.qs.length });
   } else {
     P.fetes++; P.guanyada = false; P.passa = false;
     if (P.jug) { P.jug[P.t].fetes++; if (be) P.jug[P.t].encerts++; }
@@ -292,7 +292,7 @@ function final() {
   if (P.mode === "rapida") {
     const { nou, rec } = E.record("trivial-rap-" + cat + "-" + niv + (P.qs.length === 10 ? "" : "-" + P.qs.length), P.punts);
     h += "<h2>Fi de la partida</h2><div class=\"gran\">" + P.punts + ' punts</div><p>' + P.encerts + " encerts de " + P.qs.length + '</p><p class="record">' + (nou ? "🏆 Nou rècord!" : "Rècord: " + rec + " punts") + "</p>";
-    if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: true });
+    if (window.Directe) Directe.progres({ tema: () => (nomTema()), punts: P.punts, encerts: P.encerts, total: P.qs.length, fet: true });
   } else if (P.jug) {
     const g = P.jug[P.t];
     h += "<h2>🎉 Guanya " + g.ic + " " + esc(g.nom) + "!</h2><div class=\"dos\">" + P.jug.map((j) => "<div>" + formatgeSVG(null, j.te) + "<p><b>" + j.ic + " " + esc(j.nom) + "</b><br>" + j.te.size + " / " + P.cats.length + " porcions · " + j.encerts + " encerts de " + j.fetes + "</p></div>").join("") + "</div>";

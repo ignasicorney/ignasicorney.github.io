@@ -97,7 +97,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPreg").textContent = Math.min(P.i + 1, N); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.res.filter((x) => x.p > 0).length, total: N, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => ("Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]), punts: P.punts, encerts: P.res.filter((x) => x.p > 0).length, total: N, fet: P.fi });
   const c = $("carta");
   if (P.fi) return final();
   const r = P.r;

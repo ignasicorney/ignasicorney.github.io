@@ -361,7 +361,7 @@ function pinta(resp) {
   P.resp = resp;
   const n = P.qs.length;
   $("nPreg").textContent = Math.min(P.i + 1, n); $("nPunts").textContent = P.punts; $("nRatxa").textContent = P.ratxa;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: n, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => (nomTema()), punts: P.punts, encerts: P.punts, total: n, fet: P.fi });
   const c = $("carta");
   if (P.fi) {
     const { nou, rec } = E.record("a1-" + mode + "-" + tema, P.punts);

@@ -125,6 +125,7 @@ let carrega = 0, carregant = false, pausa = false, fi = false, missatge = "", mi
 const rec = () => Number(llegeix("pb-rec-" + skin, "0")) || 0;
 function novaBola() { bola = { x: 365, y: 670, vx: 0, vy: 0, alCarril: true }; carrega = 0; }
 function nova() {
+  E.abandona();
   punts = 0; boles = 3; nBola = 1; mult = 1; llums = [false, false, false]; dianes = [true, true, true]; fi = false; pausa = false;
   novaBola(); avis("Mantén Espai o 🚀 i deixa-ho anar!", 3000); marcador();
 }
@@ -132,7 +133,7 @@ function marcador() {
   $("nPunts").textContent = punts.toLocaleString("ca"); $("nBola").textContent = (fi ? "—" : nBola + " / 3"); $("nMult").textContent = "×" + mult;
   $("nRec").textContent = Math.max(rec(), fi ? 0 : 0).toLocaleString("ca");
 }
-function suma(p, x, y) { const v = p * mult; punts += v; if (x != null) flash.push({ x, y, t: "+" + v, fins: performance.now() + 700 }); marcador(); }
+function suma(p, x, y) { const v = p * mult; punts += v; E.enCurs({ joc: "pinball", tema: SKINS[skin].nom.replace(/^\S+\s/, ""), encerts: 0, punts, total: 0 }); if (x != null) flash.push({ x, y, t: "+" + v, fins: performance.now() + 700 }); marcador(); }
 function avis(t, ms) { missatge = t; missatgeFins = performance.now() + (ms || 1800); }
 
 // ============================================================================

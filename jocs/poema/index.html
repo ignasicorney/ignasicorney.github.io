@@ -87,7 +87,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPoema").textContent = Math.min(P.i + 1, P.poemes.length); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.punts, total: P.poemes.reduce((s, p) => s + p.versos.length, 0), fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" }[ll]), punts: P.punts, encerts: P.punts, total: P.poemes.reduce((s, p) => s + p.versos.length, 0), fet: P.fi });
   if (P.fi) return final();
   const r = P.r, p = r.p;
   const vers = (k, j, cls) => '<button type="button" class="vers' + (cls ? " " + cls : "") + '" data-k="' + k + '">' + (j != null ? '<span class="n">' + (j + 1) + "</span>" : "") + "<span>" + esc(p.versos[k]) + "</span></button>";

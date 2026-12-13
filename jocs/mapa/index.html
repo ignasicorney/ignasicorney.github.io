@@ -114,7 +114,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPreg").textContent = Math.min(P.i + 1, P.autors.length); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ punts: P.punts, encerts: P.res.filter((x) => x.p >= 70).length, total: P.autors.length, fet: P.fi });
+  if (window.Directe) Directe.progres({ tema: () => ("Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]), punts: P.punts, encerts: P.res.filter((x) => x.p >= 70).length, total: P.autors.length, fet: P.fi });
   const q = $("qui");
   if (P.fi) {
     const { nou, rec } = E.record("mapa-" + ll, P.punts);

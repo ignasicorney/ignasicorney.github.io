@@ -35,13 +35,15 @@
     // Partides a mitges: mentre es juga, el joc hi deixa el resultat provisional amb Jocs.enCurs({ ..., fetes }).
     // Si l'alumne no l'acaba (tanca o canvia de pàgina, o en comença una altra), s'envia marcada «⏸ A mitges».
     enCurs(r) { desa("jocs-encurs", r || null); },
+    enCursActual() { return llegeix("jocs-encurs"); },
     abandona() {
       const e = llegeix("jocs-encurs");
       desa("jocs-encurs", null);
       const jo = Jocs.jo();
-      if (!e || !(e.fetes > 0) || !jo || !jo.classe || !jo.alumne) return;
-      const cos = Jocs.cosResultat({ joc: e.joc, tema: e.tema, nivell: e.nivell, encerts: e.encerts, total: e.fetes, punts: e.punts, tasca: "",
-        detall: "⏸ A mitges: " + e.fetes + (e.total ? " de " + e.total : "") + (e.tasca ? " · Tasca " + e.tasca : "") + (e.detall ? " · " + e.detall : "") });
+      if (!e || !jo || !jo.classe || !jo.alumne) return;
+      if (!(e.fetes > 0 || e.encerts > 0 || e.punts > 0 || e.movs >= 2)) return;   // no ha fet res
+      const cos = Jocs.cosResultat({ joc: e.joc, tema: e.tema, nivell: e.nivell, encerts: e.encerts, total: e.fetes > 0 ? e.fetes : e.total, punts: e.punts, tasca: "",
+        detall: "⏸ A mitges" + (e.fetes > 0 && e.total ? ": " + e.fetes + " de " + e.total : e.total ? " · encerts: " + (e.encerts | 0) + " de " + e.total : "") + (e.tasca ? " · Tasca " + e.tasca : "") + (e.detall ? " · " + e.detall : "") });
       try { fetch(SERVIDOR + "/api/resultat", { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cos) }).catch(() => {}); } catch (err) {}
     },
     async registra(r) {

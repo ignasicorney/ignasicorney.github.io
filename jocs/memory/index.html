@@ -150,7 +150,7 @@ function pinta() {
 function compta() {
   const fetes = S.cartes.filter((c) => c.feta).length / 2, total = S.cartes.length / 2;
   $("nFetes").textContent = fetes; $("nTotal").textContent = total; $("nIntents").textContent = S.intents;
-  if (window.Directe) Directe.progres({ punts: punts(), encerts: fetes, total, fet: S.fi, detall: S.intents + " intents" });
+  if (window.Directe) Directe.progres({ tema: () => (temaText()), punts: punts(), encerts: fetes, total, fet: S.fi, detall: S.intents + " intents" });
 }
 const punts = () => Math.max(0, (S.cartes.filter((c) => c.feta).length / 2) * 100 - S.errors * 15);
 const boto = (i) => document.querySelector('.mc[data-i="' + i + '"]');
