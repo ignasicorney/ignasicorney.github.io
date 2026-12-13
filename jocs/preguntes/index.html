@@ -934,7 +934,7 @@ async function grupsBitacola() {
   BITACOLA = grups.map((g) => {
     const noms = [];
     (g.fulls || []).forEach((f) => (f.files || []).forEach((r) => { if (r && r.nom && !noms.includes(r.nom)) noms.push(r.nom); }));
-    return { nom: String(g.nom || ""), alumnes: noms };
+    return { nom: String(g.nom || ""), alumnes: noms, correus: g.correus || {} };
   }).filter((g) => g.nom && g.alumnes.length);
   return BITACOLA;
 }
@@ -990,6 +990,11 @@ function editaClasse(c) {
   $("cDesa").onclick = async () => {
     const cos = { nom: $("cNom").value.trim(), alumnes: $("cAl").value.split("\n").map((x) => senseMarques(x)).filter(Boolean) };
     if (!cos.nom) { $("cAvis").textContent = "Falta el nom."; return; }
+    // Es conserven els correus dels alumnes (els que ja tenia la classe i els del grup de la Bitàcola)
+    const deGrup = {};
+    if (grup && grup.correus) grup.alumnes.forEach((a) => { if (grup.correus[a]) deGrup[nomJoc(a, $("cFormat").value)] = String(grup.correus[a]).toLowerCase(); });
+    cos.correus = {};
+    cos.alumnes.forEach((n) => { const co = (c && c.correus && c.correus[n]) || deGrup[n]; if (co) cos.correus[n] = co; });
     try { await Jocs.api(c ? "/api/classe/" + c.codi : "/api/classe", { profe: true, method: c ? "PUT" : "POST", body: cos }); panellProfe("classes"); }
     catch (e) { $("cAvis").textContent = e.message; }
   };

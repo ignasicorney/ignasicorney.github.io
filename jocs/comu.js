@@ -127,7 +127,6 @@
         '<div class="jd-botons"><button type="button" id="jdTorna">← Un altre correu</button><button type="button" class="jd-pri" id="jdConf">Confirma</button></div></div>' +
         '<div id="jdTria" hidden></div>' +
         '<p id="jdAvis" class="jd-avis"></p>' +
-        '<details class="jd-antic"><summary>La meva classe encara no té correus</summary><p>Escriu el codi de la teva classe (te\'l dona el professor) i tria el teu nom.</p><label>Codi de la classe <input id="jdCodi" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label><div id="jdNoms"></div></details>' +
         '<div class="jd-botons">' + (jo ? '<button type="button" id="jdSurt">Deixa de jugar identificat</button>' : "") + '<button type="button" id="jdTanca">Tanca</button></div></div>';
       document.body.appendChild(d);
       const avis = (t) => { d.querySelector("#jdAvis").textContent = t || ""; };
@@ -162,18 +161,6 @@
       d.querySelector("#jdConf").addEventListener("click", confirma);
       d.querySelector("#jdCodiC").addEventListener("keydown", (e) => { if (e.key === "Enter") confirma(); });
       d.querySelector("#jdTorna").addEventListener("click", () => { d.querySelector("#jdPas2").hidden = true; d.querySelector("#jdPas1").hidden = false; avis(""); });
-      // Camí antic (classes sense correus): codi de classe i nom de la llista
-      const codiC = d.querySelector("#jdCodi");
-      codiC.addEventListener("input", async () => {
-        const v = codiC.value.trim(); d.querySelector("#jdNoms").innerHTML = ""; avis("");
-        if (!/^\d{4}$/.test(v)) return;
-        try {
-          const c = await api("/api/classe/" + v);
-          if (c.ambCorreu) { avis("Aquesta classe ja va amb correu: identifica't amb el teu correu, a dalt."); return; }
-          d.querySelector("#jdNoms").innerHTML = "<p><b>" + esc(c.nom) + "</b>: tria el teu nom</p>" + '<div class="jd-llista">' + c.alumnes.map((a) => '<button type="button" class="jd-nom">' + esc(a) + "</button>").join("") + "</div>";
-          d.querySelectorAll("#jdNoms .jd-nom").forEach((b) => b.addEventListener("click", () => acaba({ classe: c.codi, classeNom: c.nom, alumne: b.textContent })));
-        } catch (e) { avis(err(e)); }
-      });
       d.querySelector("#jdTanca").addEventListener("click", () => d.remove());
       const s2 = d.querySelector("#jdSurt"); if (s2) s2.addEventListener("click", () => { Jocs.posaJo(null); d.remove(); });
       d.addEventListener("click", (e) => { if (e.target === d) d.remove(); });
