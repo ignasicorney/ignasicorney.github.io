@@ -546,7 +546,9 @@
       '<label class="dr-l">Nom <input type="text" id="cNom" value="' + esc(c ? c.nom : "") + '" placeholder="4t ESO A"></label><p class="dr-suau">Alumnes: un per línia, amb el nom tal com vols que surti i el seu correu de l\'institut separat amb punt i coma (Anna Puig ; anna.puig@ieslabisbal.cat). Si tries un grup de la Bitàcola a dalt, la llista s\'omple sola, amb els correus, amb els alumnes que hi marquis.</p><textarea id="cAl" rows="10" class="dr-text">' + esc(c ? c.alumnes.map((a) => a + (c.correus && c.correus[a] ? " ; " + c.correus[a] : "")).join("\n") : "") + "</textarea>" +
       '<div class="dr-peu" style="justify-content:flex-start"><button type="button" class="dr-b dr-pri" id="cDesa">Desa</button>' + (c ? '<button type="button" class="dr-b" id="cNoua">Nova classe</button><span style="flex:1"></span><button type="button" class="dr-b" id="cEsb">Esborra la classe</button>' : "") + '<span id="cAvis" class="dr-suau"></span></div>';
     let grup = null;
-    const omple = () => { const fmt = $("cFormat").value; $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => { const a = grup.alumnes[Number(x.dataset.i)], co = (grup.correus || {})[a]; return nomJoc(a, fmt) + (co ? " ; " + co : ""); }).join("\n"); };
+    // Alumnes afegits a mà que no són al grup de la Bitàcola: es conserven en tornar a omplir la llista
+    const extres = () => (c && grup && grup.nom === c.nom) ? c.alumnes.filter((n) => !grup.alumnes.some((a) => n === nomJoc(a, "curt") || n === nomJoc(a, "complet") || n === senseMarques(a))) : [];
+    const omple = () => { const fmt = $("cFormat").value; $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => { const a = grup.alumnes[Number(x.dataset.i)], co = (grup.correus || {})[a]; return nomJoc(a, fmt) + (co ? " ; " + co : ""); }).concat(extres().map((n) => n + (c.correus && c.correus[n] ? " ; " + c.correus[n] : ""))).join("\n"); };
     const pintaTria = (marcats) => {
       if (!grup) { $("cTria").innerHTML = ""; return; }
       const fmt = $("cFormat").value;

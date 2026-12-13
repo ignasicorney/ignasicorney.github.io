@@ -974,7 +974,9 @@ function editaClasse(c) {
   };
   const omple = () => {
     const fmt = $("cFormat").value;
-    $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => nomJoc(grup.alumnes[Number(x.dataset.i)], fmt)).join("\n");
+    // Alumnes afegits a mà que no són al grup de la Bitàcola: es conserven en tornar a omplir la llista
+    const extres = (c && grup.nom === c.nom) ? c.alumnes.filter((n) => !grup.alumnes.some((a) => n === nomJoc(a, "curt") || n === nomJoc(a, "complet") || n === senseMarques(a))) : [];
+    $("cAl").value = [...document.querySelectorAll("#cTria [data-i]")].filter((x) => x.checked).map((x) => nomJoc(grup.alumnes[Number(x.dataset.i)], fmt)).concat(extres).join("\n");
   };
   $("cTria").addEventListener("change", (e) => { if (e.target.matches("[data-i]")) omple(); });
   $("cTria").addEventListener("click", (e) => { const b = e.target.closest("[data-tots]"); if (!b) return; document.querySelectorAll("#cTria [data-i]").forEach((x) => { x.checked = b.dataset.tots === "1"; }); omple(); });
