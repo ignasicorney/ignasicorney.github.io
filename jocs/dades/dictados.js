@@ -9,7 +9,8 @@ window.DICTADOS = {
     { id: "2eso", nom: "2.º ESO", largo: "Segundo de ESO" },
     { id: "3eso", nom: "3.º ESO", largo: "Tercero de ESO" },
     { id: "4eso", nom: "4.º ESO", largo: "Cuarto de ESO" },
-    { id: "bach", nom: "Bach.", largo: "Bachillerato" }
+    { id: "bach", nom: "Bach.", largo: "Bachillerato" },
+    { id: "taller", nom: "Tus faltas", largo: "Un dictado por unidad del Taller, con las palabras que la clase de 4.º escribió mal" }
   ],
   textos: [
     // ---------- 1.º ESO ----------
@@ -91,6 +92,35 @@ window.DICTADOS = {
     { id: "b-carta", n: "bach", titulo: "Carta de presentación", tema: "Mayúsculas y cartas formales", u: ["may"],
       text: "Estimada señora directora: me dirijo a usted para presentar mi candidatura a la beca de investigación del Departamento de Historia. Actualmente curso segundo de bachillerato en el Instituto de la Bisbal y me interesa especialmente la historia contemporánea. Adjunto mi currículum y una carta de recomendación de mi tutora. Quedo a su disposición para cualquier aclaración. Atentamente, Laura Puig." },
     { id: "b-lectura", n: "bach", titulo: "El valor de la lectura", tema: "Puntuación y conectores", u: ["diac", "junt"],
-      text: "Leer no es solo descifrar palabras; es, sobre todo, aprender a mirar el mundo con otros ojos. Sin embargo, muchos jóvenes aseguran que no tienen tiempo para hacerlo. ¿Por qué ocurre esto? Quizá porque la lectura exige silencio y paciencia, dos bienes escasos en nuestra época. Aun así, quien descubre un buen libro rara vez abandona el hábito." }
+      text: "Leer no es solo descifrar palabras; es, sobre todo, aprender a mirar el mundo con otros ojos. Sin embargo, muchos jóvenes aseguran que no tienen tiempo para hacerlo. ¿Por qué ocurre esto? Quizá porque la lectura exige silencio y paciencia, dos bienes escasos en nuestra época. Aun así, quien descubre un buen libro rara vez abandona el hábito." },
+    // ---------- Tus faltas: un dictado por unidad del Taller, con las palabras reales ----------
+    { id: "t-ia", n: "taller", titulo: "Lo que todos sabían", tema: "La tilde en -ía, -ían", u: ["ia"],
+      text: "En el orfanato, los niños vivían con otros cien compañeros y cada día consistía en lo mismo: estudiaban, comían juntos y leían en voz alta. Tenían pocas cosas, pero sabían compartirlas. Los mayores decían que la guerra terminaría pronto y que todos podrían volver a casa. Los educadores les prometían cartas que casi nunca llegaban. María, la más pequeña, todavía creía que su madre vendría a buscarla. Nadie sabía qué habría pasado si lo hubiera hecho." },
+    { id: "t-grave", n: "taller", titulo: "Una familia rumbo a Rusia", tema: "Tildes de más y tildes catalanas", u: ["grave"],
+      text: "La familia de Pilar fue una de las que mandaron a sus hijos a Rusia. Su situación económica era precaria y la ayuda humanitaria no llegaba. Pero la decisión no fue fácil: detrás de cada despedida había miedo. Algunos niños acabaron en Francia y otros, años después, en América. Quienes volvieron encontraron un país lleno de prohibiciones, donde casi nadie quería hablar de la guerra." },
+    { id: "t-tilde", n: "taller", titulo: "Lágrimas en el andén", tema: "Agudas, llanas y esdrújulas", u: ["tilde"],
+      text: "En el andén hubo muchísimas lágrimas. Un niño lloró al despedirse de su papá, que se quedó allí hasta que el tren entró en el túnel. Los periódicos de la época hablaban de razones políticas, pero para los huérfanos de la guerra nada era fácil. Algunos volvieron; otros se fueron a México o a otros países. Quizá algún día alguien cuente su historia en una película." },
+    { id: "t-diac", n: "taller", titulo: "Él aún no lo sabía", tema: "Tilde diacrítica e interrogativos", u: ["diac"],
+      text: "Él aún no sabía cómo iba a ser su nueva vida. Preguntó quién lo esperaría al llegar y dónde dormiría, pero nadie le respondió. La situación ya era difícil de por sí, y el frío la hacía más dura. «¿Está mi hermana aquí?», preguntaba a todos. Quienes lo conocieron dicen que nunca perdió la esperanza." },
+    { id: "t-junt", n: "taller", titulo: "Por qué nadie hablaba", tema: "Porque, por qué, si no, sobre todo", u: ["junt"],
+      text: "Mi abuela siempre se preguntaba por qué la habían separado de sus padres. Yo no sabía qué responderle, porque nadie me lo había explicado. Desde pequeña entendí que, si no hablábamos de aquello, era porque dolía. Al fin y al cabo, se trataba de una herida abierta. Sobre todo, recuerdo su silencio al volver del cementerio." },
+    { id: "t-bv", n: "taller", titulo: "Sobrevivir", tema: "B y V", u: ["bv"],
+      text: "Durante la posguerra, muchas familias sobrevivían como podían. Compraban en el mercado negro, cobraban poco y dejaban de comer para que los hijos tuvieran pan. Algunos pasaban tabaco de contrabando, y el gobierno los encarcelaba si los descubría. La guerra había sido devastadora para los dos bandos. Mi bisabuelo tuvo que volver al pueblo, donde enseñaba a leer a los niños que iban a su casa." },
+    { id: "t-h", n: "taller", titulo: "Echaban de menos", tema: "La H", u: ["h"],
+      text: "Los niños del orfanato echaban de menos a sus padres. Iban cada tarde a la ventana, ya que desde allí se veía el camino del pueblo. Habían hecho una promesa: no llorar delante de los más pequeños. A veces hablaban de lo que harían al volver. Hoy, ya ancianos, algunos aseguran que no se arrepienten de nada: «Hicimos lo que pudimos»." },
+    { id: "t-gj", n: "taller", titulo: "Un mensaje del extranjero", tema: "G/J y X/S", u: ["gj"],
+      text: "Desde el extranjero llegaban pocas noticias. Una vecina recibió un mensaje de su hijo, que vivía en una ciudad extranjera, y lo leyó en voz alta a todo el barrio. Decía que las familias que los acogían eran generosas y que había elegido estudiar ingeniería. Si pudiera, explicaba, elegiría volver, pero todavía no era posible." },
+    { id: "t-cat", n: "taller", titulo: "Cuando volvieron", tema: "Letras y palabras del catalán", u: ["cat"],
+      text: "Cuando volvieron a Cataluña, habían pasado quince años. La mayoría no recordaba el idioma y cualquier conversación les costaba un gran esfuerzo. Al llegar, encontraron la casa derruida y una enorme escasez de todo. ¿Cuántas cosas habían cambiado? Para reencontrarse con sus familias, tuvieron que intercambiar cartas durante meses. Aun así, se sintieron felices al volver." },
+    { id: "t-may", n: "taller", titulo: "Una historia de la Guerra Civil", tema: "Mayúsculas y minúsculas", u: ["may"],
+      text: "Al empezar la Guerra Civil española, el gobierno de la República organizó la evacuación de miles de niños. Muchos fueron a Francia, a México o a la URSS. Cuando estalló la Segunda Guerra Mundial, quedaron atrapados lejos de España. Tras la victoria de Franco, algunas familias republicanas tardaron décadas en volver a verlos. Una de esas historias empezó en La Bisbal." },
+    { id: "t-ye", n: "taller", titulo: "E incluso francés", tema: "Y / E · O / U", u: ["ye"],
+      text: "Los niños aprendieron ruso e inglés, e incluso algo de francés. Querían estudiar e ir a la universidad. Algunos se hicieron médicos, ingenieros u otros profesionales. Uno de ellos escribió siete u ocho libros sobre su infancia. Cuando le preguntaban si pensaba regresar, respondía: «Volver y empezar de cero no es fácil»." },
+    { id: "t-encl", n: "taller", titulo: "Reunirse con ellos", tema: "Pronombres pegados al verbo", u: ["encl"],
+      text: "Los padres querían salvarlos de la guerra, pero nadie pensó en cómo recuperarlos después. Algunas madres pasaron años buscando a sus hijas sin poder encontrarlas. Otras escribían cartas diciéndoles que pronto podrían reunirse. Muchos niños decidieron quedarse en Rusia, casándose allí y formando una familia. Años más tarde volvieron de visita, explicándoles a sus nietos de dónde venían." },
+    { id: "t-verb", n: "taller", titulo: "Hicieron lo que pudieron", tema: "Formas verbales difíciles", u: ["verb"],
+      text: "Los adultos hicieron lo que pudieron. Mandaron a los hijos lejos para que nadie les pusiese un fusil en las manos. Pretendían protegerlos, aunque tuvieron que aceptar no verlos crecer. Cuando por fin llegó una carta, la madre lloró sin parar. El hijo volvió veinte años después y se quedó para siempre. Nadie supo nunca cuánto sufrió durante aquellos años." },
+    { id: "t-hom", n: "taller", titulo: "A ver si vuelven", tema: "Homófonos", u: ["hom"],
+      text: "«A ver si vuelven en Navidad», decía la abuela cada invierno. Nunca tuvo noticias directas de sus nietos. El hecho de no saber nada era lo más duro. Su hija, en cambio, decidió rebelarse contra aquel silencio y escribió al consulado. ¡Ay, si hubiera habido internet! Hoy basta un mensaje para saber dónde está alguien." }
   ]
 };
