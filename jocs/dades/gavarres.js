@@ -1,5 +1,5 @@
 // =============================================================================
-// Les cartes del memory de les Gavarres (les de l'Ignasi: 20 ocells i 20 plantes).
+// Les cartes del memory de les Gavarres (les de l'Ignasi: 20 ocells i 19 plantes; el morró, pendent de la carta nova).
 // Cada espècie: id (= nom del fitxer a jocs/memory/cartes/<grup>/), nom en català
 // tal com surt a la carta (ca), en castellà (es), nom científic (sci) i una pista.
 // Imatges: <id>-p.jpg (petita, per al tauler) i <id>.jpg (gran, per ampliar-la).
@@ -19,7 +19,7 @@ window.GAVARRES = {
     { id: "duc", ca: "Duc o mussol", es: "Búho real", sci: "Bubo bubo", pista: "El rapinyaire nocturn més gran, amb plomalls al cap i ulls taronja." },
     { id: "abellerol", ca: "Abellerol", es: "Abejaruco europeo", sci: "Merops apiaster", pista: "Molt acolorit; caça abelles i altres insectes al vol." },
     { id: "cargolet", ca: "Cargolet", es: "Chochín común", sci: "Troglodytes troglodytes", pista: "Un dels ocells més petits: bru i amb la cua aixecada." },
-    { id: "rossinyol-bord", ca: "Rossinyol bord", es: "Zorzal común", sci: "Turdus philomelos", pista: "Pit clar ple de taques fosques; trenca cargols picant-los contra una pedra." },
+    { id: "tord-comu", ca: "Tord comú", es: "Zorzal común", sci: "Turdus philomelos", pista: "Pit clar ple de taques fosques; trenca cargols picant-los contra una pedra." },
     { id: "rossinyol", ca: "Rossinyol", es: "Ruiseñor común", sci: "Luscinia megarhynchos", pista: "Ocell bru de cant molt variat, que sovint canta de nit." },
     { id: "bruel", ca: "Bruel", es: "Reyezuelo listado", sci: "Regulus ignicapilla", pista: "Petitíssim, amb una cresta taronja i una cella blanca." },
     { id: "mallerenga-blava", ca: "Mallerenga blava", es: "Herrerillo común", sci: "Cyanistes caeruleus", pista: "Petita, de capell blau i panxa groga." },
@@ -46,7 +46,6 @@ window.GAVARRES = {
     { id: "tarongina", ca: "Tarongina", es: "Toronjil", sci: "Melissa officinalis", pista: "Herba que fa olor de llimona; s'usa en infusions calmants." },
     { id: "bruc-boal", ca: "Bruc boal", es: "Brezo blanco", sci: "Erica arborea", pista: "Arbust de flors blanquinoses molt petites; de la soca se'n fan pipes." },
     { id: "argelaga-negra", ca: "Argelaga negra", es: "Aulaga negra", sci: "Calicotome spinosa", pista: "Mata molt punxosa de flors grogues." },
-    { id: "arboc", ca: "Arboç", es: "Madroño", sci: "Arbutus unedo", pista: "Fruits rodons, vermells i granulats: les cireres d'arboç." },
-    { id: "morro", ca: "Morró", es: "Llantén mayor", sci: "Plantago major", pista: "Fulles amples en roseta amb nervis paral·lels i una espiga de flors." }
+    { id: "arboc", ca: "Arboç", es: "Madroño", sci: "Arbutus unedo", pista: "Fruits rodons, vermells i granulats: les cireres d'arboç." }
   ]
 };
