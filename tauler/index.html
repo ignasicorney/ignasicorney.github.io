@@ -1292,7 +1292,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return r;
   }
   // 03.12.2026: si un aparell té la pàgina oberta amb una versió antiga del codi, no pot desar (desaria dades velles a sobre)
-  const CODI = 20261209;   // 09.12.2026: fusió de les qualificacions nota per nota
+  const CODI = 20261213;   // 13.12.2026: dades repartides en fitxers per trimestres (abans 20261209: fusió nota per nota)
   let codiVell = false;
   function miraCodi(d) {
     if (d && Number(d.codiMin) > CODI) {
@@ -1458,14 +1458,109 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     return { llista, desa, diaria, llegeix };
   })();
 
+  // ================= Fitxers per trimestres (13.12.2026) =================
+  // Perquè cap fitxer passi d'1 MB, les dades de l'Institut es guarden en cinc fitxers del repo privat:
+  // institut/dades.json (el comú: calendari, reunions, PSI, correus…), trimestre-1.json, trimestre-2.json,
+  // trimestre-3.json i final.json. A cada trimestre hi van els seus fulls de notes («1r TRIMESTRE»…) i els
+  // materials, vídeos, exàmens, controls i fitxes de faltes de les seves dates; a final.json, el full FINAL.
+  // Al fitxer comú, cada element que és a un altre fitxer hi queda marcat amb { $f: "t1" } al seu lloc,
+  // de manera que en tornar-los a ajuntar tot queda exactament en el mateix ordre.
+  // La resta de la Bitàcola continua treballant amb les dades senceres, com sempre.
+  // Si el Worker encara no sap llegir els trimestres, tot continua amb un sol fitxer, com abans.
+  const PARTS = ["t1", "t2", "t3", "final"];
+  let multi = false, shas = {}, enviatsF = {}, incomplet = false;
+  const partFull = f => { const n = String((f && f.nom) || "").trim(); const m = n.match(/^([123])\s*(r|n|er)?\.?\s*trim/i); return m ? "t" + m[1] : /^final$/i.test(n) ? "final" : null; };
+  const partData = x => { const v = String((x && (x.data || x.d)) || "").slice(0, 10); if (!esISO(v)) return null; const i = TRIMESTRES.indexOf(trimDe(v)); return i >= 0 ? "t" + (i + 1) : null; };
+  // Les llistes que es reparteixen: [camí, objecte, clau, a quin fitxer va cada element]
+  function llistesPartibles(d) {
+    const r = [];
+    const q = d && d.qualificacions;
+    if (q && Array.isArray(q.grups)) q.grups.forEach(g => { if (g && Array.isArray(g.fulls)) r.push(["q:" + g.nom, g, "fulls", partFull]); });
+    if (d && Array.isArray(d.materials)) r.push(["materials", d, "materials", partData]);
+    if (d && Array.isArray(d.videos)) r.push(["videos", d, "videos", partData]);
+    if (d && d.eines && typeof d.eines === "object") ["exa", "ctlArxiu", "fal"].forEach(k => { if (Array.isArray(d.eines[k])) r.push(["eines." + k, d.eines, k, partData]); });
+    return r;
+  }
+  function parteix(d) {
+    const f = { dades: JSON.parse(JSON.stringify(d)) };
+    PARTS.forEach(p => { f[p] = { versio: 1, fitxer: p, items: {} }; });
+    llistesPartibles(f.dades).forEach(([cami, obj, k, quin]) => {
+      obj[k] = obj[k].map(x => {
+        if (x && x.$f) return x;
+        const p = quin(x); if (!p) return x;
+        (f[p].items[cami] = f[p].items[cami] || []).push(x);
+        return { $f: p };
+      });
+    });
+    return f;
+  }
+  function ajunta(base, parts) {
+    if (!base || typeof base !== "object") return { dades: base, complet: true };
+    const d = JSON.parse(JSON.stringify(base));
+    const cues = {};
+    PARTS.forEach(p => { const it = parts[p] && parts[p].items; cues[p] = {}; if (it && typeof it === "object") Object.keys(it).forEach(c => { if (Array.isArray(it[c])) cues[p][c] = it[c].slice(); }); });
+    let complet = true;
+    llistesPartibles(d).forEach(([cami, obj, k]) => {
+      obj[k] = obj[k].flatMap(x => {
+        if (!x || !x.$f) return [x];
+        const c = cues[x.$f] && cues[x.$f][cami];
+        if (c && c.length) return [c.shift()];
+        complet = false; return [];
+      });
+    });
+    // El que hi hagi en un fitxer de trimestre sense lloc al comú (p. ex. si es va tallar un desament) no es perd: s'hi afegeix
+    PARTS.forEach(p => Object.keys(cues[p]).forEach(cami => {
+      const resta = cues[p][cami]; if (!resta.length) return;
+      if (cami.startsWith("q:")) {
+        const nom = cami.slice(2);
+        d.qualificacions = d.qualificacions && typeof d.qualificacions === "object" ? d.qualificacions : { grups: [] };
+        if (!Array.isArray(d.qualificacions.grups)) d.qualificacions.grups = [];
+        let g = d.qualificacions.grups.find(x => x && x.nom === nom);
+        if (!g) { g = { nom: nom, fulls: [] }; d.qualificacions.grups.push(g); }
+        if (!Array.isArray(g.fulls)) g.fulls = [];
+        g.fulls.push(...resta);
+      } else if (cami.startsWith("eines.")) {
+        d.eines = d.eines && typeof d.eines === "object" ? d.eines : {};
+        const k = cami.slice(6); if (!Array.isArray(d.eines[k])) d.eines[k] = [];
+        d.eines[k].push(...resta);
+      } else { if (!Array.isArray(d[cami])) d[cami] = []; d[cami].push(...resta); }
+    }));
+    return { dades: d, complet: complet };
+  }
+  const shaComp = () => ["dades", ...PARTS].map(f => f + "=" + (shas[f] || "")).join("|");
+  function shasDeComp(s) {
+    const o = {};
+    if (!s || String(s).indexOf("=") < 0) return null;
+    String(s).split("|").forEach(x => { const i = x.indexOf("="); if (i > 0) o[x.slice(0, i)] = x.slice(i + 1) || null; });
+    return o;
+  }
+  // Llegeix la resposta del Worker i retorna les dades senceres (també fixa «sha»)
+  function llegeixRemot(d) {
+    multi = !!(d && d.parts && typeof d.parts === "object");
+    if (!multi) { shas = {}; enviatsF = {}; incomplet = false; sha = (d && d.sha) || null; return normalitza(d && d.dades); }
+    shas = { dades: d.sha || null };
+    enviatsF = { dades: d.dades == null ? null : empremta(JSON.stringify(d.dades)) };
+    const parts = {};
+    PARTS.forEach(p => { const x = d.parts[p] || {}; shas[p] = x.sha || null; enviatsF[p] = x.dades == null ? null : empremta(JSON.stringify(x.dades)); parts[p] = x.dades; });
+    const a = ajunta(d.dades, parts);
+    incomplet = !a.complet;
+    sha = shaComp();
+    return normalitza(a.dades);
+  }
+  // Hi ha algun fitxer que no és com hauria de ser (p. ex. el primer cop, quan encara és tot en un de sol)?
+  function calPartir() {
+    if (!multi || incomplet) return false;
+    const f = parteix(dades);
+    return ["dades", ...PARTS].some(k => enviatsF[k] !== empremta(JSON.stringify(f[k])));
+  }
+
   // Retorna "ok", "clau" (clau incorrecta) o "xarxa"
   async function baixa() {
     if (!clau) return "clau";
     estatSinc("desant", "Connectant…");
     try {
       const d = await crida({ accio: "institut-llegeix" });
-      sha = d.sha || null;
-      const remot = normalitza(d.dades);
+      const remot = llegeixRemot(d);   // 13.12.2026: també ajunta els fitxers dels trimestres
       miraCodi(remot);
       let local = null;
       if (hiHaPendent()) { try { local = JSON.parse(lsLlegeix("tauler.dades") || "null"); } catch (x) { local = null; } }
@@ -1480,7 +1575,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       religaOberts();
       lsEscriu("tauler.dades", JSON.stringify(dades));
       llegit = true;
-      estatSinc("ok", "Sincronitzat");
+      estatSinc(incomplet ? "err" : "ok", incomplet ? "Falta un fitxer de trimestre: no es desa res" : "Sincronitzat");
       Copies.diaria(remot);
       if (combinat) desa();
       if (dades.sembrat !== "ins-2026-2027") {
@@ -1532,12 +1627,15 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         desa();
       }
       if (mcTrimestreBo()) desa();
+      if (calPartir()) desa();   // 13.12.2026: el primer cop, les dades es reparteixen en els fitxers dels trimestres
       setTimeout(() => { jnAuto().catch(() => {}); }, 0);   // 05.12.2026: notes dels jocs a les columnes enllaçades
       return "ok";
     } catch (e) {
       if (e.estat === 401) { estatSinc("err", "Clau incorrecta"); return "clau"; }
       try { dades = normalitza(JSON.parse(lsLlegeix("tauler.dades") || "null")); } catch (x) { dades = BUIDES(); }
       sha = base && base.sha ? base.sha : null;   // la versió de GitHub de què parteix la còpia d'aquest aparell
+      // 13.12.2026: si aquest aparell ja treballava amb els fitxers per trimestres, continua així
+      { const o = shasDeComp(sha); if (o) { multi = true; shas = o; enviatsF = {}; incomplet = false; } }
       // 07.12.2026: també sense connexió, les notes de les correccions van al full del trimestre de l'examen
       try { if (mcTrimestreBo()) { lsEscriu("tauler.dades", JSON.stringify(dades)); lsEscriu("tauler.pendent", "1"); } } catch (x) {}
       estatSinc("err", "Sense connexió: còpia d'aquest aparell");
@@ -1556,7 +1654,18 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       for (let intent = 0; intent < 3; intent++) {
         const enviat = JSON.stringify(dades);
         try {
-          sha = (await crida({ accio: "institut-desa", dades: JSON.parse(enviat), sha: sha })).sha;
+          if (multi) {
+            // 13.12.2026: només s'envien els fitxers que han canviat; el comú, l'últim
+            if (incomplet) throw new Error("Falta un fitxer de trimestre");
+            const fx = parteix(JSON.parse(enviat));
+            for (const f of [...PARTS, "dades"]) {
+              const text = JSON.stringify(fx[f]), e = empremta(text);
+              if (enviatsF[f] === e) continue;
+              const r = await crida(Object.assign({ accio: "institut-desa", dades: JSON.parse(text), sha: shas[f] || null }, f === "dades" ? {} : { fitxer: f }));
+              shas[f] = r.sha || null; enviatsF[f] = e;
+            }
+            sha = shaComp();
+          } else sha = (await crida({ accio: "institut-desa", dades: JSON.parse(enviat), sha: sha })).sha;
           fixaBase(sha, JSON.parse(enviat));
           if (JSON.stringify(dades) === enviat) lsEscriu("tauler.pendent", null);
           estatSinc("ok", "Sincronitzat");
@@ -1564,12 +1673,13 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         } catch (e) {
           if (!e.conflicte || intent > 1) throw e;
           // L'altre aparell ha desat mentrestant: es combinen els canvis en lloc de xafar-los
+          const baseSha = base && base.sha;
           const d = await crida({ accio: "institut-llegeix" });
-          const remot = normalitza(d.dades);
+          const remot = llegeixRemot(d);
           if (miraCodi(remot)) throw new Error("versió antiga");
-          const f = fusiona(dades, remot, await BaseQ.llegeix(base && base.sha));
+          const f = fusiona(dades, remot, await BaseQ.llegeix(baseSha));
           if (f.xocs.length) await Copies.desa("xoc", remot, "Versió de l'altre aparell (" + nomsXoc(f.xocs) + ")");
-          dades = f.dades; sha = d.sha || null;
+          dades = f.dades;
           fixaBase(sha, remot);
           lsEscriu("tauler.dades", JSON.stringify(dades));
           if (f.dRemot.length) { religaOberts(); if (obert) pintaTot(); }
@@ -1678,7 +1788,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   });
   $("sincClau").addEventListener("keydown", e => { if (e.key === "Enter") $("sincConnecta").click(); });
   $("sincDesconnecta").addEventListener("click", () => {
-    clau = ""; sha = null; dades = BUIDES(); correuCarregat = false; if (gestorCorreu) { $("correuCos").replaceWith(Object.assign(document.createElement("div"), { id: "correuCos" })); gestorCorreu = null; } if ($("correuNum")) { $("correuNum").hidden = true; $("correuNum").textContent = ""; }
+    clau = ""; sha = null; multi = false; shas = {}; enviatsF = {}; incomplet = false; dades = BUIDES(); correuCarregat = false; if (gestorCorreu) { $("correuCos").replaceWith(Object.assign(document.createElement("div"), { id: "correuCos" })); gestorCorreu = null; } if ($("correuNum")) { $("correuNum").hidden = true; $("correuNum").textContent = ""; }
     lsEscriu("tauler.clau", null); lsEscriu("tauler.dades", null); lsEscriu("tauler.orlesClau", null); lsEscriu("tauler.orlaClaustreClau", null); orles = null; orlesErr = "";
     mostraInstitut(false);
   });

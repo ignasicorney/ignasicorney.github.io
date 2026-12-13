@@ -885,6 +885,21 @@ function pClasses() {
 // 05.12.2026: les classes es poden omplir des dels grups de la Bitàcola (mateix navegador i mateixa clau)
 // i s'hi poden triar els alumnes que hi entren. Les marques DIS/PSI no surten mai a la llista de l'alumnat.
 let BITACOLA = null;   // [{ nom, alumnes: [noms de la Bitàcola] }]
+// 13.12.2026: els fulls de notes de cada trimestre són en fitxers a part (marcats amb { $f } al fitxer comú)
+function ajuntaTrimestres(d, parts) {
+  const q = d && d.qualificacions; if (!parts || !q || !Array.isArray(q.grups)) return d;
+  q.grups.forEach((g) => {
+    if (!g || !Array.isArray(g.fulls)) return;
+    const usats = {};
+    g.fulls = g.fulls.flatMap((f) => {
+      if (!f || !f.$f) return [f];
+      const p = parts[f.$f] && parts[f.$f].dades, l = p && p.items && p.items["q:" + g.nom];
+      const i = usats[f.$f] = (usats[f.$f] || 0) + 1;
+      return l && l[i - 1] ? [l[i - 1]] : [];
+    });
+  });
+  return d;
+}
 async function grupsBitacola() {
   if (BITACOLA) return BITACOLA;
   let d = null;
@@ -893,7 +908,7 @@ async function grupsBitacola() {
     try {
       const r = await fetch("https://latdg-agenda.ignasicorney.workers.dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: clau, accio: "institut-llegeix" }) });
       const j = await r.json();
-      if (r.ok && j.ok) d = j.dades;
+      if (r.ok && j.ok) d = ajuntaTrimestres(j.dades, j.parts);
     } catch (e) {}
   }
   if (!d) { try { d = JSON.parse(llegeix("tauler.dades", "null")); } catch (e) { d = null; } }
