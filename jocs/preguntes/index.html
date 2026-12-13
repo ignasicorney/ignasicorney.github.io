@@ -571,6 +571,7 @@ async function practica(cfg) {
   app().innerHTML = '<p class="petit">Preparant les preguntes…</p>';
   const qs = await t.fes(cfg.nivell, cfg.n);
   Musica.usa("pq-mus-p", "1");
+  Jocs.abandona();
   partida = { cfg, tema: t, qs, i: -1, encerts: 0, punts: 0, ratxa: 0, errors: [], fallades: [], inici: Date.now() };
   seguent();
 }
@@ -586,7 +587,7 @@ function seguent() {
     '<div class="carta"><div class="cap-preg"><div class="preg">' + esc(q.p) + "</div>" + (partida.cfg.temps ? '<span class="crono" id="segons">' + partida.cfg.temps + "</span>" : "") + '</div><div class="opcions">' + q.o.map((o, i) => '<button type="button" class="opcio o' + i + '" data-i="' + i + '"><span class="f">' + FORMES[i] + "</span><span>" + esc(o) + "</span></button>").join("") + '</div><div id="extra"></div><div class="peu"><span id="avis"></span><button type="button" class="boto" id="bSeg" hidden>Següent →</button></div></div>';
   document.querySelectorAll(".opcio").forEach((b) => b.onclick = () => respon(Number(b.dataset.i)));
   $("bSeg").onclick = seguent;
-  $("bSurt").onclick = () => { aturaRellotge(); Musica.atura(); inici(); };
+  $("bSurt").onclick = () => { aturaRellotge(); Musica.atura(); Jocs.abandona(); inici(); };
   botoMusica("bMusP", () => { if (partida.resposta === null) Musica.bucle("pregunta"); });
   Musica.bucle("pregunta");
   if (partida.cfg.temps) compteEnrere(partida.t0 + partida.cfg.temps * 1000, partida.cfg.temps * 1000, () => respon(-1));
@@ -613,6 +614,7 @@ function respon(i) {
   $("avis").innerHTML = be ? '<span class="be">✔ Correcte! +' + guany + ' punts</span> <span class="petit">(' + seg + " s)</span>" : '<span class="malament">' + (i < 0 ? "⏱ S'ha acabat el temps" : "✘ No és aquesta") + "</span>";
   if (q.e) $("extra").innerHTML = '<div class="expl">' + esc(q.e) + "</div>";
   $("nPunts").textContent = partida.punts;
+  if (partida.i < partida.qs.length - 1) Jocs.enCurs({ joc: "preguntes", tema: partida.tema.titol + " · " + partida.tema.nivells[partida.cfg.nivell], nivell: partida.cfg.nivell + 1, encerts: partida.encerts, punts: partida.punts, fetes: partida.i + 1, total: partida.qs.length, tasca: partida.cfg.tasca || "", detall: detallPartida(partida) });
   $("bSeg").hidden = false; $("bSeg").focus();
   if (partida.i === partida.qs.length - 1) $("bSeg").textContent = "Resultat";
 }
@@ -631,6 +633,7 @@ function detallPartida(p) {
 }
 async function finalPractica() {
   const p = partida;
+  Jocs.enCurs(null);
   const pct = Math.round(100 * p.encerts / p.qs.length);
   const frase = pct === 100 ? "Perfecte!" : pct >= 80 ? "Molt bé!" : pct >= 50 ? "Prou bé!" : "Cal practicar-ho més.";
   aturaRellotge(); Musica.atura(); if (pct >= 80) Musica.fanfara();

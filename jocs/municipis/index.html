@@ -614,6 +614,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   function marcador() {
     if (window.Directe) Directe.progres({ punts: joc === "loc" ? punts : nTr, encerts: joc === "loc" ? nTr - fallats.length : nTr, total: TOTJ, fet: acabat });
     $("nTr").textContent = nTr;
+    if (enJoc && !acabat && nTr > 0 && window.Jocs) Jocs.enCurs({ joc: "municipis", tema: (joc === "loc" ? "On és cada municipi? · " : "Quants municipis saps? · ") + (terr || "Catalunya"), encerts: joc === "loc" ? nTr - fallats.length : nTr, punts: joc === "loc" ? punts : nTr, fetes: nTr, total: TOTJ });
     const pc = joc === "loc" ? (nTr ? punts / (3 * nTr) : 0) : nTr / TOTJ;
     $("pct").textContent = (Math.round(1000 * pc) / 10).toLocaleString("ca");
   }
@@ -657,6 +658,11 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     enJoc = false; acabat = true; clearInterval(tic); document.body.classList.remove("jugant"); marcador();
     $("ent").disabled = true; $("bAcaba").disabled = true;
     $("pregunta").hidden = true; $("bNoms").hidden = false; obj = null;
+    if (window.Jocs) {
+      const segs = Math.floor((Date.now() - inT) / 1000), on = terr || "Catalunya";
+      if (joc === "loc") Jocs.registra({ joc: "municipis", tema: "On és cada municipi? · " + on, encerts: nTr - fallats.length, total: TOTJ, punts, detall: (nTr < TOTJ ? "Acabat abans d'hora: " + nTr + " fets · " : "") + "Temps " + fmt(segs) + (fallats.length ? " · Per repassar: " + fallats.map((m) => m.nom).join(", ") : "") });
+      else Jocs.registra({ joc: "municipis", tema: "Quants municipis saps? · " + on + " · " + etDurada(), encerts: nTr, total: TOTJ, punts: nTr, detall: "Temps " + fmt(Math.min(segs, durada || segs)) });
+    }
     if (joc === "loc") return acabaLoc();
     J.forEach(m => { if (!m.tr) classe(m, "fa"); });
     const r = llegeixRecord();

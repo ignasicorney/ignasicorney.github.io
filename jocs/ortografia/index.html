@@ -374,6 +374,7 @@ function comenca(cfg, qsDonades) {
   const qs = qsDonades || fesTanda(cfg.ids, cfg.tipus, cfg.n, !!VEU);
   if (!qs.length) { alert("No hay ejercicios para esta selección."); return; }
   if (qs.some((q) => ESCOLTA.includes(q.k)) && window.Musica) Musica.atura();
+  E.abandona();
   V.S = { cfg, qs, i: 0, ok: 0, fallos: [], perU: {}, fi: false, resp: null };
   V.vista = "sessio"; pinta(); window.scrollTo(0, 0);
 }
@@ -386,6 +387,8 @@ function anota(q, ok, escrit, faltes) {
   if (!ok && q.k !== "regla" && q.k !== "text") S.fallos.push({ b: q.b, w: escrit || "", u: q.u, ik: q.ik });
   desaEst();
   if (window.Directe) Directe.progres({ punts: S.ok * 100, encerts: S.ok, total: S.qs.length, fet: false, detall: S.fallos.length + " fallos" });
+  const fetes = Object.values(S.perU).length ? S.qs.indexOf(q) + 1 : 0;
+  if (fetes > 0 && fetes < S.qs.length) E.enCurs({ joc: "ortografia", tema: "" + (S.cfg.prova ? "Prueba de nivel" : S.cfg.tema), encerts: S.ok, punts: 0, fetes, total: S.qs.length, detall: S.fallos.length ? "Fallos: " + S.fallos.map((f) => f.b + "←" + (f.w || "?")).join(", ").slice(0, 900) : "Sin fallos" });
 }
 function marcSessio() {
   const S = V.S;

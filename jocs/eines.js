@@ -34,6 +34,8 @@
       return { nou, rec: nou ? valor : ant };
     },
     registra(r) { if (window.Jocs) Jocs.registra(r); },
+    enCurs(r) { if (window.Jocs) Jocs.enCurs(r); },
+    abandona() { if (window.Jocs) Jocs.abandona(); },
     pissarra(boto) {
       if (!boto) return;
       boto.addEventListener("click", () => {

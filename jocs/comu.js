@@ -32,7 +32,20 @@
     clauProfe() { const c = llegeix("jocs-profe"); return c || ""; },
     posaClauProfe(c) { desa("jocs-profe", c || null); },
     cosResultat(r) { const jo = Jocs.jo(); return Object.assign(jo.token ? { token: jo.token, classe: jo.classe } : { classe: jo.classe, alumne: jo.alumne }, r); },
+    // Partides a mitges: mentre es juga, el joc hi deixa el resultat provisional amb Jocs.enCurs({ ..., fetes }).
+    // Si l'alumne no l'acaba (tanca o canvia de pàgina, o en comença una altra), s'envia marcada «⏸ A mitges».
+    enCurs(r) { desa("jocs-encurs", r || null); },
+    abandona() {
+      const e = llegeix("jocs-encurs");
+      desa("jocs-encurs", null);
+      const jo = Jocs.jo();
+      if (!e || !(e.fetes > 0) || !jo || !jo.classe || !jo.alumne) return;
+      const cos = Jocs.cosResultat({ joc: e.joc, tema: e.tema, nivell: e.nivell, encerts: e.encerts, total: e.fetes, punts: e.punts, tasca: "",
+        detall: "⏸ A mitges: " + e.fetes + (e.total ? " de " + e.total : "") + (e.tasca ? " · Tasca " + e.tasca : "") + (e.detall ? " · " + e.detall : "") });
+      try { fetch(SERVIDOR + "/api/resultat", { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cos) }).catch(() => {}); } catch (err) {}
+    },
     async registra(r) {
+      desa("jocs-encurs", null);
       const jo = Jocs.jo();
       if (!jo || !jo.classe || !jo.alumne) return { enviat: false };
       const cos = Jocs.cosResultat(r);
@@ -167,6 +180,10 @@
       setTimeout(() => d.querySelector("#jdCorreu").focus(), 30);
     }
   };
+  // Una partida a mitges de la vegada anterior (pestanya tancada de cop) s'envia en obrir qualsevol joc;
+  // la d'ara, quan se surt de la pàgina.
+  setTimeout(() => Jocs.abandona(), 1500);
+  window.addEventListener("pagehide", () => Jocs.abandona());
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
   const estil = document.createElement("style");
