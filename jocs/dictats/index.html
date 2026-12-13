@@ -15,21 +15,6 @@ permalink: /jocs/dictats/
 <style>
 [hidden]{display:none!important}
 .tema-sel{font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:10px;background:#fff;flex:1 1 14em;min-width:0;width:100%;max-width:100%}
-.oficials{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:8px 14px;margin:0 0 10px}
-.oficials summary{cursor:pointer;font-weight:600;color:var(--accent)}
-.oficials p{margin:6px 0;font-size:.9rem;color:var(--suau)}
-.enllacos{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.enllacos a{font-size:.88rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:3px 12px;background:#fff}
-.enllacos a:hover{border-color:var(--accent)}
-.cataleg{margin:10px 0 6px;border-top:1px solid var(--linia);padding-top:10px}
-.cataleg input{font:inherit;font-size:16px;width:100%;padding:9px 12px;border:2px solid var(--linia);border-radius:10px;background:#fff;color:var(--text)}
-.cataleg input:focus{outline:none;border-color:var(--accent)}
-.cataleg .enllacos button{font:inherit;font-size:.88rem;min-height:36px;border:1px solid var(--linia);border-radius:999px;padding:3px 12px;background:#fff;color:var(--accent);cursor:pointer}
-.cataleg .enllacos button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.cat-llista{list-style:none;margin:6px 0 0;padding:0;max-height:22em;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:4px 12px}
-.cat-llista a{color:var(--text);text-decoration:none;display:block;padding:6px 2px;border-bottom:1px solid var(--linia)}
-.cat-llista a:hover{color:var(--accent)}
-.cat-llista .niv{font-size:.68rem}
 .carta h2{margin:0;font-size:1.25rem}
 .meta{color:var(--suau);font-size:.9rem;margin:2px 0 10px}
 .niv{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;border-radius:999px;padding:1px 8px;margin-right:6px;color:#fff;background:var(--blau);vertical-align:middle}
@@ -52,6 +37,12 @@ textarea#escrit:focus{outline:none;border-color:var(--accent)}
 .llegenda span{margin-right:10px}
 .llista-faltes{margin:8px 0 0;padding-left:1.2em;font-size:.95rem}
 .llista-faltes li{margin:2px 0}
+.memoria{background:#fff8e1;border:1px solid #f0d58a;border-radius:12px;padding:8px 14px;margin:10px 0;font-size:.95rem;line-height:1.55}
+.memoria h4{margin:2px 0 6px}
+.memoria mark{background:#ffe08a;padding:0 1px;border-radius:3px}
+.audiog{display:flex;flex-direction:column;gap:6px;width:100%}
+.audiog audio{width:100%;max-width:520px}
+.credit{font-size:.8rem;color:var(--suau)}
 .text-bo{font:1.05rem/1.7 Georgia,"Times New Roman",serif;background:var(--ok2);border-radius:12px;padding:10px 14px;margin:8px 0 0}
 body.pissarra textarea#escrit,body.pissarra .resultat{font-size:1.6rem}
 body.pissarra .lector .boto{font-size:1.3rem}
@@ -61,26 +52,17 @@ body.pissarra .lector .boto{font-size:1.3rem}
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
 <script src="../dades/dictats.js"></script>
+<script src="../dades/dictats-gencat.js"></script>
 </head>
 <body>
 <div class="cont">
   <header>
     <h1>✒️ Dictats</h1>
-    <p class="sub">Escolta, escriu i corregeix (de l'acollida al batxillerat)</p>
+    <p class="sub">Escolta, escriu i corregeix: 412 dictats, de l'acollida al batxillerat</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
   </header>
   <div id="jocs-jo"></div>
 
-  <details class="oficials">
-    <summary>📚 Els 379 dictats en línia de la Generalitat</summary>
-    <p>Cerca'ls per títol o filtra'ls per nivell. S'obren al web de la Generalitat, amb l'àudio, la correcció i la solució.</p>
-    <div class="cataleg">
-      <input id="cat-q" type="search" placeholder="Cerca entre els 379 dictats per títol…" aria-label="Cerca dictats oficials per títol">
-      <div class="enllacos" id="cat-niv" role="group" aria-label="Nivell"></div>
-      <p class="frag" id="cat-n"></p>
-      <ul class="cat-llista" id="cat-llista"></ul>
-    </div>
-  </details>
 
   <div class="tria">
     <div class="fila" data-grup="niv"><span class="et">Curs</span></div>
@@ -113,13 +95,16 @@ body.pissarra .lector .boto{font-size:1.3rem}
     <div id="zonaResultat" hidden></div>
   </div>
 
-  <footer>Escolta el dictat i escriu-lo. A la lectura pausada, la veu llegeix el text a trossos i diu els signes de puntuació; a la seguida, el llegeix sencer. La correcció marca en vermell les paraules mal escrites (amb la forma bona en verd), en taronja les que falten i ratllades les que sobren. Compten els accents, les majúscules i, si es vol, la puntuació. Veu: AINA (Projecte Aina). Textos propis, amb el format dels <a href="https://llengua.gencat.cat/ca/serveis/aprendre_catala/recursos-per-al-professorat/dictats-en-linia/index.html" target="_blank" rel="noopener">dictats en línia</a> de la Generalitat de Catalunya. Normativa de l'IEC (2017).</footer>
+  <footer>Escolta el dictat i escriu-lo. A la lectura pausada, la veu llegeix el text a trossos i diu els signes de puntuació; a la seguida, el llegeix sencer. La correcció marca en vermell les paraules mal escrites (amb la forma bona en verd), en taronja les que falten i ratllades les que sobren. Compten els accents, les majúscules i, si es vol, la puntuació. Veu: AINA (Projecte Aina). Textos propis, amb el format dels <a href="https://llengua.gencat.cat/ca/serveis/aprendre_catala/recursos-per-al-professorat/dictats-en-linia/index.html" target="_blank" rel="noopener">dictats en línia</a> de la Generalitat de Catalunya. Normativa de l'IEC (2017). També hi ha els 379 <a href="https://llengua.gencat.cat/ca/serveis/aprendre_catala/recursos-per-al-professorat/dictats-en-linia/index.html" target="_blank" rel="noopener">dictats en línia</a> de la Generalitat (Direcció General de Política Lingüística), amb el seu àudio, la seva autoria i el seu «Fem memòria»; aquí es corregeixen i queden registrats com la resta.</footer>
 </div>
 
 <script>
 "use strict";
 const { $, esc, llegeix, desa } = E;
 const D = window.DICTATS;
+// Dictats propis + els 379 de la Generalitat (amb el seu àudio i el «Fem memòria»)
+const G = window.DICTATS_GENCAT || { textos: [], memoria: {}, base: "" };
+D.textos = D.textos.concat(G.textos);
 let niv = llegeix("dic-curs", "1eso");
 if (!D.cursos.some((x) => x.id === niv)) niv = "1eso";
 const nivDe = (t) => D.nivells.find((x) => x.id === t.n) || {}, cursDe = (t) => D.cursos.find((x) => x.id === t.c) || {};
@@ -171,6 +156,7 @@ function calla() {
   torn++;
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
   if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+  const ag = document.querySelector("#lector audio"); if (ag) try { ag.pause(); } catch (e) {}
 }
 function sona(src, t) {
   return new Promise((ok) => {
@@ -230,11 +216,21 @@ function perDir(frag, darrer) {
   return t.replace(/\s+/g, " ").trim() + ".";
 }
 const textsPerDir = () => lectura === "seguida" ? (dictat.text.match(/[^.!?]+[.!?]+/g) || [dictat.text]).map((s) => s.trim()) : frags.map((f, i) => perDir(f, i === frags.length - 1));
-function preparaVeus() { if (ainaFalla) return; textsPerDir().slice(0, 4).forEach((t) => generaAina(t).catch(() => {})); }
+function preparaVeus() { if (ainaFalla || !dictat || dictat.g) return; textsPerDir().slice(0, 4).forEach((t) => generaAina(t).catch(() => {})); }
 
 // ---------- Lector ----------
 function pintaLector() {
   const L = $("lector");
+  if (dictat && dictat.g) {
+    const pau = lectura !== "seguida";
+    L.innerHTML = '<div class="audiog"><span class="frag">' + (pau ? "🐢 Lectura pausada, amb la puntuació" : "🐇 Lectura seguida") + " · àudio de la Generalitat</span>" +
+      '<audio controls preload="metadata" src="' + esc(G.base + (pau ? dictat.al : dictat.ar)) + '"></audio></div>';
+    const ag = L.querySelector("audio");
+    ag.playbackRate = lent ? 0.85 : 1;
+    ag.addEventListener("play", () => { ag.playbackRate = lent ? 0.85 : 1; try { $("escrit").focus({ preventScroll: true }); } catch (e) {} });
+    ag.addEventListener("error", () => estat("🔇 No s'ha pogut carregar l'àudio. Cal connexió a internet."));
+    return;
+  }
   if (lectura === "seguida") {
     L.innerHTML = '<button type="button" class="boto" id="bPlay">' + (enMarxa ? "⏸ Atura" : "▶ Escolta el dictat") + "</button>";
   } else {
@@ -342,6 +338,17 @@ function fusiona(ops) {
   return res;
 }
 const juntaAmbAnterior = (t) => /^[.,;:!?»)…]$/.test(t);
+// «Fem memòria» de la Generalitat i les paraules clau del dictat que han fallat
+function memoriaHTML(ops) {
+  if (!dictat.g) return "";
+  const clau = new Set((dictat.clau || []).flatMap((w) => w.toLowerCase().split(/\s+/)));
+  const falla = [...new Set(ops.filter((o) => (o.t === "mal" || o.t === "omesa") && o.b && clau.has(o.b.toLowerCase())).map((o) => o.b))];
+  const m = (G.memoria[dictat.mem] || "");
+  const fm = esc(m).replace(/--_(.+?)__---/g, "<b>$1</b>").replace(/_(.+?)__/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
+  return '<div class="memoria">' +
+    (falla.length ? "<h4>🎯 Paraules clau que has de repassar (" + falla.length + ")</h4><p>" + falla.map((w) => "<b>" + esc(w) + "</b>").join(" · ") + "</p>" : "<h4>🎯 Totes les paraules clau del dictat, bé!</h4>") +
+    (m ? "<h4>🧠 Fem memòria</h4><div>" + fm + "</div>" : "") + "</div>";
+}
 function corregeix() {
   const escrit = $("escrit").value;
   if (!escrit.trim()) { $("escrit").focus(); return; }
@@ -382,6 +389,7 @@ function corregeix() {
     (faltes === 0 ? "<p><b>🎉 Perfecte! Cap falta.</b></p>" : "") +
     '<div class="resultat">' + html + "</div>" +
     '<p class="llegenda"><span><span class="mal" style="background:var(--mal2);text-decoration:line-through">mal escrita</span> → <b style="color:var(--ok)">bona</b></span><span style="background:#ffe2c4;border-bottom:2px dashed #e07b1c">hi falta</span> <span style="color:var(--mal);text-decoration:line-through">sobra</span></p>' +
+    memoriaHTML(ops) +
     (llista.length ? "<details><summary>Llista de faltes (" + llista.length + ")</summary><ol class=\"llista-faltes\">" + llista.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol></details>" : "") +
     '<details><summary>Mostra el text correcte</summary><div class="text-bo">' + esc(dictat.text) + "</div></details>" +
     '<div class="accions"><button type="button" class="boto" id="bAltra">↻ Torna-hi</button><button type="button" class="boto clar" id="bSegD">Dictat següent →</button></div>';
@@ -398,13 +406,16 @@ function corregeix() {
 // ---------- Tria de nivell i de dictat ----------
 function omplSelector() {
   const s = $("selDictat"), ds = D.textos.filter((x) => x.c === niv);
-  s.innerHTML = ds.map((x, i) => '<option value="' + x.id + '">' + (i + 1) + ". " + esc(x.titol) + " — " + esc(x.tema) + " (" + esc(nivDe(x).nom || "") + ")</option>").join("");
+  const grups = [];
+  ds.forEach((x) => { const g = x.g ? "Generalitat · " + nivDe(x).nom + " · " + x.tema : "Dictats propis"; let gr = grups.find((y) => y.g === g); if (!gr) grups.push(gr = { g, xs: [] }); gr.xs.push(x); });
+  grups.sort((a, b) => (a.g === "Dictats propis" ? -1 : b.g === "Dictats propis" ? 1 : a.g.localeCompare(b.g, "ca")));
+  s.innerHTML = grups.map((gr) => '<optgroup label="' + esc(gr.g) + " (" + gr.xs.length + ')">' + gr.xs.map((x) => '<option value="' + x.id + '">' + esc(x.titol) + (x.g ? "" : " — " + esc(x.tema) + " (" + esc(nivDe(x).nom || "") + ")") + "</option>").join("") + "</optgroup>").join("");
   if (!ds.some((x) => x.id === idDictat)) idDictat = ds[0].id;
   s.value = idDictat;
 }
 function seguentDictat() {
-  const ds = D.textos.filter((x) => x.c === niv), i = ds.findIndex((x) => x.id === idDictat);
-  idDictat = ds[(i + 1) % ds.length].id; desa("dic-id", idDictat); $("selDictat").value = idDictat; comenca(true);
+  const ds = [...$("selDictat").options].map((o) => o.value), i = ds.indexOf(idDictat);
+  idDictat = ds[(i + 1) % ds.length]; desa("dic-id", idDictat); $("selDictat").value = idDictat; comenca(true);
 }
 function comenca(netejar) {
   calla(); enMarxa = false; corregit = false; iFrag = 0;
@@ -412,7 +423,9 @@ function comenca(netejar) {
   frags = trossos(dictat.text);
   const nv = nivDe(dictat), cr = cursDe(dictat);
   $("titol").textContent = dictat.titol;
-  $("meta").innerHTML = '<span class="niv">' + esc(cr.nom) + "</span>" + esc(nv.llarg) + " · " + esc(dictat.tema) + " · " + dictat.text.split(/\s+/).length + " paraules";
+  $("meta").innerHTML = '<span class="niv">' + esc(cr.nom) + "</span>" + esc(nv.llarg) + " · " + esc(dictat.tema) + " · " + dictat.text.split(/\s+/).length + " paraules" +
+    (dictat.g ? '<br><span class="credit">Dictat en línia de la Generalitat de Catalunya' + (dictat.autor ? " · Text: " + esc(dictat.autor) : "") + "</span>" : "");
+  $("bPunt").hidden = !!dictat.g;
   $("zonaEscriu").hidden = false; $("zonaResultat").hidden = true; $("zonaResultat").innerHTML = "";
   $("escrit").value = netejar ? "" : llegeix("dic-esb-" + dictat.id, "");
   estat("");
@@ -428,7 +441,7 @@ E.pastilles("lect", lectura, (v) => { lectura = v; desa("dic-lect", v); atura();
 const commuta = (id, get, set, clau) => { const b = $(id); b.setAttribute("aria-pressed", String(get())); b.addEventListener("click", () => { set(!get()); b.setAttribute("aria-pressed", String(get())); desa(clau, get() ? "1" : "0"); }); };
 commuta("bPunt", () => diuPunt, (v) => { diuPunt = v; atura(); preparaVeus(); }, "dic-punt");
 commuta("bComptaPunt", () => comptaPunt, (v) => { comptaPunt = v; if (corregit) corregeix(); }, "dic-cpunt");
-commuta("bLent", () => lent, (v) => { lent = v; if (audio) audio.playbackRate = v ? 0.75 : 0.92; }, "dic-lent");
+commuta("bLent", () => lent, (v) => { lent = v; if (audio) audio.playbackRate = v ? 0.75 : 0.92; const ag = document.querySelector("#lector audio"); if (ag) ag.playbackRate = v ? 0.85 : 1; }, "dic-lent");
 $("selDictat").addEventListener("change", (e) => { idDictat = e.target.value; desa("dic-id", idDictat); comenca(false); });
 $("bCorregeix").addEventListener("click", corregeix);
 $("bNova").addEventListener("click", () => comenca(true));
@@ -448,28 +461,6 @@ Directe.configura({
     omplSelector(); comenca(true);
   }
 });
-</script>
-<script src="../dades/dictats-oficials.js"></script>
-<script>
-{
-  const URL0 = "https://www.gencat.cat/llengua/dictats/dictat_geco_tot.html?captaclau=";
-  const COL = { B1: "#2e9e6b", B2: "#2b7bbf", C1: "#8a4fbf", C2: "#c2410c" };
-  const L = (window.DICTATS_OFICIALS || []).map(([id, t, n]) => ({ id, t, n }));
-  const e = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const nm = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/·/g, "").toLowerCase();
-  const q = document.getElementById("cat-q"), niv = document.getElementById("cat-niv"), ll = document.getElementById("cat-llista"), cn = document.getElementById("cat-n");
-  let lv = "tots";
-  niv.innerHTML = ["tots", "B1", "B2", "C1", "C2"].map((k) => '<button type="button" data-lv="' + k + '" aria-pressed="' + (k === "tots") + '">' + (k === "tots" ? "Tots" : k) + "</button>").join("");
-  const pinta = () => {
-    const c = nm(q.value.trim());
-    const R = L.filter((o) => (lv === "tots" || o.n === lv) && (!c || nm(o.t).includes(c)));
-    ll.innerHTML = R.map((o) => '<li><a href="' + URL0 + o.id + '" target="_blank" rel="noopener"><span class="niv" style="background:' + COL[o.n] + '">' + o.n + "</span>" + e(o.t) + " ↗</a></li>").join("");
-    cn.textContent = R.length + (R.length === 1 ? " dictat" : " dictats");
-  };
-  niv.addEventListener("click", (ev) => { const b = ev.target.closest("[data-lv]"); if (!b) return; lv = b.dataset.lv; for (const x of niv.children) x.setAttribute("aria-pressed", x === b); pinta(); });
-  q.addEventListener("input", pinta);
-  pinta();
-}
 </script>
 <script src="../violentometre.js"></script>
 </body>
