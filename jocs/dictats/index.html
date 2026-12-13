@@ -72,9 +72,8 @@ body.pissarra .lector .boto{font-size:1.3rem}
   <div id="jocs-jo"></div>
 
   <details class="oficials">
-    <summary>📚 Dictats en línia de la Generalitat</summary>
-    <p>Els dictats autocorrectius de llengua.gencat.cat, per nivells. S'obren al seu web.</p>
-    <div class="enllacos" id="oficials"></div>
+    <summary>📚 Els 379 dictats en línia de la Generalitat</summary>
+    <p>Cerca'ls per títol o filtra'ls per nivell. S'obren al web de la Generalitat, amb l'àudio, la correcció i la solució.</p>
     <div class="cataleg">
       <input id="cat-q" type="search" placeholder="Cerca entre els 379 dictats per títol…" aria-label="Cerca dictats oficials per títol">
       <div class="enllacos" id="cat-niv" role="group" aria-label="Nivell"></div>
@@ -422,7 +421,6 @@ function comenca(netejar) {
 $("escrit").addEventListener("input", () => { if (dictat) desa("dic-esb-" + dictat.id, $("escrit").value); });
 
 // Pastilles de nivell
-$("oficials").innerHTML = D.oficials.map((o) => '<a href="' + o.url + '" target="_blank" rel="noopener">' + esc(o.nom) + " ↗</a>").join("");
 document.querySelector('[data-grup="niv"]').insertAdjacentHTML("beforeend", D.nivells.map((x) => '<button type="button" class="pastilla" data-v="' + x.id + '" title="' + esc(x.llarg) + '">' + x.nom + "</button>").join(""));
 E.pastilles("niv", niv, (v) => { niv = v; desa("dic-niv", v); omplSelector(); desa("dic-id", idDictat); comenca(true); });
 E.pastilles("lect", lectura, (v) => { lectura = v; desa("dic-lect", v); atura(); iFrag = 0; pintaLector(); preparaVeus(); });
