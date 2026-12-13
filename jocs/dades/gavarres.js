@@ -1,5 +1,5 @@
 // =============================================================================
-// Les cartes del memory de les Gavarres (les de l'Ignasi: 20 ocells i 19 plantes; el morró, pendent de la carta nova).
+// Les cartes del memory de les Gavarres (les de l'Ignasi: 21 ocells i 19 plantes; el morró, pendent de la carta nova).
 // Cada espècie: id (= nom del fitxer a jocs/memory/cartes/<grup>/), nom en català
 // tal com surt a la carta (ca), en castellà (es), nom científic (sci) i una pista.
 // Imatges: <id>-p.jpg (petita, per al tauler) i <id>.jpg (gran, per ampliar-la).
@@ -20,6 +20,7 @@ window.GAVARRES = {
     { id: "abellerol", ca: "Abellerol", es: "Abejaruco europeo", sci: "Merops apiaster", pista: "Molt acolorit; caça abelles i altres insectes al vol." },
     { id: "cargolet", ca: "Cargolet", es: "Chochín común", sci: "Troglodytes troglodytes", pista: "Un dels ocells més petits: bru i amb la cua aixecada." },
     { id: "tord-comu", ca: "Tord comú", es: "Zorzal común", sci: "Turdus philomelos", pista: "Pit clar ple de taques fosques; trenca cargols picant-los contra una pedra." },
+    { id: "rossinyol-bord", ca: "Rossinyol bord", es: "Ruiseñor bastardo", sci: "Cettia cetti", pista: "Cant fort i explosiu que esclata d'entre els matolls de les rieres; es deixa veure poc." },
     { id: "rossinyol", ca: "Rossinyol", es: "Ruiseñor común", sci: "Luscinia megarhynchos", pista: "Ocell bru de cant molt variat, que sovint canta de nit." },
     { id: "bruel", ca: "Bruel", es: "Reyezuelo listado", sci: "Regulus ignicapilla", pista: "Petitíssim, amb una cresta taronja i una cella blanca." },
     { id: "mallerenga-blava", ca: "Mallerenga blava", es: "Herrerillo común", sci: "Cyanistes caeruleus", pista: "Petita, de capell blau i panxa groga." },
