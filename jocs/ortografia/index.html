@@ -101,6 +101,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
 <script src="../directe.js"></script>
 <script src="dades-1.js"></script>
 <script src="dades-2.js"></script>
+<script src="../dades/dictados.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -350,6 +351,8 @@ function pintaUnitat(v) {
   let h = '<div class="fila-q"><button type="button" class="boto clar" id="bTorna">← Unidades</button><span class="petit">' + (d ? "Dominas " + d.pc + " % · has practicado " + d.fets + " de " + d.n + " palabras" : "") + "</span></div>";
   h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
   if (u.reales.length) h += '<h4>✏️ Errores reales de la clase</h4><div class="reals">' + u.reales.map((r) => '<span class="real"><s>' + esc(r[0]) + "</s> → <b>" + esc(r[1]) + "</b></span>").join("") + "</div>";
+  const dics = ((window.DICTADOS || {}).textos || []).filter((x) => x.u.includes(u.id));
+  if (dics.length) h += '<h4>✒️ Dictados con estas palabras</h4><div class="reals">' + dics.map((x) => '<a class="real" href="../dictados/#d-' + x.id + '">' + esc(x.titulo) + " · " + esc((DICTADOS.niveles.find((n) => n.id === x.n) || {}).nom || "") + "</a>").join("") + "</div>";
   h += "</div></div>";
   h += '<div class="carta" style="margin-top:12px"><div class="fila-q"><h3 style="margin:0">Practica</h3>' + selN() + "</div><div class=\"tipus\">";
   const tps = u.id === "txt" ? ["text"] : ["tria", "forat", "escriu", "caza", "dictat", "frase", "regla", "mezcla"];
@@ -679,6 +682,7 @@ Directe.configura({
 });
 
 E.pissarra($("bPissarra"));
+{ const m = location.hash.match(/^#unidad-([\w-]+)$/); if (m && uDe(m[1])) { V.u = m[1]; V.vista = "unitat"; } }
 pinta();
 setTimeout(mostraSeg, 600);
 </script>
