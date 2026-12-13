@@ -571,7 +571,7 @@ async function practica(cfg) {
   app().innerHTML = '<p class="petit">Preparant les preguntes…</p>';
   const qs = await t.fes(cfg.nivell, cfg.n);
   Musica.usa("pq-mus-p", "1");
-  partida = { cfg, tema: t, qs, i: -1, encerts: 0, punts: 0, ratxa: 0, errors: [], inici: Date.now() };
+  partida = { cfg, tema: t, qs, i: -1, encerts: 0, punts: 0, ratxa: 0, errors: [], fallades: [], inici: Date.now() };
   seguent();
 }
 function seguent() {
@@ -607,7 +607,7 @@ function respon(i) {
     guany = Math.round(1000 * (1 - Math.min(ms, T) / T / 2));
     partida.punts += guany;
     Musica.be();
-  } else { partida.ratxa = 0; partida.errors.push(q); if (i < 0) Musica.gong(); else Musica.mal(); }
+  } else { partida.ratxa = 0; partida.errors.push(q); partida.fallades.push({ q, i }); if (i < 0) Musica.gong(); else Musica.mal(); }
   document.querySelectorAll(".opcio").forEach((b, k) => { b.disabled = true; if (k === q.c) b.classList.add("ok"); else b.classList.add("apagada"); if (k === i && !be) b.classList.add("triada"); });
   const seg = (ms / 1000).toFixed(1).replace(".", ",");
   $("avis").innerHTML = be ? '<span class="be">✔ Correcte! +' + guany + ' punts</span> <span class="petit">(' + seg + " s)</span>" : '<span class="malament">' + (i < 0 ? "⏱ S'ha acabat el temps" : "✘ No és aquesta") + "</span>";
@@ -615,6 +615,19 @@ function respon(i) {
   $("nPunts").textContent = partida.punts;
   $("bSeg").hidden = false; $("bSeg").focus();
   if (partida.i === partida.qs.length - 1) $("bSeg").textContent = "Resultat";
+}
+// Detall per al professor: temps total i cada pregunta fallada amb el que va triar l'alumne (el servidor en desa fins a 2.000 caràcters)
+function detallPartida(p) {
+  const seg = Math.round((Date.now() - p.inici) / 1000);
+  let t = (p.cfg.temps ? p.cfg.temps + " s per pregunta" : "sense límit de temps") + " · " + Math.floor(seg / 60) + " min " + (seg % 60) + " s en total";
+  if (!p.fallades.length) return t + " · cap error";
+  t += " · Errors:";
+  for (const f of p.fallades) {
+    const tros = " ✘ " + f.q.p + " → " + (f.i < 0 ? "sense resposta (temps)" : "va triar «" + f.q.o[f.i] + "»") + ", era «" + f.q.o[f.q.c] + "»;";
+    if ((t + tros).length > 1990) { t += " …"; break; }
+    t += tros;
+  }
+  return t;
 }
 async function finalPractica() {
   const p = partida;
@@ -628,7 +641,7 @@ async function finalPractica() {
   const jo = Jocs.jo();
   if (jo && jo.alumne) {
     $("desat").textContent = "Desant el resultat…";
-    const r = await Jocs.registra({ joc: "preguntes", tema: p.tema.titol + " · " + p.tema.nivells[p.cfg.nivell], nivell: p.cfg.nivell + 1, encerts: p.encerts, total: p.qs.length, punts: p.punts, tasca: p.cfg.tasca || "", detall: p.cfg.temps ? p.cfg.temps + " s per pregunta" : "sense límit de temps" });
+    const r = await Jocs.registra({ joc: "preguntes", tema: p.tema.titol + " · " + p.tema.nivells[p.cfg.nivell], nivell: p.cfg.nivell + 1, encerts: p.encerts, total: p.qs.length, punts: p.punts, tasca: p.cfg.tasca || "", detall: detallPartida(p) });
     $("desat").textContent = r.enviat ? "✔ Resultat desat: el professor el podrà veure." : "No s'ha pogut enviar ara; s'enviarà la propera vegada que juguis amb connexió.";
   } else {
     $("desat").innerHTML = 'Si t\'identifiques (a dalt de tot), el professor podrà veure els teus resultats.';
