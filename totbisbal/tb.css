@@ -10,7 +10,7 @@ h1{margin:0;font-size:1.6rem}
 .capcalera{display:flex;align-items:center;gap:14px}
 .podcast .logo-tdg{display:block;width:76px;height:76px;border-radius:6px}
 .titols{flex:1 1 0;min-width:0}
-.logo-tb{display:block;width:100%;max-width:380px;height:auto;margin:0 0 6px;border-radius:4px}
+.logo-tb{display:block;width:100%;max-width:320px;height:auto;margin:2px 0 12px;border-radius:4px}
 .docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .docs a{text-decoration:none;color:var(--text);background:var(--fons);border:1px solid var(--linia);border-radius:999px;padding:6px 14px;font-size:.92rem}
 .docs a:hover{border-color:var(--accent)}
