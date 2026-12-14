@@ -25,6 +25,7 @@ body.pissarra .nums .opcio{font-size:2rem;min-width:96px}
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/poemes.js"></script>
 </head>
 <body>
@@ -108,11 +109,15 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("sil-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+function itemsTorns(n) { const n0 = N; N = n; nova(); N = n0; const qs = P.qs.slice(); nova(); return qs.map((q) => { const ops = [q.m - 2, q.m - 1, q.m, q.m + 1, q.m + 2].filter((x) => x >= 2); return { et: ll === "ca" ? "Quantes síl·labes mètriques té?" : "¿Cuántas sílabas métricas tiene?", text: q.t, ops: ops.map(String), bona: ops.indexOf(q.m), expl: q.p.autor + " · " + q.p.titol }; }); }
 Directe.configura({
+  torns: Torns.torns,
   joc: "sillabes", nom: "Compta les síl·labes", temps: 300, quantitat: { et: "Versos", v: [5, 10, 15, 20], def: 10 },
   tema: () => ll === "ca" ? "Mètrica catalana" : "Métrica castellana",
-  prepara: (n) => { N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { ll, qs: P.qs.map((q) => ({ t: q.t, m: q.m, titol: q.p.titol })) }; },
-  juga: (d) => { ll = d.ll; N = d.qs.length; $("nN").textContent = N; $("regla").innerHTML = REGLA[ll]; P = { qs: d.qs.map((q) => ({ t: q.t, m: q.m, p: POEMES.find((p) => p.titol === q.titol) })), i: 0, punts: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 30); N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { ll, qs: P.qs.map((q) => ({ t: q.t, m: q.m, titol: q.p.titol })) }; },
+  juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, document.getElementById("carta")); ll = d.ll; N = d.qs.length; $("nN").textContent = N; $("regla").innerHTML = REGLA[ll]; P = { qs: d.qs.map((q) => ({ t: q.t, m: q.m, p: POEMES.find((p) => p.titol === q.titol) })), i: 0, punts: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>

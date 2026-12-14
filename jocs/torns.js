@@ -8,13 +8,19 @@
 //   prepara: … if (modalitat() === "torns") return Torns.dades(items, segons);
 //   juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, contenidor); … }
 //   torns: Torns.torns
-// items: [{ text, ops: [4 textos], bona: índex, et: "etiqueta (html opcional)", expl: "explicació (opcional)" }]
-// Jugades: «r0»…«r3» (l'opció triada) o «rt» (s'ha acabat el temps).
+// items: [{ text, ops: [4 textos], bona: índex, et: "etiqueta (html opcional)", expl: "explicació (opcional)", gran: "emoji o text gros (opcional)" }]
+//   o, per escriure la resposta: { escriu: true, text, acc: [respostes bones], sol: "la que es mostra", exacte: true si compten els accents }
+// Jugades: «r0»…«r3» (l'opció triada), «ok»/«ko» (resposta escrita, la comprova qui respon) o «rt» (s'ha acabat el temps).
 // =============================================================================
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let S = null, modalitat = "torns";
+  const net = (x, exacte) => {
+    let t = String(x || "").toLowerCase().replace(/l·l/g, "ll").replace(/l\.l/g, "ll").replace(/[’']/g, "'").trim();
+    if (!exacte) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return t.replace(/[.,;:!?¿¡«»"()]/g, " ").replace(/\s+/g, " ").trim();
+  };
 
   function estil() {
     if (document.getElementById("tornsEstil")) return;
@@ -48,6 +54,8 @@
     },
     inicia(d, cont) {
       estil();
+      // les opcions i els botons del joc sobren (i podrien començar una partida local a sobre)
+      document.querySelectorAll(".tria, .marc").forEach((e) => { if (!e.closest(".dr-opc, .dr-panell")) e.style.display = "none"; });
       S = { items: d.items || [], segons: d.segons || 30, cont, t: null, jo: "", vistes: 0, mostraFins: 0, darrer: "", enviat: -1, rell: null, pend: null };
       cont.innerHTML = '<p class="tq-et">Esperant que comenci…</p>';
       setInterval(() => { if (S && S.t) pinta(true); }, 1000);
@@ -66,10 +74,10 @@
     const res = [];
     t.jugades.forEach((j) => {
       if (res.length >= S.items.length) return;
-      const it = S.items[res.length], o = j.l === "rt" ? -1 : Number(String(j.l).slice(1));
+      const it = S.items[res.length], o = j.l === "rt" || j.l === "ko" ? -1 : j.l === "ok" ? -2 : Number(String(j.l).slice(1));
       const s = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 });
       s.total++;
-      const be = o === it.bona;
+      const be = it.escriu ? j.l === "ok" : o === it.bona;
       if (be) { s.punts += 100; s.encerts++; }
       res.push({ n: j.n, o, be });
     });
@@ -95,15 +103,20 @@
       return;
     }
     S.ultimaVista = mostra ? "mostra" : "preg";
+    if (S.escritI !== i) { S.escrit = ""; S.escritI = i; }
     let h = '<div class="tq-marc">' + t.ordre.map((o, k) => '<span class="' + (k === t.torn && !mostra && !acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((R.st[o.nom] || {}).punts || 0) + "</span>").join("") + "</div>";
     if (!it) { S.cont.innerHTML = h + '<p class="avis">🏁 Partida acabada</p>'; return final(R, acabat); }
     const r = mostra ? R.res[i] : null;
     h += '<p class="tq-et">Pregunta ' + (i + 1) + " de " + S.items.length + (it.et ? " · " + it.et : "") + "</p>";
     if (!mostra && !acabat) h += '<div class="tq-temps"><i style="width:' + (100 * resta / (S.segons * 1000)) + '%"></i></div>';
-    h += '<p class="preg">' + esc(it.text) + '</p><div class="opcions">' + it.ops.map((o, k) => '<button type="button" class="opcio' + (r ? (k === it.bona ? " ok" : k === r.o ? " mal" : "") : "") + '" data-k="' + k + '"' + (meu ? "" : " disabled") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>";
+    if (it.gran) h += '<div style="font-size:4rem;text-align:center;line-height:1.2">' + esc(it.gran) + "</div>";
+    h += '<p class="preg">' + esc(it.text) + "</p>";
+    if (it.escriu) h += r ? "" : meu ? '<form class="tq-escriu" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off"><input class="camp" id="tqResp" style="flex:1;min-width:12em" autocapitalize="off" spellcheck="false" placeholder="Escriu la resposta…"><button class="boto" type="submit">Respon</button></form>' : '<p class="tq-et">✍️ Escriu la resposta qui li toca</p>';
+    else h += '<div class="opcions">' + it.ops.map((o, k) => '<button type="button" class="opcio' + (r ? (k === it.bona ? " ok" : k === r.o ? " mal" : "") : "") + '" data-k="' + k + '"' + (meu ? "" : " disabled") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>";
     const quiR = r ? t.ordre.find((o) => o.nom === r.n) || { nom: r.n } : null;
     let msg;
-    if (r) msg = '<span class="avis ' + (r.be ? "ok" : "mal") + '">' + esc(nomDe(quiR)) + (r.be ? " l'ha encertada! ✔" : r.o < 0 ? ": s'ha acabat el temps ⏰" : " ha fallat ✘") + "</span>" + (r.be ? "" : " Era: <b>" + esc(it.ops[it.bona]) + "</b>") + (acabat ? " · 🏁 Partida acabada" : "");
+    const solucio = it.escriu ? (it.sol || it.acc[0]) : it.ops[it.bona];
+    if (r) msg = '<span class="avis ' + (r.be ? "ok" : "mal") + '">' + esc(nomDe(quiR)) + (r.be ? " l'ha encertada! ✔" : r.o === -1 && t.jugades[i] && t.jugades[i].l === "rt" ? ": s'ha acabat el temps ⏰" : " ha fallat ✘") + "</span>" + (r.be && !it.escriu ? "" : (r.be ? " " : " Era: ") + "<b>" + esc(solucio) + "</b>") + (acabat ? " · 🏁 Partida acabada" : "");
     else if (meu) msg = '<span class="tq-toca">🎯 Et toca a tu! Tria la resposta.</span>';
     else {
       const salta = !qui.on || transcorregut > (S.segons + 15) * 1000;
@@ -117,6 +130,17 @@
       S.enviat = R.res.length; Directe.jugada("r" + b.dataset.k);
       S.cont.querySelectorAll(".opcio").forEach((x) => { x.disabled = true; });
     }));
+    const fe = S.cont.querySelector(".tq-escriu");
+    if (fe) {
+      const inp = fe.querySelector("input"); if (S.escrit) inp.value = S.escrit; inp.addEventListener("input", () => { S.escrit = inp.value; }); setTimeout(() => inp.focus(), 20);
+      fe.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (S.enviat === R.res.length || !net(inp.value)) return;
+        const ok = it.acc.some((a) => net(a, it.exacte) === net(inp.value, it.exacte));
+        S.enviat = R.res.length; S.escrit = ""; Directe.jugada(ok ? "ok" : "ko");
+        inp.disabled = true;
+      });
+    }
     const bs = document.getElementById("tqSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
     if (mostra && !acabat) setTimeout(() => pinta(false), Math.max(60, S.mostraFins - ara + 60));
     final(R, acabat);

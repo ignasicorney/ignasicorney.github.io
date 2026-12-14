@@ -26,6 +26,7 @@ body.pissarra .pistes li{font-size:1.6rem}
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 </head>
 <body>
@@ -147,11 +148,17 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("end-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+function itemsTorns(n) {
+  return barreja(grup()).slice(0, n).map((a) => { const p = pistes(a); return { et: "Qui és?", text: p.slice(0, 5).join(" · "), escriu: true, acc: [a.nom, a.nom.replace(/ \(.*\)$/, "")].concat(a.clau || []), sol: a.nom }; });
+}
 Directe.configura({
+  torns: Torns.torns,
   joc: "endevina", nom: "Endevina l'autor", temps: 600, quantitat: { et: "Autors", v: [5, 10, 15, 20], def: 10 },
   tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
-  prepara: (n) => { N = n || 10; nova(); N = P.autors.length; $("nN").textContent = N; return { ll, n: N, noms: P.autors.map((a) => a.nom), pistes: P.autors.map((a) => pistes(a)) }; },
-  juga: (d) => {
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 45); N = n || 10; nova(); N = P.autors.length; $("nN").textContent = N; return { ll, n: N, noms: P.autors.map((a) => a.nom), pistes: P.autors.map((a) => pistes(a)) }; },
+  juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, document.getElementById("carta"));
     ll = d.ll; N = d.n || d.noms.length; $("nN").textContent = N;
     $("noms").innerHTML = grup().map((a) => '<option value="' + esc(a.nom.replace(/ \(.*\)$/, "")) + '">').join("");
     P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)), pistesFixes: d.pistes, i: 0, punts: 0, fi: false, res: [] };

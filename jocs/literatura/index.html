@@ -70,6 +70,7 @@ body.pissarra .xifra b{font-size:2rem}
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -411,10 +412,20 @@ novaPartida();
 
 // En directe: tothom respon les mateixes deu preguntes.
 const perNom = (n) => AUTORS.find((a) => a.nom === n);
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+const netHtml = (x) => String(x).replace(/<\/?i>/g, "").replace(/<[^>]+>/g, "");
+function itemsTorns(n) {
+  if (mode === "ordre") throw new Error("«Ordena'ls» no es pot jugar per torns: tria un altre tipus de pregunta.");
+  const usats = new Set(), v = [];
+  for (let k = 0; k < n; k++) { const q = fesPregunta(usats); v.push({ et: esc(q.et), text: q.italica ? "" : netHtml(q.text), ops: q.opcions.map((o) => (q.italica ? "«" + o + "»" : o)), bona: q.opcions.indexOf(q.bona) }); if (q.italica) v[k].text = netHtml(q.text); else v[k].text = q.et === "Qui l'ha escrit?" ? "«" + netHtml(q.text) + "»" : netHtml(q.text); }
+  return v;
+}
 Directe.configura({
+  torns: Torns.torns,
   joc: "literatura", nom: "Autors i obres", temps: 300, quantitat: { et: "Preguntes", v: [5, 10, 15, 20, 30], def: 10 },
   tema: () => ({ autor: "Qui l'ha escrit?", obra: "Què va escriure?", epoca: "De quina època és?", ordre: "Ordena'ls" })[mode] + " · literatura " + ({ ca: "catalana", es: "castellana", tot: "catalana i castellana" })[ll],
-  prepara: (n) => {
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 30);
     const usats = new Set(), v = [];
     N_PREG = n || 10;
     for (let k = 0; k < N_PREG; k++) {
@@ -423,7 +434,7 @@ Directe.configura({
     }
     return { ll, mode, preguntes: v };
   },
-  juga: (d) => {
+  juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, document.getElementById("carta"));
     ll = d.ll; mode = d.mode; pintaTria(); N_PREG = d.preguntes.length; $("nN").textContent = N_PREG;
     const fix = d.preguntes.map((q) => q.tipus === "ordre" ? { tipus: "ordre", autors: q.autors.map(perNom), triats: [] } : Object.assign({}, q, { cor: perNom(q.cor) }));
     partida = { n: 0, punts: 0, ratxa: 0, usats: new Set(), errors: [], preg: null, respost: false, fix };

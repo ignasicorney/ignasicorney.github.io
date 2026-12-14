@@ -17,6 +17,7 @@ permalink: /jocs/verbs/
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="motor.js"></script>
 <script src="teoria.js"></script>
 <script src="oracions.js"></script>
@@ -627,11 +628,21 @@ if (innerWidth >= 700) $("detT").open = true;
 mostraVista(vista);
 inicia();
 
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+function itemsTorns(n) {
+  return generaQs(n).map((q) => {
+    const text = q.frase.replace("___", "_____") + " (" + q.inf + ")";
+    if (resp === "tria") return { et: esc(etiquetaQ(q)), text, ops: q.ops, bona: q.ops.indexOf(q.bones[0]) };
+    return { et: esc(etiquetaQ(q)), text, escriu: true, exacte: true, acc: q.bones, sol: q.bones.join(" / ") };
+  });
+}
 Directe.configura({
+  torns: Torns.torns,
   joc: "verbs", nom: "Els verbs", temps: 420, quantitat: { et: "Preguntes", v: [5, 10, 15, 20, 30], def: 10 },
   tema: nomTema,
-  prepara: (n) => { const qs = generaQs(n || 10); return { ll, resp, mostra, qs, tema: nomTema() }; },
-  juga: (d) => {
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 40); const qs = generaQs(n || 10); return { ll, resp, mostra, qs, tema: nomTema() }; },
+  juga: (d) => { if (d.tornsQuiz) { mostraVista("exer"); return Torns.inicia(d, document.getElementById("carta")); }
     const comenca = () => {
       resp = d.resp || "escriu"; mostra = d.mostra !== false; marcaResp(resp); $("bMostra").setAttribute("aria-pressed", String(mostra));
       mostraVista("exer");

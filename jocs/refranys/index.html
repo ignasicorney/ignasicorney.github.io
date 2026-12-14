@@ -16,6 +16,7 @@ permalink: /jocs/refranys/
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -215,11 +216,16 @@ E.pastilles("dir", dir, (v) => { dir = v; desa("ref-dir", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+function itemsTorns(n) { const n0 = N; N = n; const qs = preguntes(); N = n0; return qs.map((q) => ({ et: esc(netEt(q.et)), text: q.text, ops: q.ops, bona: q.ops.indexOf(q.bona) })); }
+const netEt = (x) => String(x || "").replace(/<[^>]+>/g, "");
 Directe.configura({
+  torns: Torns.torns,
   joc: "refranys", nom: "Refranys i falsos amics", temps: 300, quantitat: { et: "Preguntes", v: [5, 10, 15, 20], def: 10 },
   tema: () => ({ refranys: "Refranys", frases: "Frases fetes", falsos: "Falsos amics" })[tema] + (tema === "falsos" ? "" : dir === "ca" ? " · català → castellà" : " · castellà → català"),
-  prepara: (n) => { N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { tema, dir, qs: P.qs }; },
-  juga: (d) => { tema = d.tema; dir = d.dir; N = d.qs.length; $("nN").textContent = N; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 30); N = n || 10; nova(); N = P.qs.length; $("nN").textContent = N; return { tema, dir, qs: P.qs }; },
+  juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, document.getElementById("carta")); tema = d.tema; dir = d.dir; N = d.qs.length; $("nN").textContent = N; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>

@@ -16,6 +16,7 @@ permalink: /jocs/a1/
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/a1.js"></script>
 <style>
 .tria .fila[hidden]{display:none}
@@ -486,11 +487,31 @@ $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
 
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js)
+const modalitatT = Torns.fila(null);
+function itemsTorns(n) {
+  if (mode === "dictat") throw new Error("El dictat no es pot jugar per torns: tria un altre tipus d'activitat.");
+  const n0 = N; N = n; const qs = preguntes(n); N = n0;
+  return qs.map((q) => {
+    const mc = (et, text, extra) => Object.assign({ et, text, ops: q.ops, bona: q.ops.indexOf(q.bonaOp) }, extra || {});
+    if (q.t === "paraules") return mc("Què és?", "", { gran: q.emoji });
+    if (q.t === "escolta") return mc("Tria el dibuix", "«" + q.bona + "»");
+    if (q.t === "escriu") return { et: "Escriu la paraula", text: "", gran: q.emoji, escriu: true, acc: [q.bona], sol: q.bona };
+    if (q.t === "frases") return mc("Completa la frase", q.text.replace("___", "_____"));
+    if (q.t === "dialegs") return mc("Què respons?", "💬 " + q.text);
+    if (q.t === "conjuga") return mc("Tria la forma del verb", q.pron + " _____ (" + q.inf + ")");
+    if (q.t === "numeros") return mc("Quin número és?", q.sentit === "sent" ? q.dit : String(q.mostra));
+    if (q.t === "hores") return mc("Quina hora és?", (q.h24 != null ? q.h24 : q.h) + ":" + String(q.m).padStart(2, "0"));
+    if (q.t === "ordena") return { et: "Posa les paraules en ordre i escriu la frase", text: q.peces.join(" / "), escriu: true, acc: [q.bona], sol: q.bona };
+    return mc("Pregunta", q.text || "");
+  });
+}
 Directe.configura({
+  torns: Torns.torns,
   joc: "a1", nom: "Primeres passes en català", temps: 420, quantitat: { et: "Preguntes", v: [5, 10, 15, 20], def: 10 },
   tema: nomTema,
-  prepara: (n) => { N = n || 10; nova(); N = 10; return { mode, tema, qs: P.qs }; },
-  juga: (d) => { mode = d.mode; tema = d.tema; marcaMode(mode); $("tema").value = tema; $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
+  prepara: (n) => { if (modalitatT() === "torns") return Torns.dades(itemsTorns(n || 10), 40); N = n || 10; nova(); N = 10; return { mode, tema, qs: P.qs }; },
+  juga: (d) => { if (d.tornsQuiz) return Torns.inicia(d, document.getElementById("carta")); mode = d.mode; tema = d.tema; marcaMode(mode); $("tema").value = tema; $("filaTema").hidden = mode === "numeros" || mode === "hores"; P = { qs: d.qs, i: 0, punts: 0, ratxa: 0, errors: [], fi: false, resp: null }; $("nN").textContent = P.qs.length; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>
