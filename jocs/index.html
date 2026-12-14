@@ -40,12 +40,23 @@ h2.grup:first-of-type{margin-top:4px}
   a.joc:hover{transform:none}
 }
 footer{margin-top:22px;font-size:.8rem;color:var(--suau)}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.b-profe{font:inherit;font-size:.9rem;color:var(--accent);background:#fff;border:1px solid var(--linia);border-radius:999px;padding:4px 12px;cursor:pointer}
+#profe{position:fixed;inset:0;background:var(--fons);overflow:auto;z-index:40}
+#profe .pcont{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+#profe .pcap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}#profe .pcap h2{margin:0;font-size:1.3rem;flex:1}
+#profe .carta{background:#fff;border:1px solid var(--linia);border-radius:14px;padding:14px 16px}
+#profe .filtres{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:6px}
+#profe .filtres input,#profe .filtres select,#profe .pclau input{font:inherit;padding:6px 10px;border:2px solid var(--linia);border-radius:10px;margin-left:6px;max-width:100%}
+#profe .avis{color:#c33}
+body.profe-obert .vm-regle,body.profe-obert .vm-pestanya{display:none!important}
+#profe details{margin-top:14px}#profe summary{cursor:pointer;font-weight:700}
 footer a{color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="cont">
-  <h1>🎲 Jocs</h1>
+  <div class="cap"><h1>🎲 Jocs</h1><button type="button" class="b-profe" id="bProfe">👩‍🏫 Mode professor</button></div>
   <p class="sub">Jocs de llengua, literatura i cultura per a l'aula i per jugar a casa.</p>
   <h2 class="grup">🎯 A classe<small>Per jugar tota la classe alhora o practicar per temes</small></h2>
   <div class="jocs">
@@ -234,6 +245,72 @@ footer a{color:var(--accent)}
   <p class="sub" style="margin-top:20px">Identifica't amb el teu correu de l'institut dins de qualsevol joc (t'hi arribarà un codi de 6 xifres) i el professor podrà veure els teus resultats. Per jugar tota la classe alhora, el professor prem «📡 En directe» dins del joc i vosaltres «🔢 Tinc un codi».</p>
   <footer>Diccionaris: Softcatalà (català, LGPL), RLA-ES (castellà), ENABLE i SCOWL (anglès). Formes verbals: base de dades de Fred Jehle (CC BY-NC-SA). Conjugadors: diccionari de Softcatalà (català, LGPL) i spanish-dict-tools de Jaume Ortolà (castellà, LGPL). Significats del Set lletres: Viccionari i Wikcionario (CC BY-SA). Mapa literari: © OpenStreetMap. Poemes de domini públic. Vídeos de «Català fàcil»: © 3Cat (3CatCampus), des de YouTube. Primeres passes en català: temes inspirats en l'<a href="https://www.cpnl.cat/materials-a1/" target="_blank" rel="noopener">ARA. Català per començar</a> (CPNL), activitats pròpies. El joc dels municipis s'inspira en <a href="https://els947.cat" target="_blank" rel="noopener">Els947</a>, d'Arnau Font.</footer>
 </div>
+<script src="comu.js"></script>
+<script src="progres.js"></script>
+<script>
+// 15.12.2026: mode professor de la portada: resultats de tots els jocs de cada classe i de cada alumne, amb el detall de cada joc
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const lleg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  const des = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const CARPETES = new Set([...document.querySelectorAll("a.joc")].map((a) => (a.getAttribute("href") || "").replace(/\/.*$/, "")));
+  let CLASSES = [], RES = [], joc = "";
+  const NOMS = () => Progres.noms();
+  const nomJoc = (id) => NOMS()[id] || id;
+  const dh = (ms) => { const d = new Date(ms), z = (n) => String(n).padStart(2, "0"); return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+  function panell(html) {
+    let d = $("profe"); if (!d) { d = document.createElement("div"); d.id = "profe"; document.body.appendChild(d); }
+    d.innerHTML = '<div class="pcont"><div class="pcap"><h2>👩‍🏫 Mode professor · tots els jocs</h2>' + (Jocs.clauProfe() ? '<button type="button" class="dr-b" id="pSurt">Surt del mode professor</button>' : "") + '<button type="button" class="dr-b" id="pTorna">← Torna als jocs</button></div>' + html + "</div>";
+    $("pTorna").onclick = tanca;
+    if ($("pSurt")) $("pSurt").onclick = () => { Jocs.posaClauProfe(null); tanca(); };
+    document.body.style.overflow = "hidden"; document.body.classList.add("profe-obert");
+  }
+  function tanca() { const d = $("profe"); if (d) d.remove(); document.body.style.overflow = ""; document.body.classList.remove("profe-obert"); if (location.search) history.replaceState(null, "", location.pathname); }
+  async function obre(avis) {
+    if (!Jocs.clauProfe()) {
+      panell('<div class="carta pclau"><p>Escriu la clau del professor (la mateixa de tots els jocs).</p><label>Clau <input id="pK" type="password" autocomplete="off"></label> <button type="button" class="dr-b" id="pOk">Entra</button><p class="avis">' + esc(avis || "") + "</p></div>");
+      const go = async () => { const k = $("pK").value.trim(); if (!k) return; Jocs.posaClauProfe(k); try { await Jocs.api("/api/profe", { profe: true }); obre(); } catch (e) { Jocs.posaClauProfe(null); obre(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : "Clau incorrecta."); } };
+      $("pOk").onclick = go; $("pK").onkeydown = (e) => { if (e.key === "Enter") go(); }; $("pK").focus();
+      return;
+    }
+    panell('<div class="carta"><p class="dr-suau">Carregant les classes…</p></div>');
+    try { CLASSES = await Jocs.api("/api/classes", { profe: true }); }
+    catch (e) { if (/Clau/i.test(e.message)) { Jocs.posaClauProfe(null); return obre("Clau incorrecta."); } panell('<div class="carta"><p class="avis">' + esc(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + "</p></div>"); return; }
+    if (!CLASSES.length) { panell('<div class="carta"><p>Encara no hi ha cap classe. Crea-la al mode professor de qualsevol joc (👥 Classes).</p></div>'); return; }
+    panell('<div class="carta"><div class="filtres"><label>Classe <select id="pC">' + CLASSES.map((c) => '<option value="' + esc(c.codi) + '">' + esc(c.nom) + "</option>").join("") + '</select></label><label>Des del <input type="date" id="pD"></label><label>Joc <select id="pJ"></select></label><span id="pObre"></span></div><div id="pCos"><p class="dr-suau">Carregant…</p></div></div>');
+    $("pC").value = lleg("jocs-pg-classe", CLASSES[0].codi); if (!$("pC").value) $("pC").value = CLASSES[0].codi;
+    $("pC").onchange = () => { des("jocs-pg-classe", $("pC").value); joc = ""; Progres.reinicia(); carrega(); };
+    $("pD").onchange = carrega;
+    $("pJ").onchange = () => { joc = $("pJ").value; Progres.reinicia(); mostra(); };
+    carrega();
+  }
+  async function carrega() {
+    const d = $("pD").value ? new Date($("pD").value + "T00:00").getTime() : 0;
+    $("pCos").innerHTML = '<p class="dr-suau">Carregant…</p>';
+    try { RES = await Jocs.api("/api/resultats?classe=" + encodeURIComponent($("pC").value) + "&des=" + d, { profe: true }); mostra(); }
+    catch (e) { $("pCos").innerHTML = '<p class="avis">' + esc(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + "</p>"; }
+  }
+  // Les partides en directe compten al seu joc (el tema comença pel nom del joc)
+  const jocDe = (r) => { if (r.joc !== "directe") return r.joc; const t = String(r.tema || ""); const id = Object.keys(NOMS()).find((k) => k !== "directe" && t.startsWith(NOMS()[k])); return id || "directe"; };
+  function mostra() {
+    const c = CLASSES.find((x) => x.codi === $("pC").value); if (!c) return;
+    const ids = [...new Set(RES.map(jocDe))].sort((a, b) => nomJoc(a).localeCompare(nomJoc(b), "ca"));
+    if (joc && !ids.includes(joc)) joc = "";
+    $("pJ").innerHTML = '<option value="">Tots els jocs</option>' + ids.map((id) => '<option value="' + esc(id) + '">' + esc(nomJoc(id)) + " (" + RES.filter((r) => jocDe(r) === id).length + ")</option>").join("");
+    $("pJ").value = joc;
+    const carp = joc === "ortografia" ? "ortografia" : joc;
+    $("pObre").innerHTML = joc && CARPETES.has(carp) ? '<a class="dr-b" style="text-decoration:none" href="' + esc(carp) + '/" target="_blank" rel="noopener">Obre ' + esc(nomJoc(joc)) + " ↗</a>" : "";
+    const rs = joc ? RES.filter((r) => jocDe(r) === joc) : RES;
+    $("pCos").innerHTML = '<div id="pProg"></div><details><summary>Totes les partides (' + rs.length + ')</summary><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Detall</th></tr>' +
+      rs.slice(0, 1500).map((r) => "<tr><td>" + dh(r.quan) + "</td><td>" + esc(r.alumne) + "</td><td>" + esc(nomJoc(r.joc)) + "</td><td>" + esc(r.tema || "") + "</td><td>" + (r.total ? r.encerts + "/" + r.total : "") + '</td><td class="dr-suau">' + esc(r.detall || "") + "</td></tr>").join("") + "</table></div></details>";
+    Progres.pinta($("pProg"), { alumnes: c.alumnes, res: rs, onJoc: joc ? null : (id) => { joc = id; Progres.reinicia(); mostra(); $("profe").scrollTop = 0; } });
+  }
+  $("bProfe").onclick = () => obre();
+  if (new URLSearchParams(location.search).has("profe")) obre();
+})();
+</script>
 <script src="violentometre.js"></script>
 </body>
 </html>

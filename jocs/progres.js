@@ -6,7 +6,7 @@
   "use strict";
   const NOMS_DEF = { ortografia: "Taller de ortografía", dictats: "Dictats", dictados: "Dictados", "catala-facil": "Català fàcil", preguntes: "Preguntes", directe: "En directe", literatura: "Autors i obres", paraula: "Endevina la paraula", sudoku: "Sudoku", lletres: "Set lletres", scrabble: "Paraules encreuades", municipis: "Quants municipis saps?",
     rosco: "El Rosco", connexions: "Connexions", temps: "Línia del temps", mapa: "Mapa literari", endevina: "Endevina l'autor", poema: "Reconstrueix el poema", sillabes: "Compta les síl·labes", errors: "Caçador d'errors", refranys: "Refranys i falsos amics", penjat: "El penjat", sopa: "Sopa de lletres", trivial: "Trivial", a1: "Primeres passes en català", verbs: "Els verbs", pinball: "Pinball", memory: "Memory de les Gavarres", escacs: "Escacs", tres: "Tres en ratlla", parxis: "Parxís" };
-  let NOMS = NOMS_DEF, AL = null;
+  let NOMS = NOMS_DEF, AL = null, JOC = null;
   const llegeixL = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const desaL = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -98,7 +98,7 @@
     const g = {};
     rs.slice().sort((a, b) => a.quan - b.quan).forEach((r) => { const k = nomJoc(r); (g[k] = g[k] || []).push(r); });
     return Object.entries(g).map(([k, l]) => {
-      const amb = l.filter((r) => r.total > 0), o = { k, n: l.length, pct: pctDe(amb), ini: null, ara: null, estat: "sense" };
+      const amb = l.filter((r) => r.total > 0), o = { k, id: l[0].joc, n: l.length, pct: pctDe(amb), ini: null, ara: null, estat: "sense" };
       if (!amb.length) return o;
       if (amb.length >= 2) { const m = Math.floor(amb.length / 2); o.ini = pctDe(amb.slice(0, m)); o.ara = pctDe(amb.slice(amb.length - m)); }
       const ara = o.ara != null ? o.ara : o.pct, d = o.ini != null ? o.ara - o.ini : 0;
@@ -107,8 +107,8 @@
     });
   }
   const ORDRE = ["treballar", "baixa", "millora", "practica", "domina", "sense"];
-  function filesEvol(ts) {
-    return ts.sort((x, y) => ORDRE.indexOf(x.estat) - ORDRE.indexOf(y.estat) || y.n - x.n).map((t) => { const e = ESTATS[t.estat]; return '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-xip" style="background:' + e[2] + '1f;color:' + e[2] + '">' + e[0] + " " + esc(e[1]) + '</span><span class="dr-suau"> ' + t.n + " " + (t.n === 1 ? "partida" : "partides") + "</span></span>" + barraEvol(t.ini, t.ara != null ? t.ara : t.pct) + pctEtiq(t) + "</div>"; }).join("");
+  function filesEvol(ts, clic) {
+    return ts.sort((x, y) => ORDRE.indexOf(x.estat) - ORDRE.indexOf(y.estat) || y.n - x.n).map((t) => { const e = ESTATS[t.estat]; return '<div class="dr-bfila' + (clic && t.id ? ' dr-gclic" data-joc="' + esc(t.id) + '" title="Detall de ' + esc(t.k) : "") + '"><span class="dr-btema"><b>' + esc(t.k) + (clic && t.id ? ' <span class="dr-gveu">🔎</span>' : "") + '</b><span class="dr-xip" style="background:' + e[2] + '1f;color:' + e[2] + '">' + e[0] + " " + esc(e[1]) + '</span><span class="dr-suau"> ' + t.n + " " + (t.n === 1 ? "partida" : "partides") + "</span></span>" + barraEvol(t.ini, t.ara != null ? t.ara : t.pct) + pctEtiq(t) + "</div>"; }).join("");
   }
   function fitxaAlumne(a, rs) {
     const amb = rs.filter((r) => r.total > 0), preg = amb.reduce((s, r) => s + r.total, 0), pc = pctDe(amb);
@@ -119,12 +119,13 @@
       '<div class="dr-kpi"><span>Preguntes o jugades</span><b>' + preg + "</b><small>amb encerts comptats</small></div>" +
       '<div class="dr-kpi"><span>Encerts</span><b style="color:' + colorPct(pc) + '">' + (pc == null ? "—" : pc + " %") + "</b><small>de tot el que ha fet</small></div>" +
       '<div class="dr-kpi"><span>Darrera vegada</span><b style="font-size:1.05rem">' + (rs.length ? dataHora(rs[0].quan).slice(0, 10) : "—") + "</b><small>" + (rs.length ? dataHora(rs[0].quan).slice(11) : "") + "</small></div></div>";
-    return '<div class="dr-rcap"><button type="button" class="dr-b" id="pgTorna">← Tota la classe</button><h3>' + esc(a) + "</h3></div>" + kpi +
+    return '<div class="dr-rcap"><span class="dr-fila"><button type="button" class="dr-b" id="pgTorna">← Tota la classe</button>' + (JOC ? '<button type="button" class="dr-b" id="pgTotsJ">← Tots els seus jocs</button>' : "") + "</span><h3>" + esc(a) + (JOC ? " · " + esc(NOMS[JOC] || JOC) : "") + "</h3></div>" + kpi +
       graficAlumne(rs) +
       '<p class="dr-aresum">' + esc(resumAprenentatge(ts)) + ' <button type="button" class="dr-b dr-bpetit" id="pgCopia">📋 Copia</button></p>' +
-      (jsN.length > 1 ? '<h3>Per jocs</h3><p class="dr-suau" style="margin:0 0 6px">Punt gris: com li anava al principi. Punt de color: com li va ara. Verd si ha pujat, vermell si ha baixat.</p><div class="dr-bllista">' + filesEvol(jsN) + "</div>" : "") +
+      (js.length > 1 ? '<h3>Per jocs</h3><p class="dr-suau" style="margin:0 0 6px">Toca un joc per veure\'n el detall. Punt gris: com li anava al principi. Punt de color: com li va ara. Verd si ha pujat, vermell si ha baixat.</p><div class="dr-bllista">' + filesEvol(jsN, true) + (senseN.length ? filesEvol(senseN, true) : "") + "</div>" : "") +
       (ambTemes ? "<h3>Per temes</h3>" + (jsN.length > 1 ? "" : '<p class="dr-suau" style="margin:0 0 6px">Punt gris: com li anava al principi. Punt de color: com li va ara. Verd si ha pujat, vermell si ha baixat.</p>') + '<div class="dr-bllista">' + filesEvol(tsN) + "</div>" : "") +
-      (senseN.length ? '<p class="dr-suau">També hi ha jugat (sense encerts comptats): ' + senseN.map((t) => esc(t.k) + " (" + t.n + ")").join(", ") + ".</p>" : "");
+      (senseN.length && js.length < 2 ? '<p class="dr-suau">També hi ha jugat (sense encerts comptats): ' + senseN.map((t) => esc(t.k) + " (" + t.n + ")").join(", ") + ".</p>" : "") +
+      (JOC ? '<h3>Les seves partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Tema</th><th>Encerts</th><th>Detall</th></tr>' + rs.map((r) => "<tr><td>" + dataHora(r.quan) + "</td><td>" + esc(r.tema || "") + "</td><td>" + (r.total ? '<b style="color:' + colorPct(Math.round(100 * r.encerts / r.total)) + '">' + r.encerts + "/" + r.total + "</b>" : "") + '</td><td class="dr-suau">' + esc(r.detall || "") + "</td></tr>").join("") + "</table></div>" : "");
   }
   function fitxaClasse(per) {
     const g = {};
@@ -135,6 +136,15 @@
     return '<h3>Temes de la classe (del més fluix al més fort)</h3><div class="dr-bllista">' + l.map((t) => '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-suau"> ' + t.al + " alumne" + (t.al === 1 ? "" : "s") + "</span>" + (t.tr.length ? '<span class="dr-suau dr-btr2">⚠️ ' + esc(t.tr.join(", ")) + "</span>" : "") + "</span>" + barraEvol(t.ini, t.ara) + pctEtiq({ ini: t.ini, ara: t.ara, pct: t.ara }) + "</div>").join("") + "</div>" +
       '<p class="dr-suau">Mitjana dels alumnes que hi han jugat. Toca el nom d\'un alumne (🔎) per veure la seva evolució.</p>';
   }
+  // Jocs de la classe (vista global): una fila per joc, que es pot tocar per veure'n només aquell
+  function jocsClasse(per) {
+    const g = {};
+    Object.values(per).forEach((rs) => jocsDe(rs).forEach((t) => { const x = g[t.id] = g[t.id] || { k: t.k, al: 0, n: 0, ini: [], ara: [] }; x.al++; x.n += t.n; if (t.ini != null) x.ini.push(t.ini); const v = t.ara != null ? t.ara : t.pct; if (v != null) x.ara.push(v); }));
+    const l = Object.entries(g);
+    if (l.length < 2) return "";
+    const mitj = (v) => (v.length ? Math.round(v.reduce((s, y) => s + y, 0) / v.length) : null);
+    return '<h3>Jocs de la classe</h3><p class="dr-suau" style="margin:0 0 6px">Toca un joc per veure només els seus resultats.</p><div class="dr-bllista">' + l.sort((a, b) => b[1].n - a[1].n).map(([id, x]) => { const ini = mitj(x.ini), ara = mitj(x.ara); return '<div class="dr-bfila dr-gclic" data-jocc="' + esc(id) + '"><span class="dr-btema"><b>' + esc(x.k) + ' <span class="dr-gveu">🔎</span></b><span class="dr-suau"> ' + x.al + " alumne" + (x.al === 1 ? "" : "s") + " · " + x.n + " partides</span></span>" + (ara == null ? '<span class="dr-suau">sense encerts comptats</span><span></span>' : barraEvol(ini, ara) + pctEtiq({ ini, ara, pct: ara })) + "</div>"; }).join("") + "</div>";
+  }
   function pinta(el, o) {
     if (!el) return;
     NOMS = Object.assign({}, NOMS_DEF, o.noms || {});
@@ -143,12 +153,16 @@
     (o.res || []).forEach((r) => { (per[r.alumne] = per[r.alumne] || []).push(r); });
     const refa = () => pinta(el, o);
     if (AL && per[AL]) {
-      el.innerHTML = fitxaAlumne(AL, per[AL]);
-      el.querySelector("#pgTorna").addEventListener("click", () => { AL = null; refa(); });
+      const rsA = JOC ? per[AL].filter((r) => r.joc === JOC) : per[AL];
+      if (JOC && !rsA.length) JOC = null;
+      el.innerHTML = fitxaAlumne(AL, JOC ? rsA : per[AL]);
+      el.querySelectorAll("[data-joc]").forEach((x) => x.addEventListener("click", () => { JOC = x.dataset.joc; refa(); el.scrollIntoView({ block: "start" }); }));
+      const bt = el.querySelector("#pgTotsJ"); if (bt) bt.addEventListener("click", () => { JOC = null; refa(); });
+      el.querySelector("#pgTorna").addEventListener("click", () => { AL = null; JOC = null; refa(); });
       el.querySelector("#pgCopia").addEventListener("click", (ev) => { const t = "Què aprèn " + AL + ": " + resumAprenentatge(temesDe(per[AL])); navigator.clipboard.writeText(t).then(() => { ev.target.textContent = "✔ Copiat"; }).catch(() => {}); });
       return;
     }
-    AL = null;
+    AL = null; JOC = null;
     const vista = llegeixL("dr-r-vista", "grafic"), ordre = llegeixL("dr-r-ordre", "alfa");
     const fitxa = Object.entries(per).map(([a, rs]) => {
       const amb = rs.filter((r) => r.total > 0);
@@ -158,7 +172,8 @@
     const taula = '<div class="dr-tcont"><table class="dr-t2"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th></tr>' +
       fitxa.map((f) => "<tr" + (f.rs.length ? ' class="dr-gclic" data-al="' + esc(f.a) + '"' : "") + "><td>" + esc(f.a) + (f.rs.length ? ' <span class="dr-gveu">🔎</span>' : "") + "</td><td>" + (f.rs.length || '<span class="dr-mal">0</span>') + "</td><td>" + (f.m == null ? "—" : f.m + " %") + "</td><td>" + (f.rs.length ? dataHora(f.rs[0].quan) : "—") + "</td></tr>").join("") + "</table></div>";
     el.innerHTML = '<div class="dr-rcap"><h3>Resum per alumne</h3><span class="dr-seg" data-pg="vista"><button type="button" data-v="grafic" aria-pressed="' + (vista !== "taula") + '">📊 Gràfic</button><button type="button" data-v="taula" aria-pressed="' + (vista === "taula") + '">📋 Taula</button></span></div>' +
-      (vista === "taula" ? taula : graficResultats(fitxa, ordre)) + fitxaClasse(per);
+      (vista === "taula" ? taula : graficResultats(fitxa, ordre)) + (o.onJoc ? jocsClasse(per) : "") + fitxaClasse(per);
+    if (o.onJoc) el.querySelectorAll("[data-jocc]").forEach((x) => x.addEventListener("click", () => o.onJoc(x.dataset.jocc)));
     el.querySelectorAll("[data-al]").forEach((x) => x.addEventListener("click", () => { AL = x.dataset.al; refa(); el.scrollIntoView({ block: "start" }); }));
     el.querySelectorAll('[data-pg="vista"] button').forEach((b) => b.addEventListener("click", () => { desaL("dr-r-vista", b.dataset.v); refa(); }));
     const so = el.querySelector("#rOrdre"); if (so) { so.value = ordre; so.addEventListener("change", () => { desaL("dr-r-ordre", so.value); refa(); }); }
@@ -183,5 +198,5 @@
       "@media(max-width:760px){.dr-afila{grid-template-columns:24px 1fr}.dr-afila>span:last-child{grid-column:2}}" +
       "@media(max-width:760px){.dr-kpis{grid-template-columns:1fr 1fr}.dr-gcap{display:none}.dr-gfila{grid-template-columns:1fr auto;gap:4px 10px}.dr-gnom{font-weight:700}.dr-gmitj{grid-column:1/-1}.dr-gevol{grid-column:1}.dr-gdata{text-align:right}.dr-gpart{justify-content:flex-end}.dr-gpart i{display:none}.dr-gpu{display:inline!important}}";
   document.head.appendChild(estil);
-  window.Progres = { pinta, temesDe, reinicia() { AL = null; } };
+  window.Progres = { pinta, temesDe, noms: () => NOMS_DEF, reinicia() { AL = null; JOC = null; } };
 })();
