@@ -51,6 +51,7 @@ body.pissarra .lector .boto{font-size:1.3rem}
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/dictats.js"></script>
 <script src="../dades/dictats-gencat.js"></script>
 </head>
@@ -455,11 +456,21 @@ E.pissarra($("bPissarra"));
 omplSelector();
 comenca(false);
 
+// ---------------------------------------------------------------- en directe, per torns
+// Una frase del dictat cadascú: la veu la diu a tothom i l'escriu qui li toca (compten les lletres i els accents).
+const modalitatT = Torns.fila(null, "una frase cadascú");
+Torns.parla = (txt) => { calla(); parla(txt, torn); };
+function itemsTorns(dd) {
+  const frases = (dd.text.match(/[^.!?]+[.!?]+/g) || [dd.text]).map((x) => x.trim()).filter(Boolean);
+  return frases.map((f, k) => ({ et: "Escolta i escriu la frase", text: "", veu: perDir(f, k === frases.length - 1), escriu: true, exacte: true, acc: [f], sol: f }));
+}
 Directe.configura({
   joc: "dictats", nom: "Dictats", temps: 900,
   tema: () => { const d = D.textos.find((x) => x.id === idDictat) || D.textos[0]; return cursDe(d).nom + " · " + d.titol; },
-  prepara: () => ({ id: idDictat, lectura }),
+  prepara: () => { if (modalitatT() === "torns") { const dd = D.textos.find((x) => x.id === idDictat) || D.textos[0]; return Object.assign(Torns.dades(itemsTorns(dd), 90, "ca"), { id: dd.id }); } return { id: idDictat, lectura }; },
+  torns: Torns.torns,
   juga: (d) => {
+    if (d.tornsQuiz) { calla(); return Torns.inicia(d, $("carta")); }
     const t = D.textos.find((x) => x.id === d.id); if (!t) return;
     niv = t.c; idDictat = t.id; lectura = d.lectura || lectura;
     document.querySelectorAll('[data-grup="niv"] .pastilla').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === niv)));

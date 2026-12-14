@@ -10,6 +10,7 @@
 //   torns: Torns.torns
 // items: [{ text, ops: [4 textos], bona: índex, et: "etiqueta (html opcional)", expl: "explicació (opcional)", gran: "emoji o text gros (opcional)" }]
 //   o, per escriure la resposta: { escriu: true, text, acc: [respostes bones], sol: "la que es mostra", exacte: true si compten els accents }
+//   amb veu: { …, veu: "text que es diu" } i la pàgina posa Torns.parla = (text) => …
 // Jugades: «r0»…«r3» (l'opció triada), «ok»/«ko» (resposta escrita, la comprova qui respon) o «rt» (s'ha acabat el temps).
 // =============================================================================
 (function () {
@@ -116,6 +117,7 @@
     const r = mostra ? R.res[i] : null;
     h += '<p class="tq-et">' + T().preg + " " + (i + 1) + " " + T().de + " " + S.items.length + (it.et ? " · " + it.et : "") + "</p>";
     if (!mostra && !acabat) h += '<div class="tq-temps"><i style="width:' + (100 * resta / (S.segons * 1000)) + '%"></i></div>';
+    if (it.veu) h += '<p style="margin:6px 0"><button type="button" class="boto clar" id="tqVeu">🔊 ' + (S.ll === "es" ? "Escuchar" : "Escolta") + "</button></p>";
     if (it.gran) h += '<div style="font-size:4rem;text-align:center;line-height:1.2">' + esc(it.gran) + "</div>";
     h += '<p class="preg">' + esc(it.text) + "</p>";
     if (it.escriu) h += r ? "" : meu ? '<form class="tq-escriu" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off"><input class="camp" id="tqResp" style="flex:1;min-width:12em" autocapitalize="off" spellcheck="false" placeholder="' + T().ph + '"><button class="boto" type="submit">' + T().bt + "</button></form>" : '<p class="tq-et">' + T().escriuQui + "</p>";
@@ -137,6 +139,9 @@
       S.enviat = R.res.length; Directe.jugada("r" + b.dataset.k);
       S.cont.querySelectorAll(".opcio").forEach((x) => { x.disabled = true; });
     }));
+    const bv = document.getElementById("tqVeu"); if (bv) bv.addEventListener("click", () => { if (Torns.parla) Torns.parla(it.veu); });
+    // la frase nova es diu sola una vegada (a tothom)
+    if (it.veu && !r && S.dita !== i && Torns.parla) { S.dita = i; setTimeout(() => Torns.parla(it.veu), 400); }
     const fe = S.cont.querySelector(".tq-escriu");
     if (fe) {
       const inp = fe.querySelector("input"); if (S.escrit) inp.value = S.escrit; inp.addEventListener("input", () => { S.escrit = inp.value; }); setTimeout(() => inp.focus(), 20);
