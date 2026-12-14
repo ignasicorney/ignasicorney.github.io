@@ -94,7 +94,7 @@ permalink: /jocs/ortografia/
 body.pissarra .frase{font-size:2.2rem}
 body.pissarra .paraula-gran{font-size:3.2rem}
 @media (max-width:600px){.frase{font-size:1.15rem;line-height:1.9}.paraula-gran{font-size:1.6rem}.llista-f{columns:1}}
-</style>
+.carta.treball{border-left:5px solid #b4462c;margin:0 0 12px}.carta.treball summary{cursor:pointer}.carta.treball .boto{white-space:normal;max-width:100%;text-align:left}</style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
@@ -324,7 +324,7 @@ function pinta() {
 
 function pintaInici(v) {
   const pend = errorsPendents().length, darrera = EST.prova[EST.prova.length - 1];
-  let h = '<div class="grans">' +
+  let h = blocTreball() + '<div class="grans">' +
     '<button type="button" class="gran-b" data-a="prova"><b>🎯 Prueba de nivel</b><span>' + (darrera ? "Última nota: " + coma(darrera.nota) + " · Hazla cada semana para ver cómo mejoras." : "28 preguntas de todas las unidades. Hazla ahora y repítela cada semana.") + "</span></button>" +
     '<button type="button" class="gran-b" data-a="errors"><b>🔁 Mis errores' + (pend ? " (" + pend + ")" : "") + "</b><span>" + (pend ? "Las palabras que has fallado vuelven hasta que las domines." : "Aquí irán las palabras que falles.") + "</span></button>" +
     '<button type="button" class="gran-b" data-a="mezcla"><b>🎲 Mezcla de todo</b><span>' + V.n + " preguntas de todas las unidades y de todos los tipos.</span></button></div>";
@@ -336,7 +336,7 @@ function pintaInici(v) {
       (d ? '<span class="barra"><i style="width:' + d.pc + '%"></i></span>' : "<span></span>") + "</button>";
   });
   h += "</div>";
-  v.innerHTML = h;
+  v.innerHTML = h; lligaTreball(v);
   v.querySelectorAll("[data-u]").forEach((b) => b.addEventListener("click", () => { V.u = b.dataset.u; V.vista = "unitat"; pinta(); window.scrollTo(0, 0); }));
   v.querySelector('[data-a="prova"]').addEventListener("click", () => { V.vista = "prova"; pinta(); });
   v.querySelector('[data-a="errors"]').addEventListener("click", () => { V.vista = "errors"; pinta(); });
@@ -498,7 +498,8 @@ function fiSessio() {
   EST.ses.push({ d: Date.now(), t: S.cfg.tema, ok: S.ok, n });
   if (S.cfg.prova) {
     const per = {}; Object.keys(S.perU).forEach((u) => { per[u] = S.perU[u]; });
-    EST.prova.push({ d: Date.now(), nota: Math.round(nota * 10) / 10, per });
+    const vf = new Set(), f = S.fallos.filter((x) => { const k = x.b + "|" + x.w; return !vf.has(k) && vf.add(k); }).slice(0, 60).map((x) => [x.b, x.w || "", x.ik || ""]);
+    EST.prova.push({ d: Date.now(), nota: Math.round(nota * 10) / 10, per, f });
   }
   desaEst();
   const unitats = Object.keys(S.perU).map((u) => u + " " + S.perU[u][0] + "/" + S.perU[u][1]).join(", ");
@@ -548,11 +549,28 @@ function comencaProva() {
   });
   comenca({ ids: UNIDADES.map((u) => u.id), tipus: "prova", n: qs.length, titol: "Prueba de nivel", tema: "Prueba de nivel", prova: true, tornaA: "prova" }, barreja(qs));
 }
+// 14.12.2026: el que han de treballar després de la darrera prova de nivell es continua veient (a l'inici i a la prova)
+function blocTreball() {
+  const P = EST.prova || [], u = P[P.length - 1]; if (!u) return "";
+  const fluixes = Object.keys(u.per || {}).filter((k) => uDe(k)).map((k) => { const [a, t] = u.per[k]; return { k, pc: t ? Math.round(100 * a / t) : 0 }; }).filter((x) => x.pc < 80).sort((x, y) => x.pc - y.pc);
+  const pend = errorsPendents().length, f = u.f || [];
+  if (!fluixes.length && !f.length && !pend) return '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0">Según tu última prueba de nivel (' + data(u.d) + ", nota " + coma(u.nota) + "): ¡todo bien! Repite la prueba la semana que viene.</p></div>";
+  const fet = (ik) => ik && EST.it[ik] && EST.it[ik][2] >= 3;
+  let h = '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0 0 8px">Según tu última prueba de nivel (' + data(u.d) + ", nota " + coma(u.nota) + ")." + (fluixes.length ? " Empieza por estas unidades:" : "") + "</p>";
+  if (fluixes.length || pend) h += '<div class="fila-q" style="flex-wrap:wrap;gap:8px">' + fluixes.map((x) => '<button type="button" class="boto clar" data-tu="' + x.k + '">' + uDe(x.k).ic + " " + esc(uDe(x.k).t) + " (" + x.pc + " %)</button>").join("") + (pend ? '<button type="button" class="boto" data-terr="1">🔁 Mis errores (' + pend + ")</button>" : "") + "</div>";
+  if (f.length) h += '<details style="margin-top:8px"' + (f.length <= 12 ? " open" : "") + '><summary><b>Palabras de la prueba</b> <span class="petit">(' + f.filter((x) => fet(x[2])).length + " de " + f.length + " ya dominadas)</span></summary><ul class=\"llista-f\">" + f.map((x) => "<li" + (fet(x[2]) ? ' style="opacity:.55"' : "") + "><b>" + esc(x[0]) + "</b>" + (x[1] && x[1] !== "?" && x[1] !== x[0] ? " (no <s>" + esc(x[1]) + "</s>)" : "") + (fet(x[2]) ? " ✔" : "") + "</li>").join("") + "</ul></details>";
+  return h + "</div>";
+}
+function lligaTreball(v) {
+  v.querySelectorAll("[data-tu]").forEach((b) => b.addEventListener("click", () => { V.S = null; V.u = b.dataset.tu; V.vista = "unitat"; pinta(); window.scrollTo(0, 0); }));
+  v.querySelectorAll("[data-terr]").forEach((b) => b.addEventListener("click", () => { V.S = null; V.vista = "errors"; pinta(); window.scrollTo(0, 0); }));
+}
 function pintaProva(v) {
   const P = EST.prova;
   let h = '<div class="carta"><h2 style="margin-top:0">🎯 Prueba de nivel</h2><p>28 preguntas: dos de cada unidad, casi todas de escribir. Sirve para medir cómo mejoras: hazla ahora y repítela cada semana. Las preguntas cambian cada vez.</p><button type="button" class="boto" id="bProva">Empezar la prueba</button></div>';
+  h += blocTreball();
   if (P.length) h += '<div class="carta" style="margin-top:12px"><h3 style="margin-top:0">Tus pruebas</h3>' + grafic(P) + '<table class="seg-t" style="margin-top:8px"><tr><th>Fecha</th><th>Nota</th></tr>' + P.slice().reverse().map((p) => "<tr><td>" + data(p.d) + '</td><td class="' + clN(p.nota) + '">' + coma(p.nota) + "</td></tr>").join("") + "</table></div>";
-  v.innerHTML = h;
+  v.innerHTML = h; lligaTreball(v);
   $("bProva").addEventListener("click", comencaProva);
 }
 const clN = (x) => x >= 8.7 ? "n-ok" : x >= 5 ? "n-mig" : "n-mal";
