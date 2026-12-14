@@ -2825,6 +2825,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
         const res = cache[en.classe] || (cache[en.classe] = await jnApi("/api/resultats?classe=" + en.classe + "&des=0"));
         const g = Q().grups.find(x => x.nom === en.g), f = g && g.fulls.find(x => x.nom === en.f);
         if (!f) continue;
+        if (/^1\s*(r|er)?\.?\s*trim/i.test(String(f.nom).trim())) continue;   // 15.12.2026: les notes dels jocs no van mai al 1r trimestre
         let col = f.columnes.find(c => c.nom === en.col);
         if (!col) { col = { nom: en.col, tipus: "nota" }; f.columnes.push(col); }
         if (col.tipus !== "nota") continue;

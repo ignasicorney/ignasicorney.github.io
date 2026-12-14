@@ -38,6 +38,8 @@ body.dr-alumne .tria{display:none}
 .tria .fila.nomesDir{display:none}
 .dr-opc .tria .fila.nomesDir{display:flex}
 body.pissarra .tauler-cont{width:min(100%,70vh)}
+.nova-p{text-align:center;margin:12px 0 0}
+.nova-p .boto{font-size:1.1rem;padding:10px 22px}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
@@ -67,7 +69,7 @@ body.pissarra .tauler-cont{width:min(100%,70vh)}
   </div>
 
   <div class="marc" data-no-directe>
-    <button class="boto" id="bNova" type="button">↻ Una altra</button>
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
     <button class="boto clar" id="bAmic" type="button">👫 Juga amb un company</button>
     <button class="boto clar" id="bZero" type="button">Marcador a zero</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa">⛶ Pissarra</button>
@@ -78,6 +80,7 @@ body.pissarra .tauler-cont{width:min(100%,70vh)}
     <div class="jugadors" id="jugadors"></div>
     <div class="tauler-cont"><div class="tauler" id="tauler" aria-label="Tauler del tres en ratlla"></div></div>
     <p class="avis" id="avis"></p>
+    <p class="nova-p" id="novaP" hidden><button class="boto" id="bNova2" type="button">↻ Nova partida</button></p>
   </div>
 
   <footer>Posa tres fitxes en ratlla (en horitzontal, en vertical o en diagonal) abans que l'altre. Contra l'ordinador «imbatible» com a molt pots fer taules.</footer>
@@ -140,6 +143,8 @@ function pinta() {
     else if (torn === ONL.colorJo) a.innerHTML = '<span class="toca-te">🎯 Et toca a tu!</span>';
     else a.textContent = "Esperant la jugada de " + (ONL.noms[torn] || "l'altre jugador") + "…";
   } else a.textContent = torn === jo ? "Et toca." : "L'ordinador pensa…";
+  // 15.12.2026: botó de nova partida a sota del tauler en acabar
+  $("novaP").hidden = !(fi && (!ONL || ONL.acabada));
 }
 function potJugar() { if (fi || pensant) return false; if (ONL) return !!ONL.colorJo && torn === ONL.colorJo && !ONL.enviat && !ONL.pausa; return torn === jo; }
 function posa(i) {
@@ -170,6 +175,8 @@ function acaba() {
   E.registra({ joc: "tres", tema, encerts: res === "jo" ? 1 : 0, total: 1, punts: res === "jo" ? 3 : res === "taules" ? 1 : 0, detall: res === "jo" ? "Guanyada" : res === "taules" ? "Taules" : "Perduda" });
 }
 $("bNova").addEventListener("click", comenca);
+// En línia, un cop acabades les partides, es torna al joc normal (contra l'ordinador o per crear-ne una altra amb un company)
+$("bNova2").addEventListener("click", () => { if (ONL) { location.href = location.pathname; return; } comenca(); });
 $("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
 $("bZero").addEventListener("click", () => { marc = { jo: 0, ord: 0, taules: 0 }; desa("tres-marc", JSON.stringify(marc)); pinta(); });
 E.pastilles("niv", String(niv), (v) => { niv = Number(v); desa("tres-niv", v); });
