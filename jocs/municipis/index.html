@@ -119,10 +119,12 @@ body.jugant .barra{position:sticky;top:0}
 .inici .opc button{padding:8px 12px}
 .inici select{width:100%}
 .inici .boto{width:100%;padding:11px 14px;font-size:1.05rem}}
+.marcador-m{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.marcador-m span{padding:3px 10px;border-radius:999px;background:#f1efea;font-size:.88rem}.marcador-m span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-m span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -171,6 +173,7 @@ body.jugant .barra{position:sticky;top:0}
         <div>
           <h2 id="iniTit">Quants municipis de Catalunya saps dir?</h2>
           <div class="et">Joc</div>
+          <div class="tria" id="tqMdirCont" style="margin:0"></div>
           <div class="opc" id="opcJoc">
             <button type="button" data-j="escriu" class="act">✍️ Escriu-los</button>
             <button type="button" data-j="loc">📍 On és?</button>
@@ -577,6 +580,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   }
   const ordinal = n => n === 1 ? "1r" : n === 2 ? "2n" : n === 3 ? "3r" : n + "è";
   function respon(m, e) {
+    if (ST) { if (!ST.meu || ST.enviat === ST.k || m.fora) { if (m.fora) mostraBaf(e, "Aquest és fora " + deCom(terr)); return; } ST.enviat = ST.k; ST.meu = false; Directe.jugada("m" + M.indexOf(m)); return pintaST(); }
     if (!obj || bloq) return;
     if (m.fora) { mostraBaf(e, "Aquest és fora " + deCom(terr)); return; }
     intents++;
@@ -612,7 +616,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     } else $("rellotge").textContent = fmt(pas);
   }
   function marcador() {
-    if (window.Directe) Directe.progres({ punts: joc === "loc" ? punts : nTr, encerts: joc === "loc" ? nTr - fallats.length : nTr, total: TOTJ, fet: acabat });
+    if (window.Directe && !ST) Directe.progres({ punts: joc === "loc" ? punts : nTr, encerts: joc === "loc" ? nTr - fallats.length : nTr, total: TOTJ, fet: acabat });
     $("nTr").textContent = nTr;
     if (enJoc && !acabat && nTr > 0 && window.Jocs) Jocs.enCurs({ joc: "municipis", tema: (joc === "loc" ? "On és cada municipi? · " : "Quants municipis saps? · ") + (terr || "Catalunya"), encerts: joc === "loc" ? nTr - fallats.length : nTr, punts: joc === "loc" ? punts : nTr, fetes: nTr, total: TOTJ });
     const pc = joc === "loc" ? (nTr ? punts / (3 * nTr) : 0) : nTr / TOTJ;
@@ -621,6 +625,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   function avis(t, cls) { const a = $("avis"); a.textContent = t; a.className = cls || ""; }
 
   function troba(m) {
+    if (ST) { if (!ST.meu || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; $("ent").value = ""; Directe.jugada("m" + M.indexOf(m)); return pintaST(); }
     m.tr = true; nTr++;
     classe(m, "tr nou");
     setTimeout(() => m.el.classList.remove("nou"), 1500);
@@ -644,6 +649,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
       if (ambiguu) { avis("Prem Intro si vols dir «" + m.nom + "»"); return; }
       troba(m); return;
     }
+    if (enter && ST) { if (!ST.meu || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; avis((m && m.tr ? "Ja hi és: " + m.nom : "No el trobo") , "err"); $("ent").value = ""; Directe.jugada("x"); return pintaST(); }
     if (enter) {
       if (m && m.fora) { avis(m.nom + " és " + deCom(m.com) + ", no " + deCom(terr) + ".", "err"); $("ent").value = ""; }
       else if (m && m.tr) avis("Ja hi és: " + m.nom, "err");
@@ -729,8 +735,54 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   window.addEventListener("resize", midaNoms);
 
   // En directe: «Escriu-los» o «On és?», amb el mateix territori (i els mateixos municipis) per a tothom.
+  // ---------------------------------------------------------------- en directe, per torns
+  // «On és?»: un municipi cadascú (un sol clic: 3 punts si l'encertes). «Escriu-los»: un nom cadascú (1 punt si és bo i
+  // no l'ha dit ningú). Tothom veu el mapa de tots. Jugades: «m123» (el municipi 123 de la llista) o «x» (no l'ha trobat).
+  var ST = null;   // partida en directe per torns (var: es fa servir abans d'aquí)
+  const modalitatT = window.Torns ? Torns.fila(document.getElementById("tqMdirCont"), "un municipi cadascú") : () => "cursa";
+  function refaST(t) {
+    const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+    M.forEach((m) => { m.tr = false; classe(m, ""); });
+    let darrer = null;
+    t.jugades.forEach((j, k) => {
+      const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++;
+      const m = j.l[0] === "m" ? M[Number(j.l.slice(1))] : null;
+      if (joc === "loc") {
+        const ob = cua[k]; if (!ob) return;
+        if (m === ob) { ob.tr = true; classe(ob, "tr"); s2.punts += 3; s2.encerts++; darrer = { n: j.n, ok: true, nom: ob.nom }; }
+        else { classe(ob, "fa obj"); darrer = { n: j.n, ok: false, nom: ob.nom, clic: m ? m.nom : "" }; }
+      } else {
+        if (m && !m.tr && !m.fora) { m.tr = true; classe(m, "tr"); s2.punts++; s2.encerts++; darrer = { n: j.n, ok: true, nom: m.nom }; }
+        else darrer = { n: j.n, ok: false };
+      }
+    });
+    nTr = M.filter((m) => m.tr).length; ST.k = t.jugades.length;
+    ST.acabat = joc === "loc" ? ST.k >= cua.length : nTr >= TOTJ;
+    obj = joc === "loc" ? cua[ST.k] || null : null;
+    ST.st = st; ST.darrer = darrer;
+    const qui = t.ordre[t.torn] || {};
+    ST.meu = !ST.acabat && qui.nom === ST.jo && ST.enviat !== ST.k;
+  }
+  function pintaST() {
+    const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
+    $("nTr").textContent = nTr; $("nTot").textContent = TOTJ; NOMS_COM.forEach(actualitzaCom);
+    if (joc === "loc") { $("pregunta").hidden = ST.acabat; if (obj) { $("pregNom").textContent = obj.nom; $("pregInt").textContent = (ST.k + 1) + " de " + cua.length; } $("bPassa").hidden = true; }
+    else { $("ent").disabled = !ST.meu; if (ST.meu) $("ent").focus(); }
+    let mc = $("marcadorM");
+    if (!mc) { mc = document.createElement("div"); mc.id = "marcadorM"; mc.className = "marcador-m"; $("avis").before(mc); }
+    mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !ST.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + nomDe(o) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+    const passat = Directe.ara() - t.tornInici, salta = !ST.meu && !ST.acabat && (!qui.on || passat > 45000);
+    ST.saltaVist = salta;
+    const fet = d ? d.n + (joc === "loc" ? (d.ok ? ": ✓ " + d.nom : ": ✗ " + (d.clic ? "ha tocat " + d.clic + "; " : "") + d.nom + " era on surt en vermell") : (d.ok ? ": ✓ " + d.nom : ": ✗ no l'ha trobat")) + " · " : "";
+    const a = $("avis"); a.className = d ? (d.ok ? "ok" : "err") : "";
+    a.innerHTML = fet + (ST.acabat ? "🏁 Partida acabada" : ST.meu ? "<b>🎯 Et toca a tu! " + (joc === "loc" ? "Toca'l al mapa." : "Escriu un municipi.") + "</b>" : "Torn de " + nomDe(qui)) + (salta ? ' <button type="button" class="boto clar" id="bSaltaMu">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSaltaMu"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    const m = ST.st[ST.jo];
+    if (m) { const clau = m.punts + "/" + m.total + "/" + ST.acabat; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: ST.acabat, detall: m.encerts + " municipis" }); } }
+  }
   if (window.Directe) Directe.configura({
-    joc: "municipis", nom: "Quants municipis saps?", temps: 300, opcions: "#opcJoc, #selTerr, #opcRondes",
+    joc: "municipis", nom: "Quants municipis saps?", temps: 300, opcions: "#tqMdirCont, #opcJoc, #selTerr, #opcRondes",
+    torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
     tema: () => (joc === "loc" ? "On és?" : joc === "escriu" ? "Escriu-los" : "Aprèn (no es pot jugar en directe)") + " · " + (terr || "tot Catalunya"),
     prepara: () => {
       if (joc === "apren") throw new Error("«Aprèn» no es pot jugar en directe: tria «Escriu-los» o «On és?».");
@@ -741,9 +793,20 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
         if (rondes) c = c.slice(0, rondes);
         d.cua = c.map(m => m.id);
       }
+      if (modalitatT() === "torns") Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 45000 });
       return d;
     },
-    juga: (d) => { posaTerr(d.terr || ""); posaJoc(d.joc); cuaFixa = d.cua || null; durada = 0; comença(); }
+    juga: (d) => {
+      posaTerr(d.terr || ""); posaJoc(d.joc); cuaFixa = d.cua || null; durada = 0;
+      if (d.torns) {
+        ST = { t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "" };
+        comença(); clearInterval(tic); $("rellotge").textContent = "🔄"; $("bAcaba").hidden = true; bloq = true;
+        if (joc === "loc") cua = cuaFixa.map(id => M.find(m => m.id === id)).filter(Boolean);
+        setInterval(() => { if (!ST.t || ST.acabat || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 45000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+        return;
+      }
+      comença();
+    }
   });
 })();
 </script>
