@@ -30,11 +30,13 @@ permalink: /jocs/temps/
 .vides{font-size:1.2rem;letter-spacing:2px}
 body.pissarra .targeta .t{font-size:1.5rem}
 body.pissarra .forat{font-size:1.1rem;padding:8px}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px;width:100%}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/obres.js"></script>
 </head>
@@ -95,7 +97,7 @@ function nova() {
 function pinta(avis) {
   $("nPunts").textContent = P.punts;
   $("vides").textContent = "❤️".repeat(P.vides) + "🤍".repeat(VIDES - P.vides);
-  if (window.Directe) Directe.progres({ tema: () => ({ obres: "Obres", autors: "Autors" }[tema] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll]), punts: P.punts, encerts: P.punts, total: P.punts + VIDES - P.vides, fet: P.fi });
+  if (window.Directe && !ST) Directe.progres({ tema: () => ({ obres: "Obres", autors: "Autors" }[tema] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll]), punts: P.punts, encerts: P.punts, total: P.punts + VIDES - P.vides, fet: P.fi });
   const carta = (c, cls) => '<div class="targeta' + (cls ? " " + cls : "") + '"><span class="any">' + c.any + '</span><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + "</div></div>";
   const ara = $("ara");
   if (P.fi) {
@@ -115,6 +117,7 @@ function pinta(avis) {
   $("linia").querySelectorAll(".forat").forEach((b) => b.addEventListener("click", () => posa(Number(b.dataset.i))));
 }
 function posa(i) {
+  if (ST) { if (!ST.meu || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; Directe.jugada("p" + i); return pintaST(); }
   const c = P.ara, abans = P.linia[i - 1], despres = P.linia[i];
   const be = (!abans || abans.any <= c.any) && (!despres || c.any <= despres.any);
   let on = i;
@@ -133,11 +136,62 @@ E.pastilles("tema", tema, (v) => { tema = v; desa("tmp-tema", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Una sola línia per a tothom: quan et toca, poses la carta on creus que va. Si l'encertes, punt per a tu;
+// si no, la carta va al seu lloc igualment. S'acaba quan no queden cartes. Jugades: «p3» (forat 3).
+var ST = null;   // partida en directe per torns (var: la fa servir pinta abans d'aquí)
+const modalitatT = Torns.fila(null, "una carta cadascú");
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  const munt = ST.cartes.slice();
+  P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null }; P.ara = P.munt.shift();
+  let darrer = null;
+  for (const j of t.jugades) {
+    if (!P.ara) break;
+    const m = /^p(\d+)$/.exec(j.l); if (!m) continue;
+    const i = Math.min(Number(m[1]), P.linia.length), c = P.ara, abans = P.linia[i - 1], despres = P.linia[i];
+    const be = (!abans || abans.any <= c.any) && (!despres || c.any <= despres.any);
+    let on = i; if (!be) { on = P.linia.findIndex((x) => x.any > c.any); if (on < 0) on = P.linia.length; }
+    P.linia.splice(on, 0, c); P.darrera = c; P.darreraBe = be;
+    const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++; if (be) { s2.punts++; s2.encerts++; }
+    darrer = { n: j.n, be, any: c.any };
+    P.ara = P.munt.shift() || null;
+  }
+  P.fi = !P.ara;
+  ST.st = st; ST.darrer = darrer; ST.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !P.fi && qui.nom === ST.jo && ST.enviat !== ST.k;
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
+  const passat = Directe.ara() - t.tornInici, salta = !ST.meu && !P.fi && (!qui.on || passat > 45000);
+  ST.saltaVist = salta;
+  const msg = (d ? esc(d.n) + (d.be ? ": ✔ ben posada (" + d.any + ") · " : ": ✘ era del " + d.any + " · ") : "") + (P.fi ? "🏁 S'han acabat les cartes" : ST.meu ? "<b>🎯 Et toca a tu! Tria on va la carta.</b>" : "Torn de " + esc(nomDe(qui)));
+  pinta(d ? [d.be ? "ok" : "mal", msg] : ["", msg]);
+  if (P.fi) $("ara").innerHTML = '<div class="final"><h2>🏁 Fi de la partida</h2><p>' + t.ordre.map((o) => esc(nomDe(o)) + ": <b>" + ((ST.st[o.nom] || {}).punts || 0) + "</b>").join(" · ") + "</p></div>";
+  if (!ST.meu) $("linia").querySelectorAll(".forat").forEach((b) => { b.disabled = true; b.style.visibility = "hidden"; });
+  if (salta) { $("ara").insertAdjacentHTML("beforeend", '<button type="button" class="boto clar" id="bSaltaT">⏭ Passa-li el torn</button>'); $("bSaltaT").addEventListener("click", (e) => { e.target.disabled = true; Directe.salta(); }); }
+  let mc = $("marcadorT");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorT"; mc.className = "marcador-s"; $("ara").closest(".joc").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !P.fi ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  $("vides").textContent = "🔄";
+  $("nPunts").textContent = (ST.st[ST.jo] || {}).punts || 0;
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + P.fi; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: P.fi, detall: m.encerts + " cartes ben posades" }); } }
+}
 Directe.configura({
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "temps", nom: "Línia del temps", temps: 300, quantitat: { et: "Cartes", v: [10, 15, 20, 30, 40], def: 15 },
   tema: () => { const o = { obres: "Obres", autors: "Autors" }[tema] + " · literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]; return o; },
-  prepara: (n) => { nova(); return { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt).slice(0, (n || 15) + 1) }; },
-  juga: (d) => { ll = d.ll; tema = d.tema; const munt = d.cartes.slice(); P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null }; P.ara = P.munt.shift(); pinta(); }
+  prepara: (n) => { nova(); const d = { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt).slice(0, (n || 15) + 1) }; return modalitatT() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 45000 }) : d; },
+  juga: (d) => {
+    if (d.torns) {
+      ll = d.ll; tema = d.tema; ST = { cartes: d.cartes, t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "" };
+      const bn = $("bNova"); if (bn) bn.style.display = "none";
+      refaST({ ordre: [], jugades: [], torn: 0 }); pinta(["", "Esperant que comenci…"]);
+      setInterval(() => { if (!ST.t || P.fi || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 45000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    } ll = d.ll; tema = d.tema; const munt = d.cartes.slice(); P = { munt, linia: [munt.shift()], ara: null, punts: 0, vides: VIDES, fi: false, darrera: null }; P.ara = P.munt.shift(); pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>
