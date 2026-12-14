@@ -129,6 +129,7 @@ body.pissarra .opcio{font-size:1.6rem;min-height:96px}
 .hprofe{font:inherit;font-size:.85rem;color:var(--accent);background:#fff;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto;white-space:nowrap}header .tornar~.hprofe{margin-left:6px}@media(max-width:600px){header .hprofe,header .tornar~.hprofe{margin-left:auto}}
 </style>
 <script src="../comu.js"></script>
+<script src="../progres.js"></script>
 <script src="../verbs/motor.js"></script>
 <script src="../verbs/oracions.js"></script>
 </head>
@@ -1075,7 +1076,7 @@ async function pResultats() {
   if (!CLASSES.length) { $("pcos").innerHTML = '<div class="carta"><p>Primer crea una classe a la pestanya «Classes».</p></div>'; return; }
   $("pcos").innerHTML = '<div class="carta"><div class="fila"><label>Classe <select id="rC">' + optsClasse(false) + '</select></label><label>Des del <input type="date" id="rDes"></label><button class="boto clar" id="rCsv" type="button">⬇ Descarrega (CSV)</button></div><div id="rCos" style="margin-top:12px"><p class="petit">Carregant…</p></div></div>';
   $("rC").value = llegeix("pq-rclasse", CLASSES[0].codi); if (!$("rC").value) $("rC").value = CLASSES[0].codi;
-  $("rC").onchange = () => { desa("pq-rclasse", $("rC").value); mostraResultats(); };
+  $("rC").onchange = () => { desa("pq-rclasse", $("rC").value); if (window.Progres) Progres.reinicia(); mostraResultats(); };
   $("rDes").onchange = mostraResultats;
   mostraResultats();
 }
@@ -1090,14 +1091,13 @@ async function mostraResultats() {
     for (const a of c.alumnes) per[a] = [];
     for (const r of RES) (per[r.alumne] = per[r.alumne] || []).push(r);
     const nom = { preguntes: "Preguntes", directe: "Directe", literatura: "Autors i obres", paraula: "Paraula", sudoku: "Sudoku", lletres: "Lletres" };
-    $("rCos").innerHTML = '<h2 style="margin-top:0">Resum per alumne</h2><div class="taula-cont"><table class="taula"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th><th>Jocs</th></tr>' +
-      Object.entries(per).map(([a, rs]) => {
-        const amb = rs.filter((r) => r.total > 0);
-        const mitj = amb.length ? Math.round(100 * amb.reduce((s, r) => s + r.encerts / r.total, 0) / amb.length) + "%" : "—";
-        const jocs = [...new Set(rs.map((r) => nom[r.joc] || r.joc))].join(", ");
-        return "<tr><td>" + esc(a) + "</td><td>" + (rs.length || '<span class="malament">0</span>') + "</td><td>" + mitj + "</td><td>" + (rs.length ? data(rs[0].quan) : "—") + "</td><td>" + esc(jocs) + "</td></tr>";
-      }).join("") + '</table></div><h2>Totes les partides</h2><div class="taula-cont"><table class="taula"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th><th>Tasca</th></tr>' +
+    // 15.12.2026: resum gràfic comú a tots els jocs (progres.js): per alumne, per jocs i per temes; aquí, de tots els jocs (o només de Preguntes)
+    const nomesPq = llegeix("pq-r-nomes", "0") === "1";
+    const RESv = nomesPq ? RES.filter((r) => r.joc === "preguntes" || (r.joc === "directe" && /^Preguntes/.test(r.tema || ""))) : RES;
+    $("rCos").innerHTML = '<label class="petit" style="display:block;margin:0 0 6px"><input type="checkbox" id="rNomesPq"' + (nomesPq ? " checked" : "") + '> Només Preguntes (si no, tots els jocs)</label><div id="rProg"></div><h2>Totes les partides</h2><div class="taula-cont"><table class="taula"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th><th>Tasca</th></tr>' +
       RES.map((r) => "<tr><td>" + data(r.quan) + "</td><td>" + esc(r.alumne) + "</td><td>" + esc(nom[r.joc] || r.joc) + "</td><td>" + esc(r.tema || "") + "</td><td>" + (r.total ? r.encerts + "/" + r.total : "") + "</td><td>" + (r.punts || "") + "</td><td>" + esc(r.tasca || "") + (r.detall ? '<br><span class="petit">' + esc(r.detall) + "</span>" : "") + "</td></tr>").join("") + "</table></div>";
+    if (window.Progres) Progres.pinta($("rProg"), { alumnes: c.alumnes, res: RESv });
+    $("rNomesPq").onchange = () => { desa("pq-r-nomes", $("rNomesPq").checked ? "1" : "0"); if (window.Progres) Progres.reinicia(); mostraResultats(); };
     $("rCsv").onclick = () => baixaCsv("resultats-" + (c ? c.nom : cl).replace(/[^\wàèéíòóúïüç·-]+/gi, "_") + ".csv", [["Data", "Alumne", "Joc", "Tema", "Encerts", "Preguntes", "Punts", "Tasca", "Detall"]].concat(RES.map((r) => [data(r.quan), r.alumne, nom[r.joc] || r.joc, r.tema, r.encerts, r.total, r.punts, r.tasca, r.detall])));
   } catch (e) { $("rCos").innerHTML = '<p class="avis-err">' + esc(e.message) + "</p>"; }
 }

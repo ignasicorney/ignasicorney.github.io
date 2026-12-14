@@ -410,113 +410,12 @@
     if (!CLASSES.length) { $("drPCos").innerHTML = '<div class="dr-pcarta"><p>Primer crea una classe a «👥 Classes».</p></div>'; return; }
     $("drPCos").innerHTML = '<div class="dr-pcarta"><div class="dr-fila"><label class="dr-l">Classe <select id="rC">' + optsClasse(false) + '</select></label><label class="dr-l">Des del <input type="date" id="rDes"></label><label class="dr-l"><input type="checkbox" id="rAquest"' + (llegeixL("dr-r-aquest", "1") === "1" ? " checked" : "") + "> Només " + esc(C.nom) + '</label><button type="button" class="dr-b" id="rCsv">⬇ Descarrega (CSV)</button></div><div id="rCos"><p class="dr-suau">Carregant…</p></div></div>';
     $("rC").value = llegeixL("dr-rclasse", CLASSES[0].codi); if (!$("rC").value) $("rC").value = CLASSES[0].codi;
-    $("rC").addEventListener("change", () => { desaL("dr-rclasse", $("rC").value); RES_AL = null; mostraResultats(); });
+    $("rC").addEventListener("change", () => { desaL("dr-rclasse", $("rC").value); if (window.Progres) Progres.reinicia(); mostraResultats(); });
     $("rDes").addEventListener("change", mostraResultats);
     $("rAquest").addEventListener("change", () => { desaL("dr-r-aquest", $("rAquest").checked ? "1" : "0"); mostraResultats(); });
     mostraResultats();
   }
   const esDAquest = (r) => r.joc === C.joc || (r.joc === "directe" && String(r.tema || "").startsWith(C.nom));
-  // 14.12.2026: resum visual (colors de les notes de la Bitàcola: <47 vermell, 47-66 groc, 67-86 verd, ≥87 blau)
-  const colorPct = (p) => (p == null ? "#c9c7c0" : p < 47 ? "#d0473a" : p < 67 ? "#e0a800" : p < 87 ? "#2f8f5b" : "#2b6cb0");
-  function sparkline(v) {
-    if (v.length < 2) return "";
-    const W = 96, H = 26, x = (i) => 3 + (i * (W - 6)) / (v.length - 1), y = (p) => H - 3 - (p * (H - 6)) / 100;
-    const pts = v.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" "), u = v[v.length - 1];
-    return '<svg class="dr-spark" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Evolució: ' + v.join(" %, ") + ' %"><title>Evolució de les darreres partides: ' + v.join(" % · ") + ' %</title><line x1="0" x2="' + W + '" y1="' + y(50).toFixed(1) + '" y2="' + y(50).toFixed(1) + '" stroke="#e3e1db" stroke-dasharray="2 3"/><polyline points="' + pts + '" fill="none" stroke="#8a877f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="' + x(v.length - 1).toFixed(1) + '" cy="' + y(u).toFixed(1) + '" r="3" fill="' + colorPct(u) + '"/></svg>';
-  }
-  function graficResultats(fitxa, ordre) {
-    const n = fitxa.length, jugat = fitxa.filter((f) => f.rs.length), amb = fitxa.filter((f) => f.m != null);
-    const partides = fitxa.reduce((s, f) => s + f.rs.length, 0);
-    const mitjClasse = amb.length ? Math.round(amb.reduce((s, f) => s + f.m, 0) / amb.length) : null;
-    const maxP = Math.max(1, ...fitxa.map((f) => f.rs.length));
-    const ord = fitxa.slice();
-    if (ordre === "mitjana") ord.sort((a, b) => (b.m == null ? -1 : b.m) - (a.m == null ? -1 : a.m));
-    else if (ordre === "partides") ord.sort((a, b) => b.rs.length - a.rs.length);
-    const pctJ = n ? Math.round((100 * jugat.length) / n) : 0;
-    const kpi = '<div class="dr-kpis"><div class="dr-kpi"><span>Han jugat</span><b>' + jugat.length + ' <small>de ' + n + '</small></b><i class="dr-kbar"><i style="width:' + pctJ + '%"></i></i></div>' +
-      '<div class="dr-kpi"><span>Partides</span><b>' + partides + "</b><small>" + (jugat.length ? "≈ " + (partides / jugat.length).toFixed(1).replace(".", ",") + " per alumne que juga" : "cap encara") + "</small></div>" +
-      '<div class="dr-kpi"><span>Mitjana de la classe</span><b style="color:' + colorPct(mitjClasse) + '">' + (mitjClasse == null ? "—" : mitjClasse + " %") + "</b><small>dels qui han jugat</small></div>" +
-      '<div class="dr-kpi"><span>Sense jugar</span><b class="' + (n - jugat.length ? "dr-mal" : "") + '">' + (n - jugat.length) + "</b><small>" + (n - jugat.length ? "alumnes" : "tothom ha jugat ✔") + "</small></div></div>";
-    const files = ord.map((f) => {
-      const np = f.rs.length;
-      const barra = np ? (f.m == null ? '<span class="dr-suau">sense encerts comptats</span>' : '<span class="dr-gbar"><i style="width:' + Math.max(f.m, 2) + "%;background:" + colorPct(f.m) + '"></i></span><b class="dr-gpct" style="color:' + colorPct(f.m) + '">' + f.m + " %</b>") : '<span class="dr-suau">no ha jugat</span>';
-      return '<div class="dr-gfila' + (np ? " dr-gclic" : " dr-gzero") + '"' + (np ? ' data-al="' + esc(f.a) + '" title="Què aprèn ' + esc(f.a) + '"' : "") + '><span class="dr-gnom">' + esc(f.a) + (np ? ' <span class="dr-gveu">🔎</span>' : "") + '</span><span class="dr-gpart" title="' + np + ' partides"><i style="width:' + Math.round((100 * np) / maxP) + '%"></i><em class="' + (np ? "" : "dr-mal") + '">' + np + '<span class="dr-gpu"> ' + (np === 1 ? "partida" : "partides") + "</span></em></span>" + '<span class="dr-gmitj">' + barra + '</span><span class="dr-gevol">' + sparkline(f.evol) + '</span><span class="dr-gdata dr-suau">' + (np ? dataHora(f.rs[0].quan) : "") + "</span></div>";
-    }).join("");
-    return kpi + '<div class="dr-fila dr-gopc"><label class="dr-l">Ordena per <select id="rOrdre"><option value="alfa">llista de la classe</option><option value="mitjana">mitjana d\'encerts</option><option value="partides">partides jugades</option></select></label>' +
-      '<span class="dr-llegenda"><i style="background:#d0473a"></i>&lt; 47 %<i style="background:#e0a800"></i>47-66 %<i style="background:#2f8f5b"></i>67-86 %<i style="background:#2b6cb0"></i>≥ 87 %</span></div>' +
-      '<div class="dr-graf"><div class="dr-gfila dr-gcap"><span>Alumne</span><span>Partides</span><span>Mitjana d\'encerts</span><span>Evolució</span><span>Darrera vegada</span></div>' + files + "</div>";
-  }
-  // 15.12.2026: «Què aprèn»: per a cada joc i tema, com li va al principi i ara (primera meitat de les partides i darrera)
-  let RES_AL = null;
-  const etTema = (r) => { const j = NOMS_JOCS[r.joc] || r.joc, t = String(r.tema || "").trim(); return t && t !== j ? j + " · " + t : j; };
-  const pctDe = (l) => { const t = l.reduce((s, r) => s + r.total, 0); return t ? Math.round((100 * l.reduce((s, r) => s + r.encerts, 0)) / t) : null; };
-  function temesDe(rs) {
-    const g = {};
-    rs.slice().sort((a, b) => a.quan - b.quan).forEach((r) => { const k = etTema(r); (g[k] = g[k] || []).push(r); });
-    return Object.entries(g).map(([k, l]) => {
-      const amb = l.filter((r) => r.total > 0);
-      const o = { k, n: l.length, amb: amb.length, pct: pctDe(amb), ini: null, ara: null, darrer: l[l.length - 1].quan, estat: "sense" };
-      if (!amb.length) return o;
-      if (amb.length >= 2) { const m = Math.floor(amb.length / 2); o.ini = pctDe(amb.slice(0, m)); o.ara = pctDe(amb.slice(amb.length - m)); }
-      const ara = o.ara != null ? o.ara : o.pct, d = o.ini != null ? o.ara - o.ini : 0;
-      o.estat = ara >= 80 ? "domina" : d >= 10 ? "millora" : d <= -10 ? "baixa" : ara < 50 ? "treballar" : "practica";
-      return o;
-    });
-  }
-  const ESTATS = { domina: ["✅", "Domina", "#2b6cb0"], millora: ["📈", "Millora", "#2f8f5b"], practica: ["➖", "Hi practica, sense canvis clars", "#8a877f"], baixa: ["📉", "Ha baixat", "#e0a800"], treballar: ["⚠️", "A treballar", "#d0473a"], sense: ["🎲", "Jocs sense encerts comptats", "#8a877f"] };
-  function resumAprenentatge(ts) {
-    const nom = (e) => ts.filter((t) => t.estat === e).map((t) => t.k);
-    const parts = [];
-    const dm = ts.filter((t) => t.estat === "domina");
-    if (dm.length) parts.push("Domina " + dm.map((t) => t.k + (t.ini != null && t.ara - t.ini >= 10 ? " (ha passat del " + t.ini + " % al " + t.ara + " %)" : "")).join(", ") + ".");
-    const mi = ts.filter((t) => t.estat === "millora");
-    if (mi.length) parts.push("Millora en " + mi.map((t) => t.k + " (del " + t.ini + " % al " + t.ara + " %)").join(", ") + ".");
-    if (nom("baixa").length) parts.push("Ha baixat a " + nom("baixa").join(", ") + ".");
-    if (nom("treballar").length) parts.push("Ha de treballar " + nom("treballar").join(", ") + ".");
-    return parts.join(" ") || "Encara hi ha poques partides per veure què aprèn.";
-  }
-  // 15.12.2026: gràfic gran de totes les partides de l'alumne (encerts de cada partida, en ordre de temps)
-  function graficAlumne(rs) {
-    const l = rs.filter((r) => r.total > 0).slice().sort((a, b) => a.quan - b.quan).slice(-40);
-    if (!l.length) return "";
-    const W = 640, H = 170, L = 50, R = 10, T = 10, B = 26, v = l.map((r) => Math.round((100 * r.encerts) / r.total));
-    const x = (i) => L + (l.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (l.length - 1)), y = (p) => T + ((100 - p) * (H - T - B)) / 100;
-    const linia = (p, t) => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="#e3e1db"' + (p ? ' stroke-dasharray="3 4"' : "") + '/><text x="' + (L - 6) + '" y="' + (y(p) + 4) + '" text-anchor="end" font-size="11" fill="#8a877f">' + t + "</text>";
-    return '<div class="dr-agraf"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Encerts de cada partida">' +
-      linia(0, "0") + linia(50, "50 %") + linia(100, "100 %") +
-      (l.length > 1 ? '<polyline points="' + v.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" ") + '" fill="none" stroke="#8a877f" stroke-width="2" stroke-linejoin="round"/>' : "") +
-      v.map((p, i) => '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p).toFixed(1) + '" r="5" fill="' + colorPct(p) + '"><title>' + esc(dataHora(l[i].quan) + " · " + etTema(l[i]) + " · " + p + " %") + "</title></circle>").join("") +
-      '<text x="' + L + '" y="' + (H - 6) + '" font-size="11" fill="#8a877f">' + dataHora(l[0].quan).slice(0, 10) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" font-size="11" fill="#8a877f" text-anchor="end">' + dataHora(l[l.length - 1].quan).slice(0, 10) + "</text></svg>" +
-      '<p class="dr-suau" style="margin:2px 0 0">Cada punt és una partida (encerts en %), de la més antiga a la més nova.</p></div>';
-  }
-  // Barra de 0 a 100 amb el punt d'«abans» (gris) i el d'«ara» (de color), unides per una fletxa
-  function barraEvol(ini, ara) {
-    const pt = (p, c, r) => '<i class="dr-bpt" style="left:' + p + "%;background:" + c + (r ? ";width:" + r + "px;height:" + r + "px" : "") + '"></i>';
-    if (ini == null) return '<span class="dr-bev"><span class="dr-btr"><i class="dr-bfill" style="width:' + ara + "%;background:" + colorPct(ara) + '"></i></span></span>';
-    const a = Math.min(ini, ara), b = Math.max(ini, ara), col = ara > ini ? "#2f8f5b" : ara < ini ? "#d0473a" : "#8a877f";
-    return '<span class="dr-bev"><span class="dr-btr"><i class="dr-bseg" style="left:' + a + "%;width:" + (b - a) + "%;background:" + col + '"></i>' + pt(ini, "#c9c7c0", 12) + pt(ara, colorPct(ara), 16) + "</span></span>";
-  }
-  const pctEtiq = (t) => t.ini != null ? '<span class="dr-bnum"><span class="dr-suau">' + t.ini + ' %</span> → <b style="color:' + colorPct(t.ara) + '">' + t.ara + " %</b></span>" : '<span class="dr-bnum"><b style="color:' + colorPct(t.pct) + '">' + t.pct + ' %</b> <span class="dr-suau">(1 partida)</span></span>';
-  function fitxaAlumne(a, rs) {
-    const ts = temesDe(rs), ordre = ["treballar", "baixa", "millora", "practica", "domina", "sense"];
-    ts.sort((x, y) => ordre.indexOf(x.estat) - ordre.indexOf(y.estat) || y.n - x.n);
-    const ambN = ts.filter((t) => t.estat !== "sense"), senseN = ts.filter((t) => t.estat === "sense");
-    const fila = (t) => { const e = ESTATS[t.estat]; return '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-xip" style="background:' + e[2] + '1f;color:' + e[2] + '">' + e[0] + " " + esc(e[1]) + '</span><span class="dr-suau"> ' + t.n + " " + (t.n === 1 ? "partida" : "partides") + "</span></span>" + barraEvol(t.ini, t.ara != null ? t.ara : t.pct) + pctEtiq(t) + "</div>"; };
-    return '<div class="dr-rcap"><button type="button" class="dr-b" id="rTorna">← Tota la classe</button><h3>' + esc(a) + "</h3></div>" +
-      graficAlumne(rs) +
-      '<p class="dr-aresum">' + esc(resumAprenentatge(ts)) + ' <button type="button" class="dr-b dr-bpetit" id="rCopiaAl">📋 Copia</button></p>' +
-      (ambN.length ? '<h3>Per temes</h3><p class="dr-suau" style="margin:0 0 6px">Punt gris: com li anava al principi. Punt de color: com li va ara. Verd si ha pujat, vermell si ha baixat.</p><div class="dr-bllista">' + ambN.map(fila).join("") + "</div>" : "") +
-      (senseN.length ? '<p class="dr-suau">També hi ha jugat (sense encerts comptats): ' + senseN.map((t) => esc(t.k) + " (" + t.n + ")").join(", ") + ".</p>" : "");
-  }
-  function fitxaClasse(per) {
-    const g = {};
-    Object.entries(per).forEach(([a, rs]) => temesDe(rs).forEach((t) => { if (t.estat === "sense") return; const x = g[t.k] = g[t.k] || { al: 0, ini: [], ara: [], tr: [] }; x.al++; if (t.ini != null) x.ini.push(t.ini); x.ara.push(t.ara != null ? t.ara : t.pct); if (t.estat === "treballar" || t.estat === "baixa") x.tr.push(a); }));
-    const mitj = (v) => (v.length ? Math.round(v.reduce((s, y) => s + y, 0) / v.length) : null);
-    const l = Object.entries(g).map(([k, x]) => ({ k, al: x.al, ini: mitj(x.ini), ara: mitj(x.ara), tr: x.tr })).sort((a, b) => a.ara - b.ara);
-    if (!l.length) return "";
-    return '<h3>Temes de la classe (del més fluix al més fort)</h3><div class="dr-bllista">' + l.map((t) => '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-suau"> ' + t.al + " alumne" + (t.al === 1 ? "" : "s") + "</span>" + (t.tr.length ? '<span class="dr-suau dr-btr2">⚠️ ' + esc(t.tr.join(", ")) + "</span>" : "") + "</span>" + barraEvol(t.ini, t.ara) + pctEtiq({ ini: t.ini, ara: t.ara, pct: t.ara }) + "</div>").join("") + "</div>" +
-      '<p class="dr-suau">Mitjana dels alumnes que hi han jugat. Toca el nom d\'un alumne (🔎) per veure la seva evolució.</p>';
-  }
   async function mostraResultats() {
     const cl = $("rC").value, des = $("rDes").value ? new Date($("rDes").value + "T00:00").getTime() : 0;
     try {
@@ -527,28 +426,10 @@
       for (const a of c.alumnes) per[a] = [];
       for (const r of RES) (per[r.alumne] = per[r.alumne] || []).push(r);
       const nom = (r) => NOMS_JOCS[r.joc] || r.joc;
-      const vista = llegeixL("dr-r-vista", "grafic"), ordre = llegeixL("dr-r-ordre", "alfa");
-      const fitxa = Object.entries(per).map(([a, rs]) => {
-        const amb = rs.filter((r) => r.total > 0);
-        const m = amb.length ? Math.round(100 * amb.reduce((s, r) => s + r.encerts / r.total, 0) / amb.length) : null;
-        return { a, rs, m, evol: amb.slice(0, 12).reverse().map((r) => Math.round(100 * r.encerts / r.total)) };
-      });
-      if (RES_AL && per[RES_AL]) {
-        $("rCos").innerHTML = fitxaAlumne(RES_AL, per[RES_AL]);
-        $("rTorna").addEventListener("click", () => { RES_AL = null; mostraResultats(); });
-        $("rCopiaAl").addEventListener("click", () => { const t = "Què aprèn " + RES_AL + ": " + resumAprenentatge(temesDe(per[RES_AL])); navigator.clipboard.writeText(t).then(() => { $("rCopiaAl").textContent = "✔ Copiat"; }).catch(() => {}); });
-        return;
-      }
-      RES_AL = null;
-      const taula = '<div class="dr-tcont"><table class="dr-t2"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th></tr>' +
-        fitxa.map((f) => "<tr><td>" + esc(f.a) + "</td><td>" + (f.rs.length || '<span class="dr-mal">0</span>') + "</td><td>" + (f.m == null ? "—" : f.m + " %") + "</td><td>" + (f.rs.length ? dataHora(f.rs[0].quan) : "—") + "</td></tr>").join("") + "</table></div>";
-      $("rCos").innerHTML = '<div class="dr-rcap"><h3>Resum per alumne</h3><span class="dr-seg" id="rVista"><button type="button" data-v="grafic" aria-pressed="' + (vista !== "taula") + '">📊 Gràfic</button><button type="button" data-v="taula" aria-pressed="' + (vista === "taula") + '">📋 Taula</button></span></div>' +
-        (vista === "taula" ? taula : graficResultats(fitxa, ordre)) + fitxaClasse(per) +
-        '<h3>Totes les partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th></tr>' +
+      // 15.12.2026: el resum gràfic (per alumne, per jocs i per temes) és comú a tots els jocs: progres.js
+      $("rCos").innerHTML = '<div id="rProg"></div><h3>Totes les partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th></tr>' +
         (RES.length ? RES.map((r) => "<tr><td>" + dataHora(r.quan) + "</td><td>" + esc(r.alumne) + "</td><td>" + esc(nom(r)) + "</td><td>" + esc(r.tema || "") + (r.detall ? '<br><span class="dr-suau">' + esc(r.detall) + "</span>" : "") + "</td><td>" + (r.total ? r.encerts + "/" + r.total : "") + "</td><td>" + (r.punts || "") + "</td></tr>").join("") : '<tr><td colspan="6" class="dr-suau">Encara no hi ha cap partida.</td></tr>') + "</table></div>";
-      $("rCos").querySelectorAll("[data-al]").forEach((el) => el.addEventListener("click", () => { RES_AL = el.dataset.al; mostraResultats(); $("rCos").scrollIntoView({ block: "start" }); }));
-      $("rVista").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { desaL("dr-r-vista", b.dataset.v); mostraResultats(); }));
-      if ($("rOrdre")) { $("rOrdre").value = ordre; $("rOrdre").addEventListener("change", () => { desaL("dr-r-ordre", $("rOrdre").value); mostraResultats(); }); }
+      if (window.Progres) Progres.pinta($("rProg"), { alumnes: c.alumnes, res: RES, noms: NOMS_JOCS });
       $("rCsv").onclick = () => {
         const files = [["Data", "Alumne", "Joc", "Tema", "Encerts", "Total", "Punts", "Detall"]].concat(RES.map((r) => [dataHora(r.quan), r.alumne, nom(r), r.tema, r.encerts, r.total, r.punts, r.detall]));
         const csv = "﻿" + files.map((f) => f.map((x) => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"').join(";")).join("\r\n");
