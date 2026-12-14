@@ -28,11 +28,13 @@ permalink: /jocs/sopa/
 .ajuda{color:var(--suau);font-size:.9rem}
 body.pissarra .graella{width:min(60vw,760px)}
 body.pissarra .cel{font-size:1.8rem}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 <script src="../dades/temes.js"></script>
@@ -86,7 +88,7 @@ const { $, esc, barreja, llegeix, desa } = E;
 const MIDA = 12; let NP = 8;
 let ll = llegeix("sopa-ll", "ca"), tema = llegeix("sopa-tema", "termes"), niv = llegeix("sopa-niv", "1");
 if (!["ca", "es"].includes(ll)) ll = "ca"; if (!["termes", "autors", "gramatica"].includes(tema)) tema = "termes"; if (!["1", "2"].includes(niv)) niv = "1";
-let S = null, rellotge = null;
+let S = null, rellotge = null, ST = null;   // ST: partida en directe per torns
 
 const neta = (p) => { let t = p.toUpperCase().replace(/Ç/g, "\u0001").replace(/Ñ/g, "\u0002").normalize("NFD").replace(/[̀-ͯ]/g, ""); return t.replace(/\u0001/g, "Ç").replace(/\u0002/g, "Ñ").replace(/[^A-ZÇÑ]/g, ""); };
 const ALFA = { ca: "AAAAABCCDEEEEEFGHIIIJLLLMMNNOOOOPQRRRSSSSTTTUUUVXZ", es: "AAAAABCCDEEEEEFGHIIIJLLMMNNÑOOOOPQRRRSSSSTTTUUUVYZ" };
@@ -143,13 +145,15 @@ function pinta(avis) {
   $("llista").innerHTML = S.paraules.map((p) => '<li class="' + (p.feta ? "feta" : "") + '">' + esc(p.w.p) + (tema === "gramatica" ? "<small>" + esc(p.w.pista) + "</small>" : "") + "</li>").join("");
   const fetes = S.paraules.filter((p) => p.feta).length;
   $("nFetes").textContent = fetes; $("nTotal").textContent = S.paraules.length;
-  if (window.Directe) Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil")), punts: fetes, encerts: fetes, total: S.paraules.length, fet: S.fi });
+  if (window.Directe && !ST) Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil")), punts: fetes, encerts: fetes, total: S.paraules.length, fet: S.fi });
   const a = $("avis"); a.className = "avis" + (avis ? " " + avis[0] : ""); a.innerHTML = avis ? avis[1] : "";
 }
 function toca(r, c) {
   if (S.fi) return;
   if (!S.sel) { S.sel = [r, c]; return pinta(); }
   const [r0, c0] = S.sel; S.sel = null;
+  // per torns: el segon clic envia la tria al servidor (quan et toca)
+  if (ST) { if (!ST.meu || ST.enviat === ST.k || (r0 === r && c0 === c)) return pintaST(); ST.enviat = ST.k; ST.meu = false; Directe.jugada("s" + r0 + "-" + c0 + "-" + r + "-" + c); return pintaST(); }
   const dr = Math.sign(r - r0), dc = Math.sign(c - c0), n = Math.max(Math.abs(r - r0), Math.abs(c - c0)) + 1;
   if ((r0 === r && c0 === c) || !(r0 === r || c0 === c || Math.abs(r - r0) === Math.abs(c - c0))) return pinta();
   let t = ""; const cel = [];
@@ -173,11 +177,66 @@ $("bNova").addEventListener("click", nova);
 $("bSol").addEventListener("click", () => { S.sol = !S.sol; pinta(); });
 E.pissarra($("bPissarra"));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom veu la mateixa sopa. Quan et toca, marques una paraula (primera i última lletra):
+// si hi és, és teva i suma un punt; tant si sí com si no, passa el torn. Jugades: «s3-4-3-9».
+const modalitatT = Torns.fila(null, "una paraula cadascú");
+function cerca(r0, c0, r, c) {
+  const dr = Math.sign(r - r0), dc = Math.sign(c - c0), n = Math.max(Math.abs(r - r0), Math.abs(c - c0)) + 1;
+  if (!(r0 === r || c0 === c || Math.abs(r - r0) === Math.abs(c - c0))) return null;
+  const cel = []; for (let k = 0; k < n; k++) cel.push((r0 + dr * k) + "," + (c0 + dc * k));
+  return S.paraules.find((x) => !x.feta && x.cel.length === n && (x.cel.map((q) => q.join(",")).join("|") === cel.join("|") || x.cel.map((q) => q.join(",")).reverse().join("|") === cel.join("|"))) || null;
+}
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  S.paraules.forEach((p) => { p.feta = false; p.de = ""; });
+  let darrer = null;
+  t.jugades.forEach((j) => {
+    const m = /^s(\d+)-(\d+)-(\d+)-(\d+)$/.exec(j.l); if (!m) return;
+    const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++;
+    const p = cerca(+m[1], +m[2], +m[3], +m[4]);
+    if (p) { p.feta = true; p.de = j.n; s2.punts++; s2.encerts++; }
+    darrer = { n: j.n, p };
+  });
+  S.fi = S.paraules.every((x) => x.feta);
+  ST.st = st; ST.darrer = darrer; ST.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !S.fi && qui.nom === ST.jo && ST.enviat !== ST.k;
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
+  pinta();
+  let mc = $("marcadorS");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorS"; mc.className = "marcador-s"; $("graella").closest(".joc").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !S.fi ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  const a = $("avis");
+  const fet = d ? esc(d.n) + (d.p ? ": ✔ " + esc(d.p.w.p) + " · " : ": ✘ no hi ha cap paraula aquí · ") : "";
+  if (S.fi) { a.className = "avis ok"; a.innerHTML = "🏁 Totes trobades!"; }
+  else {
+    const passat = Directe.ara() - t.tornInici, salta = !ST.meu && (!qui.on || passat > 45000);
+    ST.saltaVist = salta;
+    a.className = "avis" + (d ? (d.p ? " ok" : " mal") : "");
+    a.innerHTML = fet + (ST.meu ? "<b>🎯 Et toca a tu! Toca la primera i l'última lletra d'una paraula.</b>" : "Torn de " + esc(nomDe(qui))) + (salta ? ' <button type="button" class="boto clar" id="bSaltaS">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSaltaS"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  }
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + S.fi; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: S.paraules.length, fet: S.fi, detall: m.encerts + " paraules trobades" }); } }
+}
 Directe.configura({
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "sopa", nom: "Sopa de lletres", temps: 420, quantitat: { et: "Paraules a la sopa", v: [6, 8, 10, 12], def: 8 },
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + TEMES_LEXIC[ll][tema].nom + " · " + (niv === "2" ? "difícil" : "fàcil"),
-  prepara: (n) => { NP = n || 8; nova(); NP = 8; return { ll, tema, niv, g: S.g, paraules: S.paraules.map((p) => ({ w: p.w, t: p.t, cel: p.cel })) }; },
-  juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv; S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false }; $("rellotge").textContent = "0:00"; rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); pinta(); }
+  prepara: (n) => { NP = n || 8; nova(); NP = 8; const d = { ll, tema, niv, g: S.g, paraules: S.paraules.map((p) => ({ w: p.w, t: p.t, cel: p.cel })) }; return modalitatT() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 45000 }) : d; },
+  juga: (d) => {
+    if (d.torns) {
+      clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv;
+      S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false };
+      ST = { t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "" };
+      ["bNova", "bSol"].forEach((b) => { const x = $(b); if (x) x.style.display = "none"; }); $("rellotge").textContent = "🔄";
+      pinta();
+      setInterval(() => { if (!ST.t || S.fi || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 45000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    } clearInterval(rellotge); ll = d.ll; tema = d.tema; niv = d.niv; S = { g: d.g, paraules: d.paraules.map((p) => Object.assign({ feta: false }, p)), inici: null, sel: null, t0: Date.now(), fi: false, sol: false }; $("rellotge").textContent = "0:00"; rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>

@@ -61,10 +61,12 @@ body.pissarra .taulell{max-width:min(88vh,900px)}
 body.pissarra .c{font-size:clamp(1.4rem,4.6vh,3rem)}
 body.pissarra .joc{grid-template-columns:minmax(0,min(88vh,900px)) 1fr}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.tecla{font-size:1.2rem;padding:8px 0}}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -169,7 +171,7 @@ function genera(niv) {
   return { sol: millor.sol, puzle: millor.p };
 }
 
-let est = null, sel = -1, notesOn = false, rellotge = null;
+let est = null, sel = -1, notesOn = false, rellotge = null, ST = null;   // ST: partida en directe per torns
 function nouJoc(niv) {
   const g = genera(niv);
   est = { niv, sol: g.sol, puzle: g.puzle, val: g.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] };
@@ -223,13 +225,15 @@ function pinta() {
     b.classList.toggle("fet", queden <= 0);
   });
   $("nErr").textContent = est.errors;
-  if (window.Directe) { let bones = 0, buides = 0; for (let i = 0; i < 81; i++) if (!est.puzle[i]) { buides++; if (est.val[i] === est.sol[i]) bones++; } Directe.progres({ tema: () => ({ facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" }[est.niv]), punts: bones, encerts: bones, total: buides, fet: est.acabat, detall: est.errors + " errors" }); }
+  if (window.Directe && !ST) { let bones = 0, buides = 0; for (let i = 0; i < 81; i++) if (!est.puzle[i]) { buides++; if (est.val[i] === est.sol[i]) bones++; } Directe.progres({ tema: () => ({ facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" }[est.niv]), punts: bones, encerts: bones, total: buides, fet: est.acabat, detall: est.errors + " errors" }); }
   $("bNotes").setAttribute("aria-pressed", String(notesOn));
   $("temps").textContent = Math.floor(est.segons / 60) + ":" + String(est.segons % 60).padStart(2, "0");
 }
 
 function posa(n) {
   if (est.acabat || sel < 0 || est.puzle[sel]) return;
+  // per torns: les notes són de cadascú; el número, només quan et toca, i va al servidor
+  if (ST && !(notesOn && !est.val[sel])) { if (!ST.meu || est.val[sel] === est.sol[sel] || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; Directe.jugada("c" + sel + "n" + n); pintaST(); return; }
   est.hist.push([sel, est.val[sel], est.notes[sel]]);
   if (est.hist.length > 300) est.hist.shift();
   if (notesOn && !est.val[sel]) { est.notes[sel] ^= (1 << n); }
@@ -244,11 +248,13 @@ function posa(n) {
   comprovaFinal(); desaEst(); pinta();
 }
 function esborra() {
+  if (ST) return;
   if (est.acabat || sel < 0 || est.puzle[sel]) return;
   est.hist.push([sel, est.val[sel], est.notes[sel]]);
   est.val[sel] = 0; est.notes[sel] = 0; desaEst(); pinta();
 }
 function desfes() {
+  if (ST) return;
   const h = est.hist.pop(); if (!h || est.acabat) return;
   est.val[h[0]] = h[1]; est.notes[h[0]] = h[2]; sel = h[0]; desaEst(); pinta();
 }
@@ -307,12 +313,63 @@ rellotge = setInterval(() => {
   if (est.segons % 10 === 0) desaEst();
 }, 1000);
 
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom resol el mateix sudoku: quan et toca, poses un número. Si és bo, queda posat i suma un punt;
+// si no, no es posa i passa el torn. Les notes són de cadascú. Jugades: «c40n7» (casella 40, número 7).
+const modalitatT = Torns.fila(null, "un número cadascú");
+const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  est.val = est.puzle.slice(); est.errors = 0; let darrer = null;
+  t.jugades.forEach((j) => {
+    const m = /^c(\d+)n(\d)$/.exec(j.l); if (!m) return;
+    const i = Number(m[1]), n = Number(m[2]), s = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 });
+    if (est.puzle[i] || est.val[i] === est.sol[i]) return;
+    s.total++;
+    if (n === est.sol[i]) { est.val[i] = n; est.notes[i] = 0; for (const v of VEINS[i]) est.notes[v] &= ~(1 << n); s.punts++; s.encerts++; darrer = { n: j.n, ok: true, i, x: n }; }
+    else { est.errors++; darrer = { n: j.n, ok: false, i, x: n }; }
+  });
+  est.acabat = est.val.every((v, i) => v === est.sol[i]);
+  ST.st = st; ST.darrer = darrer; ST.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !est.acabat && qui.nom === ST.jo && ST.enviat !== ST.k;
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {};
+  pinta();
+  const d = ST.darrer;
+  if (d) { const c = $("taulell").children[d.i]; if (c) { c.classList.add(d.ok ? "ok" : "err"); if (!d.ok && !est.val[d.i]) c.textContent = d.x; } }
+  let mc = $("marcadorS");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorS"; mc.className = "marcador-s"; $("taulell").closest(".joc").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !est.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  const fet = d ? esc(d.n) + ": " + d.x + (d.ok ? " ✔ · " : " ✘ · ") : "";
+  if (est.acabat) avis("🎉 Sudoku resolt entre tots!", "ok");
+  else {
+    const passat = Directe.ara() - t.tornInici, salta = !ST.meu && (!qui.on || passat > 60000);
+    ST.saltaVist = salta;
+    const a = $("avis"); a.className = d ? (d.ok ? "ok" : "mal") : "";
+    a.innerHTML = fet + (ST.meu ? "<b>🎯 Et toca a tu! Tria una casella i posa-hi un número.</b>" : "Torn de " + esc(nomDe(qui))) + (salta ? ' <button type="button" class="boto clar" id="bSaltaS">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSaltaS"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  }
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + est.acabat; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: est.acabat, detall: m.encerts + " números bons de " + m.total }); } }
+}
 // En directe: tothom resol el mateix sudoku; guanya qui l'acaba primer.
 Directe.configura({
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "sudoku", nom: "Sudoku", temps: 900, lloc: ".eines:has(#bPissarra)",
   tema: () => ({ facil: "Fàcil", mitja: "Mitjà", dificil: "Difícil", expert: "Expert" })[est.niv],
-  prepara: () => { const g = genera(est.niv); return { niv: est.niv, sol: g.sol, puzle: g.puzle }; },
-  juga: (d) => { est = { niv: d.niv, sol: d.sol, puzle: d.puzle, val: d.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] }; sel = -1; notesOn = false; avis(""); pinta(); }
+  prepara: () => { const g = genera(est.niv); const d = { niv: est.niv, sol: g.sol, puzle: g.puzle }; return modalitatT() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 60000 }) : d; },
+  juga: (d) => {
+    if (d.torns) {
+      clearInterval(rellotge);
+      est = { niv: d.niv, sol: d.sol, puzle: d.puzle, val: d.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] };
+      ST = { t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "" }; sel = -1; notesOn = false;
+      ["bEsborra", "bDesfes", "bPista"].forEach((b) => { const x = $(b); if (x) x.style.display = "none"; });
+      pinta(); avis("Esperant que comenci…");
+      setInterval(() => { if (!ST.t || est.acabat || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s = !q.on || Directe.ara() - ST.t.tornInici > 60000; if (s !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    } est = { niv: d.niv, sol: d.sol, puzle: d.puzle, val: d.puzle.slice(), notes: Array.from({ length: 81 }, () => 0), errors: 0, segons: 0, acabat: false, hist: [] }; sel = -1; notesOn = false; avis(""); pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>
