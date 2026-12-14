@@ -98,12 +98,12 @@ h3.bt{margin:0 0 8px;font-size:1rem;text-transform:uppercase}
 .al-extra{display:block;line-height:1.2;margin-top:1px}
 .al-extra .mail-al:first-child{margin-left:0}
 .orig-al{color:#a8a6a0;font-weight:400;font-size:.8em;margin-right:2px;white-space:nowrap}
-.capinst-esq{display:flex;align-items:center;justify-content:flex-start}
+.capinst-esq{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}  /* 14.12.2026: Organigrama i Pla d'emergència */
 .org-boto,#copBoto{font-size:.85rem;padding:4px 10px;white-space:nowrap}
 .capinst>*{min-width:0}
 .estat-sinc{white-space:nowrap}
 /* 28.11.2026: al mòbil, «CURS 2026-2027» a dalt i, a sota, Organigrama a l'esquerra i Còpies + estat a la dreta */
-@media (max-width:600px){.capinst{grid-template-columns:auto 1fr;align-items:start}.curs-inst{grid-column:1 / -1;grid-row:1}.capinst-esq,.capinst-dreta{grid-row:2}.capinst-dreta{gap:8px}}
+@media (max-width:600px){.capinst{grid-template-columns:auto 1fr;align-items:start}.curs-inst{grid-column:1 / -1;grid-row:1}.capinst-esq,.capinst-dreta{grid-row:2}.capinst-dreta{gap:8px}.capinst-esq{flex-direction:column;align-items:flex-start}}
 dialog#dlgOrg{width:min(860px,calc(100vw - 24px))}
 .foto-mini{display:inline-block;width:24px;height:24px;border-radius:50%;overflow:hidden;vertical-align:middle;margin-right:6px;flex:none;cursor:zoom-in;background:var(--linia);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .foto-mini img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
@@ -678,7 +678,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   </section>
   <section id="institut" class="ample" hidden>
     <div class="capinst">
-      <div class="capinst-esq"><button type="button" class="boto clar org-boto" id="orgBoto" title="Organigrama del centre, curs 2026-27">👥 Organigrama</button></div>
+      <div class="capinst-esq"><button type="button" class="boto clar org-boto" id="orgBoto" title="Organigrama del centre, curs 2026-27">👥 Organigrama</button><a class="boto clar org-boto" id="plaEmBoto" href="pla-emergencia-26-27.pdf?v=2627" target="_blank" rel="noopener" style="text-decoration:none" title="Pla d'emergència de l'INS la Bisbal, curs 2026-2027 (v.04, desembre 2026)">🚨 Pla d'emergència</a></div>
       <h2 class="curs-inst">CURS 2026-2027</h2>
       <div class="capinst-dreta">
         <button type="button" class="boto clar" id="copBoto" title="Còpies de seguretat de les dades de l'Institut">💾 Còpies</button>
