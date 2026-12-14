@@ -475,28 +475,47 @@
     if (nom("treballar").length) parts.push("Ha de treballar " + nom("treballar").join(", ") + ".");
     return parts.join(" ") || "Encara hi ha poques partides per veure què aprèn.";
   }
+  // 15.12.2026: gràfic gran de totes les partides de l'alumne (encerts de cada partida, en ordre de temps)
+  function graficAlumne(rs) {
+    const l = rs.filter((r) => r.total > 0).slice().sort((a, b) => a.quan - b.quan).slice(-40);
+    if (!l.length) return "";
+    const W = 640, H = 170, L = 50, R = 10, T = 10, B = 26, v = l.map((r) => Math.round((100 * r.encerts) / r.total));
+    const x = (i) => L + (l.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (l.length - 1)), y = (p) => T + ((100 - p) * (H - T - B)) / 100;
+    const linia = (p, t) => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="#e3e1db"' + (p ? ' stroke-dasharray="3 4"' : "") + '/><text x="' + (L - 6) + '" y="' + (y(p) + 4) + '" text-anchor="end" font-size="11" fill="#8a877f">' + t + "</text>";
+    return '<div class="dr-agraf"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Encerts de cada partida">' +
+      linia(0, "0") + linia(50, "50 %") + linia(100, "100 %") +
+      (l.length > 1 ? '<polyline points="' + v.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" ") + '" fill="none" stroke="#8a877f" stroke-width="2" stroke-linejoin="round"/>' : "") +
+      v.map((p, i) => '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p).toFixed(1) + '" r="5" fill="' + colorPct(p) + '"><title>' + esc(dataHora(l[i].quan) + " · " + etTema(l[i]) + " · " + p + " %") + "</title></circle>").join("") +
+      '<text x="' + L + '" y="' + (H - 6) + '" font-size="11" fill="#8a877f">' + dataHora(l[0].quan).slice(0, 10) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" font-size="11" fill="#8a877f" text-anchor="end">' + dataHora(l[l.length - 1].quan).slice(0, 10) + "</text></svg>" +
+      '<p class="dr-suau" style="margin:2px 0 0">Cada punt és una partida (encerts en %), de la més antiga a la més nova.</p></div>';
+  }
+  // Barra de 0 a 100 amb el punt d'«abans» (gris) i el d'«ara» (de color), unides per una fletxa
+  function barraEvol(ini, ara) {
+    const pt = (p, c, r) => '<i class="dr-bpt" style="left:' + p + "%;background:" + c + (r ? ";width:" + r + "px;height:" + r + "px" : "") + '"></i>';
+    if (ini == null) return '<span class="dr-bev"><span class="dr-btr"><i class="dr-bfill" style="width:' + ara + "%;background:" + colorPct(ara) + '"></i></span></span>';
+    const a = Math.min(ini, ara), b = Math.max(ini, ara), col = ara > ini ? "#2f8f5b" : ara < ini ? "#d0473a" : "#8a877f";
+    return '<span class="dr-bev"><span class="dr-btr"><i class="dr-bseg" style="left:' + a + "%;width:" + (b - a) + "%;background:" + col + '"></i>' + pt(ini, "#c9c7c0", 12) + pt(ara, colorPct(ara), 16) + "</span></span>";
+  }
+  const pctEtiq = (t) => t.ini != null ? '<span class="dr-bnum"><span class="dr-suau">' + t.ini + ' %</span> → <b style="color:' + colorPct(t.ara) + '">' + t.ara + " %</b></span>" : '<span class="dr-bnum"><b style="color:' + colorPct(t.pct) + '">' + t.pct + ' %</b> <span class="dr-suau">(1 partida)</span></span>';
   function fitxaAlumne(a, rs) {
     const ts = temesDe(rs), ordre = ["treballar", "baixa", "millora", "practica", "domina", "sense"];
     ts.sort((x, y) => ordre.indexOf(x.estat) - ordre.indexOf(y.estat) || y.n - x.n);
-    const fila = (t) => {
-      const e = ESTATS[t.estat];
-      const evo = t.ini != null ? '<span class="dr-suau">al principi</span> <b style="color:' + colorPct(t.ini) + '">' + t.ini + ' %</b> → <span class="dr-suau">ara</span> <b style="color:' + colorPct(t.ara) + '">' + t.ara + " %</b>" : t.pct != null ? '<b style="color:' + colorPct(t.pct) + '">' + t.pct + ' %</b> <span class="dr-suau">(una sola partida)</span>' : "";
-      return '<div class="dr-afila"><span class="dr-aest" style="color:' + e[2] + '" title="' + esc(e[1]) + '">' + e[0] + '</span><span class="dr-atema"><b>' + esc(t.k) + '</b><span class="dr-suau"> · ' + t.n + " " + (t.n === 1 ? "partida" : "partides") + " · " + dataHora(t.darrer).slice(0, 10) + "</span></span><span>" + evo + "</span></div>";
-    };
-    const errs = rs.filter((r) => r.detall).slice(0, 8);
-    return '<div class="dr-rcap"><button type="button" class="dr-b" id="rTorna">← Tota la classe</button><h3>Què aprèn ' + esc(a) + "</h3></div>" +
-      '<p class="dr-aresum">' + esc(resumAprenentatge(ts)) + '</p><button type="button" class="dr-b" id="rCopiaAl">📋 Copia el resum</button>' +
-      '<div class="dr-alleg">' + ["domina", "millora", "practica", "baixa", "treballar"].map((k) => "<span>" + ESTATS[k][0] + " " + esc(ESTATS[k][1]) + "</span>").join("") + "</div>" +
-      '<div class="dr-alst">' + ts.map(fila).join("") + "</div>" +
-      (errs.length ? '<h3>Detall de les darreres partides</h3><ul class="dr-adet">' + errs.map((r) => "<li><span class=\"dr-suau\">" + dataHora(r.quan) + " · " + esc(etTema(r)) + "</span><br>" + esc(r.detall) + "</li>").join("") + "</ul>" : "") +
-      '<p class="dr-suau">«Al principi» i «ara» comparen la primera meitat de les partides de cada tema amb la darrera meitat. Domina: 80 % o més ara; millora o baixa: 10 punts o més de diferència; a treballar: per sota del 50 %.</p>';
+    const ambN = ts.filter((t) => t.estat !== "sense"), senseN = ts.filter((t) => t.estat === "sense");
+    const fila = (t) => { const e = ESTATS[t.estat]; return '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-xip" style="background:' + e[2] + '1f;color:' + e[2] + '">' + e[0] + " " + esc(e[1]) + '</span><span class="dr-suau"> ' + t.n + " " + (t.n === 1 ? "partida" : "partides") + "</span></span>" + barraEvol(t.ini, t.ara != null ? t.ara : t.pct) + pctEtiq(t) + "</div>"; };
+    return '<div class="dr-rcap"><button type="button" class="dr-b" id="rTorna">← Tota la classe</button><h3>' + esc(a) + "</h3></div>" +
+      graficAlumne(rs) +
+      '<p class="dr-aresum">' + esc(resumAprenentatge(ts)) + ' <button type="button" class="dr-b dr-bpetit" id="rCopiaAl">📋 Copia</button></p>' +
+      (ambN.length ? '<h3>Per temes</h3><p class="dr-suau" style="margin:0 0 6px">Punt gris: com li anava al principi. Punt de color: com li va ara. Verd si ha pujat, vermell si ha baixat.</p><div class="dr-bllista">' + ambN.map(fila).join("") + "</div>" : "") +
+      (senseN.length ? '<p class="dr-suau">També hi ha jugat (sense encerts comptats): ' + senseN.map((t) => esc(t.k) + " (" + t.n + ")").join(", ") + ".</p>" : "");
   }
   function fitxaClasse(per) {
     const g = {};
-    Object.entries(per).forEach(([a, rs]) => temesDe(rs).forEach((t) => { if (t.estat === "sense") return; const x = g[t.k] = g[t.k] || { al: 0, pct: [], tr: [] }; x.al++; x.pct.push(t.ara != null ? t.ara : t.pct); if (t.estat === "treballar" || t.estat === "baixa") x.tr.push(a); }));
-    const l = Object.entries(g).map(([k, x]) => ({ k, al: x.al, m: Math.round(x.pct.reduce((s, v) => s + v, 0) / x.pct.length), tr: x.tr })).sort((a, b) => a.m - b.m);
+    Object.entries(per).forEach(([a, rs]) => temesDe(rs).forEach((t) => { if (t.estat === "sense") return; const x = g[t.k] = g[t.k] || { al: 0, ini: [], ara: [], tr: [] }; x.al++; if (t.ini != null) x.ini.push(t.ini); x.ara.push(t.ara != null ? t.ara : t.pct); if (t.estat === "treballar" || t.estat === "baixa") x.tr.push(a); }));
+    const mitj = (v) => (v.length ? Math.round(v.reduce((s, y) => s + y, 0) / v.length) : null);
+    const l = Object.entries(g).map(([k, x]) => ({ k, al: x.al, ini: mitj(x.ini), ara: mitj(x.ara), tr: x.tr })).sort((a, b) => a.ara - b.ara);
     if (!l.length) return "";
-    return '<h3>Què aprèn la classe (temes de més fluix a més fort)</h3><div class="dr-alst">' + l.map((t) => '<div class="dr-afila"><span class="dr-aest" style="color:' + colorPct(t.m) + '">●</span><span class="dr-atema"><b>' + esc(t.k) + '</b><span class="dr-suau"> · ' + t.al + " alumne" + (t.al === 1 ? "" : "s") + (t.tr.length ? " · a treballar: " + esc(t.tr.join(", ")) : "") + '</span></span><span><span class="dr-suau">ara</span> <b style="color:' + colorPct(t.m) + '">' + t.m + " %</b></span></div>").join("") + "</div>";
+    return '<h3>Temes de la classe (del més fluix al més fort)</h3><div class="dr-bllista">' + l.map((t) => '<div class="dr-bfila"><span class="dr-btema"><b>' + esc(t.k) + '</b><span class="dr-suau"> ' + t.al + " alumne" + (t.al === 1 ? "" : "s") + "</span>" + (t.tr.length ? '<span class="dr-suau dr-btr2">⚠️ ' + esc(t.tr.join(", ")) + "</span>" : "") + "</span>" + barraEvol(t.ini, t.ara) + pctEtiq({ ini: t.ini, ara: t.ara, pct: t.ara }) + "</div>").join("") + "</div>" +
+      '<p class="dr-suau">Mitjana dels alumnes que hi han jugat. Toca el nom d\'un alumne (🔎) per veure la seva evolució.</p>';
   }
   async function mostraResultats() {
     const cl = $("rC").value, des = $("rDes").value ? new Date($("rDes").value + "T00:00").getTime() : 0;
@@ -784,6 +803,12 @@
       ".dr-graf{margin:4px 0 12px}.dr-gfila{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(70px,.7fr) minmax(150px,2fr) 104px 140px;gap:12px;align-items:center;padding:7px 8px;border-bottom:1px solid #eee}.dr-gcap{background:#f3f1ec;font-weight:700;font-size:.9rem;border-radius:8px 8px 0 0}.dr-gzero .dr-gnom{color:#8a877f}" +
       ".dr-gpart{position:relative;height:20px;display:flex;align-items:center}.dr-gpart i{position:absolute;left:0;top:4px;bottom:4px;background:#efe7e2;border-radius:4px}.dr-gpart em{position:relative;font-style:normal;font-variant-numeric:tabular-nums;padding-left:6px}" +
       ".dr-gmitj{display:flex;align-items:center;gap:8px}.dr-gbar{flex:1;height:14px;background:#f0eee9;border-radius:7px;overflow:hidden}.dr-gbar i{display:block;height:100%;border-radius:7px}.dr-gpct{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}.dr-gdata{font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}.dr-spark{display:block}.dr-gpu{display:none}" +
+      ".dr-agraf{background:#fbfaf7;border:1px solid #eeece6;border-radius:12px;padding:8px 10px;margin:4px 0 10px}.dr-bpetit{padding:2px 10px!important;font-size:.85rem!important;margin-left:6px}" +
+      ".dr-bllista{margin:4px 0 10px}.dr-bfila{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(140px,2fr) 120px;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid #eeece6}" +
+      ".dr-btema{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.dr-btr2{flex-basis:100%;font-size:.85rem}.dr-xip{font-size:.78rem;padding:1px 8px;border-radius:999px;white-space:nowrap}" +
+      ".dr-bev{display:block}.dr-btr{position:relative;display:block;height:12px;background:#f0eee9;border-radius:6px}.dr-bfill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.dr-bseg{position:absolute;top:3px;height:6px;border-radius:3px}" +
+      ".dr-bpt{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 1px #0002}.dr-bnum{text-align:right;white-space:nowrap}" +
+      "@media(max-width:760px){.dr-bfila{grid-template-columns:1fr auto}.dr-bev{grid-column:1/-1;grid-row:2}}" +
       ".dr-gclic{cursor:pointer}.dr-gclic:hover{background:#f6f5f2}.dr-gveu{font-size:.8em;opacity:.55}.dr-aresum{background:#f6f5f2;border-radius:12px;padding:10px 14px;line-height:1.45;margin:4px 0 8px}" +
       ".dr-alleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:#6b6b66;margin:10px 0 4px}.dr-alst{margin:4px 0 12px}.dr-afila{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #eeece6}.dr-aest{font-size:1.1rem;text-align:center}.dr-adet{padding-left:18px;font-size:.92rem}.dr-adet li{margin:4px 0}" +
       "@media(max-width:760px){.dr-afila{grid-template-columns:24px 1fr}.dr-afila>span:last-child{grid-column:2}}" +
