@@ -322,6 +322,14 @@ export class Registre {
         c.codi, alumne, textNet(cos.joc, 30) || "joc", textNet(cos.tema, 80), n(cos.nivell, 9), n(cos.encerts, 1000), n(cos.total, 1000), n(cos.punts, 1000000), textNet(cos.tasca, 5) || null, textNet(cos.detall, 2000) || null, Date.now());
       return json({ ok: true });
     }
+    // 15.12.2026: l'alumne (identificat amb el correu) veu els seus propis resultats per seguir la seva progressió
+    if (p === "/api/meus-resultats" && req.method === "POST") {
+      const q = this.qui(cos.token);
+      if (!q) return error("Cal tornar-te a identificar amb el correu.", 401);
+      let tot = [];
+      for (const k of q.classes) tot = tot.concat(this.files(this.sql.exec("SELECT joc, tema, encerts, total, quan FROM resultats WHERE classe = ? AND alumne = ? ORDER BY quan DESC LIMIT 3000", k.codi, k.alumne)));
+      return json(tot.sort((a, b) => b.quan - a.quan).slice(0, 3000));
+    }
     if (p === "/api/resultats" && req.method === "GET") {
       if (!profe) return nomesProfe();
       const classe = url.searchParams.get("classe") || "";

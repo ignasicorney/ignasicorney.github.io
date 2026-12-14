@@ -2709,6 +2709,17 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (cfg.escala === "fet") { v[a] = 1; return; }
       const pc = rs.filter(r => r.total > 0).map(r => r.encerts / r.total);
       if (!pc.length) return;
+      // 15.12.2026: «El progrés»: de la primera a la darrera partida (al Taller de ortografía, de la primera a la darrera prova de nivell, si n'hi ha dues).
+      // Quedar-se igual és un 5; millorar puja cap al 10 segons la part del camí que li quedava fins al 100 %; baixar, cap al 0.
+      if (cfg.valor === "progres") {
+        const proves = rs.filter(r => r.total > 0 && /prueba de nivel/i.test(r.tema || ""));
+        const l = (proves.length >= 2 ? proves : rs.filter(r => r.total > 0)).map(r => r.encerts / r.total);
+        if (l.length < 2) return;
+        const p0 = l[l.length - 1], p1 = l[0];   // rs va de la més nova a la més antiga
+        const g = p1 >= p0 ? (p0 >= 1 ? 1 : (p1 - p0) / (1 - p0)) : (p1 - p0) / p0;
+        v[a] = Math.round(Math.max(0, Math.min(10, 5 + 5 * g)) * 100) / 100;
+        return;
+      }
       const x = cfg.valor === "mitjana" ? pc.reduce((s, y) => s + y, 0) / pc.length : cfg.valor === "darrer" ? pc[0] : Math.max(...pc);
       v[a] = Math.round(x * 1000) / 100;
     });
@@ -2758,7 +2769,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       '<label style="flex:1 1 320px">Què compta<select data-jn="que">' + (ops.length ? ops.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === jn.que ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") : '<option value="">Encara no hi ha resultats</option>') + "</select></label>" +
       (jn.que.startsWith("j:") ? '<label>Des del<input type="date" data-jn="des" value="' + esc(jn.des) + '"></label>' : "") + "</div>" +
       '<div class="fila-as"><label>Nota<select data-jn="escala"><option value="10"' + (jn.escala === "10" ? " selected" : "") + '>Sobre 10 (encerts)</option><option value="fet"' + (jn.escala === "fet" ? " selected" : "") + ">1 si ho ha fet, 0 si no</option></select></label>" +
-      (jn.escala === "10" ? '<label>Si hi ha més d\'un intent<select data-jn="valor"><option value="millor"' + (jn.valor === "millor" ? " selected" : "") + '>El millor</option><option value="mitjana"' + (jn.valor === "mitjana" ? " selected" : "") + '>La mitjana</option><option value="darrer"' + (jn.valor === "darrer" ? " selected" : "") + ">El darrer</option></select></label>" +
+      (jn.escala === "10" ? '<label>Si hi ha més d\'un intent<select data-jn="valor"><option value="millor"' + (jn.valor === "millor" ? " selected" : "") + '>El millor</option><option value="mitjana"' + (jn.valor === "mitjana" ? " selected" : "") + '>La mitjana</option><option value="darrer"' + (jn.valor === "darrer" ? " selected" : "") + '>El darrer</option><option value="progres"' + (jn.valor === "progres" ? " selected" : "") + ' title="De la primera a la darrera partida (al Taller, de la primera a la darrera prova de nivell). Igual = 5; millorar puja cap al 10; baixar, cap al 0. Cal haver jugat com a mínim dues vegades.">El progrés (de la primera a la darrera)</option></select></label>' +
         '<label>Qui no ho ha fet<select data-jn="buits"><option value="res"' + (jn.buits === "res" ? " selected" : "") + '>No hi posis res</option><option value="0"' + (jn.buits === "0" ? " selected" : "") + ">Un 0</option></select></label>" : "") + "</div>";
     if (!g || !f) { el.innerHTML = h + '<p class="font">Primer cal tenir algun grup a «Alumnes i qualificacions».</p>' + jnLlistaEnll(); return; }
     const cols = f.columnes.filter(c => c.tipus === "nota").map(c => c.nom);

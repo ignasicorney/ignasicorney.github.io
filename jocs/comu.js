@@ -119,9 +119,45 @@
       const jo = Jocs.jo();
       el.className = "jocs-jo";
       el.innerHTML = jo && jo.alumne
-        ? '👤 <b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + (jo.correu ? ' <span class="jd-cor">(' + esc(jo.correu) + ")</span>" : "") + ' <button type="button" data-jo="canvia">Canvia</button>'
+        ? '👤 <b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + (jo.correu ? ' <span class="jd-cor">(' + esc(jo.correu) + ")</span>" : "") + ' <button type="button" data-jo="canvia">Canvia</button>' + (jo.token ? ' <button type="button" data-jo="progres">📈 El meu progrés</button>' : "")
         : '👤 Si vols que el professor vegi els teus resultats, <button type="button" data-jo="entra">identifica\'t</button>';
       el.querySelector("button").addEventListener("click", () => Jocs.dialegJo());
+      const bp = el.querySelector('[data-jo="progres"]'); if (bp) bp.addEventListener("click", () => Jocs.progres());
+    },
+    // 15.12.2026: «El meu progrés» per a l'alumne: per temes, com li anava al principi i com li va ara (sense el detall del professor)
+    temes(rs) {
+      const noms = Jocs.nomsJocs || {}, g = {};
+      const pct = (l) => { const t = l.reduce((s, r) => s + r.total, 0); return t ? Math.round((100 * l.reduce((s, r) => s + r.encerts, 0)) / t) : null; };
+      rs.slice().sort((a, b) => a.quan - b.quan).forEach((r) => { const j = noms[r.joc] || r.joc, t = String(r.tema || "").trim(), k = t && t !== j ? j + " · " + t : j; (g[k] = g[k] || []).push(r); });
+      return Object.entries(g).map(([k, l]) => {
+        const amb = l.filter((r) => r.total > 0), o = { k, n: l.length, pct: pct(amb), ini: null, ara: null, estat: "sense" };
+        if (!amb.length) return o;
+        if (amb.length >= 2) { const m = Math.floor(amb.length / 2); o.ini = pct(amb.slice(0, m)); o.ara = pct(amb.slice(amb.length - m)); }
+        const ara = o.ara != null ? o.ara : o.pct, d = o.ini != null ? o.ara - o.ini : 0;
+        o.estat = ara >= 80 ? "domina" : d >= 10 ? "millora" : d <= -10 ? "baixa" : ara < 50 ? "treballar" : "practica";
+        return o;
+      });
+    },
+    async progres() {
+      const jo = Jocs.jo(); if (!jo || !jo.token) return;
+      let d = document.getElementById("jocs-dialeg"); if (d) d.remove();
+      d = document.createElement("div"); d.id = "jocs-dialeg";
+      d.innerHTML = '<div class="jd-caixa" role="dialog" aria-modal="true" aria-label="El meu progrés"><h2>📈 El meu progrés</h2><div id="jdProg"><p>Carregant…</p></div><div class="jd-botons"><button type="button" id="jdTanca">Tanca</button></div></div>';
+      document.body.appendChild(d);
+      d.querySelector("#jdTanca").addEventListener("click", () => d.remove());
+      d.addEventListener("click", (e) => { if (e.target === d) d.remove(); });
+      const cos = d.querySelector("#jdProg");
+      try {
+        const rs = await api("/api/meus-resultats", { body: { token: jo.token } });
+        if (!rs.length) { cos.innerHTML = "<p>Encara no hi ha cap partida teva desada. Juga identificat i aquí veuràs com millores.</p>"; return; }
+        const ts = Jocs.temes(rs).filter((t) => t.estat !== "sense");
+        const fila = (t) => '<li><b>' + esc(t.k) + "</b><br><span class=\"jd-suau\">" + (t.ini != null ? "al principi " + t.ini + " % → ara " + t.ara + " %" : t.pct + " % (una partida)") + "</span></li>";
+        const bloc = (tit, l) => l.length ? "<h3>" + tit + '</h3><ul class="jd-prog">' + l.map(fila).join("") + "</ul>" : "";
+        const de = (...e) => ts.filter((t) => e.includes(t.estat));
+        cos.innerHTML = "<p>Has jugat <b>" + rs.length + "</b> partid" + (rs.length === 1 ? "a" : "es") + ".</p>" +
+          bloc("📈 On has millorat", de("millora")) + bloc("✅ Ho domines", de("domina")) + bloc("💪 Per practicar més", de("treballar", "baixa")) + bloc("➖ Hi vas practicant", de("practica")) +
+          (ts.length ? '<p class="jd-suau">«Al principi» són les teves primeres partides de cada tema i «ara», les darreres.</p>' : "<p>Els jocs que has fet no compten encerts. Prova els de preguntes per veure com millores.</p>");
+      } catch (e) { cos.innerHTML = '<p class="jd-avis">' + esc(/identifica/.test(e.message) ? "Torna't a identificar amb el correu per veure el teu progrés." : e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + "</p>"; }
     },
     // Identificació amb el correu de l'institut: s'hi envia un codi de 6 xifres.
     // opcions.fet(jo): es crida quan l'alumne ja s'ha identificat.
@@ -194,6 +230,7 @@
     ".jd-caixa{background:#fff;border-radius:14px;padding:18px 20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#1d1d1b}" +
     ".jd-caixa h2{margin:0 0 6px;font-size:1.2rem}.jd-caixa label{display:block;margin:8px 0}.jd-caixa input{font:inherit;font-size:1.3rem;letter-spacing:.2em;width:7em;padding:6px 10px;border:2px solid #e3e1db;border-radius:10px;margin-left:6px}" +
     ".jd-llista{display:grid;gap:6px;grid-template-columns:1fr 1fr}.jd-nom{font:inherit;text-align:left;padding:8px 10px;border:1px solid #e3e1db;border-radius:10px;background:#f6f5f2;cursor:pointer}.jd-nom:hover{border-color:#b4462c}" +
+    ".jd-caixa h3{font-size:1rem;margin:12px 0 4px}.jd-prog{margin:0;padding-left:18px}.jd-prog li{margin:4px 0}.jd-suau{color:#6b6b66;font-size:.9rem}" +
     ".jd-avis{color:#c33;min-height:1em}.jd-caixa input[type=email]{font:inherit;font-size:1rem;letter-spacing:0;margin-left:0;width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #e3e1db;border-radius:10px;margin-top:4px}.jd-pri{background:#b4462c!important;color:#fff!important;border-color:#b4462c!important;padding:6px 14px!important}.jd-antic{margin-top:10px;font-size:.9rem;color:#6b6b66}.jd-cor{color:#6b6b66;font-size:.8rem}"+".jd-botons{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}@media(max-width:480px){.jd-llista{grid-template-columns:1fr}}";
   document.head.appendChild(estil);
   window.Jocs = Jocs;
