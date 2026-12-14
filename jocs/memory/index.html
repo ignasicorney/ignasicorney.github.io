@@ -41,11 +41,13 @@ permalink: /jocs/memory/
 body.pissarra .tauler{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 body.pissarra .mc .peu{font-size:1rem}
 body.pissarra .mc .text{font-size:1.3rem}
+.marcador-m{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.marcador-m span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-m span.toca{background:var(--accent);color:#fff;font-weight:700}.marcador-m span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/gavarres.js"></script>
 </head>
 <body>
@@ -113,7 +115,7 @@ const especiesDe = (g) => (g === "tot" ? GAVARRES.ocells.concat(GAVARRES.plantes
 const petita = (s) => "../memory/cartes/" + s.g + "/" + s.id + "-p.jpg";
 const gran = (s) => "../memory/cartes/" + s.g + "/" + s.id + ".jpg";
 const REVERS = { ocells: "../memory/cartes/ocells/revers-p.jpg", plantes: "../memory/cartes/plantes/revers-p.jpg", tot: "" };
-let S = null, rellotge = null, bloqueig = false;
+let S = null, rellotge = null, bloqueig = false, MT = null;   // MT: partida en directe per torns
 
 const precarrega = (src) => new Promise((ok) => { if (!src) return ok(); const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; });
 const nomDe = (s) => (ll === "sci" ? "<i>" + esc(s.sci) + "</i>" : esc(s[ll]));
@@ -134,7 +136,7 @@ function comença(cartes, opc) {
   $("rellotge").textContent = "0:00";
   $("carregant").hidden = false; $("tauler").innerHTML = "";
   const meva = S, srcs = [...new Set(cartes.map((c) => petita(TOTES[c[0]])))].concat(REVERS[grup] ? [REVERS[grup]] : []);
-  Promise.all(srcs.map(precarrega)).then(() => { if (S !== meva) return; $("carregant").hidden = true; pinta(); });
+  Promise.all(srcs.map(precarrega)).then(() => { if (S !== meva) return; $("carregant").hidden = true; if (MT && MT.t) { refaM(MT.t); pintaM(); } else pinta(); });
 }
 function nova() { comença(reparteix(N)); }
 function pinta() {
@@ -150,7 +152,7 @@ function pinta() {
 function compta() {
   const fetes = S.cartes.filter((c) => c.feta).length / 2, total = S.cartes.length / 2;
   $("nFetes").textContent = fetes; $("nTotal").textContent = total; $("nIntents").textContent = S.intents;
-  if (window.Directe) Directe.progres({ tema: () => (temaText()), punts: punts(), encerts: fetes, total, fet: S.fi, detall: S.intents + " intents" });
+  if (window.Directe && !MT) Directe.progres({ tema: () => (temaText()), punts: punts(), encerts: fetes, total, fet: S.fi, detall: S.intents + " intents" });
 }
 const punts = () => Math.max(0, (S.cartes.filter((c) => c.feta).length / 2) * 100 - S.errors * 15);
 const boto = (i) => document.querySelector('.mc[data-i="' + i + '"]');
@@ -161,6 +163,7 @@ function amplia(id) {
 function gira(i) {
   const c = S.cartes[i];
   if (c.feta) return amplia(c.id);
+  if (MT) return giraTorns(i);
   if (S.fi || bloqueig || S.oberta.includes(i)) return;
   if (!S.t0) { S.t0 = Date.now(); rellotge = setInterval(() => { if (!S.fi) { const t = Math.floor((Date.now() - S.t0) / 1000); $("rellotge").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); } }, 1000); }
   S.oberta.push(i); boto(i).classList.add("gir");
@@ -202,11 +205,82 @@ $("bNova").addEventListener("click", nova);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".amplia").forEach((d) => d.remove()); });
 E.pissarra($("bPissarra"));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Com el Memory de sempre: cadascú gira dues cartes quan li toca i tothom les veu.
+// Si fan parella, se les queda i torna a girar. Jugades: «c5+» (primera carta) i «c9» o «c9+» (segona; «+» si fan parella).
+const modalitat = Torns.fila(null, "dues cartes cadascú, com el Memory de sempre");
+function giraTorns(i) {
+  if (!MT.meu || S.oberta.includes(i) || MT.enviat === MT.k) return;
+  const c = S.cartes[i];
+  let l = "c" + i;
+  if (!S.oberta.length) l += "+";
+  else if (S.cartes[S.oberta[0]].id === c.id) l += "+";
+  MT.enviat = MT.k; S.oberta.push(i); const b = boto(i); if (b) b.classList.add("gir");
+  Directe.jugada(l);
+}
+function refaM(t) {
+  S.cartes.forEach((c) => { c.feta = false; c.de = ""; });
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  let ob = [], fall = null, darrer = null;
+  t.jugades.forEach((j, idx) => {
+    const i = Number(String(j.l).replace(/\D/g, "")); const c = S.cartes[i];
+    if (!c || c.feta || ob.includes(i)) return;
+    ob.push(i);
+    if (ob.length < 2) return;
+    const [a, b] = ob, s = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 });
+    s.total++;
+    if (S.cartes[a].id === S.cartes[b].id) { S.cartes[a].feta = S.cartes[b].feta = true; S.cartes[a].de = S.cartes[b].de = j.n; s.punts++; s.encerts++; darrer = { ok: true, n: j.n, id: S.cartes[a].id }; }
+    else { fall = { a, b, idx }; darrer = { ok: false, n: j.n }; }
+    ob = [];
+  });
+  const ara = Date.now();
+  if (t.jugades.length > MT.vistes) { if (fall && fall.idx === t.jugades.length - 1) MT.mostraFins = ara + 1800; MT.vistes = t.jugades.length; }
+  const mostra = fall && fall.idx === t.jugades.length - 1 && ara < MT.mostraFins;
+  S.oberta = mostra ? [fall.a, fall.b] : ob;
+  S.fi = S.cartes.every((c) => c.feta);
+  S.intents = Object.values(st).reduce((x, y) => x + y.total, 0);
+  MT.st = st; MT.k = t.jugades.length; MT.darrerR = darrer; MT.mostra = mostra;
+  const qui = t.ordre[t.torn] || {};
+  MT.meu = !S.fi && !mostra && qui.nom === MT.jo && MT.enviat !== MT.k;
+  if (mostra) setTimeout(() => { if (MT.t === t) { refaM(t); pintaM(); } }, MT.mostraFins - ara + 50);
+}
+function pintaM() {
+  const t = MT.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {};
+  pinta();
+  if (MT.mostra) S.oberta.forEach((k) => { const b = boto(k); if (b) b.classList.add("mal"); });
+  let mc = $("marcadorM");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorM"; mc.className = "marcador-m"; $("tauler").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !S.fi ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((MT.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  const a = $("avis"), d = MT.darrerR;
+  if (S.fi) {
+    const cl = Object.entries(MT.st).sort((x, y) => y[1].punts - x[1].punts), g = cl[0], empat = g && cl[1] && cl[1][1].punts === g[1].punts;
+    a.className = "avis ok"; a.innerHTML = "🏁 Totes les parelles trobades!" + (!g ? "" : empat ? " Empat a " + g[1].punts + " parelles." : " Guanya " + esc(g[0]) + " amb " + g[1].punts + " parelles.");
+  } else {
+    a.className = "avis" + (d ? (d.ok ? " ok" : " mal") : "");
+    const fet = d ? (d.ok ? "✔ " + esc(d.n) + ": " + esc(TOTES[d.id].ca) + " · " : "✘ " + esc(d.n) + " no ha fet parella · ") : "";
+    const passat = Directe.ara() - t.tornInici, salta = !MT.meu && (!qui.on || passat > 45000);
+    MT.saltaVist = salta;
+    a.innerHTML = fet + (MT.meu ? '<span style="color:var(--ok)">🎯 Et toca a tu! Gira ' + (S.oberta.length ? "una altra carta" : "dues cartes") + ".</span>" : "Torn de " + esc(nomDe(qui))) + (salta ? ' <button type="button" class="boto clar" id="bSaltaM">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSaltaM"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  }
+  const m = MT.st[MT.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + S.fi; if (clau !== MT.darrer) { MT.darrer = clau; Directe.progres({ punts: m.punts * 100, encerts: m.punts, total: S.cartes.length / 2, fet: S.fi, detall: m.punts + " parelles en " + m.total + " intents" }); } }
+}
 Directe.configura({
   joc: "memory", nom: "Memory de les Gavarres", temps: 360, quantitat: { et: "Parelles", v: MIDES, def: 8 },
   tema: temaText,
-  prepara: (n) => ({ grup, mode, ll, cartes: reparteix(n || 8) }),
-  juga: (d) => comença(d.cartes, d)
+  prepara: (n) => { const d = { grup, mode, ll, cartes: reparteix(n || 8) }; return modalitat() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, repeteix: true, saltaMs: 45000 }) : d; },
+  juga: (d) => {
+    if (d.torns) {
+      MT = { t: null, jo: "", st: {}, k: 0, enviat: -1, vistes: 0, mostraFins: 0, darrer: "" };
+      comença(d.cartes, d); clearInterval(rellotge); $("rellotge").textContent = "🔄";
+      setInterval(() => { if (!MT.t || S.fi || MT.meu) return; const q = MT.t.ordre[MT.t.torn] || {}; const s = !q.on || Directe.ara() - MT.t.tornInici > 45000; if (s !== !!MT.saltaVist) pintaM(); }, 1000);
+      if (MT.pend) { const p = MT.pend; MT.pend = null; MT.t = p.t; MT.jo = p.jo; refaM(p.t); pintaM(); }
+      return;
+    }
+    comença(d.cartes, d);
+  },
+  torns: (t, jo) => { if (!MT) return; MT.t = t; MT.jo = jo; refaM(t); if (!$("carregant").hidden) return; pintaM(); }
 });
 </script>
 <script src="../violentometre.js"></script>

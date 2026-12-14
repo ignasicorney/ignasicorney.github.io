@@ -381,7 +381,9 @@ export class Sala {
       const cos = await req.json();
       const preguntes = (cos.preguntes || []).slice(0, 60).map((q) => ({ p: textNet(q.p, 400), o: (q.o || []).slice(0, 4).map((x) => textNet(x, 200)), c: Number(q.c) | 0, e: textNet(q.e, 400) }));
       if (!preguntes.length) return new Response("sense preguntes", { status: 400 });
-      this.est = { codi: cos.codi, preguntes, temps: Math.max(5, Math.min(120, Number(cos.temps) || 20)), tema: textNet(cos.tema, 80), nivell: Number(cos.nivell) || 0, classe: textNet(cos.classe, 4), alies: cos.alies !== false, fase: "espera", i: -1, inici: 0, jugadors: {}, respostes: {}, creat: Date.now() };
+      this.est = { codi: cos.codi, preguntes, temps: Math.max(5, Math.min(120, Number(cos.temps) || 20)), tema: textNet(cos.tema, 80), nivell: Number(cos.nivell) || 0, classe: textNet(cos.classe, 4), alies: cos.alies !== false, fase: "espera", i: -1, inici: 0, jugadors: {}, respostes: {}, creat: Date.now(),
+        // 14.12.2026: per torns, cada pregunta la respon un sol alumne (per ordre); els altres la veuen
+        torns: !!cos.torns, ordre: [], qui: "", ptr: 0 };
       this.est.ambCorreu = await classeAmbCorreu(this.env, this.est.classe);
       await this.desa();
       await this.ctx.storage.setAlarm(Date.now() + 6 * 3600 * 1000);   // la sala s'esborra al cap de 6 hores
@@ -418,7 +420,7 @@ export class Sala {
   envia(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
 
   classificacio() {
-    return Object.entries(this.est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ultim: j.ultim || 0 })).sort((a, b) => b.punts - a.punts || a.nom.localeCompare(b.nom));
+    return Object.entries(this.est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ultim: j.ultim || 0, fetes: j.fetes || 0 })).sort((a, b) => b.punts - a.punts || a.nom.localeCompare(b.nom));
   }
   vistaPregunta(perProfe) {
     const q = this.est.preguntes[this.est.i];
@@ -429,14 +431,14 @@ export class Sala {
   }
   enviaEstat(ws, rol, nom) {
     const est = this.est;
-    const base = { t: "estat", fase: est.fase, codi: est.codi, tema: est.tema, n: est.preguntes.length, alies: !!est.alies, jugadors: Object.entries(est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "" })).sort((a, b) => a.nom.localeCompare(b.nom)) };
+    const base = { t: "estat", fase: est.fase, codi: est.codi, tema: est.tema, n: est.preguntes.length, alies: !!est.alies, torns: !!est.torns, qui: est.qui || "", jugadors: Object.entries(est.jugadors).map(([nom, j]) => ({ nom, av: j.av || "", al: j.al || "" })).sort((a, b) => a.nom.localeCompare(b.nom)) };
     if (rol === "profe") {
       base.pregunta = this.vistaPregunta(true);
       base.respostes = Object.keys(est.respostes).length;
       if (est.fase !== "pregunta") { base.classificacio = this.classificacio(); base.distribucio = this.distribucio(); }
     } else {
       const j = est.jugadors[nom];
-      base.jo = j ? { nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ratxa: j.ratxa || 0, posicio: this.classificacio().findIndex((x) => x.nom === nom) + 1 } : null;
+      base.jo = j ? { nom, av: j.av || "", al: j.al || "", punts: j.punts, encerts: j.encerts, ratxa: j.ratxa || 0, fetes: j.fetes || 0, posicio: this.classificacio().findIndex((x) => x.nom === nom) + 1 } : null;
       if (est.fase === "pregunta" || est.fase === "solucio") {
         base.pregunta = this.vistaPregunta(false);
         const r = est.respostes[nom];
@@ -445,6 +447,19 @@ export class Sala {
       if (est.fase === "final" || est.fase === "solucio") base.classificacio = this.classificacio().slice(0, est.fase === "final" ? 10 : 3);
     }
     this.envia(ws, base);
+  }
+  // Per torns: el següent alumne connectat de la llista (la llista es fa en començar i s'hi afegeix qui entra després)
+  triaQui() {
+    const est = this.est, con = new Set();
+    for (const w of this.ctx.getWebSockets("alumne")) con.add(this.rolDe(w).nom);
+    const nous = Object.keys(est.jugadors).filter((n) => !est.ordre.includes(n));
+    for (let i = nous.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nous[i], nous[j]] = [nous[j], nous[i]]; }
+    est.ordre.push(...nous);
+    if (!est.ordre.length) { est.qui = ""; return; }
+    for (let k = 0; k < est.ordre.length; k++) {
+      const n = est.ordre[(est.ptr + k) % est.ordre.length];
+      if (con.has(n) || k === est.ordre.length - 1) { est.qui = n; est.ptr = (est.ptr + k + 1) % est.ordre.length; return; }
+    }
   }
   distribucio() { const d = [0, 0, 0, 0]; for (const r of Object.values(this.est.respostes)) if (r.o >= 0 && r.o < 4) d[r.o]++; return d; }
   difon() { for (const ws of this.ctx.getWebSockets()) { const { rol, nom } = this.rolDe(ws); this.enviaEstat(ws, rol, nom); } }
@@ -459,6 +474,7 @@ export class Sala {
       if (msg.t === "resposta") {
         let motiu = "";
         if (est.fase !== "pregunta") motiu = "Aquesta pregunta ja s'ha tancat.";
+        else if (est.torns && est.qui !== nom) motiu = "Ara no et toca respondre a tu.";
         else if (!est.jugadors[nom]) est.jugadors[nom] = { punts: 0, encerts: 0, ratxa: 0, av: "", al: "" };   // s'havia perdut: el tornem a afegir
         else if (est.respostes[nom]) { this.envia(ws, { t: "rebuda" }); return; }
         if (motiu) { this.envia(ws, { t: "rebutjada", motiu }); return; }
@@ -480,10 +496,13 @@ export class Sala {
       if (est.fase === "final") return;
       if (est.i + 1 >= est.preguntes.length) return this.acaba();
       est.i++; est.fase = "pregunta"; est.inici = Date.now(); est.respostes = {};
+      if (est.torns) this.triaQui();
       await this.desa(); this.difon();
     } else if (msg.t === "revela" && est.fase === "pregunta") {
       const q = est.preguntes[est.i];
+      if (est.torns && est.qui && est.jugadors[est.qui]) est.jugadors[est.qui].fetes = (est.jugadors[est.qui].fetes || 0) + 1;
       for (const [n, j] of Object.entries(est.jugadors)) {
+        if (est.torns && n !== est.qui) continue;   // per torns, la ratxa dels altres no es perd
         const r = est.respostes[n];
         if (r && r.o === q.c) { j.encerts++; j.ratxa++; j.punts += r.punts; j.ultim = r.punts; } else { j.ratxa = 0; j.ultim = 0; }
       }
@@ -504,7 +523,7 @@ export class Sala {
     this.difon();
     if (est.classe) {
       const cl = this.classificacio();
-      const resultats = cl.map((x, k) => ({ alumne: x.nom, punts: x.punts, encerts: x.encerts, total: est.preguntes.length, posicio: k + 1 }));
+      const resultats = cl.map((x, k) => ({ alumne: x.nom, punts: x.punts, encerts: x.encerts, total: est.torns ? x.fetes : est.preguntes.length, posicio: k + 1 }));
       const reg = this.env.REGISTRE.get(this.env.REGISTRE.idFromName("registre"));
       await reg.fetch(new Request("https://registre/api/resultats-sala", { method: "POST", headers: { "X-Es-Profe": "1" }, body: JSON.stringify({ classe: est.classe, tema: est.tema, nivell: est.nivell, resultats }) }));
     }

@@ -16,6 +16,7 @@ permalink: /jocs/trivial/
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/trivial.js"></script>
 <script src="../dades/trivial-gen.js"></script>
 <script src="../dades/trivial-mes.js"></script>
@@ -325,11 +326,19 @@ E.pastilles("npreg", String(N), (v) => { N = Number(v); desa("tri-npreg", v); no
 E.pastilles("niv", niv, (v) => { niv = v; desa("tri-niv", v); nova(); });
 nova();
 
+const modalitat = Torns.fila();
 Directe.configura({
   joc: "trivial", nom: "Trivial", temps: 600, quantitat: { et: "Preguntes", v: [10, 15, 20, 30], def: 15 },
   tema: () => (cat === "tots" ? "Tots els temes" : catDe(cat).nom) + (niv !== "0" ? " · " + ["", "fàcil", "mitjà", "difícil"][niv] : ""),
-  prepara: (n) => { mode = "rapida"; marcaMode(mode); const n0 = N; N = n || 15; nova(); N = n0; return { cat, niv, qs: P.qs }; },
-  juga: (d) => { mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaJug").hidden = true; $("filaCats").hidden = false; $("filaPreg").hidden = true; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
+  prepara: (n) => {
+    mode = "rapida"; marcaMode(mode); const n0 = N; N = n || 15; nova(); N = n0;
+    // per torns: una pregunta cadascú, 30 segons
+    if (modalitat() === "torns") return Object.assign(Torns.dades(P.qs.map((q) => ({ text: q.text, ops: q.ops, bona: q.ops.indexOf(q.bona), et: catDe(q.cat).ic + " " + esc(catDe(q.cat).nom) })), SEG_FOR), { cat, niv });
+    return { cat, niv, qs: P.qs };
+  },
+  torns: Torns.torns,
+  juga: (d) => {
+    if (d.tornsQuiz) { atura(); ["filaPorc", "filaJug", "filaCats", "filaPreg"].forEach((f) => { $(f).hidden = true; }); $("marc").innerHTML = ""; return Torns.inicia(d, $("carta")); } mode = "rapida"; marcaMode(mode); cat = d.cat; niv = d.niv; atura(); $("filaPorc").hidden = true; $("filaJug").hidden = true; $("filaCats").hidden = false; $("filaPreg").hidden = true; P = { mode, qs: d.qs, i: 0, punts: 0, encerts: 0, ratxa: 0, errors: [], fi: false }; pinta(); }
 });
 </script>
 <script src="../violentometre.js"></script>

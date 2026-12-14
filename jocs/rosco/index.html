@@ -36,11 +36,13 @@ permalink: /jocs/rosco/
 body.pissarra .def{font-size:2rem}
 body.pissarra .roda{width:min(44vw,560px)}
 @media (min-width:760px){body.pissarra .joc{grid-template-columns:minmax(380px,560px) 1fr}}
+.marcador-t{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.marcador-t span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-t span.toca{background:var(--accent);color:#fff;font-weight:700}.marcador-t span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 </head>
@@ -94,7 +96,7 @@ const TXT = {
 };
 let ll = llegeix("rosco-ll", "ca"), tema = llegeix("rosco-tema", "tot"), temps = Number(llegeix("rosco-temps", "180"));
 if (!LLETRES[ll]) ll = "ca"; if (!["tot", "autors", "termes"].includes(tema)) tema = "tot"; if (![0, 180, 300].includes(temps)) temps = 180;
-let R = null, rellotge = null;
+let R = null, rellotge = null, RT = null;   // RT: partida en directe per torns
 
 function elements() {
   const v = [];
@@ -136,7 +138,7 @@ function pintaRoda() {
   });
   $("nOk").textContent = R.preg.filter((p) => p.estat === "ok").length;
   $("nMal").textContent = R.preg.filter((p) => p.estat === "mal").length;
-  if (window.Directe) { const ok = R.preg.filter((p) => p.estat === "ok").length; Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema]), punts: ok, encerts: ok, total: R.preg.length, fet: R.acabat }); }
+  if (window.Directe && !RT) { const ok = R.preg.filter((p) => p.estat === "ok").length; Directe.progres({ tema: () => ((ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema]), punts: ok, encerts: ok, total: R.preg.length, fet: R.acabat }); }
 }
 function pintaTemps() {
   const t = $("temps");
@@ -216,12 +218,88 @@ $("bComenca").addEventListener("click", comenca);
 $("bNova").addEventListener("click", nouRosco);
 E.pissarra($("bPissarra"));
 nouRosco();
-// En directe: tothom té el mateix rosco; el temps el porta la sala.
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom veu el mateix rosco. Cada lletra la respon qui li toca (o passa) i la següent és per al següent jugador.
+// El navegador de qui respon comprova la resposta i envia «ok», «ko» o «pa» (passa). 1 punt per encert.
+const modalitat = Torns.fila(null, "una lletra cadascú");
+const SEG_LLETRA = 45;
+function pintaCartaTorns() {
+  const t = RT.t, c = $("carta"), T = TXT[ll];
+  const st = RT.st, qui = t.ordre[t.torn] || {}, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom;
+  let h = '<div class="marcador-t">' + t.ordre.map((o, k) => '<span class="' + (k === t.torn && !R.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((st[o.nom] || {}).punts || 0) + "</span>").join("") + "</div>";
+  if (R.acabat) {
+    const falta = R.preg.filter((p) => p.estat !== "ok");
+    c.innerHTML = h + '<div class="final"><h2>🏁 Fi del rosco</h2><p>' + R.preg.filter((p) => p.estat === "ok").length + " de " + R.preg.length + " lletres encertades entre tots</p>" + (falta.length ? '<div class="errors"><b>Les que han faltat:</b><ul class="solucions">' + falta.map((p) => "<li><b>" + p.L + "</b>: " + esc(p.el.resp) + "</li>").join("") + "</ul></div>" : "") + "</div>";
+    return;
+  }
+  const p = R.preg[R.i], ultim = RT.ultim;
+  h += '<div class="pista">' + T[p.mode] + " <b>" + p.L + '</b></div><p class="def">' + esc(p.el.def) + "</p>";
+  if (RT.meu) h += '<form class="resposta" id="fResp" autocomplete="off"><input class="camp" id="iResp" placeholder="' + T.buit + '" autocapitalize="off" spellcheck="false"><button class="boto" type="submit">' + T.respon + '</button><button class="boto clar" type="button" id="bPassa">' + T.passa + "</button></form>";
+  const resta = Math.max(0, SEG_LLETRA * 1000 - (Directe.ara() - t.tornInici));
+  const salta = !RT.meu && (!qui.on || Directe.ara() - t.tornInici > (SEG_LLETRA + 15) * 1000);
+  RT.saltaVist = salta;
+  h += '<p class="avis">' + (RT.meu ? '<span style="color:var(--ok)">🎯 Et toca a tu!</span> · <span id="tR">' + Math.ceil(resta / 1000) + "</span> s" : "👀 Respon " + esc(nomDe(qui)) + ' · <span id="tR">' + Math.ceil(resta / 1000) + "</span> s" + (salta ? ' <button type="button" class="boto clar" id="bSaltaR">⏭ Passa-li el torn</button>' : "")) + "</p>";
+  if (ultim) h += '<p class="avis ' + (ultim.l === "ok" ? "ok" : ultim.l === "ko" ? "mal" : "") + '">' + esc(ultim.qui) + " · <b>" + ultim.L + "</b>: " + (ultim.l === "ok" ? "✔ " + esc(ultim.resp) : ultim.l === "ko" ? "✘ Era " + esc(ultim.resp) : T.passa) + "</p>";
+  const enfocat = document.activeElement && document.activeElement.id === "iResp", valor = enfocat ? document.activeElement.value : "";
+  c.innerHTML = h;
+  const f = $("fResp");
+  if (f) {
+    const i = $("iResp"); if (valor) i.value = valor; setTimeout(() => i.focus(), 20);
+    const envia = (l) => { if (RT.enviat === RT.k) return; RT.enviat = RT.k; RT.meu = false; Directe.jugada(l); pintaCartaTorns(); };
+    f.addEventListener("submit", (e) => { e.preventDefault(); const txt = i.value; if (!norm(txt) || ["pasapalabra", "passa", "paso"].includes(norm(txt))) return envia("pa"); envia(p.el.acc.some((a) => norm(a) === norm(txt)) ? "ok" : "ko"); });
+    $("bPassa").addEventListener("click", () => envia("pa"));
+    if (resta <= 0) envia("pa");
+  }
+  const bs = $("bSaltaR"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+}
+function refaTornsR(t) {
+  R = { preg: RT.preg.map((p) => Object.assign({}, p, { estat: "" })), i: 0, temps: 0, queda: 0, comencat: true, acabat: false };
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  let ultim = null;
+  for (const j of t.jugades) {
+    if (R.acabat) break;
+    const p = R.preg[R.i], s = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 });
+    if (j.l === "ok") { p.estat = "ok"; s.punts++; s.encerts++; s.total++; }
+    else if (j.l === "ko") { p.estat = "mal"; s.total++; }
+    else p.estat = "passa";
+    const o = t.ordre.find((x) => x.nom === j.n) || { nom: j.n };
+    ultim = { qui: (o.av ? o.av + " " : "") + o.nom, L: p.L, l: j.l, resp: p.el.resp };
+    if (!seguent()) R.acabat = true;
+  }
+  RT.st = st; RT.ultim = ultim; RT.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  RT.meu = !R.acabat && qui.nom === RT.jo && RT.enviat !== RT.k;
+}
+// En directe (tots alhora): tothom té el mateix rosco; el temps el porta la sala.
 Directe.configura({
   joc: "rosco", nom: "El Rosco", temps: 300,
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + { tot: "autors i termes", autors: "autors", termes: "termes literaris" }[tema],
-  prepara: () => { nouRosco(); return { ll, tema, preg: R.preg.map((p) => ({ L: p.L, mode: p.mode, el: p.el })) }; },
-  juga: (d) => { clearInterval(rellotge); ll = d.ll; tema = d.tema; R = { preg: d.preg.map((p) => Object.assign({}, p, { estat: "" })), i: 0, temps: 0, queda: 0, comencat: false, acabat: false }; pintaTemps(); comenca(); }
+  prepara: () => { nouRosco(); const d = { ll, tema, preg: R.preg.map((p) => ({ L: p.L, mode: p.mode, el: p.el })) }; return modalitat() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: (SEG_LLETRA + 15) * 1000 }) : d; },
+  torns: (t, jo) => {
+    if (!RT) return;
+    RT.t = t; RT.jo = jo;
+    refaTornsR(t); pintaRoda(); pintaCartaTorns();
+    const m = RT.st[jo]; if (!m) return;
+    const clau = m.punts + "/" + m.total + "/" + R.acabat;
+    if (clau !== RT.darrer) { RT.darrer = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: R.acabat, detall: m.encerts + " lletres encertades" }); }
+  },
+  juga: (d) => {
+    if (d.torns) {
+      clearInterval(rellotge); ll = d.ll; tema = d.tema;
+      RT = { preg: d.preg, t: null, jo: "", st: {}, enviat: -1, darrer: "" };
+      R = { preg: d.preg.map((p) => Object.assign({}, p, { estat: "" })), i: 0, temps: 0, queda: 0, comencat: true, acabat: false };
+      $("temps").textContent = "🔄"; $("bComenca").hidden = true; $("bNova").hidden = true;
+      pintaRoda(); $("carta").innerHTML = "<p>Esperant que comenci…</p>";
+      // cada segon: el compte enrere; si s'acaba el temps (o cal el botó de passar el torn), es torna a pintar
+      setInterval(() => {
+        if (!RT.t || R.acabat) return;
+        const t = RT.t, q = t.ordre[t.torn] || {}, passat = Directe.ara() - t.tornInici, resta = Math.max(0, SEG_LLETRA * 1000 - passat);
+        const e = $("tR"); if (e) e.textContent = Math.ceil(resta / 1000);
+        const salta = !RT.meu && (!q.on || passat > (SEG_LLETRA + 15) * 1000);
+        if ((RT.meu && resta <= 0) || salta !== !!RT.saltaVist) pintaCartaTorns();
+      }, 1000);
+      return;
+    } clearInterval(rellotge); ll = d.ll; tema = d.tema; R = { preg: d.preg.map((p) => Object.assign({}, p, { estat: "" })), i: 0, temps: 0, queda: 0, comencat: false, acabat: false }; pintaTemps(); comenca(); }
 });
 </script>
 <script src="../violentometre.js"></script>
