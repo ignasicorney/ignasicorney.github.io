@@ -15,6 +15,8 @@ permalink: /jocs/pinball/
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <style>
 .cont{max-width:720px}
 .joc-pb{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:6px}
@@ -28,6 +30,7 @@ permalink: /jocs/pinball/
 .tactil #tLlanca{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media (pointer:coarse){.tactil{display:flex}}
 @media (max-width:640px){.costat{flex-direction:row;flex-wrap:wrap;min-width:0;width:100%;justify-content:center}.costat .ajuda{display:none}}
+.marcador-p{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.marcador-p span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-p span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-p span.off{opacity:.5}
 </style>
 </head>
 <body>
@@ -120,6 +123,7 @@ const PALA_R = 7, VEL_PALA = 22;
 // ============================================================================
 // Estat
 // ============================================================================
+var ST = null;   // partida en directe per torns
 let bola = null, punts = 0, boles = 3, nBola = 1, mult = 1, llums = [false, false, false], dianes = [true, true, true];
 let carrega = 0, carregant = false, pausa = false, fi = false, missatge = "", missatgeFins = 0, flash = [], tecles = { e: false, d: false };
 const rec = () => Number(llegeix("pb-rec-" + skin, "0")) || 0;
@@ -230,6 +234,7 @@ function pas(dt) {
   // bola perduda
   if (bola.y > H + 30) {
     fx(0.5, 0.4, 0.15);
+    if (ST) { fi = true; bola = null; if (ST.enviat !== ST.k) { ST.enviat = ST.k; ST.jugant = false; Directe.jugada("b" + punts); } return pintaST(); }
     if (nBola >= boles) { acaba(); return; }
     nBola++; avis("Bola " + nBola + " de 3", 1500); novaBola(); marcador();
   }
@@ -240,6 +245,7 @@ function llanca() {
 }
 function acaba() {
   fi = true; bola = null;
+  if (DIRP) Directe.progres({ punts, encerts: 0, total: 0, fet: true, detall: "3 boles" });
   const r = rec(), nou = punts > r;
   if (nou) desa("pb-rec-" + skin, String(punts));
   avis(nou ? "🏆 Nou rècord: " + punts.toLocaleString("ca") : "Fi de la partida · " + punts.toLocaleString("ca") + " punts", 60000);
@@ -318,7 +324,7 @@ function dibuixa() {
     cx.font = "bold 18px system-ui,sans-serif"; const amp = cx.measureText(m).width + 28;
     cx.fillStyle = "#000000b0"; cx.beginPath(); cx.roundRect ? cx.roundRect(185 - amp / 2, 340, amp, 40, 12) : cx.rect(185 - amp / 2, 340, amp, 40); cx.fill();
     cx.fillStyle = "#ffffff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(m, 185, 361);
-    if (fi) { cx.font = "14px system-ui,sans-serif"; cx.fillStyle = "#ffffffd0"; cx.fillText("Toca «Nova partida» per tornar a jugar", 185, 400); }
+    if (fi && !ST) { cx.font = "14px system-ui,sans-serif"; cx.fillStyle = "#ffffffd0"; cx.fillText("Toca «Nova partida» per tornar a jugar", 185, 400); }
   }
 }
 
@@ -369,6 +375,47 @@ $("bNova").addEventListener("click", (e) => { e.currentTarget.blur(); nova(); })
 E.pastilles("skin", skin, (v) => { skin = v; desa("pb-skin", v); marcador(); });
 addEventListener("resize", mida);
 mida(); nova(); requestAnimationFrame(bucle);
+
+// ---------------------------------------------------------------- en directe
+// 🏁 Tots alhora: cadascú juga la seva partida de tres boles. 🔄 Per torns: una bola cadascú (tres voltes);
+// mentre un juga, els altres esperen i veuen el marcador. Jugades: «b1250» (els punts de la bola).
+const modalitatT = Torns.fila(null, "una bola cadascú");
+let DIRP = false;
+setInterval(() => { if (DIRP && !ST) Directe.progres({ punts, encerts: 0, total: 0, fet: fi, detall: "bola " + Math.min(nBola, 3) + " de 3" }); }, 2000);
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  t.jugades.forEach((j) => { const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++; s2.punts += Math.max(0, Math.min(10000000, Number(String(j.l).slice(1)) || 0)); });
+  ST.st = st; ST.k = t.jugades.length; ST.n = ST.n || Math.max(1, t.ordre.length);
+  ST.acabat = ST.k >= 3 * ST.n;
+  ST.darrer = t.jugades[ST.k - 1] || null;
+  const qui = t.ordre[t.torn] || {};
+  const meu = !ST.acabat && qui.nom === ST.jo && ST.enviat !== ST.k;
+  if (meu && !ST.jugant) { ST.jugant = true; punts = 0; mult = 1; llums = [false, false, false]; dianes = [true, true, true]; nBola = Math.floor(ST.k / ST.n) + 1; fi = false; pausa = false; novaBola(); avis("🎯 Et toca! Llança amb Espai o 🚀", 3000); }
+  if (!meu) { ST.jugant = false; fi = true; bola = null; avis(ST.acabat ? "🏁 Partida acabada" : "Juga " + (qui.av ? qui.av + " " : "") + (qui.nom || "…"), 600000); }
+  ST.meu = meu;
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {};
+  let mc = $("marcadorP");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorP"; mc.className = "marcador-p"; document.querySelector(".costat").prepend(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !ST.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0).toLocaleString("ca") + "</span>").join("") +
+    '<p class="ajuda" style="margin:4px 0 0">' + (ST.acabat ? "🏁 Partida acabada" : "Volta " + Math.min(3, Math.floor(ST.k / ST.n) + 1) + " de 3 · " + (ST.meu ? "<b>et toca a tu!</b>" : "juga " + esc(nomDe(qui)))) + "</p>";
+  $("nBola").textContent = Math.min(3, Math.floor(ST.k / ST.n) + 1) + " / 3";
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + ST.acabat; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: 0, total: 0, fet: ST.acabat, detall: m.total + " boles" }); } }
+}
+Directe.configura({
+  joc: "pinball", nom: "Pinball", temps: 600,
+  tema: () => SKINS[skin].nom.replace(/^\S+\s/, "") + (modalitatT() === "torns" ? " · per torns" : ""),
+  prepara: async () => (modalitatT() === "torns" ? { skin, torns: true, jugadaLliure: true, saltaMs: 120000 } : { skin }),
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
+  juga: (d) => {
+    if (d.skin && SKINS[d.skin]) skin = d.skin;
+    $("bNova").style.display = "none";
+    if (d.torns) { ST = { t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "", jugant: false }; punts = 0; fi = true; bola = null; avis("Esperant que comenci…", 600000); marcador(); return; }
+    DIRP = true; nova();
+  }
+});
 </script>
 <script src="../violentometre.js"></script>
 </body>
