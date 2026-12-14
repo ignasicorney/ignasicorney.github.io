@@ -415,6 +415,36 @@
     mostraResultats();
   }
   const esDAquest = (r) => r.joc === C.joc || (r.joc === "directe" && String(r.tema || "").startsWith(C.nom));
+  // 14.12.2026: resum visual (colors de les notes de la Bitàcola: <47 vermell, 47-66 groc, 67-86 verd, ≥87 blau)
+  const colorPct = (p) => (p == null ? "#c9c7c0" : p < 47 ? "#d0473a" : p < 67 ? "#e0a800" : p < 87 ? "#2f8f5b" : "#2b6cb0");
+  function sparkline(v) {
+    if (v.length < 2) return "";
+    const W = 96, H = 26, x = (i) => 3 + (i * (W - 6)) / (v.length - 1), y = (p) => H - 3 - (p * (H - 6)) / 100;
+    const pts = v.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" "), u = v[v.length - 1];
+    return '<svg class="dr-spark" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Evolució: ' + v.join(" %, ") + ' %"><title>Evolució de les darreres partides: ' + v.join(" % · ") + ' %</title><line x1="0" x2="' + W + '" y1="' + y(50).toFixed(1) + '" y2="' + y(50).toFixed(1) + '" stroke="#e3e1db" stroke-dasharray="2 3"/><polyline points="' + pts + '" fill="none" stroke="#8a877f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="' + x(v.length - 1).toFixed(1) + '" cy="' + y(u).toFixed(1) + '" r="3" fill="' + colorPct(u) + '"/></svg>';
+  }
+  function graficResultats(fitxa, ordre) {
+    const n = fitxa.length, jugat = fitxa.filter((f) => f.rs.length), amb = fitxa.filter((f) => f.m != null);
+    const partides = fitxa.reduce((s, f) => s + f.rs.length, 0);
+    const mitjClasse = amb.length ? Math.round(amb.reduce((s, f) => s + f.m, 0) / amb.length) : null;
+    const maxP = Math.max(1, ...fitxa.map((f) => f.rs.length));
+    const ord = fitxa.slice();
+    if (ordre === "mitjana") ord.sort((a, b) => (b.m == null ? -1 : b.m) - (a.m == null ? -1 : a.m));
+    else if (ordre === "partides") ord.sort((a, b) => b.rs.length - a.rs.length);
+    const pctJ = n ? Math.round((100 * jugat.length) / n) : 0;
+    const kpi = '<div class="dr-kpis"><div class="dr-kpi"><span>Han jugat</span><b>' + jugat.length + ' <small>de ' + n + '</small></b><i class="dr-kbar"><i style="width:' + pctJ + '%"></i></i></div>' +
+      '<div class="dr-kpi"><span>Partides</span><b>' + partides + "</b><small>" + (jugat.length ? "≈ " + (partides / jugat.length).toFixed(1).replace(".", ",") + " per alumne que juga" : "cap encara") + "</small></div>" +
+      '<div class="dr-kpi"><span>Mitjana de la classe</span><b style="color:' + colorPct(mitjClasse) + '">' + (mitjClasse == null ? "—" : mitjClasse + " %") + "</b><small>dels qui han jugat</small></div>" +
+      '<div class="dr-kpi"><span>Sense jugar</span><b class="' + (n - jugat.length ? "dr-mal" : "") + '">' + (n - jugat.length) + "</b><small>" + (n - jugat.length ? "alumnes" : "tothom ha jugat ✔") + "</small></div></div>";
+    const files = ord.map((f) => {
+      const np = f.rs.length;
+      const barra = np ? (f.m == null ? '<span class="dr-suau">sense encerts comptats</span>' : '<span class="dr-gbar"><i style="width:' + Math.max(f.m, 2) + "%;background:" + colorPct(f.m) + '"></i></span><b class="dr-gpct" style="color:' + colorPct(f.m) + '">' + f.m + " %</b>") : '<span class="dr-suau">no ha jugat</span>';
+      return '<div class="dr-gfila' + (np ? "" : " dr-gzero") + '"><span class="dr-gnom">' + esc(f.a) + '</span><span class="dr-gpart" title="' + np + ' partides"><i style="width:' + Math.round((100 * np) / maxP) + '%"></i><em class="' + (np ? "" : "dr-mal") + '">' + np + '<span class="dr-gpu"> ' + (np === 1 ? "partida" : "partides") + "</span></em></span>" + '<span class="dr-gmitj">' + barra + '</span><span class="dr-gevol">' + sparkline(f.evol) + '</span><span class="dr-gdata dr-suau">' + (np ? dataHora(f.rs[0].quan) : "") + "</span></div>";
+    }).join("");
+    return kpi + '<div class="dr-fila dr-gopc"><label class="dr-l">Ordena per <select id="rOrdre"><option value="alfa">llista de la classe</option><option value="mitjana">mitjana d\'encerts</option><option value="partides">partides jugades</option></select></label>' +
+      '<span class="dr-llegenda"><i style="background:#d0473a"></i>&lt; 47 %<i style="background:#e0a800"></i>47-66 %<i style="background:#2f8f5b"></i>67-86 %<i style="background:#2b6cb0"></i>≥ 87 %</span></div>' +
+      '<div class="dr-graf"><div class="dr-gfila dr-gcap"><span>Alumne</span><span>Partides</span><span>Mitjana d\'encerts</span><span>Evolució</span><span>Darrera vegada</span></div>' + files + "</div>";
+  }
   async function mostraResultats() {
     const cl = $("rC").value, des = $("rDes").value ? new Date($("rDes").value + "T00:00").getTime() : 0;
     try {
@@ -425,13 +455,20 @@
       for (const a of c.alumnes) per[a] = [];
       for (const r of RES) (per[r.alumne] = per[r.alumne] || []).push(r);
       const nom = (r) => NOMS_JOCS[r.joc] || r.joc;
-      $("rCos").innerHTML = '<h3>Resum per alumne</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th></tr>' +
-        Object.entries(per).map(([a, rs]) => {
-          const amb = rs.filter((r) => r.total > 0);
-          const mitj = amb.length ? Math.round(100 * amb.reduce((s, r) => s + r.encerts / r.total, 0) / amb.length) + " %" : "—";
-          return "<tr><td>" + esc(a) + "</td><td>" + (rs.length || '<span class="dr-mal">0</span>') + "</td><td>" + mitj + "</td><td>" + (rs.length ? dataHora(rs[0].quan) : "—") + "</td></tr>";
-        }).join("") + '</table></div><h3>Totes les partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th></tr>' +
+      const vista = llegeixL("dr-r-vista", "grafic"), ordre = llegeixL("dr-r-ordre", "alfa");
+      const fitxa = Object.entries(per).map(([a, rs]) => {
+        const amb = rs.filter((r) => r.total > 0);
+        const m = amb.length ? Math.round(100 * amb.reduce((s, r) => s + r.encerts / r.total, 0) / amb.length) : null;
+        return { a, rs, m, evol: amb.slice(0, 12).reverse().map((r) => Math.round(100 * r.encerts / r.total)) };
+      });
+      const taula = '<div class="dr-tcont"><table class="dr-t2"><tr><th>Alumne</th><th>Partides</th><th>Mitjana d\'encerts</th><th>Darrera vegada</th></tr>' +
+        fitxa.map((f) => "<tr><td>" + esc(f.a) + "</td><td>" + (f.rs.length || '<span class="dr-mal">0</span>') + "</td><td>" + (f.m == null ? "—" : f.m + " %") + "</td><td>" + (f.rs.length ? dataHora(f.rs[0].quan) : "—") + "</td></tr>").join("") + "</table></div>";
+      $("rCos").innerHTML = '<div class="dr-rcap"><h3>Resum per alumne</h3><span class="dr-seg" id="rVista"><button type="button" data-v="grafic" aria-pressed="' + (vista !== "taula") + '">📊 Gràfic</button><button type="button" data-v="taula" aria-pressed="' + (vista === "taula") + '">📋 Taula</button></span></div>' +
+        (vista === "taula" ? taula : graficResultats(fitxa, ordre)) +
+        '<h3>Totes les partides</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Alumne</th><th>Joc</th><th>Tema</th><th>Encerts</th><th>Punts</th></tr>' +
         (RES.length ? RES.map((r) => "<tr><td>" + dataHora(r.quan) + "</td><td>" + esc(r.alumne) + "</td><td>" + esc(nom(r)) + "</td><td>" + esc(r.tema || "") + (r.detall ? '<br><span class="dr-suau">' + esc(r.detall) + "</span>" : "") + "</td><td>" + (r.total ? r.encerts + "/" + r.total : "") + "</td><td>" + (r.punts || "") + "</td></tr>").join("") : '<tr><td colspan="6" class="dr-suau">Encara no hi ha cap partida.</td></tr>') + "</table></div>";
+      $("rVista").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { desaL("dr-r-vista", b.dataset.v); mostraResultats(); }));
+      if ($("rOrdre")) { $("rOrdre").value = ordre; $("rOrdre").addEventListener("change", () => { desaL("dr-r-ordre", $("rOrdre").value); mostraResultats(); }); }
       $("rCsv").onclick = () => {
         const files = [["Data", "Alumne", "Joc", "Tema", "Encerts", "Total", "Punts", "Detall"]].concat(RES.map((r) => [dataHora(r.quan), r.alumne, nom(r), r.tema, r.encerts, r.total, r.punts, r.detall]));
         const csv = "﻿" + files.map((f) => f.map((x) => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"').join(";")).join("\r\n");
@@ -680,6 +717,13 @@
       ".dr-pests{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-pest{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #e3e1db;background:#fff;cursor:pointer}.dr-pest[aria-pressed=true]{background:#b4462c;border-color:#b4462c;color:#fff}" +
       ".dr-pcarta{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:14px 18px;margin-bottom:12px}.dr-pcarta h3{margin:0 0 8px;font-size:1.15rem}.dr-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}" +
       ".dr-tcont{overflow-x:auto}.dr-t2{width:100%;border-collapse:collapse;font-size:.95rem}.dr-t2 th{text-align:left;background:#f3f1ec;padding:6px 8px}.dr-t2 td{padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}.dr-mal{color:#c33;font-weight:700}" +
+      ".dr-rcap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px}.dr-rcap h3{margin:0}.dr-seg{display:inline-flex;border:1px solid #e3e1db;border-radius:999px;overflow:hidden}.dr-seg button{font:inherit;font-size:.9rem;padding:5px 12px;border:0;background:#fff;cursor:pointer}.dr-seg button[aria-pressed=true]{background:#b4462c;color:#fff}" +
+      ".dr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 10px}.dr-kpi{background:#f6f5f2;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}.dr-kpi span{color:#6b6b66;font-size:.88rem}.dr-kpi b{font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}.dr-kpi b small{font-size:.95rem;color:#6b6b66;font-weight:400}.dr-kpi>small{color:#6b6b66;font-size:.8rem}.dr-kbar{display:block;height:6px;border-radius:3px;background:#e3e1db;margin-top:6px;overflow:hidden}.dr-kbar i{display:block;height:100%;background:#2f8f5b}" +
+      ".dr-gopc{justify-content:space-between}.dr-gopc .dr-l{margin:4px 0}.dr-llegenda{font-size:.85rem;color:#6b6b66;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.dr-llegenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 2px 0 8px}" +
+      ".dr-graf{margin:4px 0 12px}.dr-gfila{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(70px,.7fr) minmax(150px,2fr) 104px 140px;gap:12px;align-items:center;padding:7px 8px;border-bottom:1px solid #eee}.dr-gcap{background:#f3f1ec;font-weight:700;font-size:.9rem;border-radius:8px 8px 0 0}.dr-gzero .dr-gnom{color:#8a877f}" +
+      ".dr-gpart{position:relative;height:20px;display:flex;align-items:center}.dr-gpart i{position:absolute;left:0;top:4px;bottom:4px;background:#efe7e2;border-radius:4px}.dr-gpart em{position:relative;font-style:normal;font-variant-numeric:tabular-nums;padding-left:6px}" +
+      ".dr-gmitj{display:flex;align-items:center;gap:8px}.dr-gbar{flex:1;height:14px;background:#f0eee9;border-radius:7px;overflow:hidden}.dr-gbar i{display:block;height:100%;border-radius:7px}.dr-gpct{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}.dr-gdata{font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}.dr-spark{display:block}.dr-gpu{display:none}" +
+      "@media(max-width:760px){.dr-kpis{grid-template-columns:1fr 1fr}.dr-gcap{display:none}.dr-gfila{grid-template-columns:1fr auto;gap:4px 10px}.dr-gnom{font-weight:700}.dr-gmitj{grid-column:1/-1}.dr-gevol{grid-column:1}.dr-gdata{text-align:right}.dr-gpart{justify-content:flex-end}.dr-gpart i{display:none}.dr-gpu{display:inline!important}}" +
       ".dr-text{width:100%;font:inherit;padding:8px;border:2px solid #e3e1db;border-radius:10px;box-sizing:border-box}.dr-tria-al{background:#f6f5f2;border-radius:10px;padding:8px 10px;margin:8px 0}.dr-tria-llista{columns:3 180px;font-size:.92rem}.dr-tria-llista label{display:block}" +
       ".dr-codi{font-size:1.5rem!important;letter-spacing:.15em;width:8em}.dr-avis{color:#c33;min-height:1.2em}.dr-suau{color:#6b6b66;font-size:.92rem}.dr-gran{font-size:2rem;font-weight:700;color:#b4462c;margin:4px 0}" +
       ".dr-peu{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px}" +
