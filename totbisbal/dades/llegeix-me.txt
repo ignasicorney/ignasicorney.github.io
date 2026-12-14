@@ -1,1 +1,3 @@
 Fitxers de dades de l'arxiu de totbisbal (generats des de la base de dades original).
+
+hemeroteca.json: índex únic de tot l'arxiu per al cercador de l'hemeroteca (bot); es regenera amb index_hemeroteca.py.
