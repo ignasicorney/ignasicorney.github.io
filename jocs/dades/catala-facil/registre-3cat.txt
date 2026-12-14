@@ -1,4 +1,4 @@
-12.12.2026 14:23
+14.12.2026 22:56
 pàgina https://www.3cat.cat/tv3/sx3/catala-facil/capitols/: 12 identificadors
 pàgina https://www.3cat.cat/tv3/sx3/catala-facil/: 8 identificadors
 pàgina https://www.3cat.cat/3cat/catala-facil/capitols/: 42 identificadors
@@ -32,18 +32,6 @@ variant https://api.3cat.cat/videos?_format=json&programatv_id=75660&items_pagin
 3Cat 6400225 · T1xC10 - Anar a comprar · 433s · 142 línies
 3Cat 6400226 · T1xC11 - Les parts del cos · 500s · 178 línies
 3Cat 6400230 · T1xC12 - Fer tràmits · 524s · 175 línies
-3Cat 6399947 · T2xC1 - Hola! · 432s · 163 línies
-3Cat 6399949 · T2xC2 - Ens presentem? · 477s · 167 línies
-3Cat 6399946 · T2xC3 - Estic bé! · 374s · 128 línies
-3Cat 6399954 · T2xC4 - Els familiars propers · 431s · 168 línies
-3Cat 6399962 · T2xC5 - Buscar feina · 441s · 148 línies
-3Cat 6399959 · T2xC6 - Anem a classe! · 385s · 138 línies
-3Cat 6399960 · T2xC7 - Compto fins a 20! · 426s · 153 línies
-3Cat 6399964 · T2xC8 - Compartim pis? · 459s · 144 línies
-3Cat 6399961 · T2xC9 - M'he perdut! · 423s · 141 línies
-3Cat 6399956 · T2xC10 - El meu barri · 353s · 118 línies
-3Cat 6399958 · T2xC11 - M'agrada fer regals · 368s · 120 línies
-3Cat 6399955 · T2xC12 - Ens vestim de gala · 433s · 144 línies
 3Cat 6407538 · T3xC1 - Disfressar-se per Carnestoltes · 499s · 173 línies
 3Cat 6407539 · T3xC2 - Celebrar Sant Jordi · 559s · 208 línies
 3Cat 6407536 · T3xC3 - Com arribar a Montserrat · 553s · 165 línies
@@ -62,6 +50,18 @@ variant https://api.3cat.cat/videos?_format=json&programatv_id=75660&items_pagin
 3Cat 6408516 · T3xC16 - Organitzar-se la vida amb un nadó · 555s · 171 línies
 3Cat 6408505 · T3xC17 - Preparar la tornada a la feina · 521s · 194 línies
 3Cat 6408514 · T3xC18 - Entendre el mapa del metro · 496s · 173 línies
+3Cat 6399947 · T2xC1 - Hola! · 432s · 163 línies
+3Cat 6399949 · T2xC2 - Ens presentem? · 477s · 167 línies
+3Cat 6399946 · T2xC3 - Estic bé! · 374s · 128 línies
+3Cat 6399954 · T2xC4 - Els familiars propers · 431s · 168 línies
+3Cat 6399962 · T2xC5 - Buscar feina · 441s · 148 línies
+3Cat 6399959 · T2xC6 - Anem a classe! · 385s · 138 línies
+3Cat 6399960 · T2xC7 - Compto fins a 20! · 426s · 153 línies
+3Cat 6399964 · T2xC8 - Compartim pis? · 459s · 144 línies
+3Cat 6399961 · T2xC9 - M'he perdut! · 423s · 141 línies
+3Cat 6399956 · T2xC10 - El meu barri · 353s · 118 línies
+3Cat 6399958 · T2xC11 - M'agrada fer regals · 368s · 120 línies
+3Cat 6399955 · T2xC12 - Ens vestim de gala · 433s · 144 línies
 3Cat 6420088 · Resumir un llibre · 240s · 85 línies
 3Cat 6408504 · T3xC19 - Deixar d'arribar tard · 434s · 145 línies
 3Cat 6408510 · T3xC20 - Demanar ajuda al 112 · 566s · 210 línies
