@@ -30,11 +30,13 @@ permalink: /jocs/connexions/
 .accions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 body.pissarra .peca{min-height:110px;font-size:1.5rem}
 body.pissarra .grup{min-height:110px;font-size:1.3rem}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px;width:100%}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/termes.js"></script>
 </head>
@@ -105,7 +107,9 @@ function pinta(avis) {
   gr.querySelectorAll(".peca").forEach((b) => b.addEventListener("click", () => {
     if (P.fi) return;
     const p = b.dataset.p;
+    if (ST && !ST.meu) return;
     if (P.sel.has(p)) P.sel.delete(p); else if (P.sel.size < 4) P.sel.add(p);
+    if (ST) return pintaST();
     pinta();
   }));
   $("vides").innerHTML = "Errors: " + [0, 1, 2, 3].map((i) => '<span class="vida' + (i < P.errors ? " perduda" : "") + '"></span>').join("");
@@ -130,6 +134,7 @@ function pinta(avis) {
   }
 }
 function comprova() {
+  if (ST) { if (!ST.meu || P.sel.size !== 4 || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; Directe.jugada("k" + [...P.sel].map((p) => ST.ordre.indexOf(p)).join("-")); P.sel.clear(); return pintaST(); }
   const sel = [...P.sel], gs = sel.map((p) => P.peces.find((x) => x.p === p).g);
   const clau = sel.slice().sort().join("|");
   if (P.intents.includes(clau)) return pinta(["mal", "Aquesta combinació ja l'has provada."]);
@@ -161,7 +166,52 @@ E.pastilles("tema", tema, (v) => { tema = v; desa("con-tema", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
-var DIRC = null;
+var DIRC = null, ST = null;   // ST: partida en directe per torns
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom veu les mateixes 16 paraules. Quan et toca, tries quatre paraules i les comproves:
+// si són un grup, és teu (un punt). Els errors són de tots: amb quatre, s'acaba. Jugades: «k3-7-9-15».
+const modalitatT = Torns.fila(null, "un grup cadascú");
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  P.resolts = []; P.errors = 0; P.fi = false; P.encertats = 0; let darrer = null;
+  for (const j of t.jugades) {
+    if (P.fi) break;
+    const m = /^k(\d+)-(\d+)-(\d+)-(\d+)$/.exec(j.l); if (!m) continue;
+    const gs = [m[1], m[2], m[3], m[4]].map((x) => P.peces.find((y) => y.p === ST.ordre[+x])).filter(Boolean).map((x) => x.g);
+    const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++;
+    const comptes = {}; gs.forEach((g) => { comptes[g] = (comptes[g] || 0) + 1; });
+    const max = Math.max(0, ...Object.values(comptes));
+    if (gs.length === 4 && max === 4 && !P.resolts.includes(gs[0])) { P.resolts.push(gs[0]); s2.punts++; s2.encerts++; darrer = { n: j.n, ok: true, g: gs[0] }; }
+    else { P.errors++; darrer = { n: j.n, ok: false, gairebe: max === 3 }; }
+    if (P.resolts.length === 4) P.fi = true;
+    if (P.errors >= 4) { P.encertats = P.resolts.length; for (let k = 0; k < 4; k++) if (!P.resolts.includes(k)) P.resolts.push(k); P.fi = true; }
+  }
+  ST.st = st; ST.darrer = darrer; ST.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !P.fi && qui.nom === ST.jo && ST.enviat !== ST.k;
+  if (!ST.meu) P.sel.clear();
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
+  pinta();
+  const ac = $("accions"); if (P.fi) ac.innerHTML = ""; else { const b = $("bComprova"); if (b) b.disabled = !ST.meu || P.sel.size !== 4; }
+  if (!ST.meu) $("graella").querySelectorAll(".peca").forEach((b) => { b.disabled = true; });
+  let mc = $("marcadorC");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorC"; mc.className = "marcador-s"; $("graella").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !P.fi ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  const a = $("avis");
+  const fet = d ? esc(d.n) + (d.ok ? ": ✔ " + esc(P.grups[d.g].nom) + " · " : d.gairebe ? ": ✘ gairebé (tres d'un grup) · " : ": ✘ no és un grup · ") : "";
+  if (P.fi) { a.className = "avis " + (P.errors >= 4 ? "mal" : "ok"); a.innerHTML = P.errors >= 4 ? "S'han acabat els intents (4 errors)." : "🏁 Tots els grups trobats!"; }
+  else {
+    const passat = Directe.ara() - t.tornInici, salta = !ST.meu && (!qui.on || passat > 60000);
+    ST.saltaVist = salta;
+    a.className = "avis" + (d ? (d.ok ? " ok" : " mal") : "");
+    a.innerHTML = fet + (ST.meu ? "<b>🎯 Et toca a tu! Tria quatre paraules del mateix grup i comprova-les.</b>" : "Torn de " + esc(nomDe(qui))) + (salta ? ' <button type="button" class="boto clar" id="bSaltaC">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSaltaC"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  }
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + P.fi; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: 4, fet: P.fi, detall: m.encerts + " grups trobats" }); } }
+}
 function carregaC(i) {
   DIRC.i = i;
   const d = DIRC.puz[i];
@@ -171,8 +221,19 @@ function carregaC(i) {
 Directe.configura({
   joc: "connexions", nom: "Connexions", temps: 300, quantitat: { et: "Connexions seguides", v: [1, 2, 3, 5], def: 1 },
   tema: () => (ll === "ca" ? "Català" : "Castellano") + " · " + { lit: "autors per èpoques", llengua: "llengua i literatura", barreja: "barreja" }[tema],
-  prepara: (n) => { const puz = []; for (let k = 0; k < (n || 1); k++) { nova(); puz.push({ grups: P.grups, ordre: P.peces.map((x) => x.p) }); } return { ll, tema, puz }; },
-  juga: (d) => { ll = d.ll; tema = d.tema; DIRC = { puz: d.puz, i: 0, punts: 0, enc: 0, err: 0 }; carregaC(0); }
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
+  prepara: (n) => { if (modalitatT() === "torns") { nova(); return { ll, tema, puz: [{ grups: P.grups, ordre: P.peces.map((x) => x.p) }], torns: true, jugadaLliure: true, saltaMs: 60000 }; } const puz = []; for (let k = 0; k < (n || 1); k++) { nova(); puz.push({ grups: P.grups, ordre: P.peces.map((x) => x.p) }); } return { ll, tema, puz }; },
+  juga: (d) => {
+    if (d.torns) {
+      ll = d.ll; tema = d.tema; const z = d.puz[0];
+      P = { grups: z.grups, peces: z.ordre.map((p) => ({ p, g: z.grups.findIndex((g) => g.paraules.includes(p)) })), sel: new Set(), resolts: [], errors: 0, intents: [], fi: false };
+      ST = { ordre: z.ordre, t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "" };
+      const bn = $("bNova"); if (bn) bn.style.display = "none";
+      pinta();
+      setInterval(() => { if (!ST.t || P.fi || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 60000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    }
+    ll = d.ll; tema = d.tema; DIRC = { puz: d.puz, i: 0, punts: 0, enc: 0, err: 0 }; carregaC(0); }
 });
 </script>
 <script src="../violentometre.js"></script>
