@@ -1020,7 +1020,7 @@ export class Cursa {
       if (msg.t === "jugada") {
         const tc = est.tc || {};
         const l = String(msg.l || "").toLowerCase();
-        if (de !== nom || !(tc.lliure ? /^[a-z0-9ñçàáèéíïòóúü·\-+]{1,14}$/ : /^[a-zñç]$/).test(l) || est.jugades.length > 3000) return;
+        if (de !== nom || !(tc.lliure ? /^[a-z0-9ñçàáèéíïòóúü·\-+]{1,40}$/ : /^[a-zñç]$/).test(l) || est.jugades.length > 3000) return;
         est.jugades.push({ n: nom, l });
         if (tc.repeteix && l.endsWith("+")) { est.tornInici = Date.now(); await this.desa(); this.difon(); return; }
       } else {
