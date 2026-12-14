@@ -6381,7 +6381,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   };
 
   // ---- Interfície ----
-  let qGrup = 0, qFull = 0, qFormules = false, qDeures = false;
+  let qGrup = 0, qFull = -1, qFormules = false, qDeures = false;
   // Faltes de deures: g.deures = { "Nom de l'alumne": ["2026-11-13", …] }, per grup (valen per a tots els fulls)
   const TRIMESTRES = [
     { nom: "1r", de: INICI_CURS, fins: "2026-12-04" },      // fi del 1r trimestre
@@ -6538,7 +6538,23 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     q.sobre2 = "2026-12-03";
   }
   function grupActual() { const q = Q(); if (!q.grups.length) return null; qGrup = Math.min(qGrup, q.grups.length - 1); return q.grups[qGrup]; }
-  function fullActual(g) { if (!g || !g.fulls.length) return null; qFull = Math.min(qFull, g.fulls.length - 1); return g.fulls[qFull]; }
+  // 15.12.2026: en obrir la Bitàcola o canviar de grup, s'obre el full del trimestre d'avui (qFull = -1); els altres fulls, al desplegable
+  const idxFullTrim = g => { const tA = trimDe(avuiISO()); return g.fulls.findIndex(x => { const m = String(x.nom).match(/([123])\s*(r|n|er|º|a)?\s*trim/i); return !!m && TRIMESTRES[Number(m[1]) - 1] === tA; }); };
+  // Si el grup encara no té el full del trimestre d'avui, es crea en blanc: els mateixos alumnes i columnes que el trimestre anterior, sense cap nota
+  function creaFullTrim(g) {
+    const tA = trimDe(avuiISO()), n = TRIMESTRES.indexOf(tA) + 1;
+    if (!g || idxFullTrim(g) >= 0 || n < 1) return;
+    const nT = x => { const m = String(x.nom).match(/^([123])\s*(r|n|er|º|a)?\s*trim/i); return m ? Number(m[1]) : 0; };
+    let ant = -1; g.fulls.forEach((x, i) => { const k = nT(x); if (k && k < n && (ant < 0 || k >= nT(g.fulls[ant]))) ant = i; });
+    const base = g.fulls[ant >= 0 ? ant : 0];
+    const nou = { nom: tA.nom + " TRIMESTRE", columnes: JSON.parse(JSON.stringify(base.columnes || [])), files: (base.files || []).map(r => ({ nom: r.nom, v: {}, o: {} })) };
+    const pos = ant >= 0 ? ant + 1 : g.fulls.findIndex(x => /^final$/i.test(String(x.nom).trim()));
+    if (pos >= 0) g.fulls.splice(pos, 0, nou); else g.fulls.push(nou);
+    qFull = g.fulls.indexOf(nou);
+    desa(); pintaAlumnes();
+    const cos = $("alumCos"); if (cos) cos.insertAdjacentHTML("afterbegin", '<p class="avis" style="color:var(--suau)">Full «' + esc(nou.nom) + "» de " + esc(nomGrup(g.nom)) + " creat en blanc. El del trimestre anterior queda desat al desplegable.</p>");
+  }
+  function fullActual(g) { if (!g || !g.fulls.length) return null; if (qFull < 0) { const i = idxFullTrim(g); qFull = i >= 0 ? i : 0; } qFull = Math.min(qFull, g.fulls.length - 1); return g.fulls[qFull]; }
   // Ordre dels grups per curs i lletra (1r A, 1r I, 1r J, 4t B…) i nom de mostra amb espai
   const clauGrup = nom => { const m = String(nom).trim().match(/^(\d+)\s*([a-zàèé]*)\s*([A-Z])$/i); return m ? [Number(m[1]), m[3].toUpperCase()] : [99, String(nom)]; };
   const ordenaGrups = (a, b) => { const x = clauGrup(a.nom), y = clauGrup(b.nom); return x[0] - y[0] || x[1].localeCompare(y[1], "ca"); };
@@ -6580,6 +6596,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     let h = '<div class="alum-eines"><div class="vistes" role="group" aria-label="Grup">' +
       Q().grups.map((x, i) => '<button type="button" data-grup="' + i + '" aria-pressed="' + (x === g) + '" title="' + nAlGrup(x) + ' alumnes">' + esc(nomGrup(x.nom)) + ' <span class="n-grup">' + nAlGrup(x) + "</span></button>").join("") + "</div>" +
       '<select id="alumFull" aria-label="Full">' + g.fulls.map((x, i) => '<option value="' + i + '"' + (x === f ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") + "</select>" +
+      (idxFullTrim(g) < 0 ? '<button type="button" class="boto" data-q="fulltrim" title="Crea el full d\'aquest trimestre amb els mateixos alumnes i columnes, sense notes">➕ Full del ' + trimDe(avuiISO()).nom + " trimestre</button>" : "") +
       '<input type="search" id="alumCerca" placeholder="Cerca alumne…" value="' + esc(cerca) + '" style="flex:1 1 140px"></div>' +
       (tutorDe(g.nom) ? '<p class="tutor-grup">Tutor/a de ' + esc(nomGrup(g.nom)) + ": " + esc(tutorDe(g.nom)) + mailTutor(tutorDe(g.nom)) + "</p>" : (/^1r\s*[IJ]$/i.test(nomGrup(g.nom)) ? '<p class="tutor-grup">Grup barrejat: al costat de cada nom hi ha el grup d\'origen i el seu tutor/a</p>' : "")) +
       '<div class="alum-eines"><button type="button" class="boto clar" data-q="formules">⚙️ ' + (qFormules ? "Amaga les fórmules" : "Columnes i fórmules") + "</button>" +
@@ -6818,7 +6835,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   });
   $("alumCos").addEventListener("click", ev => {
     const b = ev.target.closest("[data-grup]");
-    if (b) { qGrup = Number(b.dataset.grup); qFull = 0; pintaAlumnes(); return; }
+    if (b) { qGrup = Number(b.dataset.grup); qFull = -1; pintaAlumnes(); return; }
     const bb = ev.target.closest("[data-rb2]"); if (bb) { accioBanc(bb); return; }
     const tdP = ev.target.closest("td.pts");
     if (tdP) { const gP = grupActual(); if (gP) obreSancions(gP, tdP.dataset.pts); return; }
@@ -6897,6 +6914,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (confirm("Vols treure la columna «" + el.querySelector(".fnom").value + "»? (No s'esborra del tot fins que premis «Desa les columnes».)")) el.remove();
     }
     else if (q.dataset.q === "desaform") desaFormules();
+    else if (q.dataset.q === "fulltrim") creaFullTrim(grupActual());
     else if (q.dataset.q === "drive") importaDeDrive(q);
   });
   $("alumCos").addEventListener("change", ev => {
@@ -7084,7 +7102,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       }
       q.grups.sort(ordenaGrups);
       q.actualitzat = avuiISO();
-      desa(); qGrup = 0; qFull = 0; pintaAlumnes();
+      desa(); qGrup = 0; qFull = -1; pintaAlumnes();
       estat(nous + (nous === 1 ? " grup importat." : " grups importats.") + (avisos.length ? " Columnes amb una fórmula que no s'ha pogut copiar (han quedat com a notes): " + avisos.join("; ") + "." : ""));
     } catch (e) {
       pintaAlumnes(); estat("No s'ha pogut importar: " + e.message);
