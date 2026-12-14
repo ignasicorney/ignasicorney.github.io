@@ -25,6 +25,7 @@ permalink: /jocs/mapa/
 .etiqueta{background:#fff;border:1px solid var(--linia);border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
 body.pissarra #mapa{height:72vh}
 body.pissarra .qui .nom{font-size:2rem}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px;width:100%}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="leaflet/leaflet.js"></script>
 <script src="leaflet/topojson-client.min.js"></script>
@@ -32,6 +33,7 @@ body.pissarra .qui .nom{font-size:2rem}
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 </head>
 <body>
@@ -73,7 +75,7 @@ const { $, esc, barreja, llegeix, desa } = E;
 let N = 10; const VISTA = [[35.6, -9.6], [44.2, 4.4]];
 let ll = llegeix("map-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
-let P = null, capa = null;
+let P = null, capa = null, ST = null;   // ST: partida en directe per torns
 
 // Mapa d'OpenStreetMap, amb poblacions i carrers. Si no es pot carregar, surten els contorns desats a la web.
 const mapa = L.map("mapa", { zoomSnap: 0.5, minZoom: 2, maxZoom: 19 });
@@ -114,7 +116,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPreg").textContent = Math.min(P.i + 1, P.autors.length); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ tema: () => ("Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]), punts: P.punts, encerts: P.res.filter((x) => x.p >= 70).length, total: P.autors.length, fet: P.fi });
+  if (window.Directe && !ST) Directe.progres({ tema: () => ("Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]), punts: P.punts, encerts: P.res.filter((x) => x.p >= 70).length, total: P.autors.length, fet: P.fi });
   const q = $("qui");
   if (P.fi) {
     const { nou, rec } = E.record("mapa-" + ll, P.punts);
@@ -134,12 +136,14 @@ function pinta(avis) {
 }
 mapa.on("click", (e) => {
   if (!P || P.fi || P.r.fet) return;
+  if (ST && !ST.meu) return;
   P.r.clic = [e.latlng.lat, L.Util.wrapNum(e.latlng.lng, [-180, 180], true)];
   capa.clearLayers();
   L.circleMarker(P.r.clic, { radius: 8, color: "#b4462c", fillColor: "#b4462c", fillOpacity: .8 }).addTo(capa);
   pinta();
 });
 function confirma() {
+  if (ST) { if (!ST.meu || !P.r.clic || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; Directe.jugada("c" + Math.round(P.r.clic[0] * 1000) + "x" + Math.round(P.r.clic[1] * 1000)); return pintaST(); }
   const r = P.r, bo = [r.a.lloc[1], r.a.lloc[2]], d = Math.round(km(r.clic, bo)), p = puntsDe(d);
   r.fet = true; P.punts += p; P.res.push({ nom: r.a.nom.replace(/ \(.*\)$/, ""), km: d, p });
   L.circleMarker(bo, { radius: 9, color: "#2f8f5b", fillColor: "#2f8f5b", fillOpacity: .9 }).addTo(capa)
@@ -171,6 +175,7 @@ function escriu(txt) {
   const t = nomLloc(txt); if (!t) return;
   const bons = llocsBons(r.a.lloc[0]);
   const be = bons.some((b) => b === t || (b.length >= 6 && lev(b, t) <= 1));
+  if (ST) { if (!ST.meu || ST.enviat === ST.k) return; if (be) { ST.enviat = ST.k; ST.meu = false; Directe.jugada("e"); return pintaST(); } }
   if (be) {
     const bo = [r.a.lloc[1], r.a.lloc[2]];
     r.fet = true; P.punts += 100; P.res.push({ nom: r.a.nom.replace(/ \(.*\)$/, ""), km: 0, p: 100 });
@@ -193,11 +198,73 @@ E.pissarra($("bPissarra"));
 document.addEventListener("fullscreenchange", () => setTimeout(() => mapa.invalidateSize(), 200));
 $("bPissarra").addEventListener("click", () => setTimeout(() => mapa.invalidateSize(), 300));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Un autor cadascú: qui li toca escriu on va néixer (100 punts si l'encerta) o el marca al mapa
+// (punts segons la distància). Tothom en veu el resultat. Jugades: «e» (escrit bé) o «c41383x2177» (clic, en mil·lèsimes de grau).
+const modalitatT = Torns.fila(null, "un autor cadascú");
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  const res = [];
+  t.jugades.forEach((j) => {
+    const a = P.autors[res.length]; if (!a) return;
+    const bo = [a.lloc[1], a.lloc[2]], s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++;
+    let p = 0, clic = null, d = 0;
+    if (j.l === "e") p = 100;
+    else { const m = /^c(-?\d+)x(-?\d+)$/.exec(j.l); if (m) { clic = [Number(m[1]) / 1000, Number(m[2]) / 1000]; d = Math.round(km(clic, bo)); p = puntsDe(d); } }
+    s2.punts += p; if (p >= 70) s2.encerts++;
+    res.push({ n: j.n, a, p, d, clic, bo });
+  });
+  const ara = Date.now();
+  if (t.jugades.length > ST.vistes) { if (ST.vistes || t.jugades.length) ST.mostraFins = ara + 3500; ST.vistes = t.jugades.length; }
+  const acabat = res.length >= P.autors.length, mostra = res.length && (ara < ST.mostraFins || acabat);
+  ST.st = st; ST.res = res; ST.k = t.jugades.length; ST.acabat = acabat; ST.mostra = mostra;
+  const i = mostra ? res.length - 1 : res.length;
+  if (ST.i !== i || !P.r) { ST.i = i; P.i = i; P.r = { a: P.autors[Math.min(i, P.autors.length - 1)], clic: null, fet: false }; capa.clearLayers(); mapa.fitBounds(VISTA); }
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !acabat && !mostra && qui.nom === ST.jo && ST.enviat !== ST.k;
+  if (mostra && !acabat) setTimeout(() => { if (ST.t === t) { refaST(t); pintaST(); } }, ST.mostraFins - ara + 60);
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {};
+  let avis = null;
+  if (ST.mostra) {
+    const r = ST.res[ST.res.length - 1];
+    P.r.fet = true; capa.clearLayers();
+    L.circleMarker(r.bo, { radius: 9, color: "#2f8f5b", fillColor: "#2f8f5b", fillOpacity: .9 }).addTo(capa).bindTooltip(esc(r.a.lloc[0]), { permanent: true, direction: "top", className: "etiqueta", offset: [0, -8] });
+    if (r.clic) { L.circleMarker(r.clic, { radius: 8, color: "#b4462c", fillColor: "#b4462c", fillOpacity: .8 }).addTo(capa); L.polyline([r.clic, r.bo], { color: "#6b6b66", dashArray: "6 6", weight: 2 }).addTo(capa); mapa.fitBounds(L.latLngBounds([r.clic, r.bo]), { padding: [50, 50], maxZoom: 12 }); }
+    else mapa.setView(r.bo, 8);
+    avis = [r.p >= 70 ? "ok" : r.p > 0 ? "" : "mal", esc(r.n) + ": " + (r.clic ? "s'ha quedat a " + r.d.toLocaleString("ca") + " km de <b>" + esc(r.a.lloc[0]) + "</b>" : "✔ ho ha escrit bé: <b>" + esc(r.a.lloc[0]) + "</b>") + " · +" + r.p + " punts" + (ST.acabat ? " · 🏁 Partida acabada" : "")];
+  } else {
+    const passat = Directe.ara() - t.tornInici, salta = !ST.meu && (!qui.on || passat > 75000);
+    ST.saltaVist = salta;
+    avis = ["", ST.meu ? "<b>🎯 Et toca a tu! Escriu on va néixer o marca-ho al mapa.</b>" : "Torn de " + esc(nomDe(qui)) + (salta ? ' <button type="button" class="boto clar" id="bSaltaM">⏭ Passa-li el torn</button>' : "")];
+  }
+  pinta(avis);
+  ["bSeg", "bTorna"].forEach((b) => { const x = $(b); if (x) x.remove(); });
+  if (!ST.meu) { $("fEscriu").style.display = "none"; const bc = $("bConf"); if (bc) bc.remove(); }
+  const bs = $("bSaltaM"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  let mc = $("marcadorM");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorM"; mc.className = "marcador-s"; $("qui").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !ST.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  $("nPunts").textContent = (ST.st[ST.jo] || {}).punts || 0;
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + ST.acabat; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: ST.acabat, detall: m.total + " autors" }); } }
+}
 Directe.configura({
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "mapa", nom: "Mapa literari", temps: 420, quantitat: { et: "Autors", v: [5, 10, 15, 20], def: 10 },
   tema: () => "Literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll],
-  prepara: (n) => { N = n || 10; nova(); $("nN").textContent = P.autors.length; return { ll, noms: P.autors.map((a) => a.nom) }; },
-  juga: (d) => { ll = d.ll; N = d.noms.length; $("nN").textContent = N; P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false }; ronda(); setTimeout(() => mapa.invalidateSize(), 200); }
+  prepara: (n) => { N = n || 10; nova(); $("nN").textContent = P.autors.length; const d = { ll, noms: P.autors.map((a) => a.nom) }; return modalitatT() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 75000 }) : d; },
+  juga: (d) => {
+    if (d.torns) {
+      ll = d.ll; N = d.noms.length; $("nN").textContent = N;
+      P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false };
+      ST = { t: null, jo: "", st: {}, res: [], k: 0, enviat: -1, clau: "", vistes: 0, mostraFins: 0, i: -1 };
+      const bn = $("bNova"); if (bn) bn.style.display = "none";
+      ronda(); setTimeout(() => mapa.invalidateSize(), 200);
+      setInterval(() => { if (!ST.t || ST.acabat || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 75000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    } ll = d.ll; N = d.noms.length; $("nN").textContent = N; P = { autors: d.noms.map((n) => LIT.autors.find((a) => a.nom === n)).filter(Boolean), i: 0, punts: 0, res: [], fi: false }; ronda(); setTimeout(() => mapa.invalidateSize(), 200); }
 });
 </script>
 <script src="../violentometre.js"></script>
