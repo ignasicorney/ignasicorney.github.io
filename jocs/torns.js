@@ -16,6 +16,11 @@
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let S = null, modalitat = "torns";
+  const TXT = {
+    ca: { preg: "Pregunta", de: "de", espera: "Esperant que comenci…", acabada: "🏁 Partida acabada", be: " l'ha encertada! ✔", temps: ": s'ha acabat el temps ⏰", mal: " ha fallat ✘", era: " Era: ", toca: "🎯 Et toca a tu! Tria la resposta.", tocaE: "🎯 Et toca a tu! Escriu la resposta.", respon: "👀 Respon ", pensa: ". Pensa què hi diries tu!", passa: "⏭ Passa-li el torn", escriuQui: "✍️ Escriu la resposta qui li toca", ph: "Escriu la resposta…", bt: "Respon" },
+    es: { preg: "Pregunta", de: "de", espera: "Esperando a que empiece…", acabada: "🏁 Partida terminada", be: " ¡ha acertado! ✔", temps: ": se ha acabado el tiempo ⏰", mal: " ha fallado ✘", era: " Era: ", toca: "🎯 ¡Te toca! Elige la respuesta.", tocaE: "🎯 ¡Te toca! Escribe la respuesta.", respon: "👀 Responde ", pensa: ". ¡Piensa qué dirías tú!", passa: "⏭ Pásale el turno", escriuQui: "✍️ Escribe la respuesta a quien le toca", ph: "Escribe la respuesta…", bt: "Responder" }
+  };
+  const T = () => TXT[(S && S.ll) || "ca"] || TXT.ca;
   const net = (x, exacte) => {
     let t = String(x || "").toLowerCase().replace(/l·l/g, "ll").replace(/l\.l/g, "ll").replace(/[’']/g, "'").trim();
     if (!exacte) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -25,7 +30,7 @@
   function estil() {
     if (document.getElementById("tornsEstil")) return;
     const s = document.createElement("style"); s.id = "tornsEstil";
-    s.textContent = ".tria .fila.nomesDir,.tria .nomesDir{display:none!important}.dr-opc .tria .fila.nomesDir,.dr-opc .nomesDir{display:flex!important}" +
+    s.textContent = ".tq-tria{margin:0!important}.tria .fila.nomesDir,.tria .nomesDir{display:none!important}.dr-opc .tria .fila.nomesDir,.dr-opc .nomesDir{display:flex!important}" +
       ".tq-marc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}.tq-marc span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.tq-marc span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.tq-marc span.off{opacity:.5}" +
       ".tq-temps{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin:6px 0 10px}.tq-temps i{display:block;height:100%;background:var(--accent,#b4462c);transition:width .25s linear}" +
       ".tq-et{font-size:.8rem;color:var(--suau,#6b6b66);text-transform:uppercase;letter-spacing:.03em}.tq-toca{font-weight:700;color:var(--ok,#2f8f5b)}.tq-expl{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f1ec;font-size:.95rem}";
@@ -34,13 +39,15 @@
 
   const Torns = {
     // Afegeix la tria de modalitat (només surt a la finestra de la partida en directe) i en retorna el valor.
-    fila(dins, etiqueta) {
+    fila(dins, etiqueta, ll) {
       estil();
-      const cont = dins || document.querySelector(".tria");
+      let cont = dins || document.querySelector(".tria");
+      // si el joc no té opcions (.tria), se'n crea una de buida perquè la finestra de la partida en directe hi trobi la modalitat
+      if (!cont) { cont = document.createElement("div"); cont.className = "tria tq-tria"; const h = document.getElementById("jocs-jo") || document.querySelector("header"); if (h) h.after(cont); else document.body.prepend(cont); }
       if (cont && !document.querySelector('[data-grup="tq-mdir"]')) {
         const f = document.createElement("div");
         f.className = "fila nomesDir"; f.setAttribute("data-grup", "tq-mdir");
-        f.innerHTML = '<span class="et">Modalitat</span><button type="button" class="pastilla" data-v="torns">🔄 Per torns: ' + esc(etiqueta || "una pregunta cadascú") + '</button><button type="button" class="pastilla" data-v="cursa">🏁 Tots alhora: cadascú les seves</button>';
+        f.innerHTML = ll === "es" ? '<span class="et">Modalidad</span><button type="button" class="pastilla" data-v="torns">🔄 Por turnos: ' + esc(etiqueta || "una pregunta cada uno") + '</button><button type="button" class="pastilla" data-v="cursa">🏁 Todos a la vez: cada uno las suyas</button>' : '<span class="et">Modalitat</span><button type="button" class="pastilla" data-v="torns">🔄 Per torns: ' + esc(etiqueta || "una pregunta cadascú") + '</button><button type="button" class="pastilla" data-v="cursa">🏁 Tots alhora: cadascú les seves</button>';
         cont.prepend(f);
         const bs = f.querySelectorAll(".pastilla");
         const marca = () => bs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === modalitat)));
@@ -49,15 +56,15 @@
       }
       return () => modalitat;
     },
-    dades(items, segons) {
-      return { tornsQuiz: true, torns: true, jugadaLliure: true, saltaMs: Math.max(20000, ((segons || 30) + 15) * 1000), segons: segons || 30, items };
+    dades(items, segons, ll) {
+      return { ll: ll || "ca", tornsQuiz: true, torns: true, jugadaLliure: true, saltaMs: Math.max(20000, ((segons || 30) + 15) * 1000), segons: segons || 30, items };
     },
     inicia(d, cont) {
       estil();
       // les opcions i els botons del joc sobren (i podrien començar una partida local a sobre)
       document.querySelectorAll(".tria, .marc").forEach((e) => { if (!e.closest(".dr-opc, .dr-panell")) e.style.display = "none"; });
-      S = { items: d.items || [], segons: d.segons || 30, cont, t: null, jo: "", vistes: 0, mostraFins: 0, darrer: "", enviat: -1, rell: null, pend: null };
-      cont.innerHTML = '<p class="tq-et">Esperant que comenci…</p>';
+      S = { ll: d.ll || "ca", items: d.items || [], segons: d.segons || 30, cont, t: null, jo: "", vistes: 0, mostraFins: 0, darrer: "", enviat: -1, rell: null, pend: null };
+      cont.innerHTML = '<p class="tq-et">' + T().espera + "</p>";
       setInterval(() => { if (S && S.t) pinta(true); }, 1000);
       if (S.pend) { const p = S.pend; S.pend = null; Torns.torns(p.t, p.jo); }
     },
@@ -105,22 +112,22 @@
     S.ultimaVista = mostra ? "mostra" : "preg";
     if (S.escritI !== i) { S.escrit = ""; S.escritI = i; }
     let h = '<div class="tq-marc">' + t.ordre.map((o, k) => '<span class="' + (k === t.torn && !mostra && !acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((R.st[o.nom] || {}).punts || 0) + "</span>").join("") + "</div>";
-    if (!it) { S.cont.innerHTML = h + '<p class="avis">🏁 Partida acabada</p>'; return final(R, acabat); }
+    if (!it) { S.cont.innerHTML = h + '<p class="avis">' + T().acabada + "</p>"; return final(R, acabat); }
     const r = mostra ? R.res[i] : null;
-    h += '<p class="tq-et">Pregunta ' + (i + 1) + " de " + S.items.length + (it.et ? " · " + it.et : "") + "</p>";
+    h += '<p class="tq-et">' + T().preg + " " + (i + 1) + " " + T().de + " " + S.items.length + (it.et ? " · " + it.et : "") + "</p>";
     if (!mostra && !acabat) h += '<div class="tq-temps"><i style="width:' + (100 * resta / (S.segons * 1000)) + '%"></i></div>';
     if (it.gran) h += '<div style="font-size:4rem;text-align:center;line-height:1.2">' + esc(it.gran) + "</div>";
     h += '<p class="preg">' + esc(it.text) + "</p>";
-    if (it.escriu) h += r ? "" : meu ? '<form class="tq-escriu" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off"><input class="camp" id="tqResp" style="flex:1;min-width:12em" autocapitalize="off" spellcheck="false" placeholder="Escriu la resposta…"><button class="boto" type="submit">Respon</button></form>' : '<p class="tq-et">✍️ Escriu la resposta qui li toca</p>';
+    if (it.escriu) h += r ? "" : meu ? '<form class="tq-escriu" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off"><input class="camp" id="tqResp" style="flex:1;min-width:12em" autocapitalize="off" spellcheck="false" placeholder="' + T().ph + '"><button class="boto" type="submit">' + T().bt + "</button></form>" : '<p class="tq-et">' + T().escriuQui + "</p>";
     else h += '<div class="opcions">' + it.ops.map((o, k) => '<button type="button" class="opcio' + (r ? (k === it.bona ? " ok" : k === r.o ? " mal" : "") : "") + '" data-k="' + k + '"' + (meu ? "" : " disabled") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>";
     const quiR = r ? t.ordre.find((o) => o.nom === r.n) || { nom: r.n } : null;
     let msg;
     const solucio = it.escriu ? (it.sol || it.acc[0]) : it.ops[it.bona];
-    if (r) msg = '<span class="avis ' + (r.be ? "ok" : "mal") + '">' + esc(nomDe(quiR)) + (r.be ? " l'ha encertada! ✔" : r.o === -1 && t.jugades[i] && t.jugades[i].l === "rt" ? ": s'ha acabat el temps ⏰" : " ha fallat ✘") + "</span>" + (r.be && !it.escriu ? "" : (r.be ? " " : " Era: ") + "<b>" + esc(solucio) + "</b>") + (acabat ? " · 🏁 Partida acabada" : "");
-    else if (meu) msg = '<span class="tq-toca">🎯 Et toca a tu! Tria la resposta.</span>';
+    if (r) msg = '<span class="avis ' + (r.be ? "ok" : "mal") + '">' + esc(nomDe(quiR)) + (r.be ? T().be : r.o === -1 && t.jugades[i] && t.jugades[i].l === "rt" ? T().temps : T().mal) + "</span>" + (r.be && !it.escriu ? "" : (r.be ? " " : T().era) + "<b>" + esc(solucio) + "</b>") + (acabat ? " · " + T().acabada : "");
+    else if (meu) msg = '<span class="tq-toca">' + (it.escriu ? T().tocaE : T().toca) + "</span>";
     else {
       const salta = !qui.on || transcorregut > (S.segons + 15) * 1000;
-      msg = "👀 Respon " + esc(nomDe(qui)) + ". Pensa què hi diries tu!" + (salta ? ' <button type="button" class="boto clar" id="tqSalta">⏭ Passa-li el torn</button>' : "");
+      msg = T().respon + esc(nomDe(qui)) + T().pensa + (salta ? ' <button type="button" class="boto clar" id="tqSalta">' + T().passa + "</button>" : "");
       S.saltaVist = salta;
     }
     h += '<p style="margin:12px 0 0">' + msg + "</p>" + (r && it.expl ? '<div class="tq-expl">' + esc(it.expl) + "</div>" : "");

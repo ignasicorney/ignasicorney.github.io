@@ -99,6 +99,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="dades-1.js"></script>
 <script src="dades-2.js"></script>
 <script src="../dades/dictados.js"></script>
@@ -702,16 +703,31 @@ function lligaSeg(v) {
 }
 
 // ------------------------------------------------------------------- en directe (tota la classe)
+// En directe, per torns: una pregunta cadascú (mòdul comú torns.js). Només els tipus que es poden fer sense escoltar.
+const modalitatT = Torns.fila(null, "una pregunta cada uno", "es");
+function itemsTorns(ids, n) {
+  const forat = (q) => posa(q.f, q.b, q.pre + "_" + q.post);
+  return fesTanda(ids, "mezcla", n + 6, false).filter((q) => q.k !== "text").slice(0, n).map((q) => {
+    const et = esc(TIPUS[q.k] ? TIPUS[q.k].nom : "");
+    if (q.k === "tria") return { et, text: posa(q.f, q.b, "_____"), ops: q.o, bona: q.o.indexOf(q.b) };
+    if (q.k === "forat") { const ops = barreja(q.o.slice()); return { et, text: forat(q), ops: ops.map((o) => q.pre + (o || "") + q.post), bona: ops.indexOf(q.o[0]) }; }
+    if (q.k === "regla") return { et, text: q.p, ops: q.o, bona: q.o.indexOf(q.c), expl: q.e || "" };
+    // «escriu» i «caza»: la frase amb la falta; s'ha d'escriure bé la paraula
+    return { et, text: posa(q.f, q.b, q.w) + " → Escribe bien: «" + q.w + "»", escriu: true, exacte: true, acc: [q.b], sol: q.b };
+  });
+}
 Directe.configura({
+  torns: Torns.torns,
   joc: "ortografia", nom: "Taller de ortografía", temps: 900, quantitat: { et: "Preguntas", v: [10, 15, 20, 30], def: 15 },
   tema: () => V.vista === "unitat" && V.u ? "Ortografía · " + uDe(V.u).t : "Ortografía · Mezcla de todo",
   prepara: (n) => {
     const ids = V.vista === "unitat" && V.u ? [V.u] : UNIDADES.map((u) => u.id);
+    if (modalitatT() === "torns") return Torns.dades(itemsTorns(ids, n || 15), 40, "es");
     const qs = fesTanda(ids, ids.length === 1 && ids[0] === "txt" ? "text" : "mezcla", n || 15, false);
     const titol = ids.length === 1 ? uDe(ids[0]).t : "Mezcla de todo";
     return { titol, qs };
   },
-  juga: (d) => comenca({ ids: [], tipus: "mezcla", n: d.qs.length, titol: d.titol, tema: "Ortografía · " + d.titol, directe: true }, d.qs)
+  juga: (d) => d.tornsQuiz ? (document.getElementById("nav") && (document.getElementById("nav").style.display = "none"), $("vista").innerHTML = '<div class="carta" id="cqT"></div>', Torns.inicia(d, $("cqT"))) : comenca({ ids: [], tipus: "mezcla", n: d.qs.length, titol: d.titol, tema: "Ortografía · " + d.titol, directe: true }, d.qs)
 });
 
 E.pissarra($("bPissarra"));
