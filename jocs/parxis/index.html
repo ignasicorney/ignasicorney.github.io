@@ -1,0 +1,400 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/parxis/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Parxís</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:16px;align-items:start}
+@media (min-width:900px){.joc{grid-template-columns:minmax(0,600px) 1fr}}
+.tauler{width:100%;max-width:600px;margin:0 auto;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tauler .fitxa{cursor:default;transition:transform .25s}
+.tauler .fitxa.pot{cursor:pointer}
+.tauler .fitxa.pot circle.f{stroke:#1d1d1b;stroke-width:3}
+.tauler .anell{fill:none;stroke:#1d1d1b;stroke-width:2.5;stroke-dasharray:4 3;animation:gira 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gira{to{transform:rotate(360deg)}}
+.costat{display:grid;gap:10px;align-content:start}
+.jugadors{display:grid;gap:6px}
+.jug{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--targeta);border:2px solid var(--linia)}
+.jug.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jug .pt{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #0003}
+.jug .nm{flex:1;font-weight:600}
+.jug .meta{font-size:.85rem;color:var(--suau);white-space:nowrap}
+.dau-cont{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dau{width:64px;height:64px;border-radius:14px;background:#fff;border:2px solid #1d1d1b;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;box-shadow:0 3px 0 #1d1d1b}
+.dau i{width:11px;height:11px;border-radius:50%;background:#1d1d1b;place-self:center;visibility:hidden}
+.dau i.v{visibility:visible}
+.dau.roda{animation:roda .45s ease-out}
+@keyframes roda{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
+.dau.buit{opacity:.35}
+.registre{max-height:200px;overflow:auto;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.registre p{margin:2px 0}
+.toca-te{font-weight:700;color:var(--ok)}
+body.dr-alumne .tria{display:none}
+.tria .fila.nomesDir{display:none}
+.dr-opc .tria .fila.nomesDir{display:flex}
+.dr-opc .tria .fila.nomesLocal{display:none}
+body.pissarra .joc{grid-template-columns:minmax(0,min(86vh,900px)) 1fr}
+body.pissarra .tauler{max-width:none}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🎲 Parxís</h1>
+    <p class="sub">Contra l'ordinador o amb companys (de 2 a 4), cadascú al seu ordinador</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila nomesLocal" data-grup="riv"><span class="et">Rivals</span>
+      <button type="button" class="pastilla" data-v="1">🤖 1</button>
+      <button type="button" class="pastilla" data-v="2">🤖🤖 2</button>
+      <button type="button" class="pastilla" data-v="3">🤖🤖🤖 3</button>
+    </div>
+    <div class="fila" data-grup="fx"><span class="et">Fitxes</span>
+      <button type="button" class="pastilla" data-v="2">2 per jugador (partida curta)</button>
+      <button type="button" class="pastilla" data-v="4">4 per jugador (partida sencera)</button>
+    </div>
+  </div>
+
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Partida nova</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb companys</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="joc">
+      <svg class="tauler notranslate" id="tauler" viewBox="0 0 608 608" translate="no" aria-label="Tauler de parxís"></svg>
+      <div class="costat">
+        <div class="jugadors" id="jugadors"></div>
+        <div class="dau-cont"><div class="dau buit" id="dau" aria-label="Dau"></div><button class="boto" id="bTira" type="button">🎲 Tira el dau</button></div>
+        <p class="avis" id="avis"></p>
+        <div class="registre" id="registre"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Regles: per treure una fitxa de casa cal un 5. Amb un 6 tornes a tirar. Si caus on hi ha una fitxa d'un altre color (fora de les caselles amb rodona, que són segures), l'envies a casa. Dues fitxes juntes fan barrera: ningú no hi pot passar. Per entrar a la meta cal el número exacte. Guanya qui porta abans totes les fitxes a la meta.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+// ------------------------------------------------------------------ el tauler
+// Quadrícula de 19 × 19 caselles. Recorregut de 68 caselles; cada color (0 groc, 1 blau, 2 vermell, 3 verd)
+// surt de la casella 17c+4, fa tota la volta fins a la 17c−1 i entra al seu passadís de 7 caselles i a la meta.
+const CEL = 32, VOLTA = 68, META = 71;
+const COLORS = ["#e9b949", "#3d6fb6", "#c9452f", "#2f8f5b"], CLARS = ["#fbecc2", "#cfe0f6", "#f6d3cb", "#cfeadb"];
+const NOMS_COL = ["groc", "blau", "vermell", "verd"];
+const TRACK = [];
+(() => {
+  const af = (x, y) => TRACK.push([x, y]);
+  for (let y = 18; y >= 11; y--) af(8, y);
+  for (let x = 7; x >= 0; x--) af(x, 10);
+  af(0, 9);
+  for (let x = 0; x <= 7; x++) af(x, 8);
+  for (let y = 7; y >= 0; y--) af(8, y);
+  af(9, 0);
+  for (let y = 0; y <= 7; y++) af(10, y);
+  for (let x = 11; x <= 18; x++) af(x, 8);
+  af(18, 9);
+  for (let x = 18; x >= 11; x--) af(x, 10);
+  for (let y = 11; y <= 18; y++) af(10, y);
+  af(9, 18);
+})();
+const SORTIDA = (c) => (17 * c + 4) % VOLTA;
+const ENTRADA = (c) => (17 * c + 67) % VOLTA;
+const SEGURES = new Set([0, 1, 2, 3].flatMap((c) => [SORTIDA(c), ENTRADA(c), (17 * c + 11) % VOLTA]));
+const PASSADIS = (c, i) => [[9, 17 - i], [1 + i, 9], [9, 1 + i], [17 - i, 9]][c];
+const CASA = [[4, 15], [4, 4], [15, 4], [15, 15]];
+const CENTRE_META = [[9.5, 10.5], [8.5, 9.5], [9.5, 8.5], [10.5, 9.5]];
+const absDe = (c, r) => (SORTIDA(c) + r) % VOLTA;
+
+// ------------------------------------------------------------------ regles
+// estat: { cols: [colors en joc], nf, f: { c: [posicions] } } · posició: −1 casa, 0..63 volta, 64..70 passadís, 71 meta
+function nouEstat(cols, nf) { const f = {}; cols.forEach((c) => { f[c] = Array(nf).fill(-1); }); return { cols, nf, f, fi: null }; }
+function aLaCasella(e, abs) { const v = []; e.cols.forEach((c) => e.f[c].forEach((r, i) => { if (r >= 0 && r < 64 && absDe(c, r) === abs) v.push({ c, i }); })); return v; }
+// jugades possibles del color c amb el dau d: [{ i, a (nova posició), capt: {c,i} | null }]
+function possibles(e, c, d) {
+  const v = [];
+  e.f[c].forEach((r, i) => {
+    if (r === META) return;
+    if (r === -1) {
+      if (d !== 5) return;
+      const s = SORTIDA(c), hi = aLaCasella(e, s);
+      if (hi.filter((x) => x.c === c).length >= 2) return;
+      const altre = hi.find((x) => x.c !== c);
+      if (hi.length >= 2 && !altre) return;
+      return v.push({ i, a: 0, capt: altre || null, surt: true });
+    }
+    const a = r + d; if (a > META) return;
+    // barreres: dues fitxes a la mateixa casella de la volta no deixen passar
+    for (let k = r + 1; k <= Math.min(a, 63); k++) { if (aLaCasella(e, absDe(c, k)).length >= 2) return; }
+    let capt = null;
+    if (a < 64) {
+      const hi = aLaCasella(e, absDe(c, a));
+      const altres = hi.filter((x) => x.c !== c);
+      if (altres.length && !SEGURES.has(absDe(c, a))) capt = altres[0];
+    }
+    v.push({ i, a, capt });
+  });
+  return v;
+}
+function aplica(e, c, m) {
+  if (m.capt) e.f[m.capt.c][m.capt.i] = -1;
+  e.f[c][m.i] = m.a;
+  if (e.f[c].every((r) => r === META) && !e.fi) e.fi = c;
+}
+function progres(e, c) { return e.f[c].reduce((s, r) => s + (r < 0 ? 0 : r + 1), 0); }
+// tria de l'ordinador
+function triaBot(e, c, ms) {
+  let millor = null, mv = -Infinity;
+  for (const m of ms) {
+    let v = m.a;
+    if (m.capt) v += 60;
+    if (m.a === META) v += 45;
+    if (m.surt) v += 35;
+    if (m.a >= 64 && e.f[c][m.i] < 64) v += 20;
+    if (m.a < 64 && SEGURES.has(absDe(c, m.a))) v += 12;
+    // perill: fitxes d'altres colors fins a 6 caselles enrere
+    if (m.a < 64 && !SEGURES.has(absDe(c, m.a))) {
+      const aa = absDe(c, m.a);
+      e.cols.forEach((o) => { if (o !== c) e.f[o].forEach((r) => { if (r >= 0 && r < 64) { const dist = (aa - absDe(o, r) + VOLTA) % VOLTA; if (dist > 0 && dist <= 6) v -= 15; } }); });
+    }
+    v += Math.random() * 4;
+    if (v > mv) { mv = v; millor = m; }
+  }
+  return millor;
+}
+
+// ------------------------------------------------------------------ dibuix
+function posXY(c, r, i, nf) {
+  if (r === -1) { const [cx, cy] = CASA[c], dx = i % 2 ? 1.3 : -1.3, dy = i < 2 ? -1.3 : 1.3; return [(cx + (nf === 2 ? dx : dx)) * CEL, (cy + (nf === 2 ? 0 : dy)) * CEL]; }
+  if (r === META) { const [mx, my] = CENTRE_META[c]; return [mx * CEL + (i - (nf - 1) / 2) * 9, my * CEL + (i % 2 ? 5 : -5)]; }
+  if (r >= 64) { const [x, y] = PASSADIS(c, r - 64); return [(x + 0.5) * CEL, (y + 0.5) * CEL]; }
+  const [x, y] = TRACK[absDe(c, r)]; return [(x + 0.5) * CEL, (y + 0.5) * CEL];
+}
+let FONS = null;
+function fons() {
+  if (FONS) return FONS;
+  let s = '<rect width="608" height="608" fill="#fffdf8"/>';
+  CASA.forEach(([cx, cy], c) => {
+    const x0 = (c === 0 || c === 1 ? 0 : 11) * CEL, y0 = (c === 1 || c === 2 ? 0 : 11) * CEL;
+    s += '<rect x="' + (x0 + 3) + '" y="' + (y0 + 3) + '" width="' + (8 * CEL - 6) + '" height="' + (8 * CEL - 6) + '" rx="18" fill="' + COLORS[c] + '"/>';
+    s += '<circle cx="' + cx * CEL + '" cy="' + cy * CEL + '" r="' + 2.9 * CEL + '" fill="#fff" opacity=".9"/>';
+  });
+  TRACK.forEach(([x, y], k) => {
+    let f = "#fff";
+    [0, 1, 2, 3].forEach((c) => { if (k === SORTIDA(c)) f = CLARS[c]; });
+    s += '<rect x="' + (x * CEL + 1) + '" y="' + (y * CEL + 1) + '" width="' + (CEL - 2) + '" height="' + (CEL - 2) + '" rx="4" fill="' + f + '" stroke="#cfcac0"/>';
+    if (SEGURES.has(k)) s += '<circle cx="' + (x + 0.5) * CEL + '" cy="' + (y + 0.5) * CEL + '" r="9" fill="none" stroke="#a9a59b" stroke-width="2"/>';
+  });
+  [0, 1, 2, 3].forEach((c) => {
+    for (let i = 0; i < 7; i++) { const [x, y] = PASSADIS(c, i); s += '<rect x="' + (x * CEL + 1) + '" y="' + (y * CEL + 1) + '" width="' + (CEL - 2) + '" height="' + (CEL - 2) + '" rx="4" fill="' + CLARS[c] + '" stroke="' + COLORS[c] + '"/>'; }
+  });
+  const C = (x, y) => x * CEL + "," + y * CEL;
+  const tri = [[C(8, 11), C(11, 11)], [C(8, 8), C(8, 11)], [C(8, 8), C(11, 8)], [C(11, 8), C(11, 11)]];
+  tri.forEach(([a, b], c) => { s += '<polygon points="' + a + " " + b + " " + C(9.5, 9.5) + '" fill="' + COLORS[c] + '" stroke="#fff" stroke-width="2"/>'; });
+  FONS = s; return s;
+}
+function dibuixa(e, triables, colorsActius) {
+  let s = fons();
+  // fitxes; si n'hi ha dues a la mateixa casella, una al costat de l'altra
+  const llocs = {};
+  e.cols.forEach((c) => e.f[c].forEach((r, i) => { const [x, y] = posXY(c, r, i, e.nf); const k = r >= 0 && r < META ? Math.round(x) + "," + Math.round(y) : c + "/" + r + "/" + i; (llocs[k] = llocs[k] || []).push({ c, i, x, y, r }); }));
+  Object.values(llocs).forEach((v) => {
+    v.forEach((p, k) => {
+      const off = v.length > 1 && p.r >= 0 && p.r < META ? (k - (v.length - 1) / 2) * 13 : 0;
+      const pot = triables && triables.has(p.c + ":" + p.i);
+      const rr = p.r === META ? 7 : 11;
+      s += '<g class="fitxa' + (pot ? " pot" : "") + '" data-f="' + p.c + ":" + p.i + '" transform="translate(' + (p.x + off) + "," + p.y + ')">' +
+        (pot ? '<circle r="17" fill="transparent"/><circle class="anell" r="' + (rr + 5) + '"/>' : "") +
+        '<circle class="f" r="' + rr + '" fill="' + COLORS[p.c] + '" stroke="#1d1d1b" stroke-width="1.6"/><circle r="' + rr * 0.45 + '" fill="#fff" opacity=".35"/></g>';
+    });
+  });
+  $("tauler").innerHTML = s;
+}
+const PUNTS_DAU = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function pintaDau(d, anima) {
+  const el = $("dau");
+  el.innerHTML = Array.from({ length: 9 }, (x, k) => '<i class="' + (d && PUNTS_DAU[d].includes(k) ? "v" : "") + '"></i>').join("");
+  el.classList.toggle("buit", !d);
+  el.setAttribute("aria-label", d ? "Dau: " + d : "Dau");
+  if (anima) { el.classList.remove("roda"); void el.offsetWidth; el.classList.add("roda"); }
+}
+
+// ------------------------------------------------------------------ partida contra l'ordinador
+let riv = Number(llegeix("par-riv", "1")); if (![1, 2, 3].includes(riv)) riv = 1;
+let nf = Number(llegeix("par-fx", "4")); if (![2, 4].includes(nf)) nf = 4;
+let L = null;     // partida local: { e, ordre (colors), torn, d, tirat, noms, reg, registrat }
+let ONL = null;   // partida en línia
+function novaLocal() {
+  const cols = riv === 1 ? [0, 2] : riv === 2 ? [0, 1, 2] : [0, 1, 2, 3];
+  L = { e: nouEstat(cols, nf), ordre: cols, torn: 0, d: 0, tirat: false, noms: {}, reg: [], registrat: false, seguits: 0 };
+  cols.forEach((c) => { L.noms[c] = c === 0 ? "Tu" : "🤖 " + NOMS_COL[c][0].toUpperCase() + NOMS_COL[c].slice(1); });
+  pintaDau(0); pintaLocal();
+}
+function colorLocal() { return L.ordre[L.torn]; }
+function pintaLocal(triables) {
+  const e = L.e, c = colorLocal();
+  dibuixa(e, triables);
+  $("jugadors").innerHTML = L.ordre.map((k) => '<div class="jug' + (!e.fi && k === c ? " toca" : "") + '"><span class="pt" style="background:' + COLORS[k] + '"></span><span class="nm">' + esc(L.noms[k]) + '</span><span class="meta">🏁 ' + e.f[k].filter((r) => r === META).length + "/" + e.nf + " · 🏠 " + e.f[k].filter((r) => r === -1).length + "</span></div>").join("");
+  $("registre").innerHTML = L.reg.slice(-40).map((x) => "<p>" + x + "</p>").join("") || '<p class="dr-suau">Aquí sortiran les jugades.</p>';
+  $("registre").scrollTop = 1e6;
+  const a = $("avis"); a.className = "avis";
+  $("bTira").hidden = !!e.fi || c !== 0 || L.tirat;
+  if (e.fi !== null) { a.className = "avis " + (e.fi === 0 ? "ok" : "mal"); a.textContent = e.fi === 0 ? "🏆 Has guanyat!" : "Ha guanyat l'ordinador " + NOMS_COL[e.fi]; return; }
+  if (c === 0) a.innerHTML = L.tirat ? (triables && triables.size ? '<span class="toca-te">Tria quina fitxa mous (' + L.d + ").</span>" : "No pots moure cap fitxa.") : '<span class="toca-te">🎯 Et toca! Tira el dau.</span>';
+  else a.textContent = L.noms[c] + " juga…";
+}
+function nomFitxa(c) { return '<b style="color:' + COLORS[c] + '">●</b>'; }
+function descriu(nom, c, d, m) {
+  if (!m) return nomFitxa(c) + " " + esc(nom) + ": 🎲 " + d + " · no pot moure";
+  return nomFitxa(c) + " " + esc(nom) + ": 🎲 " + d + " · " + (m.surt ? "treu una fitxa" : m.a === META ? "arriba a la meta! 🏁" : "avança " + d) + (m.capt ? " i envia a casa una fitxa " + NOMS_COL[m.capt.c] + " 💥" : "");
+}
+function tiraLocal() {
+  if (!L || L.e.fi !== null || L.tirat) return;
+  L.d = 1 + Math.floor(Math.random() * 6); L.tirat = true; pintaDau(L.d, true);
+  const c = colorLocal(), ms = possibles(L.e, c, L.d);
+  if (c === 0) {
+    if (!ms.length) { pintaLocal(new Set()); setTimeout(() => fesLocal(null), 1100); return; }
+    if (ms.length === 1 || ms.every((m) => m.a === ms[0].a && L.e.f[c][m.i] === L.e.f[c][ms[0].i])) { pintaLocal(new Set(ms.map((m) => c + ":" + m.i))); setTimeout(() => fesLocal(ms[0]), 650); return; }
+    L.pend = ms; pintaLocal(new Set(ms.map((m) => c + ":" + m.i)));
+  } else setTimeout(() => fesLocal(ms.length ? triaBot(L.e, c, ms) : null), 800);
+}
+function fesLocal(m) {
+  const c = colorLocal(), d = L.d;
+  L.reg.push(descriu(L.noms[c], c, d, m));
+  if (m) aplica(L.e, c, m);
+  L.pend = null; L.tirat = false;
+  if (L.e.fi === null && !(d === 6 && L.seguits < 2)) { L.torn = (L.torn + 1) % L.ordre.length; L.seguits = 0; }
+  else if (d === 6) L.seguits++;
+  pintaLocal();
+  if (L.e.fi !== null) return acabaLocal();
+  // progrés per al professor (partides a mitges)
+  Directe.progres({ tema: "Contra l'ordinador · " + riv + (riv === 1 ? " rival" : " rivals") + " · " + nf + " fitxes", punts: progres(L.e, 0), encerts: L.e.f[0].filter((r) => r === META).length, total: nf, detall: L.reg.length + " jugades" });
+  if (colorLocal() !== 0) setTimeout(tiraLocal, 700);
+}
+function acabaLocal() {
+  if (L.registrat) return; L.registrat = true;
+  const guanya = L.e.fi === 0, tema = "Contra l'ordinador · " + riv + (riv === 1 ? " rival" : " rivals") + " · " + nf + " fitxes";
+  const pos = 1 + L.ordre.filter((c) => c !== 0 && (c === L.e.fi || progres(L.e, c) > progres(L.e, 0))).length;
+  Directe.progres({ tema, punts: guanya ? 100 : progres(L.e, 0), encerts: L.e.f[0].filter((r) => r === META).length, total: nf, fet: true });
+  E.registra({ joc: "parxis", tema, encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 3 : 0, detall: (guanya ? "Guanyada" : "Posició " + pos + " de " + L.ordre.length) + " · " + L.e.f[0].filter((r) => r === META).length + " de " + nf + " fitxes a la meta" });
+}
+$("tauler").addEventListener("click", (ev) => {
+  const g = ev.target.closest(".fitxa.pot"); if (!g) return;
+  const [c, i] = g.dataset.f.split(":").map(Number);
+  if (ONL) return triaOnl(c, i);
+  if (!L || !L.pend || colorLocal() !== 0) return;
+  const m = L.pend.find((x) => x.i === i); if (m) fesLocal(m);
+});
+$("bTira").addEventListener("click", () => { if (ONL) return tiraOnl(); tiraLocal(); });
+$("bNova").addEventListener("click", () => { if (L && L.reg.length && L.e.fi === null && !confirm("Vols deixar aquesta partida?")) return; if (L && L.reg.length && L.e.fi === null) E.abandona(); novaLocal(); });
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+E.pastilles("riv", String(riv), (v) => { riv = Number(v); desa("par-riv", v); if (!L.reg.length || L.e.fi !== null) novaLocal(); });
+E.pastilles("fx", String(nf), (v) => { nf = Number(v); desa("par-fx", v); if (!L.reg.length || L.e.fi !== null) novaLocal(); });
+E.pissarra($("bPissarra"));
+novaLocal();
+
+// ------------------------------------------------------------------ en línia, per torns (2-4 jugadors)
+// El dau de cada jugada surt de la llavor de la partida i del número de jugada: tothom veu el mateix
+// i ningú no el pot triar. Jugades: «p0»…«p3» (la fitxa que es mou) o «x» (no pot moure); amb «+» si torna a tirar.
+function dauOnl(k) { let h = (ONL.llavor ^ Math.imul(k + 1, 2654435761)) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return 1 + ((h ^ (h >>> 16)) >>> 0) % 6; }
+const colsPer = (n) => (n <= 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3]);
+function refaOnl(t) {
+  const ord = t.ordre.slice(0, 4), cols = colsPer(Math.max(2, ord.length));
+  const colDe = {}; ord.forEach((o, k) => { colDe[o.nom] = cols[k]; });
+  const e = nouEstat(cols.slice(0, Math.max(2, ord.length)), ONL.nf), reg = [];
+  ONL.noms = {}; ord.forEach((o) => { ONL.noms[colDe[o.nom]] = (o.av ? o.av + " " : "") + o.nom; });
+  t.jugades.forEach((j, k) => {
+    if (e.fi !== null) return;
+    const c = colDe[j.n]; if (c === undefined) return;
+    const d = dauOnl(k), l = j.l.replace("+", "");
+    let m = null;
+    if (l[0] === "p") { const i = Number(l.slice(1)); m = possibles(e, c, d).find((x) => x.i === i) || null; }
+    reg.push(descriu(ONL.noms[c] || "", c, d, m));
+    if (m) aplica(e, c, m);
+  });
+  ONL.e = e; ONL.reg = reg; ONL.colDe = colDe; ONL.cols = e.cols;
+  const qui = t.ordre[t.torn] || {};
+  ONL.cTorn = colDe[qui.nom];
+  ONL.meu = e.fi === null && qui.nom === ONL.jo && !ONL.enviat;
+  ONL.k = t.jugades.length;
+  if (ONL.tiratK !== ONL.k) ONL.tirat = false;
+}
+function pintaOnl() {
+  const e = ONL.e, t = ONL.t, ms = ONL.meu && ONL.tirat ? possibles(e, ONL.cTorn, dauOnl(ONL.k)) : [];
+  dibuixa(e, new Set(ms.map((m) => ONL.cTorn + ":" + m.i)));
+  $("jugadors").innerHTML = e.cols.map((c) => { const o = t.ordre.find((x) => ONL.colDe[x.nom] === c) || {}; return '<div class="jug' + (e.fi === null && c === ONL.cTorn ? " toca" : "") + '" style="' + (o.on === false ? "opacity:.55" : "") + '"><span class="pt" style="background:' + COLORS[c] + '"></span><span class="nm">' + esc(ONL.noms[c] || "Esperant jugador…") + (o.nom === ONL.jo ? " (tu)" : "") + '</span><span class="meta">🏁 ' + e.f[c].filter((r) => r === META).length + "/" + e.nf + " · 🏠 " + e.f[c].filter((r) => r === -1).length + "</span></div>"; }).join("") +
+    t.ordre.slice(4).map((o) => '<div class="jug"><span>👀</span><span class="nm">' + esc((o.av ? o.av + " " : "") + o.nom) + "</span></div>").join("");
+  $("registre").innerHTML = ONL.reg.slice(-40).map((x) => "<p>" + x + "</p>").join("") || '<p class="dr-suau">Aquí sortiran les jugades.</p>';
+  $("registre").scrollTop = 1e6;
+  $("bTira").hidden = !ONL.meu || ONL.tirat;
+  pintaDau(ONL.tirat ? dauOnl(ONL.k) : 0, false);
+  const a = $("avis"); a.className = "avis";
+  if (e.fi !== null) { const meu = ONL.colDe[ONL.jo]; a.className = "avis " + (e.fi === meu ? "ok" : "mal"); a.textContent = e.fi === meu ? "🏆 Has guanyat!" : "Ha guanyat " + (ONL.noms[e.fi] || ""); return; }
+  const qui = t.ordre[t.torn] || {};
+  if (ONL.meu) a.innerHTML = '<span class="toca-te">' + (ONL.tirat ? (ms.length ? "Tria quina fitxa mous." : "No pots moure cap fitxa.") : "🎯 Et toca! Tira el dau.") + "</span>";
+  else {
+    const salta = !qui.on || Directe.ara() - t.tornInici > 60000;
+    a.innerHTML = "Torn de " + esc((qui.av ? qui.av + " " : "") + (qui.nom || "…")) + (salta && ONL.colDe[ONL.jo] !== undefined ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    ONL.saltaVist = salta;
+  }
+}
+function tiraOnl() {
+  if (!ONL || !ONL.meu || ONL.tirat) return;
+  ONL.tirat = true; ONL.tiratK = ONL.k;
+  const d = dauOnl(ONL.k), c = ONL.cTorn, ms = possibles(ONL.e, c, d);
+  pintaOnl(); pintaDau(d, true);
+  const envia = (l) => { ONL.enviat = true; ONL.meu = false; Directe.jugada(l + (d === 6 ? "+" : "")); };
+  if (!ms.length) setTimeout(() => envia("x"), 1100);
+  else if (ms.length === 1) setTimeout(() => envia("p" + ms[0].i), 650);
+}
+function triaOnl(c, i) {
+  if (!ONL || !ONL.meu || !ONL.tirat || c !== ONL.cTorn) return;
+  const d = dauOnl(ONL.k);
+  if (!possibles(ONL.e, c, d).some((m) => m.i === i)) return;
+  ONL.enviat = true; ONL.meu = false; Directe.jugada("p" + i + (d === 6 ? "+" : "")); pintaOnl();
+}
+Directe.configura({
+  // Parxís: sempre per torns, de 2 a 4 jugadors (la resta miren).
+  joc: "parxis", nom: "Parxís", temps: 0, opcions: '.tria [data-grup="fx"]',
+  tema: () => "Per torns · " + nf + " fitxes per jugador",
+  prepara: async () => ({ torns: true, jugadaLliure: true, repeteix: true, maxJug: 4, saltaMs: 60000, nf, llavor: Math.floor(Math.random() * 2147483647) }),
+  juga: (d) => {
+    ONL = { nf: d.nf || 4, llavor: d.llavor || 1, jo: "", enviat: false, tirat: false, tiratK: -1, darrer: "" };
+    L = null; $("bNova").hidden = true; $("bAmic").hidden = true;
+    setInterval(() => { if (!ONL || !ONL.t || ONL.meu || (ONL.e && ONL.e.fi !== null)) return; const q = ONL.t.ordre[ONL.t.torn] || {}; const s = !q.on || Directe.ara() - ONL.t.tornInici > 60000; if (s !== !!ONL.saltaVist) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!ONL) return;
+    ONL.t = t; ONL.jo = jo; ONL.enviat = false;
+    refaOnl(t); pintaOnl();
+    const c = ONL.colDe[jo]; if (c === undefined) return;
+    const e = ONL.e, fet = e.fi !== null, guanya = e.fi === c;
+    const punts = guanya ? 100 + progres(e, c) : progres(e, c), enc = e.f[c].filter((r) => r === META).length;
+    const clau = punts + "/" + fet;
+    if (clau !== ONL.darrer && !ONL.fet) { ONL.darrer = clau; if (fet) ONL.fet = true; Directe.progres({ punts, encerts: enc, total: e.nf, fet, detall: enc + " de " + e.nf + " fitxes a la meta" }); }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

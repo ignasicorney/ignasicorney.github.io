@@ -66,6 +66,12 @@
                   ritme: "x.xx.xx.x.x.", baix: "0.....4.....", k: "x.....x.....", s: "", h: "..x..x..x..x", volum: 0.9 },
     ortografia: { bpm: 98, arrel: 62, escala: "doria", pas: 16, acords: [0, 3, 5, 4], ona: "triangle", baixOna: "sine", coixi: 0.7, pluck: true,
                   ritme: "x.x.x..xx.x.x...", baix: "0...0.4.0...4...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.8 },
+    escacs:     { bpm: 66, arrel: 57, escala: "menor", pas: 16, acords: [0, 5, 3, 4], ona: "sine", baixOna: "sine", coixi: 1.3, setena: true,
+                  ritme: "x-----x---x-----", baix: "0.......4.......", k: "", s: "", h: "", volum: 0.75 },
+    tres:       { bpm: 120, arrel: 64, escala: "major", pas: 16, penta: true, acords: [0, 3, 4, 0], ona: "triangle", baixOna: "sine", coixi: 0.2, pluck: true,
+                  ritme: "x.x.x...x.x.x...", baix: "0...4...0...4...", k: "x.......x.......", s: "....x.......x...", h: "", volum: 0.9 },
+    parxis:     { bpm: 128, arrel: 60, escala: "mixolidia", pas: 16, acords: [0, 3, 6, 4], ona: "square", baixOna: "triangle", coixi: 0, filtre: 2000, pluck: true,
+                  ritme: "x.xx.x.xx.x.x.x.", baix: "0.0.4.4.0.0.4.7.", k: "x...x...x...x...", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", palmes: "....x.......x...", volum: 0.9 },
     general:    { bpm: 100, arrel: 60, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.8,
                   ritme: "x.x.x-..x.x.x-..", baix: "0...0...4...0...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 }
   };

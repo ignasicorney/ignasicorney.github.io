@@ -907,6 +907,15 @@ export class Cursa {
         temps: Math.max(0, Math.min(3600, Number(cos.temps) || 0)), fase: "espera", inici: 0, jugadors: {}, creat: Date.now(), amf: String(cos.amf || ""),
         // 07.12.2026: partides per torns (penjat): tots juguen la mateixa paraula i diuen una lletra cadascú per ordre.
         torns: !!(cos.dades && cos.dades.torns), ordre: [], torn: 0, tornInici: 0, jugades: [] };
+      // 14.12.2026: opcions dels jocs per torns nous (escacs, tres en ratlla, parxís, Wordle a torns)
+      //   max: jugadors que juguen (la resta miren) · lliure: la jugada és un text curt, no una lletra
+      //   estricte: el torn no salta mai (ni si algú marxa) · salta: ms d'espera abans de poder passar el torn (0 = mai)
+      //   repeteix: si la jugada acaba en «+», torna a jugar el mateix (parxís: un 6)
+      if (this.est.torns) {
+        const d = cos.dades;
+        this.est.tc = { max: Math.max(0, Math.min(40, Number(d.maxJug) || 0)), lliure: !!d.jugadaLliure, estricte: !!d.estricte,
+          salta: d.saltaMs == null ? 20000 : Math.max(0, Math.min(600000, Number(d.saltaMs) || 0)), repeteix: !!d.repeteix };
+      }
       this.est.ambCorreu = await classeAmbCorreu(this.env, this.est.classe);
       this.dades = cos.dades;
       await this.ctx.storage.put("dades", this.dades);
@@ -930,7 +939,7 @@ export class Cursa {
     this.ctx.acceptWebSocket(parell[1], esAmf ? [rol, "a:" + nom, "amf"] : [rol, rol === "alumne" ? "a:" + nom : "profe"]);
     if (rol === "alumne" && !est.jugadors[nom] && est.fase !== "final") { est.jugadors[nom] = { punts: 0, encerts: 0, total: 0, fet: false, ms: 0, detall: "", av }; await this.desa(); }
     else if (rol === "alumne" && est.jugadors[nom] && av && est.jugadors[nom].av !== av) { est.jugadors[nom].av = av; await this.desa(); }
-    if (rol === "alumne" && est.torns && est.fase === "joc" && !est.ordre.includes(nom)) { est.ordre.push(nom); await this.desa(); }
+    if (rol === "alumne" && est.torns && est.fase === "joc" && !est.ordre.includes(nom) && !(est.tc && est.tc.max && est.ordre.length >= est.tc.max)) { est.ordre.push(nom); await this.desa(); }
     queueMicrotask(() => { if (est.torns && est.fase === "joc") this.difon(); else { this.enviaEstat(parell[1], rol, nom, esAmf); this.avisaProfe(); } });
     return new Response(null, { status: 101, webSocket: parell[0] });
   }
@@ -976,6 +985,7 @@ export class Cursa {
   passaTorn() {
     const est = this.est, con = this.connectats(), n = est.ordre.length;
     if (!n) return;
+    if (est.tc && est.tc.estricte) { est.torn = (est.torn + 1) % n; est.tornInici = Date.now(); return; }
     let seg = (est.torn + 1) % n;
     for (let i = 1; i <= n; i++) { const idx = (est.torn + i) % n; if (con.has(est.ordre[idx])) { seg = idx; break; } }
     est.torn = seg; est.tornInici = Date.now();
@@ -989,10 +999,16 @@ export class Cursa {
       if (Number(msg.k) !== est.jugades.length) return;
       const de = est.ordre[est.torn];
       if (msg.t === "jugada") {
+        const tc = est.tc || {};
         const l = String(msg.l || "").toLowerCase();
-        if (de !== nom || !/^[a-zñç]$/.test(l) || est.jugades.length > 3000) return;
+        if (de !== nom || !(tc.lliure ? /^[a-z0-9ñçàáèéíïòóúü·\-+]{1,14}$/ : /^[a-zñç]$/).test(l) || est.jugades.length > 3000) return;
         est.jugades.push({ n: nom, l });
-      } else if (this.connectats().has(de) && Date.now() - est.tornInici < 20000) return;
+        if (tc.repeteix && l.endsWith("+")) { est.tornInici = Date.now(); await this.desa(); this.difon(); return; }
+      } else {
+        const tc = est.tc || {}, espera = tc.salta == null ? 20000 : tc.salta;
+        if (tc.estricte && !espera) return;
+        if (this.connectats().has(de) && Date.now() - est.tornInici < (espera || 20000)) return;
+      }
       this.passaTorn();
       await this.desa();
       this.difon();
@@ -1021,7 +1037,7 @@ export class Cursa {
         const con = this.connectats();
         const v = Object.keys(est.jugadors).filter((n) => con.has(n));
         for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
-        est.ordre = v; est.torn = 0; est.tornInici = Date.now(); est.jugades = [];
+        est.ordre = est.tc && est.tc.max ? v.slice(0, est.tc.max) : v; est.torn = 0; est.tornInici = Date.now(); est.jugades = [];
       }
       await this.desa();
       if (est.temps) await this.ctx.storage.setAlarm(est.inici + est.temps * 1000 + 1500);

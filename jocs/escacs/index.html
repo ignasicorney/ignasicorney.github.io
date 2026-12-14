@@ -1,0 +1,352 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/escacs/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Escacs</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+.joc{display:grid;gap:16px;align-items:start}
+@media (min-width:860px){.joc{grid-template-columns:minmax(0,560px) 1fr}}
+.tauler-cont{position:relative;width:min(100%,560px);margin:0 auto;container-type:inline-size}
+.tauler{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid #6b4f36;border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.cas{all:unset;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;aspect-ratio:1}
+.cas.cl{background:#efd9b4}.cas.fo{background:#b58863}
+.cas.darrera.cl{background:#e8e08a}.cas.darrera.fo{background:#c5b45a}
+.cas.sel{box-shadow:inset 0 0 0 4px #2f8f5b}
+.cas.escac{background:radial-gradient(circle,#ff5a4a 0%,#e0402f 45%,transparent 75%)!important}
+.cas .pe{font-size:9.7cqw;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2","Arial Unicode MS",serif;pointer-events:none}
+.cas .pe.w{color:#fff;-webkit-text-stroke:1.4px #1d1d1b;text-shadow:0 2px 2px #0004}
+.cas .pe.b{color:#1d1d1b;text-shadow:0 2px 2px #0003}
+.cas .punt{position:absolute;width:30%;height:30%;border-radius:50%;background:#2f8f5b88;pointer-events:none}
+.cas .anell{position:absolute;inset:4%;border-radius:50%;border:5px solid #2f8f5b88;pointer-events:none}
+.cas .coord{position:absolute;font-size:.7rem;font-weight:700;opacity:.7;pointer-events:none}
+.cas .coord.f{left:3px;top:1px}.cas .coord.c{right:3px;bottom:0}
+.cas.cl .coord{color:#b58863}.cas.fo .coord{color:#efd9b4}
+.costat{display:grid;gap:10px;align-content:start}
+.jugador{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 12px;border-radius:12px;background:var(--targeta);border:2px solid var(--linia)}
+.jugador.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jugador .nm{font-weight:700;flex:1;min-width:9em}
+.jugador .capt{font-size:1.05rem;letter-spacing:-.15em;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
+.jugador .dif{color:var(--suau);font-size:.85rem;margin-left:.3em}
+.llista{max-height:240px;overflow:auto;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px;font-variant-numeric:tabular-nums;font-size:.95rem}
+.llista ol{margin:0;padding-left:2.2em}
+.llista li{break-inside:avoid}
+.llista span{display:inline-block;min-width:4.4em}
+.botons{display:flex;gap:8px;flex-wrap:wrap}
+.promo{position:absolute;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:5;border-radius:6px}
+.promo div{background:#fff;border-radius:14px;padding:12px;display:flex;gap:8px;flex-direction:column;align-items:center}
+.promo .op{display:flex;gap:8px;flex-direction:row}
+.promo button{font-size:2.6rem;width:64px;height:64px;border-radius:12px;border:2px solid var(--linia);background:#f6f5f2;cursor:pointer;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
+.fi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:16px 22px;box-shadow:0 10px 40px #0005;text-align:center;z-index:6;min-width:240px}
+.fi h2{margin:0 0 4px}.fi .gran{font-size:2.2rem}
+.marcador{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.marcador span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}
+.marcador span.toca{background:var(--accent);color:#fff;font-weight:700}
+.marcador span.off{opacity:.5}
+.toca-te{font-weight:700;color:var(--ok)}
+.tria .fila.nomesDir{display:none}
+.dr-opc .tria .fila.nomesDir{display:flex}
+body.dr-alumne .tria{display:none}
+body.pissarra .joc{grid-template-columns:minmax(0,min(80vh,900px)) 1fr}body.pissarra .tauler-cont{width:min(100%,80vh)}
+@media (max-width:600px){.llista{max-height:160px}}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../directe.js"></script>
+<script src="motor.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>♞ Escacs</h1>
+    <p class="sub">Contra l'ordinador o contra un company, cadascú al seu ordinador</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="niv"><span class="et">Ordinador</span>
+      <button type="button" class="pastilla" data-v="1">🐣 Principiant</button>
+      <button type="button" class="pastilla" data-v="2">🙂 Fàcil</button>
+      <button type="button" class="pastilla" data-v="3">🧐 Mitjà</button>
+      <button type="button" class="pastilla" data-v="4">🔥 Difícil</button>
+    </div>
+    <div class="fila" data-grup="col"><span class="et">Jugo amb</span>
+      <button type="button" class="pastilla" data-v="w">♔ Blanques</button>
+      <button type="button" class="pastilla" data-v="b">♚ Negres</button>
+      <button type="button" class="pastilla" data-v="x">🎲 A l'atzar</button>
+    </div>
+  </div>
+
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Partida nova</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb un company</button>
+    <button class="boto clar" id="bDesfes" type="button">↶ Desfés</button>
+    <button class="boto clar" id="bGira" type="button">⇅ Gira el tauler</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i peces grosses">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div id="marcador" class="marcador" hidden></div>
+    <div class="joc">
+      <div class="tauler-cont" id="tcont"><div class="tauler notranslate" id="tauler" translate="no" aria-label="Tauler d'escacs"></div></div>
+      <div class="costat">
+        <div class="jugador" id="jDalt"></div>
+        <div class="jugador" id="jBaix"></div>
+        <p class="avis" id="avis"></p>
+        <div class="botons"><button class="boto clar" id="bAbandona" type="button">🏳️ Abandona</button></div>
+        <div class="llista"><b>Jugades</b><ol id="jugades"></ol></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Toca una peça i després la casella on la vols moure (els punts verds marquen les jugades possibles). Hi ha totes les regles: enroc, captura al pas, promoció, escac i mat, rei ofegat i taules. Les jugades s'escriuen en notació catalana: R rei, D dama, T torre, A alfil, C cavall.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const GLIF = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const VS = "︎";
+const NOM_NIV = { 1: "principiant", 2: "fàcil", 3: "mitjà", 4: "difícil" };
+const VALOR = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+let niv = Number(llegeix("esc-niv", "2")); if (![1, 2, 3, 4].includes(niv)) niv = 2;
+let colTria = llegeix("esc-col", "w"); if (!["w", "b", "x"].includes(colTria)) colTria = "w";
+let P = null;          // la partida
+let jo = "w";          // el meu color
+let girat = false;     // tauler girat a mà
+let sel = -1, darrera = null, fi = null, pensant = false, promoPend = null, registrat = false;
+let ONL = null;        // partida en línia: { jo, colorJo, t, vistes, enviat, noms }
+
+function desaLocal() { if (ONL || (window.Directe && Directe.actiu)) return; desa("esc-partida", JSON.stringify({ jo, niv, jug: P.hist.map((h) => h.m.uci || "") , fi: !!fi })); }
+function nova(sense) {
+  P = new Escacs.Partida(); sel = -1; darrera = null; fi = null; registrat = false; promoPend = null;
+  jo = colTria === "x" ? (Math.random() < 0.5 ? "w" : "b") : colTria;
+  girat = false;
+  if (!sense) desaLocal();
+  pinta();
+  if (!ONL && P.torn !== jo) setTimeout(rival, 400);
+}
+function recupera() {
+  let s = null; try { s = JSON.parse(llegeix("esc-partida", "null")); } catch (e) {}
+  if (!s || s.fi || !s.jug || !s.jug.length) return nova();
+  P = new Escacs.Partida(); jo = s.jo || "w";
+  for (const u of s.jug) { const m = u && P.juga(u); if (!m) break; darrera = m; }
+  pinta();
+  if (P.torn !== jo) setTimeout(rival, 500);
+}
+
+// ------------------------------------------------------------------ pintar
+const vistaBlanques = () => (ONL ? ONL.colorJo !== "b" : jo === "w") !== girat;
+function pinta() {
+  const t = $("tauler"), blanc = vistaBlanques();
+  const legals = sel >= 0 ? P.jugades().filter((m) => m.de === sel) : [];
+  const rei = P.escac() ? P.rei(P.torn) : -1;
+  let h = "";
+  for (let k = 0; k < 64; k++) {
+    const i = blanc ? k : 63 - k, f = i & 7, r = i >> 3, p = P.t[i];
+    const m = legals.find((x) => x.a === i);
+    let cls = "cas " + ((f + r) % 2 ? "fo" : "cl");
+    if (darrera && (darrera.de === i || darrera.a === i)) cls += " darrera";
+    if (i === sel) cls += " sel";
+    if (i === rei) cls += " escac";
+    h += '<button type="button" class="' + cls + '" data-i="' + i + '" aria-label="' + Escacs.nomCas(i) + (p ? " " + nomPeca(p) : "") + '">';
+    if ((blanc ? f === 0 : f === 7)) h += '<span class="coord f">' + (8 - r) + "</span>";
+    if ((blanc ? r === 7 : r === 0)) h += '<span class="coord c">' + "abcdefgh"[f] + "</span>";
+    if (p) h += '<span class="pe ' + (p === p.toUpperCase() ? "w" : "b") + '">' + GLIF[p.toLowerCase()] + VS + "</span>";
+    if (m) h += p || m.ep ? '<span class="anell"></span>' : '<span class="punt"></span>';
+    h += "</button>";
+  }
+  t.innerHTML = h;
+  pintaJugadors(); pintaLlista(); pintaAvis();
+  $("bDesfes").disabled = !!ONL || pensant || P.hist.length < (jo === "w" ? 1 : 2) || !!fi;
+  $("bAbandona").hidden = !!fi || (!ONL && !P.hist.length) || (ONL && !ONL.colorJo);
+  const fiEl = $("fiBox"); if (fiEl) fiEl.remove();
+  if (fi && !fi.amagat) {
+    const d = document.createElement("div"); d.className = "fi"; d.id = "fiBox";
+    const meu = ONL ? ONL.colorJo : jo;
+    const res = fi.guanya ? (fi.guanya === meu ? "🏆 Has guanyat!" : meu ? "Has perdut" : (fi.guanya === "w" ? "Guanyen les blanques" : "Guanyen les negres")) : "🤝 Taules";
+    d.innerHTML = '<div class="gran">' + (fi.guanya ? (fi.guanya === meu ? "🏆" : "♚") : "🤝") + "</div><h2>" + res + "</h2><p>" + esc(fi.motiu) + "</p>" + (ONL ? "" : '<div class="botons" style="justify-content:center"><button class="boto" id="bNova2" type="button">↻ Una altra</button><button class="boto clar" id="bMira" type="button">Mira el tauler</button></div>');
+    $("tcont").appendChild(d);
+    const b2 = $("bNova2"); if (b2) b2.addEventListener("click", () => nova());
+    const bm = $("bMira"); if (bm) bm.addEventListener("click", () => { fi.amagat = true; pinta(); });
+  }
+}
+function nomPeca(p) { return ({ k: "rei", q: "dama", r: "torre", b: "alfil", n: "cavall", p: "peó" })[p.toLowerCase()] + (p === p.toUpperCase() ? " blanc" : " negre"); }
+function capturades(c) { // peces que ha capturat el color c
+  const ini = { p: 8, n: 2, b: 2, r: 2, q: 1 }, ara = {};
+  P.t.forEach((p) => { if (p && Escacs.colorDe(p) !== c) ara[p.toLowerCase()] = (ara[p.toLowerCase()] || 0) + 1; });
+  let s = "", v = 0;
+  for (const k of "qrbnp") { const n = Math.max(0, ini[k] - (ara[k] || 0)); s += GLIF[k].repeat(n); v += n * VALOR[k]; }
+  return { s, v };
+}
+function pintaJugadors() {
+  const blanc = vistaBlanques();
+  const nom = (c) => ONL ? esc(ONL.noms[c] || (c === "w" ? "Blanques" : "Negres")) : c === jo ? "Tu" : "🤖 Ordinador (" + NOM_NIV[niv] + ")";
+  const cw = capturades("w"), cb = capturades("b");
+  const fitxa = (c) => {
+    const cp = c === "w" ? cw : cb, dif = cp.v - (c === "w" ? cb.v : cw.v);
+    return '<span style="font-size:1.4rem">' + (c === "w" ? "♔" : "♚") + '</span><span class="nm">' + nom(c) + (!fi && P.torn === c ? ' <small class="dif">· ' + (pensant && !ONL ? "pensant…" : "li toca") + "</small>" : "") + '</span><span class="capt">' + cp.s + "</span>" + (dif > 0 ? '<span class="dif">+' + dif + "</span>" : "");
+  };
+  const dalt = blanc ? "b" : "w", baix = blanc ? "w" : "b";
+  $("jDalt").innerHTML = fitxa(dalt); $("jBaix").innerHTML = fitxa(baix);
+  $("jDalt").classList.toggle("toca", !fi && P.torn === dalt); $("jBaix").classList.toggle("toca", !fi && P.torn === baix);
+}
+function pintaLlista() {
+  const v = P.hist.map((h) => h.m.san || "");
+  let h = "";
+  for (let i = 0; i < v.length; i += 2) h += "<li><span>" + esc(v[i]) + "</span> <span>" + esc(v[i + 1] || "") + "</span></li>";
+  const ol = $("jugades"); ol.innerHTML = h; ol.parentNode.scrollTop = 1e6;
+}
+function pintaAvis() {
+  const a = $("avis"); a.className = "avis";
+  if (fi) { a.textContent = fi.motiu; return; }
+  if (ONL) {
+    if (!ONL.colorJo) { a.textContent = "👀 Mires la partida (" + (P.torn === "w" ? "juguen les blanques" : "juguen les negres") + ")"; return; }
+    if (P.torn === ONL.colorJo) { a.innerHTML = '<span class="toca-te">🎯 Et toca a tu!</span>' + (P.escac() ? " Estàs en escac." : ""); return; }
+    a.textContent = (ONL.enviat ? "Enviant… " : "") + "Esperant la jugada de " + (ONL.noms[P.torn] || "l'altre jugador") + "…";
+    return;
+  }
+  a.textContent = P.torn === jo ? (P.escac() ? "Escac! Protegeix el rei." : "Et toca.") : "L'ordinador pensa…";
+}
+
+// ------------------------------------------------------------------ jugar
+function potJugar() {
+  if (fi || pensant || promoPend) return false;
+  if (ONL) return !!ONL.colorJo && P.torn === ONL.colorJo && !ONL.enviat;
+  return P.torn === jo;
+}
+$("tauler").addEventListener("click", (e) => {
+  const b = e.target.closest(".cas"); if (!b || !potJugar()) return;
+  const i = Number(b.dataset.i), p = P.t[i];
+  if (sel >= 0) {
+    const ms = P.jugades().filter((m) => m.de === sel && m.a === i);
+    if (ms.length) { if (ms[0].pr) return demanaPromo(ms[0]); return fesJugada(Escacs.nomCas(sel) + Escacs.nomCas(i)); }
+  }
+  sel = p && Escacs.colorDe(p) === P.torn && sel !== i ? i : -1;
+  pinta();
+});
+function demanaPromo(m) {
+  promoPend = m;
+  const c = P.torn, d = document.createElement("div"); d.className = "promo"; d.id = "promo";
+  d.innerHTML = "<div><b>En què es converteix el peó?</b><div class=\"op\">" + "qrbn".split("").map((k) => '<button type="button" data-k="' + k + '" title="' + ({ q: "Dama", r: "Torre", b: "Alfil", n: "Cavall" })[k] + '" style="color:' + (c === "w" ? "#fff;-webkit-text-stroke:1.4px #1d1d1b" : "#1d1d1b") + '">' + GLIF[k] + VS + "</button>").join("") + '</div><button type="button" class="boto clar" data-k="" style="font-size:1rem;width:auto;height:auto">Cancel·la</button></div>';
+  $("tcont").appendChild(d);
+  d.querySelectorAll("button").forEach((x) => x.addEventListener("click", () => {
+    d.remove(); const k = x.dataset.k; const pm = promoPend; promoPend = null;
+    if (!k) { sel = -1; return pinta(); }
+    fesJugada(Escacs.nomCas(pm.de) + Escacs.nomCas(pm.a) + k);
+  }));
+}
+function fesJugada(uci) {
+  sel = -1;
+  if (ONL) {
+    // en línia: la jugada només val quan el servidor la reparteix a tots dos
+    if (!P.jugades().some((m) => Escacs.nomCas(m.de) + Escacs.nomCas(m.a) === uci.slice(0, 4))) return pinta();
+    ONL.enviat = true; Directe.jugada(uci); pinta(); return;
+  }
+  const m = P.juga(uci); if (!m) return pinta();
+  darrera = m; comprova(); desaLocal(); pinta();
+  if (!fi) setTimeout(rival, 350);
+}
+function rival() {
+  if (ONL || fi || P.torn === jo) return;
+  pensant = true; pinta();
+  setTimeout(() => {
+    const t0 = Date.now(), u = P.rival(niv);
+    const espera = Math.max(0, 450 - (Date.now() - t0));
+    setTimeout(() => {
+      pensant = false;
+      if (u) { const m = P.juga(u); if (m) darrera = m; }
+      comprova(); desaLocal(); pinta();
+    }, espera);
+  }, 60);
+}
+function comprova() {
+  const e = P.estat();
+  if (!fi && e.fi) fi = e;
+  if (!ONL) {
+    const n = Math.ceil(P.hist.length / 2);
+    const tema = "Contra l'ordinador · " + NOM_NIV[niv] + " · " + (jo === "w" ? "blanques" : "negres");
+    if (fi && !registrat) {
+      registrat = true;
+      const guanya = fi.guanya === jo, taules = !fi.guanya;
+      Directe.progres({ tema, punts: guanya ? 3 : taules ? 1 : 0, encerts: guanya ? 1 : 0, total: 1, fet: true });
+      E.registra({ joc: "escacs", tema, encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 3 : taules ? 1 : 0, detall: (guanya ? "Guanyada" : taules ? "Taules" : "Perduda") + " · " + fi.motiu + " · " + n + " jugades" });
+    } else if (!fi && P.hist.length) Directe.progres({ tema, punts: 0, encerts: 0, total: 1, detall: n + " jugades" });
+  }
+}
+$("bNova").addEventListener("click", () => { if (P.hist.length && !fi && !confirm("Vols deixar aquesta partida i començar-ne una de nova?")) return; if (P.hist.length && !fi) E.abandona(); nova(); });
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+$("bDesfes").addEventListener("click", () => {
+  if (ONL || pensant || fi) return;
+  P.desfes(); P.posicions.pop();
+  if (P.torn !== jo) { P.desfes(); P.posicions.pop(); }
+  const h = P.hist[P.hist.length - 1]; darrera = h ? h.m : null; sel = -1; desaLocal(); pinta();
+});
+$("bGira").addEventListener("click", () => { girat = !girat; pinta(); });
+$("bAbandona").addEventListener("click", () => {
+  if (fi || !confirm("Segur que abandones la partida?")) return;
+  if (ONL) { if (ONL.colorJo && P.torn === ONL.colorJo && !ONL.enviat) { ONL.enviat = true; Directe.jugada("abandona"); } else alert("Pots abandonar quan et toqui jugar."); return; }
+  fi = { fi: true, guanya: jo === "w" ? "b" : "w", motiu: "Has abandonat" }; comprova(); desaLocal(); pinta();
+});
+E.pastilles("niv", String(niv), (v) => { niv = Number(v); desa("esc-niv", v); pinta(); });
+E.pastilles("col", colTria, (v) => { colTria = v; desa("esc-col", v); if (!P.hist.length || fi) nova(); });
+E.pissarra($("bPissarra"));
+recupera();
+
+// ------------------------------------------------------------------ en línia (cadascú al seu ordinador)
+// Les blanques són el primer jugador de la llista del servidor; les negres, el segon. La resta miren.
+function refa(t, jo) {
+  const p = new Escacs.Partida(); let dm = null, ab = null;
+  for (const j of t.jugades) {
+    if (j.l === "abandona") { ab = j.n; break; }
+    const m = p.juga(j.l); if (m) dm = m;
+  }
+  P = p; darrera = dm;
+  const ordre = t.ordre.slice(0, 2);
+  ONL.noms = { w: ordre[0] ? (ordre[0].av ? ordre[0].av + " " : "") + ordre[0].nom : "Blanques", b: ordre[1] ? (ordre[1].av ? ordre[1].av + " " : "") + ordre[1].nom : "Esperant contrincant…" };
+  const k = ordre.findIndex((o) => o.nom === jo);
+  ONL.colorJo = k === 0 ? "w" : k === 1 ? "b" : null;
+  fi = null;
+  if (ab) { const c = ordre[0] && ordre[0].nom === ab ? "w" : "b"; fi = { fi: true, guanya: c === "w" ? "b" : "w", motiu: (c === "w" ? ONL.noms.w : ONL.noms.b) + " abandona" }; }
+  else { const e = P.estat(); if (e.fi) fi = e; }
+  const mc = $("marcador"); mc.hidden = false;
+  mc.innerHTML = t.ordre.map((o, i) => '<span class="' + (i < 2 && !fi && (i === 0 ? P.torn === "w" : P.torn === "b") ? "toca" : "") + (o.on ? "" : " off") + '">' + (i === 0 ? "♔ " : i === 1 ? "♚ " : "👀 ") + esc((o.av ? o.av + " " : "") + o.nom) + "</span>").join("");
+}
+Directe.configura({
+  joc: "escacs", nom: "Escacs", temps: 0, opcions: ".cap-opcio",
+  // Escacs: sempre per torns (a dos, cadascú al seu ordinador); qui no juga, mira.
+  tema: () => "Per torns, a dos",
+  prepara: async () => ({ torns: true, jugadaLliure: true, estricte: true, maxJug: 2, saltaMs: 0 }),
+  juga: () => {
+    $("bNova").hidden = true; $("bAmic").hidden = true; $("bDesfes").hidden = true;
+    ONL = { jo: "", colorJo: null, noms: {}, enviat: false, fet: false }; nova(true);
+  },
+  torns: (t, nomJo) => {
+    if (!ONL) return;
+    ONL.jo = nomJo; ONL.enviat = false; sel = -1;
+    refa(t, nomJo);
+    pinta();
+    // només quan canvia res (el servidor respon cada progrés amb l'estat i tornaria a entrar aquí)
+    const clau = ONL.colorJo + "/" + P.hist.length + "/" + !!fi;
+    if (ONL.colorJo && !ONL.fet && clau !== ONL.darrer) {
+      ONL.darrer = clau;
+      const guanya = fi && fi.guanya === ONL.colorJo, taules = fi && !fi.guanya;
+      if (fi) ONL.fet = true;
+      Directe.progres({ punts: guanya ? 3 : taules ? 1 : 0, encerts: guanya ? 1 : 0, total: 1, fet: !!fi, detall: fi ? fi.motiu : Math.ceil(P.hist.length / 2) + " jugades" });
+    }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
