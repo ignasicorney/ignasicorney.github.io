@@ -246,7 +246,7 @@ footer a{color:var(--accent)}
   <footer>Diccionaris: Softcatalà (català, LGPL), RLA-ES (castellà), ENABLE i SCOWL (anglès). Formes verbals: base de dades de Fred Jehle (CC BY-NC-SA). Conjugadors: diccionari de Softcatalà (català, LGPL) i spanish-dict-tools de Jaume Ortolà (castellà, LGPL). Significats del Set lletres: Viccionari i Wikcionario (CC BY-SA). Mapa literari: © OpenStreetMap. Poemes de domini públic. Vídeos de «Català fàcil»: © 3Cat (3CatCampus), des de YouTube. Primeres passes en català: temes inspirats en l'<a href="https://www.cpnl.cat/materials-a1/" target="_blank" rel="noopener">ARA. Català per començar</a> (CPNL), activitats pròpies. El joc dels municipis s'inspira en <a href="https://els947.cat" target="_blank" rel="noopener">Els947</a>, d'Arnau Font.</footer>
 </div>
 <script src="comu.js"></script>
-<script src="progres.js"></script>
+<script src="progres.js?v=20261215"></script>
 <script>
 // 15.12.2026: mode professor de la portada: resultats de tots els jocs de cada classe i de cada alumne, amb el detall de cada joc
 (function () {
@@ -257,7 +257,7 @@ footer a{color:var(--accent)}
   const des = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const CARPETES = new Set([...document.querySelectorAll("a.joc")].map((a) => (a.getAttribute("href") || "").replace(/\/.*$/, "")));
   let CLASSES = [], RES = [], joc = "";
-  const NOMS = () => Progres.noms();
+  const NOMS = () => (window.Progres && typeof Progres.noms === "function" ? Progres.noms() : {});   // si el navegador encara té el progres.js antic, no peta
   const nomJoc = (id) => NOMS()[id] || id;
   const dh = (ms) => { const d = new Date(ms), z = (n) => String(n).padStart(2, "0"); return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
   function panell(html) {
