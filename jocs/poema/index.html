@@ -28,11 +28,13 @@ permalink: /jocs/poema/
 .buit{color:var(--suau);font-size:.92rem;padding:10px;border:2px dashed var(--linia);border-radius:10px;text-align:center}
 .accions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 body.pissarra .vers{font-size:1.6rem}
+.marcador-s{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px;width:100%}.marcador-s span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-s span.toca{background:var(--accent,#b4462c);color:#fff;font-weight:700}.marcador-s span.off{opacity:.5}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../directe.js"></script>
+<script src="../torns.js"></script>
 <script src="../dades/poemes.js"></script>
 </head>
 <body>
@@ -70,7 +72,7 @@ const { $, esc, barreja, llegeix, desa } = E;
 let N = 5;
 let ll = llegeix("poe-ll", "ca");
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca";
-let P = null;
+let P = null, ST = null;   // ST: partida en directe per torns
 
 function nova() {
   const poemes = barreja(POEMES.filter((p) => ll === "tot" || p.ll === ll)).slice(0, N);
@@ -87,7 +89,7 @@ function ronda() {
 }
 function pinta(avis) {
   $("nPoema").textContent = Math.min(P.i + 1, P.poemes.length); $("nPunts").textContent = P.punts;
-  if (window.Directe) Directe.progres({ tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" }[ll]), punts: P.punts, encerts: P.punts, total: P.poemes.reduce((s, p) => s + p.versos.length, 0), fet: P.fi });
+  if (window.Directe && !ST) Directe.progres({ tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" }[ll]), punts: P.punts, encerts: P.punts, total: P.poemes.reduce((s, p) => s + p.versos.length, 0), fet: P.fi });
   if (P.fi) return final();
   const r = P.r, p = r.p;
   const vers = (k, j, cls) => '<button type="button" class="vers' + (cls ? " " + cls : "") + '" data-k="' + k + '">' + (j != null ? '<span class="n">' + (j + 1) + "</span>" : "") + "<span>" + esc(p.versos[k]) + "</span></button>";
@@ -126,11 +128,72 @@ E.pastilles("ll", ll, (v) => { ll = v; desa("poe-ll", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
+// ---------------------------------------------------------------- en directe, per torns
+// Tothom reconstrueix el mateix poema: quan et toca, tries el vers que va a continuació.
+// Si és el bo, es posa i suma un punt; si no, passa el torn. Jugades: «v5» (el vers 5 del munt).
+const modalitatT = Torns.fila(null, "un vers cadascú");
+function refaST(t) {
+  const st = {}; t.ordre.forEach((o) => { st[o.nom] = { punts: 0, encerts: 0, total: 0 }; });
+  let pi = 0, posats = [], darrer = null, acabatK = -1;
+  t.jugades.forEach((j, idx) => {
+    const p = P.poemes[pi]; if (!p) return;
+    const k = Number(String(j.l).slice(1)), jx = posats.length;
+    const s2 = st[j.n] || (st[j.n] = { punts: 0, encerts: 0, total: 0 }); s2.total++;
+    if (!posats.includes(k) && p.versos[k] === p.versos[jx]) { posats.push(k); s2.punts++; s2.encerts++; darrer = { n: j.n, ok: true, v: p.versos[k] }; }
+    else darrer = { n: j.n, ok: false, v: p.versos[k] };
+    if (posats.length === p.versos.length) { acabatK = idx; ST.fet = { pi, posats: posats.slice() }; pi++; posats = []; }
+  });
+  const ara = Date.now();
+  if (t.jugades.length > ST.vistes) { if (acabatK === t.jugades.length - 1) ST.mostraFins = ara + 3200; ST.vistes = t.jugades.length; }
+  const acabat = pi >= P.poemes.length, mostra = ST.fet && acabatK >= 0 && acabatK === t.jugades.length - 1 && (ara < ST.mostraFins || acabat);
+  const pa = mostra ? ST.fet.pi : pi, p = P.poemes[Math.min(pa, P.poemes.length - 1)];
+  const ps = mostra ? ST.fet.posats : posats;
+  P.i = pa; P.r = { p, munt: ST.ordres[Math.min(pa, P.poemes.length - 1)].filter((k) => !ps.includes(k)), posats: ps.slice(), comprovat: mostra, primer: null, fet: !!mostra };
+  P.fi = false;
+  ST.st = st; ST.darrer = darrer; ST.k = t.jugades.length; ST.acabat = acabat; ST.mostra = mostra;
+  const qui = t.ordre[t.torn] || {};
+  ST.meu = !acabat && !mostra && qui.nom === ST.jo && ST.enviat !== ST.k;
+  if (mostra && !acabat) setTimeout(() => { if (ST.t === t) { refaST(t); pintaST(); } }, ST.mostraFins - ara + 60);
+}
+function pintaST() {
+  const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
+  const passat = Directe.ara() - t.tornInici, salta = !ST.meu && !ST.mostra && !ST.acabat && (!qui.on || passat > 60000);
+  ST.saltaVist = salta;
+  const msg = (d ? esc(d.n) + (d.ok ? ": ✔ «" + esc(d.v) + "»" : ": ✘ aquest no va aquí") + " · " : "") + (ST.acabat ? "🏁 Partida acabada" : ST.mostra ? "Poema complet! Ara ve el següent…" : ST.meu ? "<b>🎯 Et toca a tu! Tria el vers que va a continuació.</b>" : "Torn de " + esc(nomDe(qui))) + (salta ? ' <button type="button" class="boto clar" id="bSaltaP">⏭ Passa-li el torn</button>' : "");
+  pinta(d ? [d.ok ? "ok" : "mal", msg] : ["", msg]);
+  ["bSeg", "bComprova", "bBuida"].forEach((b) => { const x = $(b); if (x) x.remove(); });
+  const po = $("poema"); if (po) po.querySelectorAll(".vers").forEach((b) => { const n = b.cloneNode(true); n.disabled = true; b.replaceWith(n); });
+  const mu = $("munt"); if (mu) mu.querySelectorAll(".vers").forEach((b) => { const n = b.cloneNode(true); n.disabled = !ST.meu; b.replaceWith(n); if (ST.meu) n.addEventListener("click", () => { if (ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; Directe.jugada("v" + n.dataset.k); pintaST(); }); });
+  const bs = $("bSaltaP"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+  let mc = $("marcadorP");
+  if (!mc) { mc = document.createElement("div"); mc.id = "marcadorP"; mc.className = "marcador-s"; $("carta").before(mc); }
+  mc.innerHTML = t.ordre.map((o, k) => '<span class="' + (k === t.torn && !ST.acabat ? "toca" : "") + (o.on ? "" : " off") + '">' + esc(nomDe(o)) + " · " + ((ST.st[o.nom] || {}).punts || 0) + "</span>").join("");
+  $("nPunts").textContent = (ST.st[ST.jo] || {}).punts || 0;
+  const m = ST.st[ST.jo];
+  if (m) { const clau = m.punts + "/" + m.total + "/" + ST.acabat; if (clau !== ST.clau) { ST.clau = clau; Directe.progres({ punts: m.punts, encerts: m.encerts, total: m.total, fet: ST.acabat, detall: m.encerts + " versos ben posats" }); } }
+}
 Directe.configura({
+  torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "poema", nom: "Reconstrueix el poema", temps: 600, quantitat: { et: "Poemes", v: [3, 5, 8, 12], def: 5 },
   tema: () => ({ ca: "Poemes en català", es: "Poemas en castellano", tot: "Poemes en català i castellà" })[ll],
-  prepara: (n) => { N = n || 5; nova(); return { ll, titols: P.poemes.map((p) => p.titol) }; },
-  juga: (d) => { ll = d.ll; const poemes = d.titols.map((t) => POEMES.find((p) => p.titol === t)).filter(Boolean); P = { poemes, i: 0, punts: 0, max: 0, res: [], fi: false }; $("nTotal").textContent = poemes.length; ronda(); }
+  prepara: (n) => {
+    N = n || 5; nova();
+    const d = { ll, titols: P.poemes.map((p) => p.titol) };
+    if (modalitatT() !== "torns") return d;
+    // per torns, l'ordre dels versos desordenats és el mateix per a tothom
+    d.ordres = P.poemes.map((p) => { let o = barreja(p.versos.map((v, k) => k)); if (o.every((k, i) => p.versos[k] === p.versos[i])) o.reverse(); return o; });
+    return Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 60000 });
+  },
+  juga: (d) => {
+    if (d.torns) {
+      ll = d.ll; const poemes = d.titols.map((t) => POEMES.find((p) => p.titol === t)).filter(Boolean);
+      P = { poemes, i: 0, punts: 0, max: 0, res: [], fi: false }; $("nTotal").textContent = poemes.length;
+      ST = { ordres: d.ordres, t: null, jo: "", st: {}, k: 0, enviat: -1, clau: "", vistes: 0, mostraFins: 0 };
+      const bn = $("bNova"); if (bn) bn.style.display = "none";
+      ronda();
+      setInterval(() => { if (!ST.t || ST.acabat || ST.meu) return; const q = ST.t.ordre[ST.t.torn] || {}; const s2 = !q.on || Directe.ara() - ST.t.tornInici > 60000; if (s2 !== !!ST.saltaVist) pintaST(); }, 1000);
+      return;
+    } ll = d.ll; const poemes = d.titols.map((t) => POEMES.find((p) => p.titol === t)).filter(Boolean); P = { poemes, i: 0, punts: 0, max: 0, res: [], fi: false }; $("nTotal").textContent = poemes.length; ronda(); }
 });
 </script>
 <script src="../violentometre.js"></script>
