@@ -75,6 +75,12 @@ body.pissarra .tecla{font-size:1.4rem}
       <button type="button" class="pastilla" data-v="autors">✍️ Autors</button>
       <button type="button" class="pastilla" data-v="gramatica">✏️ Gramàtica i retòrica</button>
     </div>
+    <div class="fila" data-grup="max"><span class="et">Errors permesos</span>
+      <button type="button" class="pastilla" data-v="6">6</button>
+      <button type="button" class="pastilla" data-v="7">7</button>
+      <button type="button" class="pastilla" data-v="8">8</button>
+      <button type="button" class="pastilla" data-v="10">10</button>
+    </div>
   </div>
 
   <div class="marc">
@@ -104,13 +110,15 @@ body.pissarra .tecla{font-size:1.4rem}
     <div class="teclat notranslate" id="teclat" translate="no"></div>
   </div>
 
-  <footer>Les vocals amb accent o dièresi surten quan prems la vocal sense accent. També pots fer servir el teclat de l'ordinador. Tens sis errors.</footer>
+  <footer>Les vocals amb accent o dièresi surten quan prems la vocal sense accent. També pots fer servir el teclat de l'ordinador. Pots triar quants errors es permeten (de 6 a 10).</footer>
 </div>
 
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
-const MAX = 6;
+// 15.12.2026: errors permesos a triar (6, 7, 8 o 10); el ninot es dibuixa de mica en mica fins a arribar al màxim
+const MAXS = [6, 7, 8, 10];
+let MAX = Number(llegeix("pen-max", "6")); if (!MAXS.includes(MAX)) MAX = 6;
 let ll = llegeix("pen-ll", "ca"), tema = "atzar"; // sempre comença amb paraules a l'atzar
 if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["atzar", "termes", "autors", "gramatica"].includes(tema)) tema = "atzar";
 // Paraules a l'atzar: les paraules comunes de l'«Endevina la paraula» (de 5 a 7 lletres).
@@ -151,7 +159,7 @@ function pinta() {
     const vista = P.dites.has(base(c));
     return '<span class="ll' + (!vista && P.fi ? " falta" : "") + '">' + (vista || P.fi ? esc(c.toUpperCase()) : "") + "</span>";
   }).join("") + "</span>").join("");
-  document.querySelectorAll(".dibuix .part").forEach((p, k) => p.classList.toggle("vist", k < P.errors));
+  document.querySelectorAll(".dibuix .part").forEach((p, k) => p.classList.toggle("vist", P.errors >= Math.ceil(((k + 1) * MAX) / 6)));
   $("pista").innerHTML = (ll === "tot" ? "<b>" + NOM_LL[P.w.ll] + "</b> · " : "") + (!P.w.pista ? "Paraula de " + [...P.w.p].length + " lletres" : P.pista || P.fi ? "💡 " + esc(P.w.pista) : '<button type="button" class="boto clar" id="bPista">💡 Pista</button>');
   const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { P.pista = true; if (DIR && DIR.torns) { DIR.pistes.add(P.k); return pintaTorns(); } pinta(); });
   const a = $("avis");
@@ -195,6 +203,7 @@ document.addEventListener("keydown", (e) => {
 });
 E.pastilles("ll", ll, (v) => { ll = v; desa("pen-ll", v); munt = []; nova(); });
 E.pastilles("tema", tema, (v) => { tema = v; munt = []; nova(); });
+const marcaMax = E.pastilles("max", String(MAX), (v) => { MAX = Number(v); desa("pen-max", v); if (!(DIR && DIR.torns)) nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
@@ -270,10 +279,10 @@ Directe.configura({
     N_DIRECTE = n || 10;
     if (tema === "atzar" && !ATZAR) await carregaAtzar;
     const v = barreja(LLS().flatMap((l) => (tema === "atzar" ? ATZAR[l].map((p) => ({ p, pista: "" })) : TEMES_LEXIC[l][tema].v).map((w) => Object.assign({ ll: l }, w)))).slice(0, N_DIRECTE);
-    return { ll, tema, v, torns: mdir === "torns" };
+    return { ll, tema, v, torns: mdir === "torns", max: MAX };
   },
   juga: (d) => {
-    ll = d.ll; tema = d.tema;
+    ll = d.ll; tema = d.tema; if (MAXS.includes(d.max)) { MAX = d.max; marcaMax(String(MAX)); }
     if (d.torns) {
       DIR = { v: d.v, torns: true, t: null, jo: "", vistes: 0, mostraFins: 0, pistes: new Set(), darrer: "" };
       $("bNova").hidden = true;
