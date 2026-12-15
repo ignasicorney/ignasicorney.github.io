@@ -494,7 +494,7 @@ function coma(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
 function fiSessio() {
   const S = V.S; S.fi = true;
   const n = S.qs.length, nota = n ? 10 * S.ok / n : 0;
-  EST.ses.push({ d: Date.now(), t: S.cfg.tema, ok: S.ok, n });
+  EST.ses.push({ d: Date.now(), t: S.cfg.tema, ok: S.ok, n, per: JSON.parse(JSON.stringify(S.perU)) });
   if (S.cfg.prova) {
     const per = {}; Object.keys(S.perU).forEach((u) => { per[u] = S.perU[u]; });
     const vf = new Set(), f = S.fallos.filter((x) => { const k = x.b + "|" + x.w; return !vf.has(k) && vf.add(k); }).slice(0, 60).map((x) => [x.b, x.w || "", x.ik || ""]);
@@ -515,6 +515,7 @@ function pintaFinal(v) {
   const fallos = S.fallos.filter((f) => { const k = f.b + "|" + f.w; return !vistos.has(k) && vistos.add(k); });
   let h = '<div class="carta final"><h2>' + (S.cfg.prova ? "Prueba de nivel" : "Fin de la tanda") + '</h2><div class="gran ' + cl + '">' + coma(nota) + '</div><p>' + S.ok + " de " + n + " bien</p>";
   if (S.cfg.prova && EST.prova.length > 1) { const ant = EST.prova[EST.prova.length - 2].nota, dif = Math.round((nota - ant) * 10) / 10; h += "<p>" + (dif > 0 ? "📈 Has mejorado " + coma(dif) + " puntos respecto a la última prueba (" + coma(ant) + ")." : dif < 0 ? "📉 " + coma(-dif) + " puntos menos que la última vez (" + coma(ant) + "). ¡Repasa tus errores!" : "Igual que la última vez.") + "</p>"; }
+  if (!S.cfg.prova && EST.prova.length) { const est = estatAra(), ant = EST.prova[EST.prova.length - 1].nota; if (est && est.practicat) h += "<p>" + (est.nota > ant ? "📈 " : "") + "Tu nivel ahora: <b>≈ " + coma(est.nota) + "</b> (última prueba de nivel: " + coma(ant) + "). Se actualiza con cada tanda, sin repetir la prueba.</p>"; }
   if (fallos.length) h += '<div class="errors"><b>Tienes que trabajar estas palabras:</b><ul class="llista-f">' + fallos.map((f) => "<li><b>" + esc(f.b) + "</b>" + (f.w && f.w !== "?" && f.w !== f.b ? " (no <s>" + esc(f.w) + "</s>)" : "") + "</li>").join("") + "</ul></div>";
   else h += "<p><b>🎉 ¡Sin fallos!</b></p>";
   const perU = Object.keys(S.perU).filter((u) => uDe(u));
@@ -548,15 +549,46 @@ function comencaProva() {
   });
   comenca({ ids: UNIDADES.map((u) => u.id), tipus: "prova", n: qs.length, titol: "Prueba de nivel", tema: "Prueba de nivel", prova: true, tornaA: "prova" }, barreja(qs));
 }
+// 15.12.2026: el progrés s'actualitza amb qualsevol tanda parcial feta després de la prova de nivell (una unitat, «Mis errores», mezcla…),
+// sense haver de repetir la prova. Per a cada unitat: el % de la prova i el d'ara (les ~10 darreres preguntes d'aquella unitat).
+// Nivell estimat = mitjana de les unitats (el valor d'ara si n'hi ha prou pràctica; si no, el de la prova).
+function estimaNivell(provaPer, post) { // post: [{ unitat: [encerts, total] }], de la tanda més nova a la més antiga
+  const r = { u: [], nota: null, practicat: false }; if (!provaPer) return r;
+  Object.keys(provaPer).filter((k) => uDe(k)).forEach((k) => {
+    const [pa, pt] = provaPer[k], ini = pt ? Math.round(100 * pa / pt) : 0;
+    let a = 0, t = 0; for (const x of post) { const y = x && x[k]; if (!y) continue; a += y[0]; t += y[1]; if (t >= 10) break; }
+    const ara = t >= 3 ? Math.round(100 * a / t) : null; if (ara != null) r.practicat = true;
+    r.u.push({ k, ini, ara, t });
+  });
+  if (r.u.length) r.nota = Math.round(r.u.reduce((s, x) => s + (x.ara != null ? x.ara : x.ini), 0) / r.u.length) / 10;
+  return r;
+}
+const araU = (x) => (x.ara != null ? x.ara : x.ini);
+// Unitats d'una tanda desada en aquest navegador (les anteriors al 15.12.2026 no les tenien: es dedueixen del títol de la unitat)
+function perDe(x) {
+  if (x.per) return x.per;
+  const u = UNIDADES.find((u) => x.t && x.t.indexOf(u.t.split(" (")[0] + " · ") === 0);
+  return u ? { [u.id]: [x.ok, x.n] } : null;
+}
+function postProva(p) { return EST.ses.filter((x) => x.d >= p.d && x.t !== "Prueba de nivel").map(perDe).filter(Boolean).reverse(); }
+function estatAra() { const P = EST.prova || [], u = P[P.length - 1]; return u ? estimaNivell(u.per, postProva(u)) : null; }
+const pctTxt = (x) => (x.ara != null && x.ara !== x.ini ? x.ini + " % → " + x.ara + " %" : araU(x) + " %");
+function htmlEvolU(est) {
+  return est.u.slice().sort((x, y) => araU(x) - araU(y)).map((x) => { const pc = araU(x), d = x.ara != null ? x.ara - x.ini : 0; return '<div class="prog-u"><span>' + uDe(x.k).ic + '</span><span><span class="petit">' + esc(uDe(x.k).t) + (x.ara != null ? " · " + x.t + " preguntas después" : " · sin practicar después") + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + pctTxt(x) + (d >= 10 ? " 📈" : d <= -10 ? " 📉" : "") + "</span></div>"; }).join("");
+}
 // 14.12.2026: el que han de treballar després de la darrera prova de nivell es continua veient (a l'inici i a la prova)
 function blocTreball() {
   const P = EST.prova || [], u = P[P.length - 1]; if (!u) return "";
-  const fluixes = Object.keys(u.per || {}).filter((k) => uDe(k)).map((k) => { const [a, t] = u.per[k]; return { k, pc: t ? Math.round(100 * a / t) : 0 }; }).filter((x) => x.pc < 80).sort((x, y) => x.pc - y.pc);
+  const est = estimaNivell(u.per, postProva(u));
+  const fluixes = est.u.filter((x) => araU(x) < 80).sort((x, y) => araU(x) - araU(y)), superades = est.u.filter((x) => x.ini < 80 && araU(x) >= 80);
   const pend = errorsPendents().length, f = u.f || [];
-  if (!fluixes.length && !f.length && !pend) return '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0">Según tu última prueba de nivel (' + data(u.d) + ", nota " + coma(u.nota) + "): ¡todo bien! Repite la prueba la semana que viene.</p></div>";
+  const cap = "Según tu última prueba de nivel (" + data(u.d) + ", nota " + coma(u.nota) + ")" + (est.practicat ? " y lo que has practicado después. <b>Tu nivel ahora: ≈ " + coma(est.nota) + "</b>" : "") + ".";
+  const sup = superades.length ? '<p class="petit" style="margin:8px 0 0">✔ Ya superadas desde la prueba: ' + superades.map((x) => uDe(x.k).ic + " " + esc(uDe(x.k).t) + " (" + pctTxt(x) + ")").join(" · ") + "</p>" : "";
+  if (!fluixes.length && !f.length && !pend) return '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0">' + cap + " ¡Todo bien! Repite la prueba la semana que viene.</p>" + sup + "</div>";
   const fet = (ik) => ik && EST.it[ik] && EST.it[ik][2] >= 3;
-  let h = '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0 0 8px">Según tu última prueba de nivel (' + data(u.d) + ", nota " + coma(u.nota) + ")." + (fluixes.length ? " Empieza por estas unidades:" : "") + "</p>";
-  if (fluixes.length || pend) h += '<div class="fila-q" style="flex-wrap:wrap;gap:8px">' + fluixes.map((x) => '<button type="button" class="boto clar" data-tu="' + x.k + '">' + uDe(x.k).ic + " " + esc(uDe(x.k).t) + " (" + x.pc + " %)</button>").join("") + (pend ? '<button type="button" class="boto" data-terr="1">🔁 Mis errores (' + pend + ")</button>" : "") + "</div>";
+  let h = '<div class="carta treball"><h3 style="margin:0 0 4px">👉 Lo que tienes que trabajar</h3><p class="petit" style="margin:0 0 8px">' + cap + (fluixes.length ? " Empieza por estas unidades:" : "") + "</p>";
+  if (fluixes.length || pend) h += '<div class="fila-q" style="flex-wrap:wrap;gap:8px">' + fluixes.map((x) => '<button type="button" class="boto clar" data-tu="' + x.k + '">' + uDe(x.k).ic + " " + esc(uDe(x.k).t) + " (" + pctTxt(x) + ")</button>").join("") + (pend ? '<button type="button" class="boto" data-terr="1">🔁 Mis errores (' + pend + ")</button>" : "") + "</div>";
+  h += sup;
   if (f.length) h += '<details style="margin-top:8px"' + (f.length <= 12 ? " open" : "") + '><summary><b>Palabras de la prueba</b> <span class="petit">(' + f.filter((x) => fet(x[2])).length + " de " + f.length + " ya dominadas)</span></summary><ul class=\"llista-f\">" + f.map((x) => "<li" + (fet(x[2]) ? ' style="opacity:.55"' : "") + "><b>" + esc(x[0]) + "</b>" + (x[1] && x[1] !== "?" && x[1] !== x[0] ? " (no <s>" + esc(x[1]) + "</s>)" : "") + (fet(x[2]) ? " ✔" : "") + "</li>").join("") + "</ul></details>";
   return h + "</div>";
 }
@@ -607,6 +639,8 @@ function pintaProgres(v) {
   h += "<h3>Dominio por unidades</h3>";
   UNIDADES.filter((u) => u.items.length).forEach((u) => { const d = domini(u.id); h += '<div class="prog-u"><span>' + u.ic + '</span><span><span class="petit">' + esc(u.t) + '</span><span class="barra"><i style="width:' + d.pc + '%"></i></span></span><span class="pc">' + d.pc + " %</span></div>"; });
   if (EST.prova.length) h += "<h3>Pruebas de nivel</h3>" + grafic(EST.prova);
+  const est = estatAra();
+  if (est && est.u.length) h += "<h3>Desde la última prueba</h3><p class=\"petit\" style=\"margin:0 0 6px\">Prueba: " + coma(EST.prova[EST.prova.length - 1].nota) + (est.practicat ? " · <b>nivel ahora ≈ " + coma(est.nota) + "</b> (con lo que has practicado después, sin repetir la prueba)" : " · practica alguna unidad y aquí verás cómo cambia") + "</p>" + htmlEvolU(est);
   if (EST.ses.length) h += '<h3>Últimas tandas</h3><table class="seg-t"><tr><th>Fecha</th><th>Qué</th><th>Nota</th></tr>' + EST.ses.slice(-15).reverse().map((s) => "<tr><td>" + data(s.d) + "</td><td>" + esc(s.t) + '</td><td class="' + clN(10 * s.ok / s.n) + '">' + s.ok + "/" + s.n + "</td></tr>").join("") + "</table>";
   h += '<p class="petit">Este resumen está guardado en este navegador. El profesor ve tus resultados en todos los dispositivos si te identificas con el correo.</p></div>';
   v.innerHTML = h;
@@ -645,9 +679,11 @@ function pintaSeg(v) {
     a.ses++; a.n += r.total; a.ok += r.encerts; a.darrer = Math.max(a.darrer, r.quan);
     if (/Prueba de nivel$/.test(r.tema || "")) a.prova.push({ d: r.quan, nota: r.total ? Math.round(100 * r.encerts / r.total) / 10 : 0 });
     const p = parseDetall(r.detall);
+    if (/Prueba de nivel$/.test(r.tema || "")) a.ultP = { d: r.quan, u: p.u }; else if (a.ultP && Object.keys(p.u).length) (a.post = a.post || []).push(p.u);
     Object.keys(p.u).forEach((u) => { const x = a.u[u] || (a.u[u] = [0, 0]); x[0] += p.u[u][0]; x[1] += p.u[u][1]; });
     p.f.forEach((f) => { const k = f.b; const x = a.f[k] || (a.f[k] = { n: 0, w: {} }); x.n++; if (f.w && f.w !== "?") x.w[f.w] = (x.w[f.w] || 0) + 1; });
   });
+  Object.values(A).forEach((a) => { a.est = a.ultP ? estimaNivell(a.ultP.u, (a.post || []).slice().reverse()) : null; });
   s.A = A;
   const noms = Object.keys(A).sort((x, y) => x.localeCompare(y, "ca"));
   if (s.al && A[s.al]) return pintaSegAlumne(v, h, s.al, A[s.al]);
@@ -656,7 +692,7 @@ function pintaSeg(v) {
   noms.forEach((nm) => {
     const a = A[nm], pc = a.n ? Math.round(100 * a.ok / a.n) : null;
     const top = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n).slice(0, 4);
-    h += '<tr class="clic" data-al="' + esc(nm) + '"><td><b>' + esc(nm) + "</b></td><td>" + a.ses + "</td><td>" + a.n + "</td><td>" + (pc == null ? "—" : '<span class="' + clN(pc / 10) + '">' + pc + " %</span>") + '</td><td class="evo">' + (a.prova.length ? a.prova.map((p) => '<span class="' + clN(p.nota) + '">' + coma(p.nota) + "</span>").join(" → ") : "—") + "</td><td>" + top.map((k) => '<span class="xip">' + esc(k) + (a.f[k].n > 1 ? " ×" + a.f[k].n : "") + "</span>").join("") + "</td><td>" + (a.darrer ? data(a.darrer) : "—") + "</td></tr>";
+    h += '<tr class="clic" data-al="' + esc(nm) + '"><td><b>' + esc(nm) + "</b></td><td>" + a.ses + "</td><td>" + a.n + "</td><td>" + (pc == null ? "—" : '<span class="' + clN(pc / 10) + '">' + pc + " %</span>") + '</td><td class="evo">' + (a.prova.length ? a.prova.map((p) => '<span class="' + clN(p.nota) + '">' + coma(p.nota) + "</span>").join(" → ") + (a.est && a.est.practicat ? ' → <i class="' + clN(a.est.nota) + '" title="Estimado con las tandas hechas después de la última prueba">ahora ≈ ' + coma(a.est.nota) + "</i>" : "") : "—") + "</td><td>" + top.map((k) => '<span class="xip">' + esc(k) + (a.f[k].n > 1 ? " ×" + a.f[k].n : "") + "</span>").join("") + "</td><td>" + (a.darrer ? data(a.darrer) : "—") + "</td></tr>";
   });
   h += "</table></div>";
   if (senseRes.length) h += '<p class="petit">Todavía no han practicado: ' + senseRes.map(esc).join(", ") + ".</p>";
@@ -677,6 +713,7 @@ function pintaSegAlumne(v, h, nm, a) {
   h += '<div class="fila-q"><button class="boto clar" id="bTornaS" type="button">← Toda la clase</button><h3 style="margin:0">' + esc(nm) + "</h3></div>";
   h += '<div class="marc"><span class="xifra"><b>' + a.ses + '</b> <small>tandas</small></span><span class="xifra"><b>' + a.n + '</b> <small>preguntas</small></span><span class="xifra"><b>' + (a.n ? Math.round(100 * a.ok / a.n) : 0) + ' %</b> <small>bien</small></span></div>';
   if (a.prova.length) h += "<h4>Pruebas de nivel</h4>" + grafic(a.prova) + '<p class="petit">' + a.prova.map((p) => data(p.d) + ": " + coma(p.nota)).join(" · ") + "</p>";
+  if (a.est && a.est.u.length) h += "<h4>Desde la última prueba</h4><p class=\"petit\">" + (a.est.practicat ? "Nivel ahora ≈ <b>" + coma(a.est.nota) + "</b>, estimado con las tandas hechas después (últimas ~10 preguntas de cada unidad)." : "Todavía no ha practicado después de la última prueba.") + "</p>" + htmlEvolU(a.est);
   const us = Object.keys(a.u).filter((u) => uDe(u));
   if (us.length) h += "<h4>Por unidades</h4>" + us.map((u) => { const pc = Math.round(100 * a.u[u][0] / a.u[u][1]); return '<div class="prog-u"><span>' + uDe(u).ic + '</span><span><span class="petit">' + esc(uDe(u).t) + '</span><span class="barra"><i style="width:' + pc + '%;background:' + (pc >= 80 ? "var(--ok)" : pc >= 50 ? "var(--groc)" : "var(--mal)") + '"></i></span></span><span class="pc">' + a.u[u][0] + "/" + a.u[u][1] + "</span></div>"; }).join("");
   const fk = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n);
@@ -694,7 +731,7 @@ function lligaSeg(v) {
     const c = s.classes.find((x) => x.codi === s.cl);
     const t = "Taller de ortografía 1.º ESO · " + (c ? c.nom : "") + "\n\n" + Object.keys(s.A).sort((x, y) => x.localeCompare(y, "ca")).map((nm) => {
       const a = s.A[nm]; const top = Object.keys(a.f).sort((x, y) => a.f[y].n - a.f[x].n).slice(0, 10);
-      return nm + ": " + a.ses + " tandas, " + a.n + " preguntas" + (a.n ? " (" + Math.round(100 * a.ok / a.n) + " % bien)" : "") + (a.prova.length ? " · pruebas: " + a.prova.map((p) => coma(p.nota)).join(" → ") : "") + (top.length ? " · a trabajar: " + top.join(", ") : "");
+      return nm + ": " + a.ses + " tandas, " + a.n + " preguntas" + (a.n ? " (" + Math.round(100 * a.ok / a.n) + " % bien)" : "") + (a.prova.length ? " · pruebas: " + a.prova.map((p) => coma(p.nota)).join(" → ") + (a.est && a.est.practicat ? " → ahora ≈ " + coma(a.est.nota) : "") : "") + (top.length ? " · a trabajar: " + top.join(", ") : "");
     }).join("\n");
     navigator.clipboard.writeText(t).then(() => { bc.textContent = "✔ Copiado"; setTimeout(() => { bc.textContent = "📋 Copiar resumen"; }, 1800); }).catch(() => alert(t));
   });
