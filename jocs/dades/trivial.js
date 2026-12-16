@@ -572,3 +572,6 @@ window.TRIVIAL.ent.push(
   ["Quina pel·lícula va guanyar l'Oscar a la millor pel·lícula el 2024?", "Oppenheimer", "Barbie", "La zona d'interès", "Maestro", 3],
   ["En quina ciutat va néixer el festival de música Primavera Sound?", "A Barcelona", "A Madrid", "A València", "A Bilbao", 1]
 );
+window.TRIVIAL.cat.push(
+  ["Com es titula l'himne de l'AE Monells?", "Un equip valent", "Un equip guanyador", "Un equip lluitador", "Un equip de poble", 3]
+);
