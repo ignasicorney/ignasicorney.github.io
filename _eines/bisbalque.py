@@ -19,9 +19,13 @@ TREU = {
     209: "càrrec", 210: "càrrec", 230: "regidors", 231: "govern", 238: "categoria", 239: "càrrec", 240: "fins ara",
     279: "càrrec", 301: "habitants", 306: "govern", 323: "partits", 324: "partits",
     # Lletres de cançons i himnes
-    118: "lletra", 140: "lletra", 330: "lletra", 336: "lletra",
+    118: "lletra", 140: "lletra", 330: "lletra",
     # Repetida (= 75)
     154: "repetida",
+}
+# Preguntes reformulades perquè no reprodueixin la lletra d'una cançó: núm. -> (pregunta, bona, falsa, falsa)
+REFORMULA = {
+    336: ("Segons el seu himne, quins són els colors del Bisbal Bàsquet?", "blanc, roig i negre", "blanc, groc i negre", "blanc, verd i negre"),
 }
 CORREGEIX = [  # (text que hi ha, text correcte)
     ("Peratalalda", "Peratallada"), ("Grammophone", "Gramophone"), ("l'himne l'Atlètic", "l'himne de l'Atlètic"),
@@ -61,6 +65,7 @@ def main(cami):
         elif not motiu and (len(q["ops"]) != 3 or len(q["bona"]) != 1 or len(set(q["ops"])) != 3 or not all(q["ops"])): motiu = "incompleta"
         if motiu: fora.append((q["n"], motiu)); continue
         o = [q["n"], q["q"], q["bona"][0]] + [x for x in q["ops"] if x != q["bona"][0]]
+        if q["n"] in REFORMULA: o = [q["n"]] + list(REFORMULA[q["n"]])
         if q["nota"]: o.append(q["nota"])
         out.append(o)
     js = ("// Preguntes del joc «Bisbal què?», cedides per L'aguait (https://laguait.cat/bisbalque/).\n"

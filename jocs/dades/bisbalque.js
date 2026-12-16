@@ -2145,6 +2145,13 @@ window.BISBALQUE = [
 "Carles Sanjosé"
 ],
 [
+336,
+"Segons el seu himne, quins són els colors del Bisbal Bàsquet?",
+"blanc, roig i negre",
+"blanc, groc i negre",
+"blanc, verd i negre"
+],
+[
 337,
 "Qui interpreta l'himne del Bisbal Bàsquet?",
 "els aficionats mateixos en cada partit, perquè no se n'ha fet cap enregistrament d'estudi",
