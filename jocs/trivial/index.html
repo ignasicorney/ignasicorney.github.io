@@ -20,8 +20,11 @@ permalink: /jocs/trivial/
 <script src="../torns.js"></script>
 <script src="../dades/trivial.js"></script>
 <script src="../dades/trivial-gen.js"></script>
+<script src="../dades/bisbalque.js"></script>
 <script src="../dades/trivial-mes.js"></script>
 <style>
+.credit{font-size:.8rem;color:#666;margin:8px 0 0}.credit a{color:inherit}
+.nota{font-size:.9rem;background:#fff8e1;border-left:4px solid #f0b400;border-radius:6px;padding:6px 10px;margin:8px 0 0}
 .cat-et{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:#fff;border-radius:999px;padding:3px 12px;margin-bottom:6px}
 .temps{height:8px;border-radius:999px;background:#eee;overflow:hidden;margin:2px 0 12px}
 .temps span{display:block;height:100%;background:var(--ok);transition:width .25s linear}
@@ -91,14 +94,18 @@ body.pissarra .formatge{width:min(380px,40vw)}
   <div class="marc" id="marc"></div>
   <div class="carta" id="carta"></div>
 
-  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. 👥 <b>Dos jugadors</b>: al Formatges, per torns a la mateixa pantalla; qui encerta torna a girar, qui falla passa el torn, i guanya qui omple primer el formatge. ⚡ <b>Partida ràpida</b>: tria quantes preguntes vols (de 5 a 50) i respon-les seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre.</footer>
+  <footer>🧀 <b>Formatges</b>: gira la ruleta i respon. Si l'encertes, guanyes la porció d'aquell color; amb tres errors, s'ha acabat. Omple el formatge amb tan poques preguntes com puguis. 👥 <b>Dos jugadors</b>: al Formatges, per torns a la mateixa pantalla; qui encerta torna a girar, qui falla passa el torn, i guanya qui omple primer el formatge. ⚡ <b>Partida ràpida</b>: tria quantes preguntes vols (de 5 a 50) i respon-les seguides a contrarellotge (com més de pressa, més punts). Tecles 1-4 per respondre. Les preguntes del tema 🗞️ <b>Bisbal què?</b> són cedides per <a href="https://laguait.cat/bisbalque/" target="_blank" rel="noopener">L'aguait</a>.</footer>
 </div>
 
 <script>
 "use strict";
 const { $, esc, barreja, llegeix, desa } = E;
 const CATS = window.TRIVIAL_CATS, BANC = window.TRIVIAL;
-const catDe = (id) => CATS.find((c) => c.id === id);
+// Preguntes del «Bisbal què?», cedides per L'aguait: tema propi i, a més, barrejades a «Catalunya i l'Empordà»
+const BQ_URL = "https://laguait.cat/bisbalque/";
+const BQ_CAT = { id: "bq", nom: "Bisbal què?", ic: "🗞️", color: "#b3262e" };
+const BQ = (window.BISBALQUE || []).map((r) => ({ k: "bq|" + r[0] + "|" + r[1], niv: 0, r }));
+const catDe = (id) => id === "bq" ? BQ_CAT : CATS.find((c) => c.id === id);
 const SEG_RAP = 20, SEG_FOR = 30, VIDES = 3;
 let N = Number(llegeix("tri-npreg", "10"));
 if (![5, 10, 15, 20, 30, 50].includes(N)) N = 10;
@@ -106,11 +113,11 @@ let jug = llegeix("tri-jug", "1"), mode = llegeix("tri-mode", "formatges"), porc
 if (!["formatges", "rapida"].includes(mode)) mode = "formatges";
 if (!["6", "7"].includes(porc)) porc = "6";
 if (!["1", "2"].includes(jug)) jug = "1";
-if (cat !== "tots" && !catDe(cat)) cat = "tots";
+if (cat !== "tots" && !catDe(cat) || cat === "bq" && !BQ.length) cat = "tots";
 if (!["0", "1", "2", "3"].includes(niv)) niv = "0";
 
 // Pastilles de tema (es generen a partir de les categories)
-$("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="pastilla" data-v="tots">🎲 Tots</button>' + CATS.map((c) => '<button type="button" class="pastilla" data-v="' + c.id + '">' + c.ic + " " + esc(c.nom) + "</button>").join(""));
+$("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="pastilla" data-v="tots">🎲 Tots</button>' + CATS.map((c) => '<button type="button" class="pastilla" data-v="' + c.id + '">' + c.ic + " " + esc(c.nom) + "</button>").join("") + (BQ.length ? '<button type="button" class="pastilla" data-v="bq">' + BQ_CAT.ic + " " + BQ_CAT.nom + "</button>" : ""));
 
 // ---------------------------------------------------------------- preguntes
 // Preguntes ja vistes: no tornen a sortir fins que s'han vist totes les d'aquell tema i nivell.
@@ -123,25 +130,29 @@ const GEN = window.TRIVIAL_GEN || {};
 const clauGen = (it) => it.clau || it.q;
 // Fonts d'una categoria: el banc escrit a mà i les famílies generades (països, comarques…)
 function fontsDe(c) {
+  const bq = { ma: true, bq: true, l: BQ };
+  if (c === "bq") return [bq];
   const ma = { ma: true, l: BANC[c].map((q) => ({ k: q[0], niv: q[5], q })) };
-  return [ma].concat((GEN[c] || []).map((f) => ({ ma: false, l: f.map((it) => ({ k: clauGen(it), niv: it.niv, it })) })));
+  return [ma].concat(c === "cat" && BQ.length ? [bq] : [], (GEN[c] || []).map((f) => ({ ma: false, l: f.map((it) => ({ k: clauGen(it), niv: it.niv, it })) })));
 }
 function triaDe(c) {
   const fonts = fontsDe(c).map((f) => {
-    let pool = f.l.filter((x) => niv === "0" || String(x.niv) === niv);
-    return { ma: f.ma, pool, lliures: pool.filter((x) => !VISTES.te(x.k)) };
+    let pool = f.l.filter((x) => niv === "0" || !x.niv || String(x.niv) === niv);
+    return { ma: f.ma, bq: f.bq, pool, lliures: pool.filter((x) => !VISTES.te(x.k)) };
   }).filter((f) => f.pool.length);
-  if (!fonts.length) { const q = E.tria(BANC[c]); return fesPregunta(c, q); }
+  if (!fonts.length) { const q = E.tria(BANC[c] || BANC.cat); return fesPregunta(c, q); }
   // Meitat de les vegades, pregunta escrita a mà; l'altra meitat, una família generada (totes amb el mateix pes)
   let cands = fonts.filter((f) => f.lliures.length);
   if (!cands.length) { VISTES.allibera(fonts.reduce((a, f) => a.concat(f.pool.map((x) => x.k)), [])); fonts.forEach((f) => { f.lliures = f.pool.filter((x) => !VISTES.te(x.k)); }); cands = fonts.filter((f) => f.lliures.length); }
-  const ma = cands.find((f) => f.ma), gen = cands.filter((f) => !f.ma);
-  const f = ma && (!gen.length || Math.random() < 0.5) ? ma : E.tria(gen);
+  // Meitat escrites a mà (a «Catalunya i l'Empordà», repartides amb el «Bisbal què?»), meitat generades
+  const ma = cands.filter((f) => f.ma), gen = cands.filter((f) => !f.ma);
+  const f = ma.length && (!gen.length || Math.random() < 0.5) ? E.tria(ma) : E.tria(gen);
   const x = E.tria(f.lliures); VISTES.afegeix(x.k);
+  if (f.bq) { const r = x.r; return { cat: c, text: r[1], bona: r[2], ops: barreja(r.slice(2, 5)), niv: 2, font: "bq", nota: r[5] || null }; }
   if (f.ma) return fesPregunta(c, x.q);
   return { cat: c, text: x.it.q, bona: x.it.bona, ops: barreja([x.it.bona].concat(x.it.f())), niv: x.it.niv };
 }
-const TOTAL_PREG = Object.values(BANC).reduce((a, l) => a + l.length, 0) + Object.values(GEN).reduce((a, fs) => a + fs.reduce((b, f) => b + f.length, 0), 0);
+const TOTAL_PREG = BQ.length + Object.values(BANC).reduce((a, l) => a + l.length, 0) + Object.values(GEN).reduce((a, fs) => a + fs.reduce((b, f) => b + f.length, 0), 0);
 function llistaRapida(n) {
   const cs = cat === "tots" ? CATS.map((c) => c.id) : [cat];
   const out = [];
@@ -233,8 +244,10 @@ function pinta(resp) {
   let h = '<span class="cat-et" style="background:' + cc.color + '">' + cc.ic + " " + esc(cc.nom) + "</span>" +
     (resp == null ? '<div class="temps"><span id="barra" style="width:100%"></span></div>' : "") +
     '<p class="preg">' + esc(q.text) + '</p><div class="opcions">' +
-    q.ops.map((o, k) => '<button type="button" class="opcio' + (resp != null ? (o === q.bona ? " ok" : k === resp ? " mal" : "") : "") + '" data-k="' + k + '"' + (resp != null ? " disabled" : "") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>";
+    q.ops.map((o, k) => '<button type="button" class="opcio' + (resp != null ? (o === q.bona ? " ok" : k === resp ? " mal" : "") : "") + '" data-k="' + k + '"' + (resp != null ? " disabled" : "") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>" +
+    (q.font === "bq" ? '<p class="credit">🗞️ Pregunta del <a href="' + BQ_URL + '" target="_blank" rel="noopener">«Bisbal què?»</a>, cedida per L\'aguait</p>' : "");
   if (resp != null) {
+    if (q.nota) h += '<p class="nota">ℹ️ ' + (/^https?:\/\//.test(q.nota) ? '<a href="' + esc(q.nota) + '" target="_blank" rel="noopener">Més informació a L\'aguait</a>' : esc(q.nota)) + "</p>";
     const be = resp >= 0 && q.ops[resp] === q.bona;
     let msg = be ? "✔ Molt bé!" : resp === -1 ? "⏰ S'ha acabat el temps. Era: " + esc(q.bona) : "✘ Era: " + esc(q.bona);
     if (P.mode === "formatges" && be && P.guanyada) msg = "✔ Molt bé! Has guanyat la porció " + (/^[aeiouàèéíòóúh]/i.test(cc.nom) ? "d'" : "de ") + esc(cc.nom) + "! 🧀";
