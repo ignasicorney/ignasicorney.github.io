@@ -2171,5 +2171,40 @@ window.BISBALQUE = [
 "The Gruixut's",
 "The Gramophone Allstars",
 "Komando Moriles"
+],
+[
+340,
+"On hi havia hagut l'única pista de bitlles de la Bisbal?",
+"al soterrani del Long John",
+"al primer pis del Foment",
+"al pavelló firal"
+],
+[
+341,
+"De quin president de la Generalitat va ser secretari personal el bisbalenc Emili Vigo?",
+"de Josep Irla",
+"de Francesc Macià",
+"de Josep Tarradellas"
+],
+[
+343,
+"Qui participa a la Fira Indilletres?",
+"editorials independents d'arreu dels Països Catalans",
+"la majoria de biblioteques de Catalunya",
+"les principals llibreries de l'Empordà"
+],
+[
+344,
+"Quan es fa l'aplec de Santa Llúcia?",
+"al desembre",
+"al gener",
+"al juny"
+],
+[
+345,
+"Qui organitza el Gran Tió a finals de desembre?",
+"els Voltors",
+"l'Ajuntament",
+"el Grup de Dones"
 ]
 ];

@@ -8,7 +8,7 @@ Quan l'editor enviï el full actualitzat, cal pujar ULTIMA (darrera pregunta ja 
 """
 import json, re, sys, openpyxl
 
-ULTIMA = 339  # joc núm. 32 (himnes esportius, 05.11–18.11.2026); les següents encara no han sortit
+ULTIMA = 346  # fins al joc núm. 33 (revisat amb l'Ignasi el 16.12.2026)
 
 TREU = {
     # Incompletes (falta una opció)
@@ -20,6 +20,8 @@ TREU = {
     279: "càrrec", 301: "habitants", 306: "govern", 323: "partits", 324: "partits",
     # Lletres de cançons i himnes
     118: "lletra", 140: "lletra", 330: "lletra",
+    # Joc 33: descartades en la revisió
+    342: "descartada", 346: "descartada",
     # Repetida (= 75)
     154: "repetida",
 }
