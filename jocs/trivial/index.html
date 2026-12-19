@@ -53,6 +53,7 @@ permalink: /jocs/trivial/
 .dos>div{flex:1 1 140px;max-width:220px}
 .dos .formatge{width:100%}
 body.pissarra .formatge{width:min(380px,40vw)}
+.preg-img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto 10px;border-radius:12px;border:1px solid var(--linia,#e3e1db)}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ $("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="past
 // Quan s'acaben, només se n'allibera la meitat que fa més temps que es van veure.
 const VISTES = Jocs.vistes("trivial");
 (() => { try { const ant = JSON.parse(llegeix("tri-vistes", "null")); if (Array.isArray(ant)) { VISTES.migra(ant); localStorage.removeItem("tri-vistes"); } } catch (e) {} })();
-function fesPregunta(c, q) { const ops = barreja(q.slice(1, 5)); return { cat: c, text: q[0], bona: q[1], ops, niv: q[5] }; }
+function fesPregunta(c, q) { const ops = barreja(q.slice(1, 5)); return { cat: c, text: q[0], bona: q[1], ops, niv: q[5], img: q[6] || "" }; }
 const GEN = window.TRIVIAL_GEN || {};
 const clauGen = (it) => it.clau || it.q;
 // Fonts d'una categoria: el banc escrit a mà i les famílies generades (països, comarques…)
@@ -246,7 +247,7 @@ function pinta(resp) {
   const seg = P.mode === "rapida" ? SEG_RAP : SEG_FOR;
   let h = '<span class="cat-et" style="background:' + cc.color + '">' + cc.ic + " " + esc(cc.nom) + "</span>" +
     (resp == null ? '<div class="temps"><span id="barra" style="width:100%"></span></div>' : "") +
-    '<p class="preg">' + esc(q.text) + '</p><div class="opcions">' +
+    (q.img ? '<img class="preg-img" src="../dades/img/' + esc(q.img) + '" alt="">' : "") + '<p class="preg">' + esc(q.text) + '</p><div class="opcions">' +
     q.ops.map((o, k) => '<button type="button" class="opcio' + (resp != null ? (o === q.bona ? " ok" : k === resp ? " mal" : "") : "") + '" data-k="' + k + '"' + (resp != null ? " disabled" : "") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>" +
     (q.font === "bq" ? '<p class="credit">🗞️ Pregunta del <a href="' + BQ_URL + '" target="_blank" rel="noopener">«Bisbal què?»</a>, cedida per L\'aguait</p>' : "");
   if (resp != null) {
@@ -350,7 +351,7 @@ Directe.configura({
   prepara: (n) => {
     mode = "rapida"; marcaMode(mode); const n0 = N; N = n || 15; nova(); N = n0;
     // per torns: una pregunta cadascú, 30 segons
-    if (modalitat() === "torns") return Object.assign(Torns.dades(P.qs.map((q) => ({ text: q.text, ops: q.ops, bona: q.ops.indexOf(q.bona), et: catDe(q.cat).ic + " " + esc(catDe(q.cat).nom) })), SEG_FOR), { cat, niv });
+    if (modalitat() === "torns") return Object.assign(Torns.dades(P.qs.map((q) => ({ text: q.text, img: q.img ? "../dades/img/" + q.img : "", ops: q.ops, bona: q.ops.indexOf(q.bona), et: catDe(q.cat).ic + " " + esc(catDe(q.cat).nom) })), SEG_FOR), { cat, niv });
     return { cat, niv, qs: P.qs };
   },
   torns: Torns.torns,

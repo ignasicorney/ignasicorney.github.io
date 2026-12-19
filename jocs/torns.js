@@ -119,6 +119,7 @@
     if (!mostra && !acabat) h += '<div class="tq-temps"><i style="width:' + (100 * resta / (S.segons * 1000)) + '%"></i></div>';
     if (it.veu) h += '<p style="margin:6px 0"><button type="button" class="boto clar" id="tqVeu">🔊 ' + (S.ll === "es" ? "Escuchar" : "Escolta") + "</button></p>";
     if (it.gran) h += '<div style="font-size:4rem;text-align:center;line-height:1.2">' + esc(it.gran) + "</div>";
+    if (it.img) h += '<img class="preg-img" src="' + esc(it.img) + '" alt="" style="display:block;width:100%;max-width:560px;height:auto;margin:0 auto 10px;border-radius:12px">';
     h += '<p class="preg">' + esc(it.text) + "</p>";
     if (it.escriu) h += r ? "" : meu ? '<form class="tq-escriu" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off"><input class="camp" id="tqResp" style="flex:1;min-width:12em" autocapitalize="off" spellcheck="false" placeholder="' + T().ph + '"><button class="boto" type="submit">' + T().bt + "</button></form>" : '<p class="tq-et">' + T().escriuQui + "</p>";
     else h += '<div class="opcions">' + it.ops.map((o, k) => '<button type="button" class="opcio' + (r ? (k === it.bona ? " ok" : k === r.o ? " mal" : "") : "") + '" data-k="' + k + '"' + (meu ? "" : " disabled") + "><b>" + (k + 1) + ".</b> " + esc(o) + "</button>").join("") + "</div>";

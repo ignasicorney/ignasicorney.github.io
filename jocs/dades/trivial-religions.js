@@ -39,7 +39,7 @@
 
   // Comunicació i mitjans: llegir les imatges amb esperit crític
   afegeix("ent", [
-    ["Una il·lustració mostra un televisor on només es veu una persona amb un ganivet a la mà; fora de la pantalla, l'escena sencera canvia el sentit del que passa. Què vol fer pensar?", "Que l'enquadrament pot mostrar només una part de la realitat i canviar-ne el sentit", "Que la televisió sempre diu mentides", "Que les imatges no tenen cap influència", "Que a la tele no hi surt mai violència", 2],
+    ["Mira la imatge: a la pantalla, un ganivet i una cara que crida; fora de la pantalla, una festa d'aniversari. Què ens fa pensar?", "Que l'enquadrament pot mostrar només una part de la realitat i canviar-ne el sentit", "Que la televisió sempre diu mentides", "Que les imatges no tenen cap influència", "Que a les festes hi ha perill", 1, "enquadrament.svg"],
     ["Com s'anomena la part de la realitat que una càmera decideix mostrar, i la que deixa fora?", "L'enquadrament", "El guió", "El rètol", "La sintonia", 1],
     ["Si una notícia talla una imatge perquè només es vegi una part de l'escena, què pot passar?", "Que l'espectador entengui una cosa diferent del que va passar", "Res: una imatge sempre diu la veritat", "Que la imatge sigui més completa", "Que la notícia sigui més objectiva", 1],
     ["Davant d'una imatge impactant a les xarxes, què és el primer que convé fer?", "Buscar-ne l'origen i el context abans de compartir-la", "Compartir-la de seguida", "Creure-la si té molts «m'agrada»", "Afegir-hi un comentari indignat", 1],
