@@ -639,9 +639,18 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   #asCos input[style*="min-width"]{min-width:0 !important;width:100%}
   #asCos label>input:not([type=checkbox]):not([type=radio]){width:100%}
 }
+/* 19.12.2026: mode «només calendari» (?nomes=calendari), per veure i editar el calendari des de Notícies del guió de La TdG */
+body.nomes-cal>*:not(main):not(dialog):not(script){display:none !important}
+body.nomes-cal main>*:not(#institut){display:none !important}
+body.nomes-cal main{padding-top:0;margin-top:0}
+body.nomes-cal .capinst-esq,body.nomes-cal .curs-inst,body.nomes-cal #copBoto{display:none !important}
+body.nomes-cal #institutCos>*:not(#calendari){display:none !important}
+body.nomes-cal #calendari.plegat>.bloc-cos{display:block !important}
+body.nomes-cal #sincDesconnecta{display:none !important}
 </style>
 </head>
 <body>
+<script>if (new URLSearchParams(location.search).get("nomes") === "calendari") document.body.classList.add("nomes-cal");</script>
 <header class="cap-temps">
   <div class="cap-esq">
     <div class="capcalera">
@@ -9522,9 +9531,28 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
   // Quan es torna a la pestanya, es recarreguen les dades de GitHub (per si s'han canviat des d'un altre aparell)
   document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && (obert || llegit) && clau && !desant && !temporitzador && !document.querySelector("dialog[open]")) { if (await baixa() !== "clau" && obert) pintaTot(); } });
 
+  // 19.12.2026: mode «només calendari» (?nomes=calendari): el calendari de l'Institut sol, dins de Notícies del guió
+  // de La TdG redacció. És la mateixa Bitàcola (mateixes vistes, mateixes dades i mateixa sincronització).
+  // La clau la passa Notícies del guió (latdg.github.io), que és la mateixa de La TdG.
+  const NOMES_CAL = new URLSearchParams(location.search).get("nomes") === "calendari";
+  if (NOMES_CAL) {
+    document.body.classList.add("nomes-cal");
+    window.addEventListener("message", ev => {
+      if (ev.origin !== "https://latdg.github.io" || ev.source !== window.parent) return;
+      const m = ev.data || {};
+      if (m.tipus !== "latdg-clau" || typeof m.clau !== "string" || !m.clau) return;
+      if (obert && m.clau === clau) return;
+      clau = m.clau; lsEscriu("tauler.clau", clau);
+      if (!obert) obre();
+    });
+    if (window.parent !== window) window.parent.postMessage({ tipus: "bitacola-preparada" }, "https://latdg.github.io");
+    pintaAra(); estatSinc("", "Tancat");
+    if (clau) obre();
+  } else {
   pintaAra(); estatSinc("", "Tancat");
   carregaTemps();
   if (clau && lsLlegeix("tauler.obert") === "1") obre();
+  }
 })();
 </script>
 <script>
