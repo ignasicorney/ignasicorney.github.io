@@ -73,11 +73,11 @@ body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
   <div id="jocs-jo"></div>
 
   <div class="tria">
-    <div class="fila" data-grup="niv"><span class="et">Curso</span>
-      <button type="button" class="pastilla" data-v="1">1.º y 2.º ESO · Sujeto, CD, CI, atributo y CC</button>
-      <button type="button" class="pastilla" data-v="2">3.º ESO · Régimen, predicativo y agente</button>
-      <button type="button" class="pastilla" data-v="3">4.º ESO · Impersonales y «se»</button>
-      <button type="button" class="pastilla" data-v="b">Bachillerato · Oración simple (todo)</button>
+    <div class="fila" data-grup="niv"><span class="et">Nivel</span>
+      <button type="button" class="pastilla" data-v="1">Nivel 1 · Sujeto, CD, CI, atributo y CC</button>
+      <button type="button" class="pastilla" data-v="2">Nivel 2 · Régimen, predicativo y agente</button>
+      <button type="button" class="pastilla" data-v="3">Nivel 3 · Impersonales y «se»</button>
+      <button type="button" class="pastilla" data-v="b">4.º ESO · Toda la oración simple</button>
       <button type="button" class="pastilla" data-v="c">Bachillerato · Oración compuesta</button>
     </div>
     <div class="fila" data-grup="n"><span class="et">Oraciones</span>
@@ -277,7 +277,7 @@ function comprova(q) {
   E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
   pinta();
 }
-function tema() { return "Análisis de la oración · " + { 1: "1.º y 2.º ESO", 2: "3.º ESO", 3: "4.º ESO", b: "Bachillerato, simple", c: "Bachillerato, compuesta" }[niv]; }
+function tema() { return "Análisis de la oración · " + { 1: "nivel 1", 2: "nivel 2", 3: "nivel 3", b: "4.º ESO, toda la oración simple", c: "Bachillerato, oración compuesta" }[niv]; }
 function acaba() {
   P.fi = true;
   const mals = P.qs.filter((q) => !q.perfecta).map((q) => q.x.o);
