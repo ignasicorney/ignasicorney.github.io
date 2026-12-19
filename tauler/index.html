@@ -754,7 +754,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     </div>
     <div id="calCos"></div>
     <div class="llegenda" id="calLlegenda"></div>
-    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027. Els dies de lliure disposició i la festa local es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius.</p>
+    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027 (de gener a juny, el calendari nou del centre), amb les festes locals de 2027. Els dies de lliure disposició es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius.</p>
   </div>
     <div class="bloc" id="alumnes">
       <h3 class="bt">🎓 Alumnes i qualificacions</h3>
@@ -902,8 +902,18 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     { d: "2026-12-22", f: "2027-01-07", t: "Vacances de Nadal", nl: true, vac: true },
     { d: "2027-03-20", f: "2027-03-29", t: "Vacances de Setmana Santa", nl: true, vac: true },
     { d: "2027-05-01", t: "Festa del Treball", nl: true },
+    // Festes locals 2027 (19.12.2026): el 17.05 és comú a tots els municipis de l'àrea
+    { d: "2027-05-17", t: "Festa local a tots els municipis (la Bisbal d'Empordà, Corçà, Cruïlles, Monells i Sant Sadurní de l'Heura, Forallac i Ullastret)", nl: true },
     { d: "2027-06-21", t: "Final de curs" },
-    { d: "2027-06-24", t: "Sant Joan", nl: true }
+    { d: "2027-06-24", t: "Sant Joan", nl: true },
+    { d: "2027-07-10", t: "Festa local de Fonteta (Forallac)" },
+    { d: "2027-08-06", t: "Festa local de Peratallada (Forallac)" },
+    { d: "2027-08-10", t: "Festa local d'Ullastret" },
+    { d: "2027-08-16", t: "Festa local de la Bisbal d'Empordà" },
+    { d: "2027-08-19", t: "Festa local de Vulpellac (Forallac)" },
+    { d: "2027-09-04", t: "Festa local de Canapost i de Sant Climent de Peralta (Forallac)" },
+    { d: "2027-09-27", t: "Festa local de Corçà" },
+    { d: "2027-10-29", t: "Festa local de Cruïlles, Monells i Sant Sadurní de l'Heura" }
   ];
   // Horari setmanal (calendari «Feina» d'icorney@xtec.cat, setmana del 09.11.2026): entra una sola vegada com a activitats setmanals editables
   const SEMBRA_HORARI = [
@@ -974,19 +984,17 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     ["2027-01-08", "", "Inici de classes", "altres"],
     ["2027-01-12", "", "ED de batxillerat", "claustre"],
     ["2027-01-14", "", "Entrega dels treballs de recerca", "examen"],
-    ["2027-01-19", "", "ED de 1r d'ESO", "claustre"],
+    ["2027-01-19", "", "Reunió de caps de departament", "claustre"],
     ["2027-01-26", "", "ED de 2n d'ESO", "claustre"],
     ["2027-02-01", "", "Avaluació de cicles de grau superior", "examen"],
-    ["2027-02-01", "", "ED de 4t d'ESO", "claustre"],
     ["2027-02-02", "", "ED de 3r d'ESO", "claustre"],
     ["2027-02-09", "2027-02-11", "Recuperacions d'ESO", "examen"],
+    ["2027-02-09", "", "ED de 1r d'ESO", "claustre"],
     ["2027-02-16", "2027-02-17", "Exposició del treball de recerca de 2n de batxillerat", "examen"],
-    ["2027-02-23", "", "Reunió de caps de departament", "claustre"],
+    ["2027-02-23", "", "ED de 4t d'ESO", "claustre"],
     ["2027-02-25", "", "2a avaluació de 2n de batxillerat", "examen"],
     ["2027-03-02", "", "Reunió de departament", "claustre"],
-    ["2027-03-08", "", "Claustre", "claustre"],
-    ["2027-03-09", "2027-03-10", "Saló dels Oficis", "sortida"],
-    ["2027-03-09", "", "Claustre pedagògic", "claustre"],
+    ["2027-03-09", "", "Reunió de caps de departament", "claustre"],
     ["2027-03-12", "", "Fi de classes del 2n trimestre", "altres"],
     ["2027-03-15", "", "Avaluació de cicles de grau mitjà", "examen"],
     ["2027-03-15", "2027-03-18", "2a avaluació d'ESO i 1r de batxillerat", "examen"],
@@ -994,8 +1002,9 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     ["2027-03-18", "", "Proves Cangur", "sortida"],
     ["2027-03-19", "", "Entrega de notes de cicles", "examen"],
     ["2027-03-30", "", "Claustre", "claustre"],
-    ["2027-04-06", "2027-04-08", "Servei comunitari de 4t", "sortida"],
-    ["2027-04-06", "", "Reunió de departament", "claustre"],
+    ["2027-04-06", "", "Servei comunitari de 4t", "sortida"],
+    ["2027-04-08", "2027-04-09", "Servei comunitari de 4t", "sortida"],
+    ["2027-04-06", "2027-04-07", "Saló dels Oficis", "sortida"],
     ["2027-04-13", "", "ED de 3r d'ESO", "claustre"],
     ["2027-04-15", "2027-04-16", "Avaluació final d'etapa de 4t d'ESO", "examen"],
     ["2027-04-15", "", "Dia Internacional de l'Art", "sortida"],
@@ -1014,6 +1023,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     ["2027-05-18", "", "Inici del repàs de selectivitat", "altres"],
     ["2027-05-20", "", "Obra d'arts escèniques de 1r de batxillerat", "sortida"],
     ["2027-05-21", "", "Acte de final d'etapa de 2n de batxillerat", "sortida"],
+    ["2027-05-25", "", "Reunió de departament", "claustre"],
     ["2027-05-28", "", "Fi de classes de cicles", "altres"],
     ["2027-05-31", "2027-06-01", "Avaluació de cicles", "examen"],
     ["2027-05-31", "", "Fi del repàs de selectivitat", "altres"],
@@ -1047,9 +1057,20 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
     { d: "2026-11-02", t: "Lliure disposició", tipus: "nolectiu" },
     { d: "2026-12-07", t: "Lliure disposició", tipus: "nolectiu" },
     { d: "2027-02-05", t: "Lliure disposició", tipus: "nolectiu" },
-    { d: "2027-02-08", t: "Lliure disposició", tipus: "nolectiu" },
-    { d: "2027-04-30", t: "Lliure disposició", tipus: "nolectiu" },
-    { d: "2027-05-17", t: "Festa local", tipus: "nolectiu" }
+    { d: "2027-04-30", t: "Lliure disposició", tipus: "nolectiu" }
+  ];
+  // 19.12.2026: actes de gener a juny del calendari anterior que el nou (CALENDARI_GENER-JUNY.pdf) treu o canvia de dia: [inici, fi, títol]
+  const ACTES_TRETS_2027 = [
+    ["2027-01-19", "", "ED de 1r d'ESO"],
+    ["2027-02-01", "", "ED de 4t d'ESO"],
+    ["2027-02-23", "", "Reunió de caps de departament"],
+    ["2027-03-08", "", "Claustre"],
+    ["2027-03-09", "2027-03-10", "Saló dels Oficis"],
+    ["2027-03-09", "", "Claustre pedagògic"],
+    ["2027-04-06", "2027-04-08", "Servei comunitari de 4t"],
+    ["2027-04-06", "", "Reunió de departament"],
+    ["2027-02-08", "", "Lliure disposició"],   // el 08.02 passa a ser lectiu
+    ["2027-05-17", "", "Festa local"]          // ara és al calendari fix, amb tots els municipis
   ];
   const TIPUS = {
     classe: { n: "Classe", c: "#2f6db5" },
@@ -1248,6 +1269,7 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
       if (typeof d.sembrat === "string") r.sembrat = d.sembrat;
       if (typeof d.sembratHorari === "string") r.sembratHorari = d.sembratHorari;
       if (typeof d.sembratActes === "string") r.sembratActes = d.sembratActes;
+      if (typeof d.sembratActes2027 === "string") r.sembratActes2027 = d.sembratActes2027;
       if (d.guardiesBlau) r.guardiesBlau = true;
       if (typeof d.sembratNotesMes === "string") r.sembratNotesMes = d.sembratNotesMes;
       if (Array.isArray(d.rubriques)) r.rubriques = d.rubriques;
@@ -1610,6 +1632,16 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
             dades.activitats.push({ id: nouId(), titol: t, tipus: tipus, lloc: "", data: d, fins: f || "", hora: hi || "", horaFi: hf || "", repeteix: false, repFins: "", excepcions: [], notes: "" });
         });
         dades.sembratActes = "actes-2026-2027";
+        desa();
+      }
+      if (dades.sembratActes2027 !== "gener-juny-2027") {   // 19.12.2026: calendari nou de gener a juny
+        const intacta = (a, d, f, t) => !a.repeteix && a.data === d && (a.fins || "") === f && a.titol === t && !a.notes && !a.lloc;
+        dades.activitats = dades.activitats.filter(a => !ACTES_TRETS_2027.some(([d, f, t]) => intacta(a, d, f, t)));
+        SEMBRA_ACTES.forEach(([d, f, t, tipus, hi, hf]) => {
+          if (d >= "2027-01-01" && !dades.activitats.some(a => a.data === d && a.titol === t))
+            dades.activitats.push({ id: nouId(), titol: t, tipus: tipus, lloc: "", data: d, fins: f || "", hora: hi || "", horaFi: hf || "", repeteix: false, repFins: "", excepcions: [], notes: "" });
+        });
+        dades.sembratActes2027 = "gener-juny-2027";
         desa();
       }
       // 03.12.2026: fórmules noves de 1r A, 1r I i 1r J (un sol cop; la marca va dins de les qualificacions)
