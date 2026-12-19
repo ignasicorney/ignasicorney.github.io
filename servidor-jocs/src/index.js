@@ -732,13 +732,15 @@ export class Partida {
     if (!est) return tanca("No hi ha cap partida amb aquest codi (o ja fa dies que no s'hi juga).");
     const nom = textNet(url.searchParams.get("nom"), 30);
     const tok = textNet(url.searchParams.get("tok"), 40);
+    const av = textNet(url.searchParams.get("av"), 16);   // 19.12.2026: avatar del jugador
     if (!nom || tok.length < 8) return tanca("Falta el nom.");
     let k = est.jugadors.findIndex((x) => x.nom.toLowerCase() === nom.toLowerCase());
+    if (k >= 0 && est.jugadors[k].tok === tok && av && est.jugadors[k].av !== av) { est.jugadors[k].av = av; await this.desa(); }
     if (k >= 0 && est.jugadors[k].tok !== tok) return tanca("Ja hi ha un jugador que es diu «" + est.jugadors[k].nom + "» en aquesta partida. Tria un altre nom.");
     if (k < 0) {
       if (est.fase !== "espera") return tanca("Aquesta partida ja ha començat i no s'hi pot entrar.");
       if (est.jugadors.length >= est.n) return tanca("Aquesta partida ja és plena.");
-      est.jugadors.push({ nom, tok, punts: 0, far: [] });
+      est.jugadors.push({ nom, tok, av, punts: 0, far: [] });
       k = est.jugadors.length - 1;
       const ara = est.jugadors.length === est.n;
       if (ara) this.comença();
@@ -800,7 +802,7 @@ export class Partida {
     if (!j) return;
     this.envia(ws, {
       t: "estat", codi: est.codi, ll: est.ll, n: est.n, comprova: est.comprova, fase: est.fase, jo: k, torn: est.torn,
-      jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, punts: x.punts, fitxes: x.far.length, con: this.connectat(i), pistes: x.pistes || 0 })), maxPistes: est.maxPistes == null ? -1 : est.maxPistes,
+      jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, av: x.av || "", punts: x.punts, fitxes: x.far.length, con: this.connectat(i), pistes: x.pistes || 0 })), maxPistes: est.maxPistes == null ? -1 : est.maxPistes,
       taulell: est.taulell, bossa: est.bossa.length, hist: est.hist, darrera: est.darrera, far: j.far, sensePunts: est.sensePunts,
       temps: est.temps || 0, limit: est.limit || 0, ara: Date.now()
     });

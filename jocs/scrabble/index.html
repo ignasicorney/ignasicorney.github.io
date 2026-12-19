@@ -113,6 +113,8 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 .opc.mode .pastilla{flex:1 1 200px;padding:9px 12px}
 .modal input#codiOL{font-size:1.3rem;letter-spacing:.1em;max-width:180px}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.jug .pts{font-size:1.5rem}.marc-taulell{padding:5px;border-radius:10px}.taulell{gap:1px}}
+.avj{font-size:1.5em;line-height:1;vertical-align:middle;margin-right:5px}
+.avs-scr{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.avs-scr button{font-size:1.4rem;line-height:1;padding:4px 6px;border-radius:8px;border:2px solid transparent;background:#f6f3ec;cursor:pointer}.avs-scr button[aria-pressed="true"]{border-color:var(--accent);background:#fbe9e4}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
@@ -539,7 +541,7 @@ function pinta() {
     const jo = OL && OL.jo === k;
     const con = OL && OL.jugadors[k] ? '<span class="con' + (OL.jugadors[k].con ? " si" : "") + '" title="' + (OL.jugadors[k].con ? "Connectat" : "Desconnectat") + '"></span>' : "";
     const et = J.fi ? (J.punts[k] === max ? "🏆 " : "&nbsp;") : (J.torn === k && (!OL || OL.fase === "joc")) ? "▶ Torn de" + (J.temps ? ' <span class="rell" id="rell"></span>' : "") : "&nbsp;";
-    return '<div class="jug' + (J.torn === k && !J.fi && (!OL || OL.fase === "joc") ? " torn" : "") + (jo ? " jo" : "") + '"><div class="torn-et">' + et + '</div><div class="nom">' + con + esc(nom) + (jo ? ' <small>(tu)</small>' : "") + '</div><div class="pts">' + J.punts[k] + "</div></div>";
+    return '<div class="jug' + (J.torn === k && !J.fi && (!OL || OL.fase === "joc") ? " torn" : "") + (jo ? " jo" : "") + '"><div class="torn-et">' + et + '</div><div class="nom">' + con + (J.avs && J.avs[k] ? '<span class="avj">' + esc(J.avs[k]) + "</span>" : "") + esc(nom) + (jo ? ' <small>(tu)</small>' : "") + '</div><div class="pts">' + J.punts[k] + "</div></div>";
   }).join("");
   // faristol
   const f = $("faristol");
@@ -599,7 +601,7 @@ function pintaSala() {
     s.innerHTML = '<div class="sala-codi"><span>Codi de la partida</span><b>' + codi + '</b></div>' +
       '<p class="petit">Els altres jugadors obren <b>Paraules encreuades</b> al seu mòbil o portàtil, trien «Cadascú al seu dispositiu → Entra amb un codi» i hi escriuen aquest codi. O bé els envies l\'enllaç:</p>' +
       '<div class="botons"><button class="boto clar" type="button" id="bEnllac">🔗 Comparteix l\'enllaç</button>' + botoAvisos() + '</div>' +
-      '<p><b>Jugadors (' + jug.length + " de " + OL.n + '):</b></p><ul class="llista-j">' + jug.map((x, k) => "<li>" + '<span class="con' + (x.con ? " si" : "") + '"></span>' + esc(x.nom) + (k === OL.jo ? " <small>(tu)</small>" : "") + (k === 0 ? ' <small class="petit">· ha creat la partida</small>' : "") + "</li>").join("") + "</ul>" +
+      '<p><b>Jugadors (' + jug.length + " de " + OL.n + '):</b></p><ul class="llista-j">' + jug.map((x, k) => "<li>" + '<span class="con' + (x.con ? " si" : "") + '"></span>' + (x.av ? '<span class="avj">' + esc(x.av) + "</span>" : "") + esc(x.nom) + (k === OL.jo ? " <small>(tu)</small>" : "") + (k === 0 ? ' <small class="petit">· ha creat la partida</small>' : "") + "</li>").join("") + "</ul>" +
       (soc0 ? (jug.length >= 2 ? '<p class="petit">La partida comença sola quan hi hagi tots els jugadors. Si no en vols esperar més:</p><button class="boto" type="button" id="bComArA">▶ Comença ara amb ' + jug.length + " jugadors</button>" : '<p class="petit">Esperant que entrin els altres jugadors…</p>') : '<p class="petit">Esperant que comenci la partida…</p>');
     const be = $("bEnllac"); if (be) be.onclick = compartix;
     const bc = $("bComArA"); if (bc) bc.onclick = () => enviaOL({ t: "comença" });
@@ -862,9 +864,12 @@ function acaba(quiAcaba) {
 }
 
 // ---------------------------------------------------------------- en línia
+// 19.12.2026: avatar del jugador (el mateix que es tria a les partides en directe dels altres jocs)
+const AVATARS_SCR = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+function avJo() { let a = ""; try { a = localStorage.getItem("dr-avatar") || ""; } catch (e) {} if (!AVATARS_SCR.includes(a)) { a = AVATARS_SCR[Math.floor(Math.random() * AVATARS_SCR.length)]; try { localStorage.setItem("dr-avatar", a); } catch (e) {} } return a; }
 function urlWs(codi, nom, tok) {
   const base = (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev").replace(/^http/, "ws");
-  return base + "/ws/scrabble/" + codi + "?nom=" + encodeURIComponent(nom) + "&tok=" + encodeURIComponent(tok);
+  return base + "/ws/scrabble/" + codi + "?nom=" + encodeURIComponent(nom) + "&tok=" + encodeURIComponent(tok) + "&av=" + encodeURIComponent(avJo());
 }
 function nouTok() { const v = crypto.getRandomValues(new Uint8Array(12)); return Array.from(v, (x) => x.toString(16).padStart(2, "0")).join(""); }
 function enviaOL(msg) {
@@ -924,7 +929,7 @@ function deServidor(m) {
   const canvia = !J || m.hist.length !== J.hist.length || m.fase !== ol.fase || m.torn !== J.torn;
   ol.jo = m.jo; ol.fase = m.fase; ol.n = m.n; ol.jugadors = m.jugadors; ol.desconnectat = false;
   if (canvia) ol.esperant = false;
-  J = { ll: m.ll, noms: m.jugadors.map((x) => x.nom), comprova: m.comprova, amaga: false, taulell: m.taulell.map((t) => t ? { l: t.l, v: t.v, as: t.as } : null),
+  J = { ll: m.ll, noms: m.jugadors.map((x) => x.nom), avs: m.jugadors.map((x) => x.av || ""), comprova: m.comprova, amaga: false, taulell: m.taulell.map((t) => t ? { l: t.l, v: t.v, as: t.as } : null),
     bossa: Array(m.bossa), faristols: m.jugadors.map(() => []), punts: m.jugadors.map((x) => x.punts), torn: m.torn, sensePunts: m.sensePunts, hist: m.hist, fi: m.fase === "final", darrera: m.darrera, temps: m.temps || 0, limit: m.limit || 0, maxPistes: m.maxPistes == null ? -1 : m.maxPistes, pistes: m.jugadors.map((x) => x.pistes || 0) };
   if (m.ara) desfas = m.ara - Date.now();
   J.faristols[m.jo] = fa;
@@ -1002,6 +1007,7 @@ function configuracio(modeInicial, codiInicial) {
         '<label><input type="checkbox" id="chCO" checked> Comprova les paraules amb el diccionari</label></div>' +
       '<div id="oEntra"><label>Codi de la partida <input type="text" id="codiOL" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" value="' + esc(codiInicial || "") + '"></label></div>' +
       '<label>El teu nom <input type="text" id="nomOL" maxlength="30" value="' + esc(nomDefecte) + '"></label>' +
+      '<p class="petit" style="margin:8px 0 4px">Tria el teu avatar:</p><div class="avs-scr">' + AVATARS_SCR.map((a) => '<button type="button" data-avs="' + a + '" aria-pressed="' + (a === avJo()) + '">' + a + "</button>").join("") + "</div>" +
       '<p class="petit" id="errOL"></p>' +
       '<div class="botons" style="margin-top:8px"><button class="boto" type="button" id="bComOL">Crea la partida</button></div></section>' +
     (J ? '<div class="botons" style="margin-top:8px"><button class="boto clar" type="button" id="bTan">Cancel·la</button></div>' : "") + "</div>";
@@ -1058,6 +1064,7 @@ function configuracio(modeInicial, codiInicial) {
   };
   q("#codiOL").addEventListener("keydown", (e) => { if (e.key === "Enter") q("#bComOL").click(); });
   q("#nomOL").addEventListener("keydown", (e) => { if (e.key === "Enter") q("#bComOL").click(); });
+  m.querySelectorAll("[data-avs]").forEach((b) => b.addEventListener("click", () => { try { localStorage.setItem("dr-avatar", b.dataset.avs); } catch (e) {} m.querySelectorAll("[data-avs]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
   const t = q("#bTan"); if (t) t.onclick = () => m.remove();
 }
 
