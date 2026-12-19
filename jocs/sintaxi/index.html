@@ -52,6 +52,12 @@ body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
 .tall.falta::after{content:"|";color:#e07b1c}.tall.falta{background:#ffe2c4;outline:2px dashed #e07b1c}
 .tall.sobra::after{content:"|";color:var(--mal);text-decoration:line-through}.tall.sobra{background:var(--mal2)}
 .llegtall{font-size:.85rem;color:var(--suau);margin:-8px 0 10px}
+.oracio .mot{all:unset;cursor:pointer;padding:4px 8px;border-radius:8px;border:2px solid transparent}
+.oracio .mot[disabled]{cursor:default}
+.oracio .mot.nx{background:#fbe9e4;border-color:var(--accent)}
+.oracio .mot.nxok{background:var(--ok2);border-color:var(--ok)}
+.oracio .mot.nxfalta{background:#ffe2c4;border:2px dashed #e07b1c}
+.oracio .mot.nxmal{background:var(--mal2);border-color:var(--mal);text-decoration:line-through}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
@@ -67,11 +73,12 @@ body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
   <div id="jocs-jo"></div>
 
   <div class="tria">
-    <div class="fila" data-grup="niv"><span class="et">Nivel</span>
-      <button type="button" class="pastilla" data-v="1">1 · Sujeto, CD, CI, atributo y CC</button>
-      <button type="button" class="pastilla" data-v="2">2 · Régimen, predicativo y agente</button>
-      <button type="button" class="pastilla" data-v="3">3 · Impersonales y «se»</button>
-      <button type="button" class="pastilla" data-v="0">Todo mezclado</button>
+    <div class="fila" data-grup="niv"><span class="et">Curso</span>
+      <button type="button" class="pastilla" data-v="1">1.º y 2.º ESO · Sujeto, CD, CI, atributo y CC</button>
+      <button type="button" class="pastilla" data-v="2">3.º ESO · Régimen, predicativo y agente</button>
+      <button type="button" class="pastilla" data-v="3">4.º ESO · Impersonales y «se»</button>
+      <button type="button" class="pastilla" data-v="b">Bachillerato · Oración simple (todo)</button>
+      <button type="button" class="pastilla" data-v="c">Bachillerato · Oración compuesta</button>
     </div>
     <div class="fila" data-grup="n"><span class="et">Oraciones</span>
       <button type="button" class="pastilla" data-v="5">5</button>
@@ -109,9 +116,12 @@ const FUNC = {
 };
 const netes = (s) => s.replace(/[.,;:¡!¿?«»"]/g, "").split(/\s+/).filter(Boolean);
 
-let niv = llegeix("sx-niv", "1"); if (!["0", "1", "2", "3"].includes(niv)) niv = "1";
+let niv = llegeix("sx-niv", "1"); if (!["1", "2", "3", "b", "c"].includes(niv)) niv = "1";
 let N = Number(llegeix("sx-n", "5")); if (![5, 10, 15].includes(N)) N = 5;
-let ORA = [], P = null;
+let ORA = [], COMP = [], P = null;
+const CLASSES = { "coord-cop": "Coordinada copulativa", "coord-adv": "Coordinada adversativa", "coord-dis": "Coordinada disyuntiva", yux: "Yuxtapuesta",
+  "sub-sust": "Subordinada sustantiva", "sub-rel": "Subordinada de relativo", "sub-cau": "Subordinada adverbial causal", "sub-fin": "Subordinada adverbial final",
+  "sub-cond": "Subordinada adverbial condicional", "sub-conc": "Subordinada adverbial concesiva", "sub-cons": "Subordinada consecutiva" };
 // Oracions ja vistes en aquest aparell (no es repeteixen fins que s'han vist totes les del nivell)
 const VISTES = new Set(JSON.parse(llegeix("sx-vistes", "[]")));
 const desaVistes = () => desa("sx-vistes", JSON.stringify([...VISTES].slice(-400)));
@@ -119,9 +129,11 @@ const desaVistes = () => desa("sx-vistes", JSON.stringify([...VISTES].slice(-400
 async function carrega() {
   if (ORA.length) return;
   ORA = await (await fetch("../preguntes/oracions-es.json", { cache: "no-cache" })).json();
+  COMP = await (await fetch("../preguntes/oracions-comp-es.json", { cache: "no-cache" })).json();
 }
 function nova() {
-  const pool = ORA.filter((x) => niv === "0" || String(x.n) === niv);
+  if (niv === "c") return novaComp();
+  const pool = ORA.filter((x) => niv === "b" || String(x.n) === niv);
   let lliures = pool.filter((x) => !VISTES.has(x.o));
   if (lliures.length < N) { pool.forEach((x) => VISTES.delete(x.o)); lliures = pool.slice(); }
   const qs = barreja(lliures).slice(0, N).map((x) => {
@@ -146,18 +158,19 @@ function dinsDe(q, g) {
   q.x.c.forEach((c) => { const n = netes(c[0]).length, ini = k, fi = k + n; k = fi; if (ini < g.fi && fi > g.ini) parts.push("«" + c[0] + "» (" + NOM[c[1]].replace(" (núcleo del predicado)", "") + ")"); });
   return parts.length ? '<span class="pista">Aquí había: ' + parts.map(esc).join(" + ") + ".</span>" : "";
 }
-function nivDe(q) { return String(niv === "0" ? 3 : Math.max(Number(niv), q.x.n)); }
+function nivDe(q) { return niv === "b" ? "3" : niv; }
 function pinta() {
   const c = $("carta");
   $("nPerf").textContent = P.perf;
   if (P.fi) {
     const n = P.qs.length;
-    c.innerHTML = '<div class="final"><h2>Fin de la tanda</h2><div class="gran">' + P.perf + " / " + n + '</div><p>oraciones perfectas · ' + P.grupsOk + " de " + P.grupsTot + ' grupos bien analizados</p><div class="botons" style="justify-content:center"><button class="boto" id="bAltra" type="button">Otra tanda</button></div></div>';
+    c.innerHTML = '<div class="final"><h2>Fin de la tanda</h2><div class="gran">' + P.perf + " / " + n + '</div><p>oraciones perfectas · ' + P.grupsOk + " de " + P.grupsTot + (niv === "c" ? " pasos bien hechos" : " grupos bien analizados") + '</p><div class="botons" style="justify-content:center"><button class="boto" id="bAltra" type="button">Otra tanda</button></div></div>';
     $("bAltra").addEventListener("click", nova);
     return;
   }
   const q = P.qs[P.i];
   $("nPreg").textContent = P.i + 1;
+  if (q.comp) return pintaComp(q);
   const opts = FUNC[nivDe(q)].map((f) => '<option value="' + f + '">' + esc(NOM[f]) + "</option>").join("");
   let h = '<details class="com"' + (llegeix("sx-com", "1") === "1" ? " open" : "") + ' id="com"><summary>¿Cómo se juega?</summary>' +
     '<p style="margin:6px 0 0">Corta la oración en <b>todos</b> sus grupos: el <b>sujeto</b>, el <b>verbo</b> (con sus auxiliares, como «fueron recibidos» o «ha comido») y <b>cada complemento</b> por separado. Después, pon la función de cada grupo y el tipo de oración.</p>' +
@@ -203,6 +216,53 @@ function pinta() {
   const cm = $("com"); if (cm) cm.addEventListener("toggle", () => desa("sx-com", cm.open ? "1" : "0"));
   const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.qs.length) acaba(); pinta(); window.scrollTo({ top: $("carta").offsetTop - 10, behavior: "smooth" }); });
 }
+// ------------------------------------------------------------------ oració composta (batxillerat)
+function novaComp() {
+  let lliures = COMP.filter((x) => !VISTES.has(x.o));
+  if (lliures.length < N) { COMP.forEach((x) => VISTES.delete(x.o)); lliures = COMP.slice(); }
+  const nS = Math.max(1, Math.round(N / 5));   // alguna oració simple, per distingir-les
+  const simples = barreja(ORA.filter((x) => x.n >= 2)).slice(0, nS).map((x) => ({ comp: true, simple: true, x, mots: netes(x.o), sel: new Set(), tria: "", cl: "", fet: false }));
+  const comps = barreja(lliures).slice(0, N - nS).map((x) => ({ comp: true, simple: false, x, mots: netes(x.o), sel: new Set(), tria: "", cl: "", fet: false }));
+  P = { qs: barreja(comps.concat(simples)), i: 0, perf: 0, grupsOk: 0, grupsTot: 0, fi: false };
+  $("nN").textContent = P.qs.length;
+  pinta();
+}
+function pintaComp(q) {
+  const c = $("carta"), x = q.x, nx = q.simple ? [] : x.nx;
+  let h = '<details class="com"' + (llegeix("sx-comc", "1") === "1" ? " open" : "") + ' id="comc"><summary>¿Cómo se juega?</summary><p style="margin:6px 0 0">1) Di si la oración es <b>simple</b> (un solo verbo conjugado) o <b>compuesta</b>. 2) Si es compuesta, di de qué tipo es. 3) Toca la palabra o palabras que hacen de <b>nexo</b> (en las yuxtapuestas no hay). Ejemplo: «No salimos <b>porque</b> llovía» → subordinada adverbial causal, nexo «porque».</p></details>';
+  h += '<div class="pas">1 · ¿Simple o compuesta?</div><div class="oracio" style="gap:6px">' + q.mots.map((m, i) => '<button type="button" class="mot' + (q.sel.has(i) ? " nx" : "") + (q.fet && nx.includes(i) ? (q.sel.has(i) ? " nxok" : " nxfalta") : q.fet && q.sel.has(i) ? " nxmal" : "") + '" data-w="' + i + '"' + (q.fet || q.tria !== "comp" ? " disabled" : "") + ">" + esc(m) + "</button>").join("") + "</div>";
+  const bt = (v, t) => '<button type="button" class="pastilla" data-tr="' + v + '" aria-pressed="' + (q.tria === v) + '"' + (q.fet ? " disabled" : "") + ">" + t + "</button>";
+  h += '<div class="botons" style="margin:0 0 12px">' + bt("simple", "Simple") + bt("comp", "Compuesta") + "</div>";
+  if (q.tria === "comp") {
+    h += '<div class="pas">2 · ¿De qué tipo es?</div><div class="tipus"><select id="selCl"' + (q.fet ? " disabled" : "") + '><option value="">— tipo de oración compuesta —</option>' + Object.keys(CLASSES).map((k) => '<option value="' + k + '">' + CLASSES[k] + "</option>").join("") + "</select></div>";
+    h += '<div class="pas">3 · Toca el nexo</div><p class="ajuda">Toca en la oración la palabra o palabras que unen las proposiciones. Si no hay nexo (yuxtapuesta), no toques ninguna.</p>';
+  }
+  if (q.fet) {
+    const ok = q.okTot;
+    h += '<div class="sol">' + (ok ? "✔ <b>¡Perfecta!</b><br>" : "") + (q.simple ? "<b>Es una oración simple:</b> tiene un solo verbo conjugado." :
+      "<b>Es compuesta:</b> " + CLASSES[x.cl] + ".<br><b>Nexo:</b> " + (x.nx.length ? "«" + esc(x.nx.map((i) => q.mots[i]).join(" ")) + "»" : "no hay (yuxtapuesta)") + "<br>" + x.pr.map((p) => "<b>" + esc(p[1]) + ":</b> «" + esc(p[0]) + "»").join("<br>")) + "</div>";
+    h += '<div class="botons"><button class="boto" id="bSeg" type="button">' + (P.i + 1 < P.qs.length ? "Siguiente ▶" : "Ver el resultado") + "</button></div>";
+  } else h += '<div class="botons"><button class="boto" id="bComp" type="button">✔ Comprobar</button></div>';
+  c.innerHTML = h;
+  const sc = $("selCl"); if (sc) { sc.value = q.cl; sc.addEventListener("change", () => { q.cl = sc.value; }); if (q.fet) sc.closest(".tipus").classList.add(q.cl === x.cl ? "ok" : "mal"); }
+  c.querySelectorAll("[data-tr]").forEach((b) => b.addEventListener("click", () => { q.tria = b.dataset.tr; pintaComp(q); }));
+  c.querySelectorAll(".mot[data-w]:not([disabled])").forEach((b) => b.addEventListener("click", () => { const i = Number(b.dataset.w); if (q.sel.has(i)) q.sel.delete(i); else q.sel.add(i); pintaComp(q); }));
+  const cm = $("comc"); if (cm) cm.addEventListener("toggle", () => desa("sx-comc", cm.open ? "1" : "0"));
+  const bc = $("bComp"); if (bc) bc.addEventListener("click", () => {
+    if (!q.tria) { alert("Primero di si es simple o compuesta."); return; }
+    if (q.tria === "comp" && !q.cl) { alert("Falta elegir el tipo de oración compuesta."); return; }
+    q.fet = true;
+    const nxB = q.simple ? [] : x.nx, nxOk = nxB.length === q.sel.size && nxB.every((i) => q.sel.has(i));
+    const parts = q.simple ? [q.tria === "simple"] : [q.tria === "comp", q.cl === x.cl, nxOk];
+    q.okTot = parts.every(Boolean);
+    if (q.okTot) P.perf++;
+    P.grupsOk += parts.filter(Boolean).length; P.grupsTot += parts.length; q.perfecta = q.okTot;
+    VISTES.add(x.o); desaVistes();
+    E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
+    pintaComp(q);
+  });
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.qs.length) acaba(); pinta(); window.scrollTo({ top: $("carta").offsetTop - 10, behavior: "smooth" }); });
+}
 function comprova(q) {
   const gs = grups(q);
   if (gs.some((g) => !q.funcs[g.ini + "-" + g.fi]) || !q.tipus) { alert("Falta poner la función de algún grupo o el tipo de oración."); return; }
@@ -217,11 +277,11 @@ function comprova(q) {
   E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
   pinta();
 }
-function tema() { return "Análisis de la oración · " + (niv === "0" ? "todo mezclado" : "nivel " + niv); }
+function tema() { return "Análisis de la oración · " + { 1: "1.º y 2.º ESO", 2: "3.º ESO", 3: "4.º ESO", b: "Bachillerato, simple", c: "Bachillerato, compuesta" }[niv]; }
 function acaba() {
   P.fi = true;
   const mals = P.qs.filter((q) => !q.perfecta).map((q) => q.x.o);
-  E.registra({ joc: "sintaxi", tema: tema(), encerts: P.perf, total: P.qs.length, punts: P.grupsOk, detall: P.grupsOk + " de " + P.grupsTot + " grupos bien" + (mals.length ? " · Para repasar: " + mals.join(" / ").slice(0, 700) : "") });
+  E.registra({ joc: "sintaxi", tema: tema(), encerts: P.perf, total: P.qs.length, punts: P.grupsOk, detall: P.grupsOk + " de " + P.grupsTot + (niv === "c" ? " pasos bien" : " grupos bien") + (mals.length ? " · Para repasar: " + mals.join(" / ").slice(0, 700) : "") });
 }
 E.pastilles("niv", niv, (v) => { niv = v; desa("sx-niv", v); nova(); });
 E.pastilles("n", String(N), (v) => { N = Number(v); desa("sx-n", v); nova(); });
