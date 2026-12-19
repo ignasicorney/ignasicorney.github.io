@@ -1,0 +1,163 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/dialectes/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Els dialectes del català</title>
+<link rel="stylesheet" href="../mapa/leaflet/leaflet.css">
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c;--verd:#3a8f57;--verm:#c33}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:1000px;margin:0 auto;padding:12px 10px 24px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem}header .sub{color:var(--suau);margin:0;font-size:.95rem;width:100%}
+.tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.tria{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.pastilla{font:inherit;padding:6px 13px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.joc{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:820px){.joc{grid-template-columns:1.25fr 1fr}}
+#mapa{height:min(62vh,520px);border-radius:14px;border:1px solid var(--linia);background:#dfe9ef}
+.carta{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:16px}
+.marc{display:flex;justify-content:space-between;color:var(--suau);font-size:.9rem;margin-bottom:6px}
+.enunciat{font-size:1.2rem;font-weight:700;margin:4px 0 12px}
+.ops{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.op{font:inherit;padding:10px;border-radius:12px;border:2px solid var(--linia);background:#faf9f6;cursor:pointer;display:flex;gap:8px;align-items:center;text-align:left}
+.op:hover:not(:disabled){border-color:var(--accent)}.op:disabled{cursor:default;color:inherit}
+.op.be{border-color:var(--verd);background:#e7f4ec}.op.mal{border-color:var(--verm);background:#fbe9e9}
+.punt{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 1px 3px #0005}
+.expl{margin:12px 0 0;padding:10px 12px;background:#f6f3ec;border-radius:10px;font-size:.95rem}
+.seg{font:inherit;margin-top:12px;padding:9px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.llegenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;margin-top:10px;color:var(--suau)}
+.llegenda span{display:inline-flex;gap:5px;align-items:center}
+.final{text-align:center}.final .gran{font-size:2.6rem;font-weight:800;color:var(--accent)}
+footer{color:var(--suau);font-size:.8rem;margin-top:16px}
+</style>
+<script src="../mapa/leaflet/leaflet.js"></script>
+<script src="../mapa/leaflet/topojson-client.min.js"></script>
+<script src="../comu.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🗺️ Els dialectes del català</h1>
+    <a class="tornar" href="../">← Jocs</a>
+    <p class="sub">On es parla cada dialecte i com el reconeixem. Mira el punt del mapa o llegeix el tret i tria el dialecte.</p>
+  </header>
+  <div id="jocs-jo"></div>
+  <div class="tria" id="modes">
+    <button type="button" class="pastilla" data-m="lloc">📍 On som?</button>
+    <button type="button" class="pastilla" data-m="tret">👂 Com parlen?</button>
+    <button type="button" class="pastilla" data-m="tot">🔀 Barrejat</button>
+  </div>
+  <div class="joc">
+    <div><div id="mapa"></div><div class="llegenda" id="llegenda"></div></div>
+    <div class="carta" id="carta"></div>
+  </div>
+  <footer>Els dos grans blocs són el català oriental (rossellonès, central, balear i alguerès) i l'occidental (nord-occidental i valencià). Les fronteres entre dialectes no són ratlles: hi ha zones de transició. Mapa: © OpenStreetMap.</footer>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const barreja = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const D = {
+  ros: { nom: "Rossellonès", bloc: "oriental", color: "#7b5cc4", on: "la Catalunya del Nord (l'Estat francès)" },
+  cen: { nom: "Central", bloc: "oriental", color: "#d9542b", on: "bona part de Catalunya: Barcelona, Girona, Tarragona i el centre" },
+  bal: { nom: "Balear", bloc: "oriental", color: "#2f8fb8", on: "Mallorca, Menorca, Eivissa i Formentera" },
+  alg: { nom: "Alguerès", bloc: "oriental", color: "#c2458a", on: "la ciutat de l'Alguer, a Sardenya (Itàlia)" },
+  noc: { nom: "Nord-occidental", bloc: "occidental", color: "#3a8f57", on: "Lleida, el Pirineu de ponent, Andorra, la Franja i les Terres de l'Ebre" },
+  val: { nom: "Valencià", bloc: "occidental", color: "#e0a021", on: "el País Valencià" }
+};
+// [lloc, dialecte, lat, lon]: només llocs on la classificació és clara (sense zones de transició)
+const LLOCS = [
+  ["Perpinyà", "ros", 42.699, 2.895], ["Prada", "ros", 42.617, 2.422], ["Ceret", "ros", 42.486, 2.749], ["Cotlliure", "ros", 42.526, 3.083],
+  ["Barcelona", "cen", 41.387, 2.170], ["Girona", "cen", 41.979, 2.821], ["la Bisbal d'Empordà", "cen", 41.959, 3.039], ["Vic", "cen", 41.930, 2.254], ["Manresa", "cen", 41.728, 1.824], ["Tarragona", "cen", 41.119, 1.245], ["Mataró", "cen", 41.540, 2.444], ["Sabadell", "cen", 41.548, 2.107], ["Palamós", "cen", 41.846, 3.129],
+  ["Palma", "bal", 39.570, 2.650], ["Maó", "bal", 39.889, 4.265], ["Eivissa", "bal", 38.908, 1.432], ["Manacor", "bal", 39.570, 3.209], ["Ciutadella", "bal", 40.001, 3.838], ["Sant Francesc de Formentera", "bal", 38.705, 1.430],
+  ["l'Alguer", "alg", 40.558, 8.320],
+  ["Lleida", "noc", 41.617, 0.620], ["Balaguer", "noc", 41.789, 0.810], ["Tremp", "noc", 42.167, 0.895], ["la Seu d'Urgell", "noc", 42.358, 1.456], ["Andorra la Vella", "noc", 42.507, 1.522], ["Fraga", "noc", 41.522, 0.349], ["Tortosa", "noc", 40.812, 0.521], ["Sort", "noc", 42.413, 1.131], ["Móra d'Ebre", "noc", 41.092, 0.643], ["Tàrrega", "noc", 41.647, 1.139],
+  ["València", "val", 39.470, -0.376], ["Castelló de la Plana", "val", 39.986, -0.051], ["Alacant", "val", 38.345, -0.481], ["Elx", "val", 38.267, -0.698], ["Gandia", "val", 38.967, -0.181], ["Alcoi", "val", 38.698, -0.474], ["Xàtiva", "val", 38.990, -0.518], ["Ontinyent", "val", 38.822, -0.606], ["Borriana", "val", 39.889, -0.085]
+];
+// [tret, dialecte, explicació]
+const TRETS = [
+  ["«Es cotxe», «sa casa»: l'article es fa amb es i sa.", "bal", "És l'article salat, propi del balear (i d'algunes zones de la Costa Brava)."],
+  ["«Jo cant», «jo parl»: la primera persona del present no porta cap terminació.", "bal", "El balear fa la primera persona del present sense vocal final."],
+  ["«Jo cante», «jo parle»: la primera persona del present acaba en -e.", "val", "És la forma pròpia de bona part del valencià."],
+  ["«Este xiquet vol eixir a jugar».", "val", "Este (aquest), xiquet (nen) i eixir (sortir) són formes valencianes molt conegudes."],
+  ["«Jo canti», «jo parli»: la primera persona del present acaba en -i.", "ros", "El rossellonès fa la primera persona del present en -i."],
+  ["«No hi vaig pas»: la negació es reforça gairebé sempre amb pas.", "ros", "En rossellonès, com en francès, la negació va amb pas."],
+  ["«Lo pa», «lo gos»: l'article masculí és lo, i la a i la e sense accent no es confonen.", "noc", "L'article lo és característic del nord-occidental (Lleida, les Terres de l'Ebre…), que, com tot el català occidental, distingeix a i e àtones."],
+  ["«Jo canto», «jo parlo», i pronuncia igual la a i la e sense accent: «pare» i «para» sonen igual.", "cen", "Vocal neutra i primera persona en -o: trets del central."],
+  ["Es parla en una ciutat de Sardenya i té molta influència de l'italià i del sard.", "alg", "L'alguerès es parla a l'Alguer, on el català va arribar al segle XIV."],
+  ["«Ell parla», però «nosaltres parlam» i «vosaltres parlau».", "bal", "Les terminacions -am i -au del present són pròpies del balear."]
+];
+const CLAUS = Object.keys(D);
+
+const mapa = L.map("mapa", { zoomSnap: 0.25, scrollWheelZoom: false }).setView([40.6, 3.2], 6);
+let contorns = false;
+const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 12, attribution: "© OpenStreetMap" }).addTo(mapa);
+osm.on("tileerror", () => {
+  if (contorns) return; contorns = true; mapa.removeLayer(osm);
+  fetch("../mapa/dades/paisos.json").then((r) => r.json()).then((w) => L.geoJSON(topojson.feature(w, w.objects.countries), { style: { color: "#a9a397", weight: 1, fillColor: "#fbfaf6", fillOpacity: 1 }, interactive: false }).addTo(mapa).bringToBack()).catch(() => {});
+});
+const capa = L.layerGroup().addTo(mapa);
+const VISTA = L.latLngBounds([[38.3, -1.2], [43.0, 8.6]]);
+const ajusta = () => mapa.fitBounds(VISTA, { padding: [10, 10] });
+ajusta();
+$("llegenda").innerHTML = CLAUS.map((k) => '<span><i class="punt" style="background:' + D[k].color + '"></i>' + D[k].nom + "</span>").join("");
+
+function punt(ll, color, r, opac) { return L.circleMarker(ll, { radius: r || 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: opac == null ? 1 : opac }); }
+function mostraDialecte(k, resalta) {
+  capa.clearLayers();
+  LLOCS.forEach((l) => { const m = punt([l[2], l[3]], D[l[1]].color, l[1] === k ? 7 : 4, l[1] === k ? 1 : 0.35); if (l[1] === k) m.bindTooltip(l[0]); m.addTo(capa); });
+  if (resalta) punt([resalta[2], resalta[3]], D[resalta[1]].color, 12).addTo(capa);
+}
+
+let mode = "lloc", P = null;
+function nova() {
+  const base = mode === "tret" ? TRETS.map((t) => ({ t: "tret", d: t })) : mode === "lloc" ? LLOCS.map((l) => ({ t: "lloc", d: l })) : barreja(LLOCS).slice(0, 6).map((l) => ({ t: "lloc", d: l })).concat(TRETS.map((t) => ({ t: "tret", d: t })));
+  P = { qs: barreja(base).slice(0, 10), i: 0, be: 0 };
+  pregunta();
+}
+function pregunta() {
+  const q = P.qs[P.i], dial = q.t === "lloc" ? q.d[1] : q.d[1];
+  capa.clearLayers();
+  if (q.t === "lloc") { punt([q.d[2], q.d[3]], "#1d1d1b", 10).addTo(capa); mapa.flyTo([q.d[2], q.d[3]], 7, { duration: 0.6 }); }
+  else ajusta();
+  $("carta").innerHTML = '<div class="marc"><span>Pregunta ' + (P.i + 1) + " de " + P.qs.length + "</span><span>✔ " + P.be + "</span></div>" +
+    '<div class="enunciat">' + (q.t === "lloc" ? "Quin dialecte es parla a <b>" + esc(q.d[0]) + "</b>?" : esc(q.d[0])) + "</div>" +
+    (q.t === "tret" ? '<p style="margin:-6px 0 10px;color:var(--suau)">Quin dialecte és?</p>' : "") +
+    '<div class="ops">' + CLAUS.map((k) => '<button type="button" class="op" data-k="' + k + '"><i class="punt" style="background:' + D[k].color + '"></i>' + D[k].nom + "</button>").join("") + "</div><div id=\"sol\"></div>";
+  document.querySelectorAll(".op").forEach((b) => b.addEventListener("click", () => respon(b.dataset.k, dial, q)));
+}
+function respon(k, dial, q) {
+  const be = k === dial; if (be) P.be++;
+  document.querySelectorAll(".op").forEach((b) => { b.disabled = true; if (b.dataset.k === dial) b.classList.add("be"); else if (b.dataset.k === k) b.classList.add("mal"); });
+  const d = D[dial];
+  const expl = q.t === "lloc" ? "A " + esc(q.d[0]) + " es parla <b>" + d.nom.toLowerCase() + "</b>, del bloc " + d.bloc + ". Es parla a " + esc(d.on) + "." : esc(q.d[2]) + " El " + d.nom.toLowerCase() + " es parla a " + esc(d.on) + ".";
+  $("sol").innerHTML = '<p class="expl">' + (be ? "✔ Molt bé! " : "✘ No. ") + expl + '</p><button type="button" class="seg" id="seg">' + (P.i + 1 < P.qs.length ? "Següent →" : "Resultat") + "</button>";
+  mostraDialecte(dial, q.t === "lloc" ? q.d : null);
+  if (q.t !== "lloc") ajusta();
+  $("seg").addEventListener("click", () => { P.i++; if (P.i < P.qs.length) pregunta(); else final(); });
+}
+function final() {
+  capa.clearLayers(); LLOCS.forEach((l) => punt([l[2], l[3]], D[l[1]].color, 6).bindTooltip(l[0] + " · " + D[l[1]].nom).addTo(capa)); ajusta();
+  $("carta").innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.be + " / " + P.qs.length + "</div><p>" + (P.be === P.qs.length ? "Perfecte! 🏆" : P.be >= 7 ? "Molt bé!" : "Torna-ho a provar.") + '</p><p style="color:var(--suau)">Al mapa hi tens tots els llocs, pintats segons el dialecte.</p><button type="button" class="seg" id="torna">Torna a jugar</button></div>';
+  $("torna").addEventListener("click", nova);
+  if (window.Jocs) try { Jocs.registra({ joc: "dialectes", tema: { lloc: "On som?", tret: "Com parlen?", tot: "Barrejat" }[mode], encerts: P.be, total: P.qs.length, punts: P.be * 10, detall: P.be + " de " + P.qs.length }); } catch (e) {}
+}
+document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); nova(); }));
+document.querySelector('[data-m="lloc"]').setAttribute("aria-pressed", "true");
+nova();
+</script>
+</body>
+</html>
