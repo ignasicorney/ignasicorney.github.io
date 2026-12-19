@@ -57,6 +57,16 @@ for it in canal.findall("item"):
         "img": eimg.get("href") if eimg is not None else "",
     })
 episodis.sort(key=lambda e: e["d"], reverse=True)
+
+# "vist": quan l'acció ha vist l'episodi per primer cop a l'RSS (per saber quant triga l'RSS a recollir-lo)
+try:
+    abans = {e["a"]: e.get("vist", "") for e in json.load(open(SORTIDA, encoding="utf-8"))["episodis"]}
+except Exception:
+    abans = None
+ara = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+for e in episodis:
+    if abans is not None:
+        e["vist"] = abans.get(e["a"]) or ara
 if not episodis:
     sys.exit("L'RSS no té episodis: no es toca el fitxer")
 

@@ -26,7 +26,7 @@
 
   async function carrega() {
     try {
-      const r = await fetch("/latdg/episodis.json?h=" + Math.floor(Date.now() / 600000));
+      const r = await fetch("/latdg/episodis.json?h=" + Math.floor(Date.now() / 120000));
       if (!r.ok) throw 0;
       const j = await r.json();
       return j.episodis || [];
@@ -65,7 +65,8 @@
     $("podAra").textContent = (audio.paused ? "Episodi seleccionat" : "Ara sona") + (actual === 0 ? " · el més recent" : "");
     $("podTitol").textContent = e.t;
     $("podData").innerHTML = esc(dataCat(e.d) + (e.dur ? " · " + e.dur : "")) +
-      (e.link ? ' · <a href="' + esc(e.link) + '" target="_blank" rel="noopener">Sinopsi a L\'aguait</a>' : "");
+      (e.link ? ' · <a href="' + esc(e.link) + '" target="_blank" rel="noopener">Sinopsi a L\'aguait</a>' : "") +
+      ' · <a href="' + esc(e.a) + '" target="_blank" rel="noopener" download>Descarrega l\'MP3</a>';
     $("podNou").disabled = actual <= 0;
     $("podVell").disabled = actual >= EP.length - 1;
     if ("mediaSession" in navigator) {

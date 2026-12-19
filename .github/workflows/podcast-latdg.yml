@@ -4,8 +4,9 @@ on:
   push:
     paths: ['_eines/podcast_latdg.py', '.github/workflows/podcast-latdg.yml']
   schedule:
-    - cron: '7 6-11 * * *'    # cada hora al matí (quan surten els episodis)
-    - cron: '7 14,19 * * *'   # i un parell de cops més al llarg del dia
+    # Cada 5 minuts de 06 a 10 h UTC; el pas «Cal mirar?» només deixa passar
+    # de 08.00 a 11.15 (hora de la Bisbal, a l'hivern i a l'estiu) i mentre l'episodi del dia no hi sigui.
+    - cron: '*/5 6-10 * * *'
 permissions:
   contents: write
 concurrency:
@@ -17,12 +18,33 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Cal mirar?
+        id: mira
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          bcn = ZoneInfo("Europe/Madrid")
+          ara = datetime.now(bcn)
+          if os.environ["GITHUB_EVENT_NAME"] != "schedule":
+              cal = True
+          elif not (8 <= ara.hour < 11 or (ara.hour == 11 and ara.minute < 15)):
+              cal = False
+          else:
+              try:
+                  d = json.load(open("latdg/episodis.json", encoding="utf-8"))["episodis"][0]["d"]
+                  cal = datetime.fromisoformat(d).astimezone(bcn).date() != ara.date()
+              except Exception:
+                  cal = True
+          print("Cal mirar l'RSS:", cal)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("cal=" + ("si" if cal else "no") + "\n")
+          PY
       - name: Llegir l'RSS
-        run: python _eines/podcast_latdg.py latdg/episodis.json
+        if: steps.mira.outputs.cal == 'si'
+        run: python3 _eines/podcast_latdg.py latdg/episodis.json
       - name: Desar al repositori
+        if: steps.mira.outputs.cal == 'si'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
