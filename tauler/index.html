@@ -884,7 +884,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 <dialog id="dlgOrg">
   <form method="dialog">
     <div class="fila" style="align-items:center;justify-content:space-between"><h2>Organigrama · curs 2026-27</h2><button type="submit" class="boto clar">Tanca</button></div>
-    <div class="fila" style="align-items:center"><input type="search" id="orgCerca" placeholder="Cerca un nom, un grup o un càrrec…" style="flex:1 1 220px"><button type="button" class="boto clar" id="orgOrla" title="Les fotos del professorat i del PAS, per departaments">🖼️ Orla del claustre</button><button type="button" class="boto clar" id="orgDir" title="Busca el correu de cada persona al directori del compte d'ieslabisbal.cat">🔎 Correus del directori</button></div>
+    <div class="fila" style="align-items:center"><input type="search" id="orgCerca" placeholder="Cerca un nom, un grup o un càrrec…" style="flex:1 1 220px"><button type="button" class="boto clar" id="orgOrla" title="Les fotos del professorat i del PAS, per departaments">🖼️ Orla del claustre</button><button type="button" class="boto clar" id="orgCopiaNoms" title="Copia els noms de tota l'orla del claustre (per al joc El misteri de l'institut)">📋 Copia els noms de l'orla</button><button type="button" class="boto clar" id="orgDir" title="Busca el correu de cada persona al directori del compte d'ieslabisbal.cat">🔎 Correus del directori</button></div>
     <div id="orgDirRes" class="font"></div>
     <div id="orgCos"></div>
   </form>
@@ -1201,6 +1201,15 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   });
   $("orgCerca").addEventListener("input", pintaOrg);
   $("orgOrla").addEventListener("click", () => { orgVista = orgVista === "orla" ? "llista" : "orla"; pintaOrg(); });
+  // 19.12.2026: copia els noms de tota l'orla del claustre (amb el departament) per passar-los al joc del Misteri
+  $("orgCopiaNoms").addEventListener("click", async () => {
+    if (!orles) { orgVista = "orla"; pintaOrg(); alert("Primer s'han de carregar les fotos de l'orla. Quan surtin, torna a prémer el botó."); return; }
+    const vist = new Set(), files = [];
+    orles.claustre.forEach(sec => sec.gent.forEach(p => { if (p.nom && !vist.has(p.nom)) { vist.add(p.nom); files.push(p.nom + " · " + sec.dept); } }));
+    const text = files.join("\n");
+    try { await navigator.clipboard.writeText(text); alert("Copiats " + files.length + " noms. Enganxa'ls al xat amb Claude."); }
+    catch (e) { prompt("Copia aquesta llista (" + files.length + " noms):", text.replace(/\n/g, " | ")); }
+  });
   $("orgCos").addEventListener("click", ev => {
     if (!ev.target.closest("#orlaClauDesa")) return;
     const t = ($("orlaClau").value || "").trim(), esAl = /orles=/.test(t);
