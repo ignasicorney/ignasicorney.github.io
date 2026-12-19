@@ -108,8 +108,16 @@ body.dr-alumne .tria{display:none}
 <script>
 "use strict";
 const { $, esc, llegeix, desa } = E;
-// 19.12.2026: sospitosos amb noms reals de l'organigrama de l'INS la Bisbal (curs 2026-27)
-const S = [["🏫", "el director Jordi Ferrer"], ["📋", "la cap d'estudis Cristina Gaya"], ["🗂️", "la secretària Nuri Cassanyes"], ["🎵", "el cap de Música Joan Gay"], ["📖", "la cap de Castellà Anna Lozano"], ["🔧", "el coordinador de manteniment Jordi Fanals"]];
+// 19.12.2026: els sospitosos surten a l'atzar del claustre de l'INS la Bisbal (organigrama del curs 2026-27).
+// Cada partida en tria sis a partir de la llavor, de manera que en directe tothom té els mateixos.
+const CLAUSTRE = ["Ignasi Corney", "Jordi Ferrer", "Cristina Gaya", "Montse Morales", "Marc Arimany", "Marta Nogué", "Nuri Cassanyes", "Coral·lí Jou", "Cristina Botó", "Samy Abad", "Pau Campos", "Òscar Canudas", "Jaume Català", "Gisela Rodríguez", "Natzaret Gallego", "Neus Comas", "Mireia Calm", "Mònica Llach", "Lluís Amorós", "Sònia Jiménez", "Raquel Guàrdia", "Daniel Oliveras", "Jordi Ferrer Bonet", "David Gálvez", "Laura Fuentes", "Jordi Botó", "Estel Nonell", "Xavier Marcó", "Anna Conde", "Pep Bartrina", "Núria Múñoz", "Fabiana Vila", "Robert Fabrellas", "Andrea Rubio", "Albert Cordonet", "Roser Pijoan", "Pere Saballs", "Sandra Soto", "Emma Martí", "Gabriel Artero", "Diego Terol", "Anna Masclans", "Rachid El Bakkaoui", "Pitu Pérez", "Adrià Puig", "Anna Lozano", "Clio Sebastià", "Joan Manel Martos", "Jofre Sebastián", "Esther Paretas", "Gerard Prados", "Rafel Brusi", "Irene Castellà", "Jordi Aurich", "Yolanda Nievas", "Cristina Vernet", "Mariona Isern", "Maria Romero", "Júlia Jiménez", "Carles Cortada", "Berta Solé", "Toni Rocha", "Marta Cané", "Josep Motas", "Àngels Artigas", "Carme Oliveras", "Míriam Comas", "Anna Font", "Cristina Lagos", "Narcís Bahí", "Jordi Fanals", "Íria Masó", "Meritxell Martínez", "Cristina Abadia", "Llorenç Rubió", "Anna Bou", "Marta Alsina", "Joan Gay", "Natàlia Coderch", "Anna Pruneda"];
+const IC_S = ["🧑‍🏫", "👩‍🏫", "🕵️", "🧐", "🤓", "😎"];
+const S = IC_S.map((ic, i) => [ic, CLAUSTRE[i]]);
+function triaSospitosos(llavor) {
+  const r = rng((llavor ^ 0x5bd1e995) >>> 0), v = CLAUSTRE.slice();
+  for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
+  for (let k = 0; k < 6; k++) { CARTES[k].nom = v[k]; CARTES[k].ic = IC_S[k]; }
+}
 const O = [["🎒", "la motxilla"], ["🎸", "la funda de la guitarra"], ["🧹", "el carretó de la neteja"], ["📦", "la caixa de cartró"], ["⚽", "la bossa d'esport"], ["📕", "el diccionari buidat"]];
 const L = [["📚", "la biblioteca"], ["🏀", "el gimnàs"], ["🧪", "el laboratori"], ["🍽️", "la cantina"], ["🌳", "el pati"], ["🎵", "l'aula de música"], ["☕", "la sala de professors"], ["🛎️", "la consergeria"], ["💻", "l'aula d'informàtica"]];
 const CARTES = S.map((x) => ({ cat: 0, ic: x[0], nom: x[1] })).concat(O.map((x) => ({ cat: 1, ic: x[0], nom: x[1] })), L.map((x) => ({ cat: 2, ic: x[0], nom: x[1] })));  // 0-5, 6-11, 12-20
@@ -124,6 +132,7 @@ function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5)
 
 // ------------------------------------------------------------------ regles
 function nouEstat(noms, llavor) {
+  triaSospitosos(llavor);
   const r = rng(llavor), sol = CAT.map(([a, b]) => a + Math.floor(r() * (b - a)));
   const resta = CARTES.map((_, i) => i).filter((i) => !sol.includes(i));
   for (let i = resta.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [resta[i], resta[j]] = [resta[j], resta[i]]; }
