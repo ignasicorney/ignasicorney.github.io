@@ -65,10 +65,13 @@ async function wikiPagina(host, titol) {
   if (!d || d.error || !d.parse) return null;
   return { titol: d.parse.title, html: d.parse.text || "" };
 }
-async function wikiTitols(host, w) {   // títols que, sense accents, són la paraula
-  const d = await obte("https://" + host + "/w/api.php?action=opensearch&format=json&namespace=0&limit=20&search=" + encodeURIComponent(w), "json");
-  const t = (d && d[1]) || [];
-  return t.filter((x) => plega(x) === plega(w) && x === x.toLowerCase());
+async function wikiTitols(host, w) {   // títols que, sense accents, són la paraula (cantavem → cantàvem)
+  const [o, c] = await Promise.all([
+    obte("https://" + host + "/w/api.php?action=opensearch&format=json&namespace=0&limit=20&search=" + encodeURIComponent(w), "json").catch(() => null),
+    obte("https://" + host + "/w/api.php?action=query&list=search&format=json&formatversion=2&srnamespace=0&srlimit=20&srwhat=title&srsearch=" + encodeURIComponent(w), "json").catch(() => null)
+  ]);
+  const t = [...((o && o[1]) || []), ...(((c && c.query && c.query.search) || []).map((x) => x.title))];
+  return [...new Set(t)].filter((x) => plega(x) === plega(w) && x === x.toLowerCase());
 }
 function seccio(html, noms) {
   for (const nom of noms) {
@@ -136,7 +139,7 @@ async function wiki(ll, w) {
   const f = pag.defs.find((d) => FORMA[ll].test(d.t) && d.t.length < 220);
   if (f && pag.defs.every((d) => FORMA[ll].test(d.t) || d.t.length < 30)) {
     const lema = lemaDe(f.h, L.host);
-    if (lema && plega(lema) !== plega(pag.titol)) {
+    if (lema && lema !== pag.titol) {
       const pl = await prova(lema);
       if (pl) return { entrades: [{ lema: pl.titol, nota: retalla(f.t, 200), defs: pl.defs.slice(0, MAX_DEFS).map((d) => retalla(d.t)) }], font: L.font, url: url(pl.titol) };
     }
@@ -181,7 +184,7 @@ export async function definicio(url, ctx) {
   const w = String(url.searchParams.get("w") || "").toLowerCase().replace(/ŀ/g, "l·l").replace(/l\.l/g, "l·l").trim();
   const cap = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
   if (!["ca", "es", "en"].includes(ll) || !/^[a-zà-ÿñç·]{2,24}$/.test(w)) return new Response(JSON.stringify({ ok: false, error: "Paraula no vàlida" }), { status: 400, headers: cap });
-  const clau = new Request("https://definicions.jocs/v4/" + ll + "/" + encodeURIComponent(w));
+  const clau = new Request("https://definicions.jocs/v5/" + ll + "/" + encodeURIComponent(w));
   const cau = caches.default;
   const desat = await cau.match(clau);
   if (desat) return desat;
@@ -190,10 +193,18 @@ export async function definicio(url, ctx) {
     r = await segur(() => rae(w));
     // les paraules del joc van sense accents («arbol»): busca'n la forma accentuada i torna-ho a provar a la RAE
     if (!r) for (const t of ((await segur(() => wikiTitols("es.wiktionary.org", w))) || []).filter((t) => t !== w).slice(0, 3)) { r = await segur(() => rae(t)); if (r) break; }
-    if (!r) r = await segur(() => wiki("es", w));
+    if (!r) {
+      r = await segur(() => wiki("es", w));
+      // el Wikcionario ha trobat el lema («arbol» → «árbol»): si la RAE el té, millor la definició de la RAE
+      const lema = r && r.entrades[0].lema;
+      const deRae = lema && lema !== w ? await segur(() => rae(lema)) : null;
+      if (deRae) { if (r.entrades[0].nota) deRae.entrades[0].nota = r.entrades[0].nota; r = deRae; }
+    }
   }
   else if (ll === "ca") r = await segur(() => wiki("ca", w));
   else r = await segur(() => wiktionaryEn(w));
+  // si el lema només canvia pels accents («arbol» → «árbol»), no cal cap nota: el joc ja mostra «→ árbol»
+  if (r) for (const e of r.entrades) if (plega(e.lema) === plega(w)) e.nota = "";
   const lema = r ? r.entrades[0].lema : w;
   const altres = ll === "ca" ? [{ nom: "DIEC", url: "https://dlc.iec.cat/Results?DecEntradaText=" + encodeURIComponent(lema) }]
     : ll === "es" && r && r.font !== "DLE (RAE)" ? [{ nom: "DLE", url: "https://dle.rae.es/" + encodeURIComponent(lema) }] : [];
