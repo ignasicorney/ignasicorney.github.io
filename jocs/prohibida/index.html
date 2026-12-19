@@ -1,0 +1,136 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/prohibida/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Paraula prohibida</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.marcador{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+.eq{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#fff;border:3px solid var(--linia);font-weight:600}
+.eq b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.eq.toca{border-color:var(--accent)}
+.eq .pt{width:14px;height:14px;border-radius:50%}
+.targeta{max-width:420px;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid #1d1d1b;box-shadow:0 6px 0 #1d1d1b;background:#fff;text-align:center}
+.targeta .dalt{background:var(--accent);color:#fff;font-size:2rem;font-weight:800;padding:20px 12px;word-break:break-word}
+.targeta ul{list-style:none;margin:0;padding:12px 0}
+.targeta li{font-size:1.3rem;padding:6px;color:#8b1e12;font-weight:600}
+.targeta li::before{content:"🚫 "}
+.rellotge{font-size:2.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.rellotge.poc{color:var(--mal)}
+.botons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 0}
+.botons .boto{font-size:1.15rem;padding:12px 20px}
+.boto.verd{background:var(--ok);border-color:var(--ok)}
+.boto.verm{background:var(--mal);border-color:var(--mal)}
+.espera{text-align:center;padding:18px 6px}
+.espera h2{margin:0 0 8px}
+.ronda-res{font-size:.95rem;color:var(--suau);margin-top:10px;text-align:center}
+.ronda-res span{display:inline-block;margin:2px 4px;padding:2px 8px;border-radius:999px;background:#f1efea}
+.ronda-res span.ok{background:var(--ok2)}.ronda-res span.mal{background:var(--mal2)}
+body.pissarra .targeta{max-width:620px}
+body.pissarra .targeta .dalt{font-size:3rem}
+body.pissarra .targeta li{font-size:1.9rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../dades/prohibides.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🤐 Paraula prohibida</h1>
+    <p class="sub">Fes endevinar la paraula al teu equip sense dir les paraules prohibides</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+
+  <div id="config">
+    <div class="tria">
+      <div class="fila" data-grup="ll"><span class="et">Llengua</span><button type="button" class="pastilla" data-v="ca">Català</button><button type="button" class="pastilla" data-v="es">Castellano</button></div>
+      <div class="fila" data-grup="neq"><span class="et">Equips</span><button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="4">4</button></div>
+      <div class="fila" data-grup="temps"><span class="et">Temps per torn</span><button type="button" class="pastilla" data-v="45">45 s</button><button type="button" class="pastilla" data-v="60">1 min</button><button type="button" class="pastilla" data-v="90">1 min 30 s</button></div>
+      <div class="fila" data-grup="rondes"><span class="et">Torns per equip</span><button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="4">4</button></div>
+    </div>
+    <div class="marc"><button class="boto" id="bComenca" type="button">▶ Comença</button><button class="boto clar bPissarra" id="bPissarra" type="button">⛶ Pantalla completa</button></div>
+  </div>
+
+  <div id="joc" hidden>
+    <div class="marcador" id="marcador"></div>
+    <div class="carta" id="carta"></div>
+    <div class="marc" style="margin-top:10px"><button class="boto clar" id="bPlega" type="button">✖ Acaba la partida</button></div>
+  </div>
+
+  <footer>Cada equip té un torn amb rellotge. Qui descriu (cada torn, un de diferent) mira la pantalla i la resta de l'equip endevina; no es pot dir la paraula, ni cap de les prohibides, ni fer-ne trossos o gestos. ✔ Encert: +1. ⏭ Passa: 0. 🚫 Ha dit una paraula prohibida: −1. No la projectis: la pantalla només l'ha de veure qui descriu (i un altre equip, que vigila les prohibides).</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const COLS = ["#c0392b", "#2e6fbf", "#2f8f5b", "#d9a420"];
+const BANC = {}; ["ca", "es"].forEach((l) => { BANC[l] = window.PROHIBIDES[l].trim().split("\n").map((x) => { const [p, r] = x.split("|"); return { p: p.trim(), no: r.split(",").map((s) => s.trim()) }; }); });
+let ll = llegeix("pro-ll", "ca"); if (!BANC[ll]) ll = "ca";
+let neq = Number(llegeix("pro-neq", "2")); if (![2, 3, 4].includes(neq)) neq = 2;
+let temps = Number(llegeix("pro-temps", "60")); if (![45, 60, 90].includes(temps)) temps = 60;
+let rondes = Number(llegeix("pro-rondes", "3")); if (![2, 3, 4].includes(rondes)) rondes = 3;
+E.pastilles("ll", ll, (v) => { ll = v; desa("pro-ll", v); });
+E.pastilles("neq", String(neq), (v) => { neq = Number(v); desa("pro-neq", v); });
+E.pastilles("temps", String(temps), (v) => { temps = Number(v); desa("pro-temps", v); });
+E.pastilles("rondes", String(rondes), (v) => { rondes = Number(v); desa("pro-rondes", v); });
+E.pissarra($("bPissarra"));
+
+let P = null, rell = null;
+const T = { ca: { eq: "Equip", torn: "Torn de l'", llest: "Qui descriu, agafa la pantalla. Quan estigueu a punt…", som: "▶ Som-hi!" }, es: { eq: "Equipo", torn: "Turno del ", llest: "Quien describe, coge la pantalla. Cuando estéis listos…", som: "▶ ¡Vamos!" } };
+function comenca() {
+  P = { eqs: Array.from({ length: neq }, (_, i) => ({ nom: T[ll].eq + " " + (i + 1), punts: 0, col: COLS[i] })), pila: barreja(BANC[ll]), k: 0, torn: 0, total: neq * rondes, fet: [] };
+  $("config").hidden = true; $("joc").hidden = false;
+  espera();
+}
+function marcador() { $("marcador").innerHTML = P.eqs.map((q, k) => '<div class="eq' + (k === P.torn % P.eqs.length && P.torn < P.total ? " toca" : "") + '"><span class="pt" style="background:' + q.col + '"></span>' + esc(q.nom) + " <b>" + q.punts + "</b></div>").join(""); }
+function espera() {
+  clearInterval(rell); marcador();
+  if (P.torn >= P.total) return final();
+  const eq = P.eqs[P.torn % P.eqs.length];
+  $("carta").innerHTML = '<div class="espera"><h2 style="color:' + eq.col + '">' + esc(eq.nom) + '</h2><p>Torn ' + (Math.floor(P.torn / P.eqs.length) + 1) + " de " + rondes + ". " + esc(T[ll].llest) + '</p><div class="botons"><button class="boto" id="bSom" type="button">' + T[ll].som + "</button></div>" + resum() + "</div>";
+  $("bSom").addEventListener("click", torn);
+}
+function resum() { return P.fet.length ? '<div class="ronda-res">Torn anterior: ' + P.fet.map((x) => '<span class="' + (x.r > 0 ? "ok" : x.r < 0 ? "mal" : "") + '">' + esc(x.p) + "</span>").join("") + "</div>" : ""; }
+function targeta() {
+  if (P.k >= P.pila.length) { P.pila = barreja(BANC[ll]); P.k = 0; }
+  const t = P.pila[P.k];
+  $("targ").innerHTML = '<div class="dalt">' + esc(t.p) + "</div><ul>" + t.no.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+}
+function torn() {
+  P.fet = [];
+  const eq = P.eqs[P.torn % P.eqs.length];
+  $("carta").innerHTML = '<div class="rellotge" id="rell">' + temps + '</div><div class="targeta" id="targ"></div><div class="botons"><button class="boto verd" id="bOk" type="button">✔ Encert</button><button class="boto clar" id="bPassa" type="button">⏭ Passa</button><button class="boto verm" id="bNo" type="button">🚫 Prohibida</button></div>';
+  targeta();
+  const fi = Date.now() + temps * 1000;
+  rell = setInterval(() => { const r = Math.max(0, Math.ceil((fi - Date.now()) / 1000)); const el = $("rell"); if (!el) return clearInterval(rell); el.textContent = r; el.classList.toggle("poc", r <= 10); if (!r) { clearInterval(rell); acabaTorn(); } }, 200);
+  const marca = (r) => { const t = P.pila[P.k]; P.fet.push({ p: t.p, r }); eq.punts += r; P.k++; marcador(); targeta(); };
+  $("bOk").addEventListener("click", () => marca(1));
+  $("bPassa").addEventListener("click", () => marca(0));
+  $("bNo").addEventListener("click", () => marca(-1));
+  marcador();
+}
+function acabaTorn() { P.k++; P.torn++; try { navigator.vibrate && navigator.vibrate(300); } catch (e) {} espera(); }
+function final() {
+  clearInterval(rell); marcador();
+  const ord = P.eqs.slice().sort((a, b) => b.punts - a.punts);
+  $("carta").innerHTML = '<div class="final"><h2>🏁 Resultats</h2><p class="gran" style="font-size:1.8rem">' + (ord[0].punts === ord[1].punts ? "🤝 Empat!" : "🏆 Guanya: " + esc(ord[0].nom) + "!") + "</p>" + resum() +
+    '<p>' + ord.map((q, k) => (k + 1) + ". " + esc(q.nom) + ": " + q.punts + " punts").join(" · ") + '</p><div class="botons"><button class="boto" id="bAltra" type="button">↻ Una altra partida</button><button class="boto clar" id="bConfig" type="button">⚙ Opcions</button></div></div>';
+  $("bAltra").addEventListener("click", comenca);
+  $("bConfig").addEventListener("click", () => { $("joc").hidden = true; $("config").hidden = false; });
+}
+$("bComenca").addEventListener("click", comenca);
+$("bPlega").addEventListener("click", () => { if (P && confirm("Vols acabar la partida ara?")) final(); });
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

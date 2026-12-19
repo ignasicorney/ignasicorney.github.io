@@ -1,0 +1,351 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/colors/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Colors!</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.carta-c{position:relative;width:62px;height:92px;border-radius:10px;border:3px solid #fff;box-shadow:0 2px 5px #0004;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.6rem;text-shadow:0 2px 0 #0005;flex:none;user-select:none}
+.carta-c::before{content:"";position:absolute;inset:9px 6px;border-radius:50%/40%;background:#ffffff33;transform:rotate(-20deg)}
+.carta-c span{position:relative}
+.carta-c small{position:absolute;top:3px;left:6px;font-size:.75rem}
+.c0{background:#d23a2f}.c1{background:#e6b521}.c2{background:#2f9a55}.c3{background:#2e6fbf}
+.c4{background:conic-gradient(#d23a2f 0 25%,#e6b521 0 50%,#2f9a55 0 75%,#2e6fbf 0)}
+.dors{background:repeating-linear-gradient(45deg,#1d1d1b 0 8px,#333 8px 16px);color:#f3c64e}
+.mesa{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;background:#2f6b3f;border-radius:14px;padding:16px;margin:6px 0}
+.mesa .carta-c{width:80px;height:118px;font-size:2rem}
+.pila{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#d8efd9;font-size:.85rem}
+.pila[disabled]{cursor:default;opacity:.6}
+.colact{display:flex;flex-direction:column;align-items:center;gap:6px;color:#d8efd9;font-size:.85rem}
+.colact b{display:block;width:34px;height:34px;border-radius:50%;border:3px solid #fff}
+.sentit{font-size:1.6rem;color:#d8efd9}
+.ma{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px}
+.ma button{all:unset;cursor:pointer;border-radius:10px;transition:transform .12s}
+.ma button[disabled]{cursor:default;filter:saturate(.35) brightness(.9)}
+.ma button.pot:hover{transform:translateY(-6px)}
+.ma button.pot .carta-c{box-shadow:0 0 0 3px var(--ok),0 2px 5px #0004}
+.rivals{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}
+.riv{padding:6px 12px;border-radius:12px;background:#fff;border:2px solid var(--linia);font-size:.95rem}
+.riv.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.riv.una{background:#fff3d6}
+.accions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tria-col{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.tria-col button{width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #0005;cursor:pointer}
+.toca-te{font-weight:700;color:var(--ok)}
+.registre{max-height:120px;overflow:auto;font-size:.88rem;background:#f6f5f2;border-radius:10px;padding:8px 12px;margin-top:10px}
+.registre p{margin:2px 0}
+.nova-p{text-align:center;margin:10px 0 0}
+body.dr-alumne .tria{display:none}
+@media (max-width:600px){.carta-c{width:48px;height:72px;font-size:1.25rem;border-width:2px}.mesa .carta-c{width:64px;height:94px;font-size:1.6rem}}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🌈 Colors!</h1>
+    <p class="sub">El joc de cartes de colors i números: de 2 a 6 jugadors, contra l'ordinador o amb companys</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="nj"><span class="et">Rivals</span>
+      <button type="button" class="pastilla" data-v="1">1</button>
+      <button type="button" class="pastilla" data-v="2">2</button>
+      <button type="button" class="pastilla" data-v="3">3</button>
+      <button type="button" class="pastilla" data-v="5">5</button>
+    </div>
+  </div>
+
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb companys</button>
+    <span class="xifra" id="marcador"></span>
+  </div>
+
+  <div class="carta">
+    <div class="rivals" id="rivals"></div>
+    <div class="mesa">
+      <button class="pila" id="bPila" type="button" title="Roba una carta"><span class="carta-c dors"><span>🌈</span></span><span id="nPila"></span></button>
+      <div id="descart"></div>
+      <div class="colact"><b id="colAct"></b><span>Color</span></div>
+      <span class="sentit" id="sentit" title="Sentit del joc"></span>
+    </div>
+    <p class="avis" id="avis" style="text-align:center"></p>
+    <div class="tria-col" id="triaCol" hidden></div>
+    <div class="accions"><button class="boto" id="bComenca" type="button" hidden>▶ Comença la partida</button><button class="boto clar" id="bPassa" type="button" hidden>⏭ Passo</button></div>
+    <div class="ma" id="ma" aria-label="Les teves cartes"></div>
+    <p class="nova-p" id="novaP" hidden><button class="boto" id="bNova2" type="button">↻ Nova partida</button></p>
+    <div class="registre" id="registre"></div>
+  </div>
+
+  <footer>Cada jugador comença amb 7 cartes. Al teu torn, tira una carta del mateix color o del mateix número o símbol que la de la mesa. Els comodins (🌈) van sobre qualsevol carta i et deixen triar el color. ⊘ salta el següent jugador, ⇄ canvia el sentit del joc, +2 i +4 fan robar el següent jugador, que perd el torn. Si no pots tirar, roba una carta: si va bé, la pots tirar; si no, passes. Guanya qui es queda primer sense cartes.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const NOMCOL = ["vermell", "groc", "verd", "blau"], HEX = ["#d23a2f", "#e6b521", "#2f9a55", "#2e6fbf"];
+// Baralla de 108 cartes: { c: color (4 = comodí), v: "0"…"9", "S" (salta), "G" (gira), "+2", "W" (comodí), "W4" (+4) }
+const BAR = [];
+for (let c = 0; c < 4; c++) { BAR.push({ c, v: "0" }); for (let k = 0; k < 2; k++) { for (let n = 1; n <= 9; n++) BAR.push({ c, v: String(n) }); BAR.push({ c, v: "S" }, { c, v: "G" }, { c, v: "+2" }); } }
+for (let k = 0; k < 4; k++) BAR.push({ c: 4, v: "W" }, { c: 4, v: "W4" });
+const SIMB = { S: "⊘", G: "⇄", "+2": "+2", W: "🌈", W4: "+4" };
+const nomCarta = (id) => { const k = BAR[id]; return k.c === 4 ? (k.v === "W" ? "un comodí" : "un comodí +4") : (k.v === "S" ? "un salta" : k.v === "G" ? "un canvi de sentit" : k.v === "+2" ? "un +2" : "un " + k.v) + " " + NOMCOL[k.c]; };
+const MAX_MA = 6;   // es reserven sempre 6 mans de 7 cartes (també en línia, si entra algú tard)
+let nRiv = Number(llegeix("col-nriv", "2")); if (![1, 2, 3, 5].includes(nRiv)) nRiv = 2;
+let marc = { jo: 0, ord: 0 }; try { marc = Object.assign(marc, JSON.parse(llegeix("col-marc", "{}"))); } catch (e) {}
+let J = null, ONL = null, pendent = -1;
+
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function barreja(v, r) { v = v.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
+
+// ------------------------------------------------------------------ regles
+function nouEstat(noms, llavor) {
+  const r = rng(llavor), ordre = barreja(BAR.map((_, i) => i), r);
+  const mans = noms.map((_, k) => ordre.slice(k * 7, k * 7 + 7));
+  let pila = ordre.slice(MAX_MA * 7);
+  // Primera carta de la mesa: la primera de número (les altres van a sota)
+  while (BAR[pila[0]].v.length !== 1 || !/\d/.test(BAR[pila[0]].v)) pila.push(pila.shift());
+  const ini = pila.shift();
+  return { mans, pila, desc: [ini], color: BAR[ini].c, dir: 1, torn: 0, robada: -1, fi: -1, noms, reg: ["Comença amb " + nomCarta(ini) + "."], llavor, barreges: 0, nova: ini };
+}
+const dalt = (e) => BAR[e.desc[e.desc.length - 1]];
+const valida = (e, id) => { const k = BAR[id]; return k.c === 4 || k.c === e.color || k.v === dalt(e).v; };
+const potTirar = (e, j) => e.robada >= 0 ? valida(e, e.robada) : e.mans[j].some((id) => valida(e, id));
+const seg = (e, j, passos) => { const n = e.noms.length; return (((j + e.dir * (passos || 1)) % n) + n) % n; };
+function agafa(e) {
+  if (!e.pila.length && e.desc.length > 1) {
+    const d = e.desc.pop(); e.barreges++;
+    e.pila = barreja(e.desc, rng(e.llavor + e.barreges * 7919)); e.desc = [d];
+    e.reg.push("🔄 Es barregen les cartes de la mesa.");
+  }
+  return e.pila.length ? e.pila.shift() : -1;
+}
+function roba(e, j, n) { let fet = 0; for (let i = 0; i < n; i++) { const id = agafa(e); if (id < 0) break; e.mans[j].push(id); fet++; } return fet; }
+function tira(e, j, id, color) {
+  const k = BAR[id];
+  e.mans[j] = e.mans[j].filter((x) => x !== id); e.desc.push(id); e.nova = id; e.robada = -1;
+  e.color = k.c === 4 ? color : k.c;
+  let txt = e.noms[j] + " tira " + nomCarta(id) + (k.c === 4 ? " i tria el " + NOMCOL[color] : "");
+  if (!e.mans[j].length) { e.fi = j; e.reg.push(esc(txt) + ". 🏆 S'ha quedat sense cartes!"); return; }
+  if (e.mans[j].length === 1) txt += " · 📣 Última carta!";
+  let passos = 1;
+  if (k.v === "G") { e.dir = -e.dir; if (e.noms.length === 2) passos = 2; }
+  if (k.v === "S") passos = 2;
+  if (k.v === "+2" || k.v === "W4") { const v = seg(e, j), n = roba(e, v, k.v === "+2" ? 2 : 4); txt += " · " + e.noms[v] + " roba " + n + " i perd el torn"; passos = 2; }
+  else if (k.v === "S") txt += " · " + e.noms[seg(e, j)] + " perd el torn";
+  e.reg.push(esc(txt) + ".");
+  e.torn = seg(e, j, passos);
+}
+function robaTorn(e, j) { const id = agafa(e); if (id < 0) { e.reg.push(esc(e.noms[j]) + " no pot robar (no queden cartes) i passa."); e.torn = seg(e, j); return -1; } e.mans[j].push(id); e.robada = id; e.reg.push(esc(e.noms[j]) + " roba una carta."); return id; }
+function passa(e, j) { e.robada = -1; e.reg.push(esc(e.noms[j]) + " passa."); e.torn = seg(e, j); }
+function colorPreferit(ma) { const n = [0, 0, 0, 0]; ma.forEach((id) => { if (BAR[id].c < 4) n[BAR[id].c]++; }); return n.indexOf(Math.max(...n)); }
+// Jugada automàtica (ordinador, o jugador absent en línia): { tipus: "t", id, color } | { tipus: "r" } | { tipus: "p" }
+function jugadaAuto(e, j) {
+  const pos = e.robada >= 0 ? (valida(e, e.robada) ? [e.robada] : []) : e.mans[j].filter((id) => valida(e, id));
+  if (!pos.length) return e.robada >= 0 ? { tipus: "p" } : { tipus: "r" };
+  const proper = e.mans[seg(e, j)].length;
+  const pes = (id) => { const k = BAR[id]; if (k.c === 4) return proper <= 2 ? 50 : -20; if (/[SG]|\+2/.test(k.v)) return proper <= 2 ? 40 : 10; return Number(k.v); };
+  const id = pos.reduce((m, x) => (pes(x) > pes(m) ? x : m), pos[0]);
+  return { tipus: "t", id, color: colorPreferit(e.mans[j].filter((x) => x !== id)) };
+}
+
+// ------------------------------------------------------------------ dibuix
+const cartaHtml = (id) => { const k = BAR[id], s = SIMB[k.v] || k.v; return '<span class="carta-c c' + k.c + '"><small>' + s + "</small><span>" + s + "</span></span>"; };
+function dibuixaMesa(e) {
+  $("descart").innerHTML = cartaHtml(e.desc[e.desc.length - 1]);
+  $("colAct").style.background = HEX[e.color];
+  $("colAct").nextElementSibling.textContent = NOMCOL[e.color];
+  $("nPila").textContent = e.pila.length + " cartes";
+  $("sentit").textContent = e.dir > 0 ? "↻" : "↺";
+  $("registre").innerHTML = e.reg.slice(-30).map((x) => "<p>" + x + "</p>").join("");
+  $("registre").scrollTop = 1e6;
+}
+function dibuixaRivals(e, jo, extra) {
+  $("rivals").innerHTML = e.noms.map((nom, k) => k === jo ? "" : '<div class="riv' + (e.fi < 0 && e.torn === k ? " toca" : "") + (e.mans[k].length === 1 ? " una" : "") + '">' + esc(nom) + (extra ? extra(k) : "") + " · 🂠 " + e.mans[k].length + (e.mans[k].length === 1 ? " 📣" : "") + "</div>").join("");
+}
+function dibuixaMa(e, jo, meu) {
+  const ordre = (id) => BAR[id].c * 20 + ("0123456789SG+2WW4".indexOf(BAR[id].v) + 1);
+  const ma = e.mans[jo].slice().sort((a, b) => ordre(a) - ordre(b));
+  $("ma").innerHTML = ma.map((id) => { const ok = meu && pendent < 0 && (e.robada >= 0 ? id === e.robada && valida(e, id) : valida(e, id)); return '<button type="button" data-id="' + id + '" class="' + (ok ? "pot" : "") + '"' + (ok ? "" : " disabled") + ' aria-label="' + esc(nomCarta(id)) + '">' + cartaHtml(id) + "</button>"; }).join("");
+  if (!meu) pendent = -1;
+  $("triaCol").hidden = pendent < 0;
+  $("bPila").disabled = !(meu && e.robada < 0 && pendent < 0);
+  $("bPassa").hidden = !(meu && e.robada >= 0 && pendent < 0);
+}
+$("triaCol").innerHTML = HEX.map((h, c) => '<button type="button" data-c="' + c + '" style="background:' + h + '" aria-label="' + NOMCOL[c] + '"></button>').join("");
+
+// ------------------------------------------------------------------ partida local
+function comenca() {
+  if (ONL) return;
+  const noms = ["Tu"].concat(Array.from({ length: nRiv }, (_, i) => "🤖 " + ["Anna", "Biel", "Clara", "Dídac", "Emma"][i]));
+  J = { e: nouEstat(noms, Math.floor(Math.random() * 2147483647)), ocupat: false }; pendent = -1;
+  pinta(); seguent();
+}
+function pinta() {
+  if (ONL) return pintaOnl();
+  const e = J.e, meu = e.fi < 0 && e.torn === 0 && !J.ocupat;
+  dibuixaMesa(e); dibuixaRivals(e, 0); dibuixaMa(e, 0, meu);
+  $("marcador").innerHTML = "Tu <b>" + marc.jo + "</b> · <b>" + marc.ord + "</b> Ordinador";
+  $("novaP").hidden = e.fi < 0;
+  const a = $("avis"); a.className = "avis";
+  if (e.fi >= 0) { a.className = "avis " + (e.fi === 0 ? "ok" : "mal"); a.textContent = e.fi === 0 ? "🏆 Has guanyat!" : "Guanya " + e.noms[e.fi]; return; }
+  if (pendent >= 0) a.innerHTML = '<span class="toca-te">Tria el color:</span>';
+  else if (meu) a.innerHTML = '<span class="toca-te">' + (e.robada >= 0 ? (valida(e, e.robada) ? "La carta que has robat va bé: tira-la o passa." : "La carta robada no va bé: passa.") : potTirar(e, 0) ? "🎯 Et toca: tira una carta." : "No pots tirar: roba una carta del munt.") + "</span>";
+  else a.textContent = e.noms[e.torn] + " juga…";
+}
+function seguent() { const e = J.e; pinta(); if (e.fi < 0 && e.torn !== 0) { J.ocupat = true; setTimeout(ordinador, 850); } }
+function ordinador() {
+  const e = J.e, j = e.torn; if (e.fi >= 0 || j === 0) { J.ocupat = false; return; }
+  const m = jugadaAuto(e, j);
+  if (m.tipus === "r") { if (robaTorn(e, j) >= 0) { pinta(); setTimeout(ordinador, 550); return; } }
+  else if (m.tipus === "p") passa(e, j);
+  else tira(e, j, m.id, m.color);
+  J.ocupat = false;
+  if (e.fi >= 0) return final();
+  seguent();
+}
+function final() {
+  pinta();
+  if (ONL) return;
+  const guanya = J.e.fi === 0;
+  if (guanya) marc.jo++; else marc.ord++;
+  desa("col-marc", JSON.stringify(marc)); pinta();
+  E.registra({ joc: "colors", tema: "Contra l'ordinador · " + (nRiv + 1) + " jugadors", encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 100 : Math.max(0, 7 - J.e.mans[0].length) * 10, detall: guanya ? "Guanyada" : "Perduda (" + J.e.mans[0].length + " cartes a la mà)" });
+}
+function jugaJo(id, color) {
+  if (ONL) return jugaOnl(id, color);
+  const e = J.e; tira(e, 0, id, color);
+  if (e.fi >= 0) return final();
+  seguent();
+}
+$("ma").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-id]"); if (!b || b.disabled) return;
+  const id = Number(b.dataset.id);
+  if (BAR[id].c === 4) { pendent = id; ONL ? pintaOnl() : pinta(); return; }
+  jugaJo(id, 0);
+});
+$("triaCol").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-c]"); if (!b || pendent < 0) return; const id = pendent; pendent = -1; jugaJo(id, Number(b.dataset.c)); });
+$("bPila").addEventListener("click", () => {
+  if (ONL) return robaOnl();
+  const e = J.e; if (e.fi >= 0 || e.torn !== 0 || J.ocupat || e.robada >= 0) return;
+  if (robaTorn(e, 0) < 0) return seguent();
+  pinta();
+});
+$("bPassa").addEventListener("click", () => { if (ONL) return passaOnl(); const e = J.e; if (e.torn !== 0 || e.robada < 0) return; passa(e, 0); seguent(); });
+$("bNova").addEventListener("click", comenca);
+$("bNova2").addEventListener("click", () => { if (ONL) { location.href = location.pathname; return; } comenca(); });
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+E.pastilles("nj", String(nRiv), (v) => { nRiv = Number(v); desa("col-nriv", v); comenca(); });
+comenca();
+
+// ------------------------------------------------------------------ en línia, per torns (2-6 jugadors)
+// Les cartes surten de la llavor de la partida. El primer de la llista prem «Comença» (jugada «i»): llavors
+// queden fixats els jugadors. El servidor passa el torn sempre endavant; quan li toca a qui no li toca
+// de veritat (salts, canvis de sentit, qui mira), el seu ordinador passa sol («z»). Si a qui li toca
+// no hi és, un altre fa la jugada automàtica per ell («a»). Jugades: «t<id>-<color>», «r+» (roba) i «p» (passa).
+function refaOnl(t) {
+  const o = t.ordre;
+  let n = 0, e = null;
+  t.jugades.forEach((jg) => {
+    if (!n) { if (jg.l === "i") { n = Math.min(MAX_MA, o.length); e = nouEstat(o.slice(0, n).map((x) => (x.av ? x.av + " " : "") + x.nom), ONL.llavor); } return; }
+    if (e.fi >= 0) return;
+    const j = e.torn, logic = o[j] && o[j].nom;
+    if (jg.n !== logic) {
+      if (jg.l === "a") { const m = jugadaAuto(e, j); e.reg.push("💤 " + esc(e.noms[j]) + " no hi és: es juga sol."); if (m.tipus === "t") tira(e, j, m.id, m.color); else if (m.tipus === "p") passa(e, j); else { const id = robaTorn(e, j); if (id >= 0) { if (valida(e, id)) tira(e, j, id, colorPreferit(e.mans[j].filter((x) => x !== id))); else passa(e, j); } } }
+      return;
+    }
+    const l = jg.l.replace("+", "");
+    if (l[0] === "t") { const [id, c] = l.slice(1).split("-").map(Number); if (e.mans[j].includes(id) && (e.robada < 0 || e.robada === id) && valida(e, id)) tira(e, j, id, c >= 0 && c < 4 ? c : 0); }
+    else if (l === "r") { if (e.robada < 0) robaTorn(e, j); }
+    else if (l === "p") { if (e.robada >= 0) passa(e, j); }
+  });
+  ONL.e = e; ONL.n = n; ONL.k = t.jugades.length;
+  ONL.idx = {}; o.slice(0, n).forEach((x, k) => { ONL.idx[x.nom] = k; });
+  const holder = (o[t.torn] || {}).nom;
+  ONL.holder = holder === ONL.jo && !ONL.enviat;
+  ONL.meu = !!e && e.fi < 0 && ONL.holder && o[e.torn] && o[e.torn].nom === ONL.jo;
+}
+function pintaOnl() {
+  const e = ONL.e, t = ONL.t, a = $("avis"); a.className = "avis";
+  $("bComenca").hidden = true;
+  if (!e) {
+    $("rivals").innerHTML = t.ordre.map((x) => '<div class="riv">' + esc((x.av ? x.av + " " : "") + x.nom) + (x.nom === ONL.jo ? " (tu)" : "") + "</div>").join("");
+    $("ma").innerHTML = ""; $("bPila").disabled = true; $("bPassa").hidden = true; $("descart").innerHTML = ""; $("registre").innerHTML = ""; $("nPila").textContent = "";
+    const qi = t.ordre[t.torn] || {};
+    if (t.ordre.length >= 2 && !ONL.holder && qi.on === false) { a.innerHTML = esc(qi.nom || "") + ' no hi és. <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>'; const bs = $("bSalta"); bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); }); return; }
+    if (t.ordre.length < 2) a.textContent = "Esperant que entrin més jugadors…";
+    else if (ONL.holder) { a.textContent = "Quan hi siguin tots, comença la partida (de 2 a 6 jugadors)."; $("bComenca").hidden = false; }
+    else a.textContent = "Esperant que " + esc((t.ordre[t.torn] || {}).nom || "…") + " comenci la partida…";
+    return;
+  }
+  const jo = ONL.idx[ONL.jo];
+  dibuixaMesa(e);
+  dibuixaRivals(e, jo === undefined ? -1 : jo, (k) => (t.ordre[k] && t.ordre[k].on === false ? " 💤" : ""));
+  if (jo !== undefined) dibuixaMa(e, jo, ONL.meu); else { $("ma").innerHTML = ""; $("bPila").disabled = true; $("bPassa").hidden = true; $("triaCol").hidden = true; }
+  $("novaP").hidden = e.fi < 0;
+  if (e.fi >= 0) { a.className = "avis " + (e.fi === jo ? "ok" : "mal"); a.textContent = e.fi === jo ? "🏆 Has guanyat!" : "Guanya " + e.noms[e.fi]; return; }
+  if (jo === undefined) a.textContent = "👀 Mires la partida · torn de " + e.noms[e.torn];
+  else if (pendent >= 0) a.innerHTML = '<span class="toca-te">Tria el color:</span>';
+  else if (ONL.meu) a.innerHTML = '<span class="toca-te">' + (e.robada >= 0 ? (valida(e, e.robada) ? "La carta robada va bé: tira-la o passa." : "La carta robada no va bé: passa.") : potTirar(e, jo) ? "🎯 Et toca: tira una carta." : "No pots tirar: roba una carta del munt.") + "</span>";
+  else if (e.torn === jo) a.textContent = "Ara et toca… un moment.";
+  else {
+    const qui = t.ordre[t.torn] || {}, salta = !qui.on || Directe.ara() - t.tornInici > 60000;
+    a.innerHTML = "Torn de " + esc(e.noms[e.torn]) + (salta && qui.nom !== ONL.jo ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    ONL.saltaVist = salta;
+  }
+  automatic();
+}
+// Quan el servidor dona el torn a aquest ordinador però la jugada no és seva
+function automatic() {
+  const e = ONL.e, t = ONL.t;
+  if (!e || e.fi >= 0 || !ONL.holder || ONL.meu || ONL.autoK === ONL.k) return;
+  const logic = t.ordre[e.torn] || {};
+  ONL.autoK = ONL.k;
+  const k = ONL.k, absent = logic.on === false;
+  setTimeout(() => { if (ONL && ONL.k === k && ONL.holder && !ONL.enviat) envia(absent ? "a" : "z"); }, absent ? 2500 : 350);
+}
+function envia(l) { ONL.enviat = true; ONL.meu = false; ONL.holder = false; Directe.jugada(l); }
+function jugaOnl(id, c) { if (!ONL || !ONL.meu) return; envia("t" + id + "-" + (c || 0)); pintaOnl(); }
+function robaOnl() { if (!ONL || !ONL.meu || ONL.e.robada >= 0) return; envia("r+"); pintaOnl(); }
+function passaOnl() { if (!ONL || !ONL.meu || ONL.e.robada < 0) return; envia("p"); pintaOnl(); }
+$("bComenca").addEventListener("click", () => { if (ONL && ONL.holder && !ONL.e && ONL.t.ordre.length >= 2) { envia("i"); $("bComenca").hidden = true; } });
+Directe.configura({
+  joc: "colors", nom: "Colors!", temps: 0, opcions: ".cap-opcio",
+  tema: () => "Per torns, de 2 a 6",
+  prepara: async () => ({ torns: true, jugadaLliure: true, repeteix: true, maxJug: 6, saltaMs: 60000, llavor: Math.floor(Math.random() * 2147483647) }),
+  juga: (d) => {
+    ONL = { llavor: d.llavor || 1, jo: "", enviat: false, darrer: "", autoK: -1 };
+    J = null; $("bNova").hidden = true; $("bAmic").hidden = true; $("marcador").hidden = true;
+    setInterval(() => { if (!ONL || !ONL.t || !ONL.e || ONL.meu || ONL.e.fi >= 0) return; const q = ONL.t.ordre[ONL.t.torn] || {}; const s = !q.on || Directe.ara() - ONL.t.tornInici > 60000; if (s !== !!ONL.saltaVist) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!ONL) return;
+    ONL.t = t; ONL.jo = jo; ONL.enviat = false;
+    refaOnl(t); pintaOnl();
+    const e = ONL.e, j = ONL.idx[jo]; if (!e || j === undefined) return;
+    const fet = e.fi >= 0, guanya = e.fi === j;
+    const punts = guanya ? 100 : Math.max(0, 7 - e.mans[j].length) * 10, clau = punts + "/" + fet;
+    if (clau !== ONL.darrer && !ONL.fet) { ONL.darrer = clau; if (fet) ONL.fet = true; Directe.progres({ punts, encerts: guanya ? 1 : 0, total: 1, fet, detall: guanya ? "Ha guanyat" : e.mans[j].length + " cartes a la mà" }); }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

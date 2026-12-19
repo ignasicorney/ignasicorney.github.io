@@ -1,0 +1,441 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/misteri/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>El misteri de l'institut</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.intro{background:#1d1d1b;color:#f6f5f2;border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.intro b{color:#f3c64e}
+.jugadors{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
+.jug{padding:6px 12px;border-radius:12px;background:#fff;border:2px solid var(--linia);font-size:.95rem}
+.jug.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jug.fora{opacity:.5;text-decoration:line-through}
+.grup-t{font-size:.8rem;color:var(--suau);text-transform:uppercase;letter-spacing:.03em;margin:10px 0 4px}
+.xips{display:flex;flex-wrap:wrap;gap:6px}
+.xip{font:inherit;font-size:.92rem;padding:6px 10px;border-radius:999px;border:2px solid var(--linia);background:#fff;cursor:pointer;color:inherit}
+.xip[aria-pressed="true"]{border-color:var(--accent);background:#fbe9e4;font-weight:700}
+.xip.meva{background:#eef6f0}
+.xip[disabled]{opacity:.5;cursor:default}
+.accions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.resultat{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f2d79a;font-size:1rem}
+.resultat .gran{font-size:1.25rem;font-weight:700}
+.dues{display:grid;gap:14px}
+@media (min-width:860px){.dues{grid-template-columns:1.1fr 1fr}}
+.notes table{width:100%;border-collapse:collapse;font-size:.9rem}
+.notes td{padding:4px 6px;border-bottom:1px solid var(--linia)}
+.notes td.m{width:5.5em;text-align:center;cursor:pointer;user-select:none;font-weight:700}
+.notes tr.cap td{background:#f3f1ec;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--suau)}
+.notes .no{color:var(--mal)} .notes .si{color:var(--ok)} .notes .dubte{color:var(--groc)}
+.notes tr.fora td:first-child{text-decoration:line-through;color:var(--suau)}
+.registre{max-height:260px;overflow:auto;font-size:.88rem;background:#f6f5f2;border-radius:10px;padding:8px 12px}
+.registre p{margin:3px 0}
+.sobre{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.sobre span{background:#fff;border:2px solid var(--accent);border-radius:12px;padding:10px 14px;font-weight:700}
+.toca-te{font-weight:700;color:var(--ok)}
+body.dr-alumne .tria{display:none}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🕵️ El misteri de l'institut</h1>
+    <p class="sub">Un joc de deducció: contra l'ordinador o amb companys, cadascú al seu ordinador</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="intro">🗝️ <b>Han desaparegut els exàmens del trimestre!</b> Algú se'ls ha endut i els ha amagat en algun lloc de l'institut. Esbrina <b>qui</b> ha estat, <b>on</b> els ha amagat i <b>dins de què</b>. Cada jugador té unes quantes cartes: si les tens tu, no poden ser la solució.</div>
+
+  <div class="tria">
+    <div class="fila" data-grup="nr"><span class="et">Rivals</span>
+      <button type="button" class="pastilla" data-v="2">2</button>
+      <button type="button" class="pastilla" data-v="3">3</button>
+      <button type="button" class="pastilla" data-v="4">4</button>
+      <button type="button" class="pastilla" data-v="5">5</button>
+    </div>
+    <div class="fila" data-grup="niv"><span class="et">Detectius</span>
+      <button type="button" class="pastilla" data-v="1">🐣 Despistats</button>
+      <button type="button" class="pastilla" data-v="2">🧐 Llestos</button>
+    </div>
+  </div>
+
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb companys</button>
+  </div>
+
+  <div class="carta">
+    <div class="jugadors" id="jugadors"></div>
+    <p class="avis" id="avis" style="text-align:center"></p>
+    <div class="accions" style="justify-content:center"><button class="boto" id="bComenca" type="button" hidden>▶ Comença la partida</button></div>
+    <div class="dues">
+      <div>
+        <div id="tauler">
+          <div class="grup-t">🧑 Qui?</div><div class="xips" id="xS"></div>
+          <div class="grup-t">📦 Dins de què?</div><div class="xips" id="xO"></div>
+          <div class="grup-t">📍 On?</div><div class="xips" id="xL"></div>
+          <div class="accions"><button class="boto" id="bPregunta" type="button">🔎 Pregunta</button><button class="boto clar" id="bAcusa" type="button">⚖️ Acusa</button></div>
+        </div>
+        <div class="resultat" id="resultat" hidden></div>
+        <div class="grup-t">📜 Què ha passat</div>
+        <div class="registre" id="registre"></div>
+      </div>
+      <div class="notes">
+        <div class="grup-t">📝 Les teves notes <small style="text-transform:none">(toca una casella per marcar-la: ✗ descartat · ? dubte · ✓ sospitós)</small></div>
+        <table id="notes"></table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Al teu torn, tria un sospitós, un amagatall i un lloc i <b>pregunta</b>. El primer jugador que tingui alguna d'aquestes cartes te n'ensenya una (només a tu). Quan ho tinguis clar, <b>acusa</b>: si l'encertes, guanyes; si t'equivoques, quedes eliminat (però continues ensenyant cartes). Les notes s'omplen soles amb les teves cartes i les que t'ensenyen.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const S = [["🏫", "la directora Puig"], ["🔑", "el conserge Ferran"], ["🎻", "la professora Coral"], ["📋", "el cap d'estudis Rovira"], ["📚", "la bibliotecària Elisenda"], ["👨‍🍳", "el cuiner Marcel·lí"]];
+const O = [["🎒", "la motxilla"], ["🎸", "la funda de la guitarra"], ["🧹", "el carretó de la neteja"], ["📦", "la caixa de cartró"], ["⚽", "la bossa d'esport"], ["📕", "el diccionari buidat"]];
+const L = [["📚", "la biblioteca"], ["🏀", "el gimnàs"], ["🧪", "el laboratori"], ["🍽️", "la cantina"], ["🌳", "el pati"], ["🎵", "l'aula de música"], ["☕", "la sala de professors"], ["🛎️", "la consergeria"], ["💻", "l'aula d'informàtica"]];
+const CARTES = S.map((x) => ({ cat: 0, ic: x[0], nom: x[1] })).concat(O.map((x) => ({ cat: 1, ic: x[0], nom: x[1] })), L.map((x) => ({ cat: 2, ic: x[0], nom: x[1] })));  // 0-5, 6-11, 12-20
+const CAT = [[0, 6], [6, 12], [12, 21]];
+const nomC = (c) => CARTES[c].ic + " " + CARTES[c].nom;
+const NOMS_BOT = ["Agatha", "Hèrcules", "Sherlock", "Miss Marple", "Petra Delicado"];
+let nr = Number(llegeix("mis-nr", "3")); if (![2, 3, 4, 5].includes(nr)) nr = 3;
+let niv = llegeix("mis-niv", "2"); if (!["1", "2"].includes(niv)) niv = "2";
+let G = null, ONL = null, triat = [-1, -1, -1], marques = {};
+
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ------------------------------------------------------------------ regles
+function nouEstat(noms, llavor) {
+  const r = rng(llavor), sol = CAT.map(([a, b]) => a + Math.floor(r() * (b - a)));
+  const resta = CARTES.map((_, i) => i).filter((i) => !sol.includes(i));
+  for (let i = resta.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [resta[i], resta[j]] = [resta[j], resta[i]]; }
+  const mans = noms.map(() => []); resta.forEach((c, k) => mans[k % noms.length].push(c));
+  const e = { noms, sol, mans, fora: noms.map(() => false), torn: 0, fi: -1, reg: [], ultima: null, vistes: noms.map(() => ({})), llavor };
+  e.bots = noms.map((_, p) => nouConeix(e, p));
+  return e;
+}
+const actius = (e) => e.fora.map((f, k) => (f ? -1 : k)).filter((k) => k >= 0);
+function seguentActiu(e, j) { const n = e.noms.length; for (let i = 1; i <= n; i++) { const k = (j + i) % n; if (!e.fora[k]) return k; } return j; }
+// Pregunta del jugador j sobre [s, o, l]. qui: qui l'ha refutada (-1 ningú) i amb quina carta.
+function pregunta(e, j, tri, triaCarta) {
+  const n = e.noms.length, passen = [];
+  let qui = -1, carta = -1;
+  for (let i = 1; i < n; i++) {
+    const k = (j + i) % n, te = e.mans[k].filter((c) => tri.includes(c));
+    if (te.length) { qui = k; carta = triaCarta ? triaCarta(k, te) : te[0]; break; }
+    passen.push(k);
+  }
+  e.ultima = { j, tri, qui, carta, passen };
+  if (qui >= 0) e.vistes[qui][j] = Object.assign(e.vistes[qui][j] || {}, { [carta]: true });
+  e.reg.push({ t: "p", j, tri, qui, carta, passen });
+  // Tots els detectius de l'ordinador ho apunten
+  e.bots.forEach((K, p) => { if (K) apunta(K, e, p, j, tri, qui, carta, passen); });
+  e.torn = seguentActiu(e, j);
+}
+function acusa(e, j, tri) {
+  const ok = tri.every((c, i) => c === e.sol[i]);
+  e.reg.push({ t: "a", j, tri, ok });
+  if (ok) { e.fi = j; return true; }
+  e.fora[j] = true;
+  const queden = actius(e);
+  if (queden.length === 1) { e.fi = queden[0]; e.reg.push({ t: "u", j: queden[0] }); }
+  else e.torn = seguentActiu(e, j);
+  return false;
+}
+// Carta que ensenya qui refuta: si ja n'havia ensenyat alguna a qui pregunta, la mateixa; si no, una a l'atzar (fixada per la llavor).
+function triaCartaDe(e, k, j, te, num) {
+  const ja = te.filter((c) => (e.vistes[k][j] || {})[c]);
+  if (ja.length) return ja[0];
+  const r = rng(e.llavor + 104729 * (num + 1));
+  return te[Math.floor(r() * te.length)];
+}
+
+// ------------------------------------------------------------------ detectius de l'ordinador
+// pos[c]: qui pot tenir la carta c (índexs de jugador, i n = el sobre). Clàusules: «k té alguna d'aquestes».
+function nouConeix(e, p) {
+  const n = e.noms.length, tots = [...Array(n + 1).keys()];
+  const K = { n, pos: CARTES.map((_, c) => new Set(e.mans[p].includes(c) ? [p] : tots.filter((x) => x !== p))), cl: [], mida: e.mans.map((m) => m.length) };
+  CARTES.forEach((_, c) => { if (!e.mans[p].includes(c)) K.pos[c].delete(p); });
+  propaga(K);
+  return K;
+}
+function apunta(K, e, p, j, tri, qui, carta, passen) {
+  const llest = niv === "2";
+  if (j === p && qui >= 0) K.pos[carta] = new Set([qui]);
+  if (llest) {
+    passen.forEach((k) => { if (k !== p) tri.forEach((c) => K.pos[c].delete(k)); });
+    if (qui >= 0 && j !== p && qui !== p) K.cl.push({ k: qui, c: tri.slice() });
+  }
+  propaga(K);
+}
+function propaga(K) {
+  const n = K.n;
+  let canvi = true, voltes = 0;
+  while (canvi && voltes++ < 50) {
+    canvi = false;
+    const fixa = (c, k) => { if (K.pos[c].size !== 1 || !K.pos[c].has(k)) { K.pos[c] = new Set([k]); canvi = true; } };
+    const treu = (c, k) => { if (K.pos[c].has(k) && K.pos[c].size > 1) { K.pos[c].delete(k); canvi = true; } };
+    // Jugadors: si ja se'n saben totes les cartes, no en tenen cap més; si només en poden tenir tantes com en tenen, són aquestes
+    for (let k = 0; k < n; k++) {
+      const segur = CARTES.map((_, c) => c).filter((c) => K.pos[c].size === 1 && K.pos[c].has(k));
+      const pot = CARTES.map((_, c) => c).filter((c) => K.pos[c].has(k));
+      if (segur.length >= K.mida[k]) pot.forEach((c) => { if (!segur.includes(c)) treu(c, k); });
+      else if (pot.length === K.mida[k]) pot.forEach((c) => fixa(c, k));
+    }
+    // Sobre: una carta de cada mena
+    CAT.forEach(([a, b]) => {
+      const cs = []; for (let c = a; c < b; c++) cs.push(c);
+      const al = cs.filter((c) => K.pos[c].size === 1 && K.pos[c].has(n));
+      if (al.length) cs.forEach((c) => { if (c !== al[0]) treu(c, n); });
+      const pot = cs.filter((c) => K.pos[c].has(n));
+      if (pot.length === 1) fixa(pot[0], n);
+    });
+    // Clàusules
+    K.cl = K.cl.filter((q) => {
+      if (q.c.some((c) => K.pos[c].size === 1 && K.pos[c].has(q.k))) return false;
+      const pot = q.c.filter((c) => K.pos[c].has(q.k));
+      if (pot.length === 1) { fixa(pot[0], q.k); return false; }
+      return true;
+    });
+  }
+}
+const solucio = (K) => CAT.map(([a, b]) => { for (let c = a; c < b; c++) if (K.pos[c].size === 1 && K.pos[c].has(K.n)) return c; return -1; });
+function triaBot(e, p) {
+  const K = e.bots[p], sol = solucio(K);
+  if (sol.every((c) => c >= 0)) return { acusa: true, tri: sol };
+  const r = Math.random;
+  const tri = CAT.map(([a, b], i) => {
+    if (sol[i] >= 0 && r() < 0.7) return sol[i];
+    const cs = []; for (let c = a; c < b; c++) if (K.pos[c].has(K.n)) cs.push(c);
+    return cs[Math.floor(r() * cs.length)];
+  });
+  return { acusa: false, tri };
+}
+
+// ------------------------------------------------------------------ dibuix
+function xips() {
+  const jo = jugadorJo(), meves = G && jo >= 0 ? G.mans[jo] : [];
+  [["xS", 0], ["xO", 1], ["xL", 2]].forEach(([id, cat]) => {
+    const [a, b] = CAT[cat]; let h = "";
+    for (let c = a; c < b; c++) h += '<button type="button" class="xip' + (meves.includes(c) ? " meva" : "") + '" data-c="' + c + '" aria-pressed="' + (triat[cat] === c) + '">' + esc(nomC(c)) + "</button>";
+    $(id).innerHTML = h;
+  });
+}
+function textReg(e, x, jo) {
+  const nom = (k) => "<b>" + esc(e.noms[k]) + "</b>";
+  if (x.t === "p") {
+    let s = nom(x.j) + " pregunta: " + x.tri.map((c) => esc(CARTES[c].nom)).join(", ") + ". ";
+    if (x.passen.length) s += x.passen.map((k) => esc(e.noms[k])).join(", ") + (x.passen.length > 1 ? " no en tenen cap. " : " no en té cap. ");
+    if (x.qui < 0) s += "Ningú no n'ensenya cap!";
+    else if (x.j === jo) s += nom(x.qui) + " t'ensenya <b>" + esc(nomC(x.carta)) + "</b>.";
+    else if (x.qui === jo) s += "Li has ensenyat <b>" + esc(nomC(x.carta)) + "</b>.";
+    else s += nom(x.qui) + " n'ensenya una a " + esc(e.noms[x.j]) + ".";
+    return s;
+  }
+  if (x.t === "a") return "⚖️ " + nom(x.j) + " acusa: " + x.tri.map((c) => esc(CARTES[c].nom)).join(", ") + (x.ok ? ". 🏆 <b>Encertat!</b>" : ". ❌ S'equivoca i queda eliminat.");
+  if (x.t === "u") return nom(x.j) + " és l'únic detectiu que queda i guanya.";
+  if (x.t === "z") return "💤 " + nom(x.j) + " no hi és i perd el torn.";
+  return "";
+}
+function notes() {
+  const jo = jugadorJo(), e = G;
+  const vistes = {}; if (e && jo >= 0) e.reg.forEach((x) => { if (x.t === "p" && x.j === jo && x.qui >= 0) vistes[x.carta] = x.qui; });
+  let h = "";
+  ["🧑 Qui?", "📦 Dins de què?", "📍 On?"].forEach((t, cat) => {
+    h += '<tr class="cap"><td colspan="2">' + t + "</td></tr>";
+    const [a, b] = CAT[cat];
+    for (let c = a; c < b; c++) {
+      let m, cls = "", fora = false;
+      if (e && jo >= 0 && e.mans[jo].includes(c)) { m = "🃏 teva"; cls = "no"; fora = true; }
+      else if (vistes[c] !== undefined) { m = "👁 " + esc(String(e.noms[vistes[c]]).replace(/^\S+ /, "").slice(0, 10)); cls = "no"; fora = true; }
+      else { const v = marques[c] || ""; m = v === "x" ? "✗" : v === "?" ? "?" : v === "v" ? "✓" : "·"; cls = v === "x" ? "no" : v === "?" ? "dubte" : v === "v" ? "si" : ""; fora = v === "x"; }
+      h += '<tr class="' + (fora ? "fora" : "") + '"><td>' + esc(nomC(c)) + '</td><td class="m ' + cls + '" data-c="' + c + '">' + m + "</td></tr>";
+    }
+  });
+  $("notes").innerHTML = h;
+}
+$("notes").addEventListener("click", (ev) => { const td = ev.target.closest("td.m"); if (!td) return; const c = Number(td.dataset.c), jo = jugadorJo(); if (G && jo >= 0 && G.mans[jo].includes(c)) return; const seq = ["", "x", "?", "v"]; marques[c] = seq[(seq.indexOf(marques[c] || "") + 1) % 4]; notes(); });
+function pintaComu(e, jo, extra) {
+  $("jugadors").innerHTML = e.noms.map((nom, k) => '<div class="jug' + (e.fi < 0 && e.torn === k ? " toca" : "") + (e.fora[k] ? " fora" : "") + '">' + esc(nom) + (k === jo ? " (tu)" : "") + (extra ? extra(k) : "") + " · 🃏 " + e.mans[k].length + "</div>").join("");
+  $("registre").innerHTML = e.reg.slice().reverse().map((x) => "<p>" + textReg(e, x, jo) + "</p>").join("") || '<p style="color:var(--suau)">Encara no ha preguntat ningú.</p>';
+  const u = e.ultima, res = $("resultat");
+  if (e.fi >= 0 || (jo >= 0 && e.fora[jo])) {
+    res.hidden = false;
+    res.innerHTML = (e.fi >= 0 ? '<div class="gran">' + (e.fi === jo ? "🏆 Has resolt el misteri!" : "🔎 " + esc(e.noms[e.fi]) + " ha resolt el misteri.") + "</div>" : '<div class="gran">❌ T\'has equivocat i quedes eliminat.</div>') +
+      '<p>La solució era:</p><div class="sobre">' + e.sol.map((c) => "<span>" + esc(nomC(c)) + "</span>").join("") + "</div>";
+  } else if (u && u.j === jo) {
+    res.hidden = false;
+    res.innerHTML = u.qui < 0 ? '<div class="gran">🤫 Ningú no té cap d\'aquestes cartes!</div><p>Les que no siguin teves… potser són la solució.</p>' : '<div class="gran">' + esc(e.noms[u.qui]) + " t'ensenya: " + esc(nomC(u.carta)) + "</div>";
+  } else res.hidden = true;
+  xips(); notes();
+}
+
+// ------------------------------------------------------------------ partida local
+const jugadorJo = () => ONL ? (ONL.idx && ONL.idx[ONL.jo] !== undefined ? ONL.idx[ONL.jo] : -1) : 0;
+function comenca() {
+  if (ONL) return;
+  const noms = ["Tu"].concat(NOMS_BOT.slice(0, nr).map((x) => "🤖 " + x));
+  G = nouEstat(noms, Math.floor(Math.random() * 2147483647)); G.bots[0] = null;
+  triat = [-1, -1, -1]; marques = {}; ocupat = false;
+  pinta();
+}
+let ocupat = false;
+function pinta() {
+  if (ONL) return pintaOnl();
+  const e = G, meu = e.fi < 0 && e.torn === 0 && !e.fora[0] && !ocupat;
+  pintaComu(e, 0);
+  $("bPregunta").disabled = !meu || triat.includes(-1);
+  $("bAcusa").disabled = !meu || triat.includes(-1);
+  const a = $("avis"); a.className = "avis";
+  if (e.fi >= 0) { a.className = "avis " + (e.fi === 0 ? "ok" : "mal"); a.textContent = e.fi === 0 ? "🏆 Has guanyat!" : "Guanya " + e.noms[e.fi]; return; }
+  a.innerHTML = meu ? '<span class="toca-te">🎯 Et toca: tria qui, dins de què i on, i pregunta (o acusa).</span>' : e.fora[0] ? "Estàs eliminat: mira com acaba…" : esc(e.noms[e.torn]) + " investiga…";
+}
+function seguent() {
+  const e = G; pinta();
+  if (e.fi >= 0) return final();
+  if (e.torn !== 0) { ocupat = true; pinta(); setTimeout(bot, 1100); }
+}
+function bot() {
+  const e = G, p = e.torn; ocupat = false;
+  if (e.fi >= 0 || p === 0) return pinta();
+  const m = triaBot(e, p);
+  if (m.acusa) acusa(e, p, m.tri);
+  else { const num = e.reg.length; pregunta(e, p, m.tri, (k, te) => triaCartaDe(e, k, p, te, num)); }
+  seguent();
+}
+function final() {
+  pinta();
+  const guanya = G.fi === 0, preg = G.reg.filter((x) => x.t === "p" && x.j === 0).length;
+  E.registra({ joc: "misteri", tema: "Contra l'ordinador · " + (nr + 1) + " jugadors", encerts: guanya ? 1 : 0, total: 1, punts: guanya ? Math.max(10, 100 - preg * 5) : 0, detall: (guanya ? "Resolt" : "No resolt") + " · " + preg + " preguntes" });
+}
+document.querySelector(".dues").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".xip"); if (!b) return;
+  const c = Number(b.dataset.c), cat = CARTES[c].cat;
+  triat[cat] = triat[cat] === c ? -1 : c; ONL ? pintaOnl() : pinta();
+});
+$("bPregunta").addEventListener("click", () => {
+  if (triat.includes(-1)) return;
+  if (ONL) return enviaOnl("s" + triat.join("-"));
+  const e = G; if (e.torn !== 0 || ocupat || e.fi >= 0) return;
+  const num = e.reg.length;
+  pregunta(e, 0, triat.slice(), (k, te) => triaCartaDe(e, k, 0, te, num));
+  seguent();
+});
+$("bAcusa").addEventListener("click", () => {
+  if (triat.includes(-1)) return;
+  if (!confirm("Segur que acuses " + CARTES[triat[0]].nom + ", amb " + CARTES[triat[1]].nom + ", a " + CARTES[triat[2]].nom + "? Si t'equivoques, quedes eliminat.")) return;
+  if (ONL) return enviaOnl("a" + triat.join("-"));
+  const e = G; if (e.torn !== 0 || ocupat || e.fi >= 0) return;
+  acusa(e, 0, triat.slice());
+  seguent();
+});
+$("bNova").addEventListener("click", comenca);
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+E.pastilles("nr", String(nr), (v) => { nr = Number(v); desa("mis-nr", v); comenca(); });
+E.pastilles("niv", niv, (v) => { niv = v; desa("mis-niv", v); });
+comenca();
+
+// ------------------------------------------------------------------ en línia, per torns (3-6 jugadors)
+// El repartiment surt de la llavor. El primer de la llista prem «Comença» (jugada «i») i queden fixats els jugadors.
+// Jugades: «s<qui>-<què>-<on>» (pregunta) i «a<qui>-<què>-<on>» (acusa). Qui ensenya la carta, i quina, ho
+// decideix el joc. Quan el servidor dona el torn a qui no li toca, el seu ordinador passa sol («z»); si a qui li
+// toca no hi és, un altre li fa perdre el torn («y»).
+function refaOnl(t) {
+  const o = t.ordre;
+  let n = 0, e = null;
+  t.jugades.forEach((jg) => {
+    if (!n) { if (jg.l === "i") { n = Math.min(6, o.length); e = nouEstat(o.slice(0, n).map((x) => (x.av ? x.av + " " : "") + x.nom), ONL.llavor); e.bots = e.bots.map(() => null); } return; }
+    if (e.fi >= 0) return;
+    const j = e.torn, logic = o[j] && o[j].nom;
+    if (jg.n !== logic) { if (jg.l === "y") { e.reg.push({ t: "z", j }); e.torn = seguentActiu(e, j); } return; }
+    const m = /^([sa])(\d+)-(\d+)-(\d+)$/.exec(jg.l); if (!m) return;
+    const tri = [Number(m[2]), Number(m[3]), Number(m[4])];
+    if (!tri.every((c, i) => c >= CAT[i][0] && c < CAT[i][1])) return;
+    if (m[1] === "s") { const num = e.reg.length; pregunta(e, j, tri, (k, te) => triaCartaDe(e, k, j, te, num)); }
+    else acusa(e, j, tri);
+  });
+  ONL.e = e; G = e; ONL.n = n; ONL.k = t.jugades.length;
+  ONL.idx = {}; o.slice(0, n).forEach((x, k) => { ONL.idx[x.nom] = k; });
+  ONL.holder = (o[t.torn] || {}).nom === ONL.jo && !ONL.enviat;
+  ONL.meu = !!e && e.fi < 0 && ONL.holder && o[e.torn] && o[e.torn].nom === ONL.jo;
+}
+function pintaOnl() {
+  const e = ONL.e, t = ONL.t, a = $("avis"); a.className = "avis";
+  $("bComenca").hidden = true;
+  if (!e) {
+    $("jugadors").innerHTML = t.ordre.map((x) => '<div class="jug">' + esc((x.av ? x.av + " " : "") + x.nom) + (x.nom === ONL.jo ? " (tu)" : "") + "</div>").join("");
+    $("bPregunta").disabled = true; $("bAcusa").disabled = true; $("registre").innerHTML = ""; $("resultat").hidden = true; xips(); notes();
+    const qi = t.ordre[t.torn] || {};
+    if (t.ordre.length >= 2 && !ONL.holder && qi.on === false) { a.innerHTML = esc(qi.nom || "") + ' no hi és. <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>'; const bs = $("bSalta"); bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); }); return; }
+    if (t.ordre.length < 3) a.textContent = "Esperant que entrin més jugadors (calen 3 com a mínim)…";
+    else if (ONL.holder) { a.textContent = "Quan hi siguin tots, comença la partida (de 3 a 6 jugadors)."; $("bComenca").hidden = false; }
+    else a.textContent = "Esperant que " + ((t.ordre[t.torn] || {}).nom || "…") + " comenci la partida…";
+    return;
+  }
+  const jo = jugadorJo();
+  pintaComu(e, jo, (k) => (t.ordre[k] && t.ordre[k].on === false ? " 💤" : ""));
+  $("bPregunta").disabled = !ONL.meu || triat.includes(-1);
+  $("bAcusa").disabled = !ONL.meu || triat.includes(-1);
+  if (e.fi >= 0) { a.className = "avis " + (e.fi === jo ? "ok" : "mal"); a.textContent = e.fi === jo ? "🏆 Has guanyat!" : "Guanya " + e.noms[e.fi]; return; }
+  if (jo < 0) a.textContent = "👀 Mires la partida · torn de " + e.noms[e.torn];
+  else if (e.fora[jo]) a.textContent = "Estàs eliminat: continues ensenyant cartes. Torn de " + e.noms[e.torn];
+  else if (ONL.meu) a.innerHTML = '<span class="toca-te">🎯 Et toca: tria qui, dins de què i on, i pregunta (o acusa).</span>';
+  else if (e.torn === jo) a.textContent = "Ara et toca… un moment.";
+  else {
+    const qui = t.ordre[t.torn] || {}, salta = !qui.on || Directe.ara() - t.tornInici > 90000;
+    a.innerHTML = esc(e.noms[e.torn]) + " investiga…" + (salta && qui.nom !== ONL.jo ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    ONL.saltaVist = salta;
+  }
+  automatic();
+}
+function automatic() {
+  const e = ONL.e, t = ONL.t;
+  if (!e || e.fi >= 0 || !ONL.holder || ONL.meu || ONL.autoK === ONL.k) return;
+  const logic = t.ordre[e.torn] || {}, k = ONL.k, absent = logic.on === false;
+  ONL.autoK = k;
+  setTimeout(() => { if (ONL && ONL.k === k && ONL.holder && !ONL.enviat) envia(absent ? "y" : "z"); }, absent ? 4000 : 350);
+}
+function envia(l) { ONL.enviat = true; ONL.meu = false; ONL.holder = false; Directe.jugada(l); }
+function enviaOnl(l) { if (!ONL || !ONL.meu) return; envia(l); pintaOnl(); }
+$("bComenca").addEventListener("click", () => { if (ONL && ONL.holder && !ONL.e && ONL.t.ordre.length >= 3) { envia("i"); $("bComenca").hidden = true; } });
+Directe.configura({
+  joc: "misteri", nom: "El misteri de l'institut", temps: 0, opcions: ".cap-opcio",
+  tema: () => "Per torns, de 3 a 6",
+  prepara: async () => ({ torns: true, jugadaLliure: true, maxJug: 6, saltaMs: 90000, llavor: Math.floor(Math.random() * 2147483647) }),
+  juga: (d) => {
+    ONL = { llavor: d.llavor || 1, jo: "", enviat: false, darrer: "", autoK: -1 };
+    G = null; triat = [-1, -1, -1]; marques = {}; $("bNova").hidden = true; $("bAmic").hidden = true;
+    setInterval(() => { if (!ONL || !ONL.t || !ONL.e || ONL.meu || ONL.e.fi >= 0) return; const q = ONL.t.ordre[ONL.t.torn] || {}; const s = !q.on || Directe.ara() - ONL.t.tornInici > 90000; if (s !== !!ONL.saltaVist) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!ONL) return;
+    ONL.t = t; ONL.jo = jo; ONL.enviat = false;
+    refaOnl(t); pintaOnl();
+    const e = ONL.e, j = jugadorJo(); if (!e || j < 0) return;
+    const fet = e.fi >= 0, guanya = e.fi === j, preg = e.reg.filter((x) => x.t === "p" && x.j === j).length;
+    const punts = guanya ? Math.max(10, 100 - preg * 5) : 0, clau = punts + "/" + fet + "/" + preg;
+    if (clau !== ONL.darrer && !ONL.fet) { ONL.darrer = clau; if (fet) ONL.fet = true; Directe.progres({ punts, encerts: guanya ? 1 : 0, total: 1, fet, detall: (guanya ? "Resolt · " : "") + preg + " preguntes" }); }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

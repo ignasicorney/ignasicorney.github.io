@@ -1,0 +1,127 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/histories/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Daus d'històries</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.daus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:0 auto}
+.dau{all:unset;box-sizing:border-box;aspect-ratio:1;background:#fff;border:3px solid #1d1d1b;border-radius:18px;box-shadow:0 5px 0 #1d1d1b;display:flex;align-items:center;justify-content:center;font-size:clamp(2.2rem,9vw,3.6rem);cursor:pointer;position:relative}
+.dau.fix{background:#fbecc2}
+.dau.fix::after{content:"📌";position:absolute;top:4px;right:6px;font-size:1rem}
+.dau.roda{animation:roda .5s ease-out}
+@keyframes roda{0%{transform:rotate(0) scale(.6)}70%{transform:rotate(330deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+.repte{text-align:center;font-size:1.25rem;font-weight:700;margin:14px 0 4px}
+.repte small{display:block;font-weight:400;color:var(--suau);font-size:.95rem}
+.escriu textarea{width:100%;min-height:170px;font:inherit;font-size:1.05rem;padding:10px 12px;border:2px solid var(--linia);border-radius:12px;resize:vertical}
+.escriu .info{font-size:.88rem;color:var(--suau);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.botons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.rellotge{text-align:center;font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.rellotge.poc{color:var(--mal)}
+body.pissarra .daus{max-width:640px}
+body.pissarra .dau{font-size:5rem}
+body.pissarra .repte{font-size:2rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🎲 Daus d'històries</h1>
+    <p class="sub">Tira els daus i inventa una història que hi faci sortir totes les imatges</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div class="tria">
+    <div class="fila" data-grup="nd"><span class="et">Daus</span><button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="6">6</button><button type="button" class="pastilla" data-v="9">9</button></div>
+    <div class="fila" data-grup="gen"><span class="et">Repte</span>
+      <button type="button" class="pastilla" data-v="lliure">✨ Lliure</button><button type="button" class="pastilla" data-v="conte">🏰 Conte</button><button type="button" class="pastilla" data-v="noticia">📰 Notícia</button><button type="button" class="pastilla" data-v="terror">👻 Terror</button><button type="button" class="pastilla" data-v="humor">😂 Humor</button><button type="button" class="pastilla" data-v="misteri">🕵️ Misteri</button><button type="button" class="pastilla" data-v="carta">✉️ Carta</button><button type="button" class="pastilla" data-v="radio">📻 Ràdio</button><button type="button" class="pastilla" data-v="atzar">🎰 A l'atzar</button>
+    </div>
+    <div class="fila" data-grup="mode"><span class="et">Com</span><button type="button" class="pastilla" data-v="oral">🗣️ Oral</button><button type="button" class="pastilla" data-v="escrit">✍️ Per escrit</button></div>
+    <div class="fila" data-grup="temps"><span class="et">Temps</span><button type="button" class="pastilla" data-v="0">Sense</button><button type="button" class="pastilla" data-v="60">1 min</button><button type="button" class="pastilla" data-v="120">2 min</button><button type="button" class="pastilla" data-v="600">10 min</button></div>
+  </div>
+  <div class="carta">
+    <div class="daus" id="daus"></div>
+    <div class="repte" id="repte"></div>
+    <div class="botons"><button class="boto" id="bTira" type="button">🎲 Tira els daus</button><button class="boto clar" id="bRell" type="button">⏱ Engega el rellotge</button><button class="boto clar bPissarra" id="bPissarra" type="button">⛶ Pissarra</button></div>
+    <div class="rellotge" id="rell"></div>
+    <div class="escriu" id="escriu" hidden>
+      <textarea id="text" placeholder="Escriu aquí la teva història…" aria-label="La teva història"></textarea>
+      <div class="info"><span id="paraules">0 paraules</span><span id="usades"></span></div>
+      <div class="botons"><button class="boto clar" id="bCopia" type="button">📋 Copia el text</button></div>
+    </div>
+  </div>
+  <footer>Toca un dau per fixar-lo (📌): quan tornis a tirar, no canviarà. En oral, cadascú (o cada equip) explica la història davant la classe; per escrit, es pot copiar el text per enviar-lo pel Classroom. Totes les imatges han de sortir a la història, en l'ordre que vulguis.</footer>
+</div>
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+// Nou daus de sis cares
+const DAUS = [
+  ["🏰", "🌋", "🏝️", "🏫", "🚀", "🌲"], ["🐉", "🐱", "🦉", "🐟", "🐴", "🕷️"], ["🔑", "🗺️", "💎", "📱", "🎁", "⌛"],
+  ["👵", "🤖", "👮", "🧙", "👩‍🚀", "🤡"], ["🌧️", "🌙", "⚡", "❄️", "🔥", "🌈"], ["📚", "🎻", "⚽", "🎨", "📷", "🍕"],
+  ["🚂", "⛵", "🚲", "🎈", "🚁", "🛶"], ["❤️", "😱", "😴", "😂", "😡", "🤔"], ["🕳️", "🚪", "🪜", "🌉", "🏚️", "⛰️"]
+];
+const REPTES = {
+  lliure: ["Inventa una història amb totes les imatges.", "Comença amb «Hi havia una vegada…» o com vulguis."],
+  conte: ["Un conte que comenci per «Hi havia una vegada…».", "Ha de tenir un problema i un final feliç (o no)."],
+  noticia: ["Una notícia periodística.", "Respon les 6 W: qui, què, quan, on, com i per què. Amb titular!"],
+  terror: ["Una història de por.", "Que se't posin els pèls de punta… sense passar-te'n."],
+  humor: ["Una història divertida.", "Ha de fer riure la classe."],
+  misteri: ["Un misteri que ha de resoldre un detectiu.", "Al final s'ha de descobrir qui ho ha fet."],
+  carta: ["Una carta a algú que no veus fa temps.", "Explica-li què t'ha passat aquesta setmana."],
+  radio: ["Una crònica en directe per a la ràdio.", "Com si ho expliquessis per antena, en present."]
+};
+let nd = Number(llegeix("his-nd", "6")); if (![3, 6, 9].includes(nd)) nd = 6;
+let gen = llegeix("his-gen", "lliure"); if (!REPTES[gen] && gen !== "atzar") gen = "lliure";
+let mode = llegeix("his-mode", "oral"); if (!["oral", "escrit"].includes(mode)) mode = "oral";
+let temps = Number(llegeix("his-temps", "0")); if (![0, 60, 120, 600].includes(temps)) temps = 0;
+let cares = [], fix = [], genAra = gen, rell = null;
+function pintaDaus(roden) {
+  $("daus").style.gridTemplateColumns = "repeat(" + (nd === 3 ? 3 : 3) + ",1fr)";
+  $("daus").innerHTML = cares.slice(0, nd).map((c, i) => '<button type="button" class="dau' + (fix[i] ? " fix" : "") + (roden && roden.includes(i) ? " roda" : "") + '" data-i="' + i + '" aria-label="Dau ' + (i + 1) + ': ' + c + '">' + c + "</button>").join("");
+}
+function pintaRepte() { const r = REPTES[genAra]; $("repte").innerHTML = esc(r[0]) + "<small>" + esc(r[1]) + "</small>"; }
+function tira() {
+  const roden = [];
+  for (let i = 0; i < 9; i++) if (!fix[i]) { cares[i] = DAUS[i][Math.floor(Math.random() * 6)]; roden.push(i); }
+  genAra = gen === "atzar" ? Object.keys(REPTES)[Math.floor(Math.random() * Object.keys(REPTES).length)] : gen;
+  pintaDaus(roden); pintaRepte(); usades();
+}
+$("daus").addEventListener("click", (e) => { const b = e.target.closest(".dau"); if (!b) return; const i = Number(b.dataset.i); fix[i] = !fix[i]; pintaDaus(); });
+function engega() {
+  clearInterval(rell);
+  if (!temps) { $("rell").textContent = ""; return; }
+  const fi = Date.now() + temps * 1000;
+  rell = setInterval(() => { const r = Math.max(0, Math.ceil((fi - Date.now()) / 1000)), el = $("rell"); el.textContent = "⏱ " + Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0"); el.classList.toggle("poc", r <= 10); if (!r) { clearInterval(rell); el.textContent = "⏰ S'ha acabat el temps!"; } }, 250);
+}
+function usades() {
+  const t = $("text").value, n = (t.trim().match(/\S+/g) || []).length;
+  $("paraules").textContent = n + (n === 1 ? " paraula" : " paraules");
+  $("usades").textContent = "Imatges: " + cares.slice(0, nd).join(" ");
+}
+$("text").addEventListener("input", usades);
+$("bCopia").addEventListener("click", async () => { const t = cares.slice(0, nd).join(" ") + "\n\n" + $("text").value; try { await navigator.clipboard.writeText(t); $("bCopia").textContent = "✔ Copiat"; setTimeout(() => { $("bCopia").textContent = "📋 Copia el text"; }, 1500); } catch (e) { $("text").select(); } });
+$("bTira").addEventListener("click", tira);
+$("bRell").addEventListener("click", engega);
+E.pastilles("nd", String(nd), (v) => { nd = Number(v); desa("his-nd", v); pintaDaus(); usades(); });
+E.pastilles("gen", gen, (v) => { gen = v; desa("his-gen", v); genAra = v === "atzar" ? genAra : v; if (v !== "atzar") pintaRepte(); });
+E.pastilles("mode", mode, (v) => { mode = v; desa("his-mode", v); $("escriu").hidden = v !== "escrit"; });
+E.pastilles("temps", String(temps), (v) => { temps = Number(v); desa("his-temps", v); $("bRell").hidden = !temps; });
+E.pissarra($("bPissarra"));
+$("escriu").hidden = mode !== "escrit"; $("bRell").hidden = !temps;
+genAra = gen === "atzar" ? "lliure" : gen;
+tira();
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

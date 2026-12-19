@@ -1,0 +1,140 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/pistes/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Pistes secretes</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.graella{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 auto;max-width:900px}
+.par{all:unset;box-sizing:border-box;background:#f3ead7;border:2px solid #d8c9a6;border-radius:10px;min-height:64px;padding:8px 4px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(.72rem,2.4vw,1.15rem);text-transform:uppercase;letter-spacing:.02em;cursor:pointer;word-break:break-word;hyphens:auto}
+.par:hover:not(.vista){border-color:#1d1d1b}
+.par.vista{cursor:default;color:#fff;border-color:transparent}
+.par.v{background:#c0392b}.par.b{background:#2e6fbf}.par.n{background:#cfc6b3;color:#5c5546}.par.x{background:#1d1d1b}
+.clau .par{cursor:default}
+.clau .par.v{background:#f6d2c9;border-color:#c0392b;color:#8b1e12}
+.clau .par.b{background:#cfe0f6;border-color:#2e6fbf;color:#1d4a85}
+.clau .par.n{background:#f3ead7;color:#8a8470}
+.clau .par.x{background:#1d1d1b;color:#fff}
+.estat{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin:0 0 12px}
+.eqp{padding:8px 16px;border-radius:12px;color:#fff;font-weight:700;font-size:1.05rem;opacity:.55}
+.eqp.toca{opacity:1;box-shadow:0 0 0 3px #1d1d1b}
+.eqp.v{background:#c0392b}.eqp.b{background:#2e6fbf}
+.codi{font-size:.95rem;background:#fff;border:2px dashed var(--accent);border-radius:12px;padding:6px 12px}
+.codi b{font-size:1.4rem;letter-spacing:.1em}
+.botons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+.entra{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.entra input{font:inherit;font-size:1.2rem;width:6em;padding:6px 10px;border:2px solid var(--linia);border-radius:10px;letter-spacing:.1em}
+body.pissarra .par{min-height:96px;font-size:1.5rem}
+@media (max-width:600px){.graella{gap:4px}.par{min-height:52px;padding:4px 2px;border-radius:7px}}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🕶️ Pistes secretes</h1>
+    <p class="sub">Dos equips, una paraula de pista i molta associació d'idees</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span><button type="button" class="pastilla" data-v="ca">Català</button><button type="button" class="pastilla" data-v="es">Castellano</button></div>
+    <div class="fila" data-grup="vista"><span class="et">Pantalla</span><button type="button" class="pastilla" data-v="tauler">🖥️ Tauler (per projectar)</button><button type="button" class="pastilla" data-v="clau">🕶️ Sóc cap de pistes</button></div>
+  </div>
+
+  <div id="vTauler">
+    <div class="marc"><button class="boto" id="bNova" type="button">↻ Nou tauler</button><button class="boto clar" id="bPassa" type="button">⏭ Passa el torn</button><button class="boto clar bPissarra" id="bPissarra" type="button">⛶ Pissarra</button></div>
+    <div class="estat" id="estat"></div>
+    <div class="graella" id="graella"></div>
+    <p class="avis" id="avis" style="text-align:center"></p>
+  </div>
+
+  <div id="vClau" hidden>
+    <div class="carta">
+      <div class="entra"><label for="iCodi">Codi del tauler:</label><input id="iCodi" inputmode="numeric" maxlength="4" autocomplete="off"><button class="boto" id="bVeure" type="button">🕶️ Mostra la clau</button></div>
+      <p class="avis" id="avisClau"></p>
+      <div class="graella clau" id="clau"></div>
+    </div>
+  </div>
+
+  <footer>Cada equip té un cap de pistes, que veu al seu ordinador o mòbil quines paraules són del seu equip (🕶️ «Sóc cap de pistes» i el codi del tauler). Per torns, el cap diu <b>una sola paraula</b> i un número («mar, 2»), i el seu equip toca al tauler les paraules que hi relaciona. Si toquen una paraula de l'equip, poden continuar; si és neutra o de l'altre equip, s'acaba el torn. Qui toca la ⚫ paraula maleïda perd de cop. Guanya l'equip que descobreix primer totes les seves paraules. Comença l'equip que en té 9.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const PARAULES = {
+  ca: "abella àguila agulla aigua alba ala amic ampolla ànec anell arbre aranya arc armari arròs ascensor avi avió balena ball banc banya barca barret bastó bateria biblioteca bicicleta bigoti bitllet bolet bomba bombeta bosc botó bou braç bruixa brúixola cabra cadena cadira cafè caixa calaix calendari cama camell camí camió campana canó cap capità carbó cargol carn carrer carta casa castell cavall ceba cel cervell cinema circ clau clavell cobla cocodril coll colom cor corda corona costa cotxe cuina cullera cua dau diable diamant diari dit drac dutxa elefant escala escola espasa espelma estel estiu estrella fada falda fang far farina ferro festa fil finestra flor foc fonts formatge forn fruita fulla full gat gegant gel gerro gos got gra guant guix herba hivern hora illa jardí joc jutge lleó llet llibre llimona llit lluna llum mà mapa mar màscara mel mestre metge mirall mona moneda mosca motxilla mur museu música nas neu nit nora nota núvol oca oli ombra onada or orella ou ós pa pala palau paper paraigua pastís patata pedra peix pell pera perla peu pilota pinta pinya pirata pissarra planta plat platja ploma pluja poble pont porta pou pregunta príncep pupitre ratolí rei rellotge riu robot roca roda rosa sabata sal sardana serp sol sorra taula teatre telèfon tisora torre tramuntana tren tresor tro ull vaca vaixell vent vi vidre violí volcà xocolata xiulet zebra",
+  es: "abeja águila aguja agua alba ala amigo botella pato anillo árbol araña arco armario arroz ascensor abuelo avión ballena baile banco cuerno barca sombrero bastón batería biblioteca bicicleta bigote billete seta bomba bombilla bosque botón buey brazo bruja brújula cabra cadena silla café caja cajón calendario cama camello camino camión campana cañón cabeza capitán carbón caracol carne calle carta casa castillo caballo cebolla cielo cerebro cine circo llave clavel cocodrilo cuello paloma corazón cuerda corona costa coche cocina cuchara cola dado diablo diamante periódico dedo dragón ducha elefante escalera escuela espada vela cometa verano estrella hada falda barro faro harina hierro fiesta hilo ventana flor fuego fuente queso horno fruta hoja gato gigante hielo jarrón perro vaso grano guante tiza hierba invierno hora isla jardín juego juez león leche libro limón cama luna luz mano mapa mar máscara miel maestro médico espejo mono moneda mosca mochila muro museo música nariz nieve noche nota nube oca aceite sombra ola oro oreja huevo oso pan pala palacio papel paraguas pastel patata piedra pez piel pera perla pie pelota peine piña pirata pizarra planta plato playa pluma lluvia pueblo puente puerta pozo pregunta príncipe pupitre ratón rey reloj río robot roca rueda rosa zapato sal serpiente sol arena mesa teatro teléfono tijeras torre tren tesoro trueno ojo vaca barco viento vino cristal violín volcán chocolate silbato cebra"
+};
+const LL = {}; Object.keys(PARAULES).forEach((k) => { LL[k] = [...new Set(PARAULES[k].split(/\s+/))]; });
+let ll = llegeix("pis-ll", "ca"); if (!LL[ll]) ll = "ca";
+let vista = "tauler";
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// El codi (4 xifres) i la llengua fixen el tauler i la clau. Xifra final parella: comencen els vermells.
+function genera(codi, llengua) {
+  const r = rng(codi * 31 + (llengua === "es" ? 7 : 3)), v = LL[llengua].slice();
+  for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
+  const primer = codi % 2 === 0 ? "v" : "b", segon = primer === "v" ? "b" : "v";
+  const tipus = Array(9).fill(primer).concat(Array(8).fill(segon), Array(7).fill("n"), ["x"]);
+  for (let i = tipus.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [tipus[i], tipus[j]] = [tipus[j], tipus[i]]; }
+  return { paraules: v.slice(0, 25), tipus, primer };
+}
+let T = null;
+const NOM = { v: "🔴 Vermells", b: "🔵 Blaus" };
+function nou(codi) {
+  codi = codi || 1000 + Math.floor(Math.random() * 9000);
+  const g = genera(codi, ll);
+  T = { codi, ll, ...g, vistes: Array(25).fill(false), torn: g.primer, fi: null };
+  pinta();
+}
+const queden = (c) => T.tipus.filter((t, i) => t === c && !T.vistes[i]).length;
+function pinta() {
+  $("estat").innerHTML = ["v", "b"].map((c) => '<span class="eqp ' + c + (T.torn === c && !T.fi ? " toca" : "") + '">' + NOM[c] + ": " + queden(c) + "</span>").join("") +
+    '<span class="codi">Codi per als caps de pistes: <b>' + T.codi + "</b> (" + (T.ll === "ca" ? "català" : "castellano") + ")</span>";
+  $("graella").innerHTML = T.paraules.map((p, i) => '<button type="button" class="par' + (T.vistes[i] || T.fi ? " vista " + T.tipus[i] : "") + '" data-i="' + i + '"' + (T.vistes[i] || T.fi ? ' style="' + (T.vistes[i] ? "" : "opacity:.45") + '"' : "") + ">" + esc(p) + "</button>").join("");
+  const a = $("avis"); a.className = "avis";
+  if (T.fi) { a.className = "avis ok"; a.textContent = T.fi; }
+  else a.innerHTML = "Torn dels <b>" + NOM[T.torn] + "</b>: el cap de pistes diu una paraula i un número.";
+  $("bPassa").disabled = !!T.fi;
+}
+$("graella").addEventListener("click", (e) => {
+  const b = e.target.closest(".par"); if (!b || !T || T.fi) return;
+  const i = Number(b.dataset.i); if (T.vistes[i]) return;
+  T.vistes[i] = true;
+  const t = T.tipus[i], altre = T.torn === "v" ? "b" : "v";
+  if (t === "x") T.fi = "⚫ Paraula maleïda! Els " + NOM[T.torn] + " perden. Guanyen els " + NOM[altre] + "!";
+  else if (!queden("v")) T.fi = "🏆 Guanyen els " + NOM.v + "!";
+  else if (!queden("b")) T.fi = "🏆 Guanyen els " + NOM.b + "!";
+  else if (t !== T.torn) T.torn = altre;
+  pinta();
+});
+$("bPassa").addEventListener("click", () => { if (!T || T.fi) return; T.torn = T.torn === "v" ? "b" : "v"; pinta(); });
+$("bNova").addEventListener("click", () => { if (!T || T.fi || !T.vistes.some(Boolean) || confirm("Vols començar un tauler nou?")) nou(); });
+E.pastilles("ll", ll, (v) => { ll = v; desa("pis-ll", v); if (vista === "tauler") nou(); else veuClau(); });
+E.pastilles("vista", vista, (v) => { vista = v; $("vTauler").hidden = v !== "tauler"; $("vClau").hidden = v !== "clau"; });
+E.pissarra($("bPissarra"));
+function veuClau() {
+  const codi = Number($("iCodi").value.trim()), a = $("avisClau");
+  if (!(codi >= 1000 && codi <= 9999)) { a.className = "avis mal"; a.textContent = "Escriu el codi de 4 xifres que surt al tauler."; $("clau").innerHTML = ""; return; }
+  const g = genera(codi, ll);
+  a.className = "avis"; a.innerHTML = "Comencen els <b>" + NOM[g.primer] + "</b> (en tenen 9). Mira-ho sense que ho vegi ningú més!";
+  $("clau").innerHTML = g.paraules.map((p, i) => '<div class="par ' + g.tipus[i] + '">' + (g.tipus[i] === "x" ? "⚫ " : "") + esc(p) + "</div>").join("");
+}
+$("bVeure").addEventListener("click", veuClau);
+$("iCodi").addEventListener("keydown", (e) => { if (e.key === "Enter") veuClau(); });
+nou();
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

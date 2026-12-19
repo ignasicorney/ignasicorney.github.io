@@ -72,6 +72,18 @@
                   ritme: "x.x.x...x.x.x...", baix: "0...4...0...4...", k: "x.......x.......", s: "....x.......x...", h: "", volum: 0.9 },
     parxis:     { bpm: 128, arrel: 60, escala: "mixolidia", pas: 16, acords: [0, 3, 6, 4], ona: "square", baixOna: "triangle", coixi: 0, filtre: 2000, pluck: true,
                   ritme: "x.xx.x.xx.x.x.x.", baix: "0.0.4.4.0.0.4.7.", k: "x...x...x...x...", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", palmes: "....x.......x...", volum: 0.9 },
+    oca:        { bpm: 112, arrel: 62, escala: "major", pas: 16, penta: true, acords: [0, 4, 3, 4], ona: "triangle", baixOna: "sine", coixi: 0.3, pluck: true,
+                  ritme: "x.x.xx.-x.x.x---", baix: "0...4...0...4...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 },
+    domino:     { bpm: 92, arrel: 57, escala: "doria", pas: 16, acords: [0, 3, 4, 0], ona: "triangle", baixOna: "sine", coixi: 0.8, pluck: true,
+                  ritme: "x..x..x.x..x....", baix: "0..0..4.0..0..7.", k: "x.....x.........", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", volum: 0.85 },
+    dames:      { bpm: 72, arrel: 60, escala: "major", pas: 16, acords: [0, 5, 3, 4], ona: "sine", baixOna: "sine", coixi: 1.2, setena: true,
+                  ritme: "x---x---x-x-x---", baix: "0.......4.......", k: "", s: "", h: "", volum: 0.75 },
+    colors:     { bpm: 132, arrel: 64, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "square", baixOna: "triangle", coixi: 0.3, filtre: 2400, pluck: true,
+                  ritme: "x.xx.x.xx.x.xx..", baix: "0.0.4.4.0.0.5.4.", k: "x...x...x...x...", s: "....x.......x...", h: "xxxxxxxxxxxxxxxx", volum: 0.9 },
+    misteri:    { bpm: 84, arrel: 57, escala: "menor", pas: 16, acords: [0, 5, 3, 4], ona: "triangle", baixOna: "sine", coixi: 1, setena: true,
+                  ritme: "x..x..x---x.x...", baix: "0..0..0.4..4..4.", k: "x.......x.......", s: "", h: "..x...x...x...x.", volum: 0.8 },
+    equips:     { bpm: 128, arrel: 62, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "square", baixOna: "triangle", coixi: 0.5,
+                  ritme: "x-.x.x.-x.x.x---", baix: "0...0.4.0...0.4.", k: "x.....x.x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 1 },
     general:    { bpm: 100, arrel: 60, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.8,
                   ritme: "x.x.x-..x.x.x-..", baix: "0...0...4...0...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 }
   };

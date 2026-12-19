@@ -1,0 +1,287 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/oca/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>El joc de l'oca</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.tauler{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:#2f6b3f;padding:6px;border-radius:14px;width:min(100%,640px);margin:0 auto;user-select:none}
+.cas{position:relative;aspect-ratio:1;background:#fdf8ea;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.72rem;line-height:1;overflow:hidden}
+.cas .n{position:absolute;top:2px;left:4px;color:#8a8470;font-weight:700;font-size:.66rem}
+.cas .ic{font-size:clamp(.9rem,3.6vw,1.6rem)}
+.cas.esp{background:#fbe7b5}
+.cas.oca{background:#d8efd9}
+.cas.mal{background:#f6d2c9}
+.cas.fi{background:#f3c64e}
+.cas.ultima{box-shadow:inset 0 0 0 3px var(--accent)}
+.fitxes{position:absolute;bottom:2px;right:2px;left:2px;display:flex;flex-wrap:wrap;gap:1px;justify-content:flex-end}
+.fx{width:clamp(9px,2.6vw,15px);height:clamp(9px,2.6vw,15px);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 2px #0005}
+.sortida{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0 0;font-size:.9rem;color:var(--suau);min-height:20px}
+.jugadors{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.jug{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:12px;background:#fff;border:2px solid var(--linia);font-size:.95rem}
+.jug.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jug .pt{width:14px;height:14px;border-radius:50%}
+.jug .meta{color:var(--suau);font-size:.82rem}
+.daubox{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 6px;flex-wrap:wrap}
+.dau{width:58px;height:58px;border-radius:12px;background:#fff;border:2px solid #1d1d1b;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:0 3px 0 #1d1d1b}
+.dau i{width:10px;height:10px;border-radius:50%;background:#1d1d1b;place-self:center;visibility:hidden}
+.dau i.on{visibility:visible}
+.dau.roda{animation:roda .45s ease-out}
+@keyframes roda{0%{transform:rotate(0) scale(.8)}60%{transform:rotate(300deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+#bTira{font-size:1.15rem;padding:12px 24px}
+.registre{max-height:170px;overflow:auto;font-size:.9rem;background:#f6f5f2;border-radius:10px;padding:8px 12px;margin-top:10px}
+.registre p{margin:2px 0}
+.toca-te{font-weight:700;color:var(--ok)}
+.llegenda{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;color:var(--suau);margin-top:8px;justify-content:center}
+body.dr-alumne .tria{display:none}
+body.pissarra .tauler{width:min(100%,108vh)}
+@media (max-width:600px){.cas .n{font-size:.55rem}}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🪿 El joc de l'oca</h1>
+    <p class="sub">De 2 a 4 jugadors: contra l'ordinador, a la mateixa pantalla o cadascú al seu ordinador</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="mode"><span class="et">Juguen</span>
+      <button type="button" class="pastilla" data-v="ord">🤖 Tu contra l'ordinador</button>
+      <button type="button" class="pastilla" data-v="pantalla">👥 A la mateixa pantalla</button>
+    </div>
+    <div class="fila" data-grup="nj"><span class="et">Jugadors</span>
+      <button type="button" class="pastilla" data-v="2">2</button>
+      <button type="button" class="pastilla" data-v="3">3</button>
+      <button type="button" class="pastilla" data-v="4">4</button>
+    </div>
+  </div>
+
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb companys</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta">
+    <div class="jugadors" id="jugadors"></div>
+    <div class="tauler" id="tauler" aria-label="Tauler del joc de l'oca"></div>
+    <div class="sortida" id="sortida"></div>
+    <div class="daubox"><div class="dau" id="dau" aria-label="Dau"></div><button class="boto" id="bTira" type="button">🎲 Tira el dau</button></div>
+    <p class="avis" id="avis" style="text-align:center"></p>
+    <div class="registre" id="registre"></div>
+    <div class="llegenda">
+      <span>🪿 De oca a oca i tiro perquè em toca</span><span>🌉 6 ↔ 12: de pont a pont</span><span>🎲 26 ↔ 53: de dau a dau</span>
+      <span>🏨 19: un torn sense tirar</span><span>🕳️ 31: dos torns</span><span>🌀 42: tornes a la 30</span><span>🔒 52: tres torns</span><span>💀 58: tornes a començar</span>
+    </div>
+  </div>
+
+  <footer>Guanya qui arriba primer a la casella 63, i cal arribar-hi amb el número exacte: si en sobren, es recula. Les fitxes surten de la sortida (casella 0).</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const COLORS = ["#c0392b", "#2e6fbf", "#2f8f5b", "#d9a420"], NOMCOL = ["vermella", "blava", "verda", "groga"];
+const OQUES = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+const ESP = { 6: ["🌉", "Pont"], 12: ["🌉", "Pont"], 19: ["🏨", "Posada"], 26: ["🎲", "Daus"], 31: ["🕳️", "Pou"], 42: ["🌀", "Laberint"], 52: ["🔒", "Presó"], 53: ["🎲", "Daus"], 58: ["💀", "Calavera"], 63: ["🏁", "Arribada"] };
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+let mode = llegeix("oca-mode", "ord"); if (!["ord", "pantalla"].includes(mode)) mode = "ord";
+let nj = Number(llegeix("oca-nj", "2")); if (![2, 3, 4].includes(nj)) nj = 2;
+let J = null;            // partida local: { e, ocupat }
+let ONL = null;          // partida en línia
+
+// ------------------------------------------------------------------ regles
+// Estat: { p: [caselles], pen: [torns a esperar], noms, torn, fi, ult, reg: [] }
+function nouEstat(noms) { return { p: noms.map(() => 0), pen: noms.map(() => 0), noms, torn: 0, fi: -1, ult: -1, reg: [] }; }
+// Aplica una tirada del jugador j. Torna { torna: torna a tirar? }
+function aplica(e, j, d) {
+  const nom = e.noms[j];
+  let des = e.p[j] + d, txt = nom + " treu un " + d + ": ";
+  if (des > 63) { des = 63 - (des - 63); txt += "se'n passa i recula fins a la " + des; } else txt += "de la " + e.p[j] + " a la " + des;
+  let torna = false;
+  if (OQUES.includes(des)) { const seg = OQUES.find((o) => o > des) || 63; txt += ". 🪿 De oca a oca (" + seg + ") i tiro perquè em toca!"; des = seg; torna = des !== 63; }
+  else if (des === 6 || des === 12) { const a = des === 6 ? 12 : 6; txt += ". 🌉 De pont a pont (" + a + ") i tiro perquè em porta el corrent!"; des = a; torna = true; }
+  else if (des === 26 || des === 53) { const a = des === 26 ? 53 : 26; txt += ". 🎲 De dau a dau (" + a + ") i torno a tirar!"; des = a; torna = true; }
+  else if (des === 19) { txt += ". 🏨 La posada: un torn sense tirar."; e.pen[j] = 1; }
+  else if (des === 31) { txt += ". 🕳️ Cau al pou: dos torns sense tirar."; e.pen[j] = 2; }
+  else if (des === 42) { txt += ". 🌀 El laberint: torna a la 30."; des = 30; }
+  else if (des === 52) { txt += ". 🔒 La presó: tres torns sense tirar."; e.pen[j] = 3; }
+  else if (des === 58) { txt += ". 💀 La calavera: torna a començar!"; des = 0; }
+  else txt += ".";
+  e.p[j] = des; e.ult = des;
+  if (des === 63) { e.fi = j; txt += " 🏆 Arriba a la 63 i guanya!"; torna = false; }
+  e.reg.push('<span style="color:' + COLORS[j] + '">●</span> ' + esc(txt));
+  return torna;
+}
+function passa(e, j) { e.pen[j]--; e.reg.push('<span style="color:' + COLORS[j] + '">●</span> ' + esc(e.noms[j]) + " es queda sense tirar" + (e.pen[j] ? " (encara " + e.pen[j] + (e.pen[j] > 1 ? " torns)" : " torn)") : ".")); }
+
+// ------------------------------------------------------------------ dibuix
+// Tauler en zig-zag: la 1 a baix a l'esquerra i la 63 a dalt.
+function posicio(n) { const f = Math.floor((n - 1) / 9), c = (n - 1) % 9; return { fila: 6 - f, col: f % 2 ? 8 - c : c }; }
+function dibuixa(e) {
+  const cel = Array(63);
+  for (let n = 1; n <= 63; n++) { const { fila, col } = posicio(n); cel[fila * 9 + col] = n; }
+  $("tauler").innerHTML = cel.map((n) => {
+    const s = ESP[n], oca = OQUES.includes(n);
+    const cls = "cas" + (n === 63 ? " fi" : oca ? " oca" : s && [19, 31, 42, 52, 58].includes(n) ? " mal" : s ? " esp" : "") + (e && e.ult === n ? " ultima" : "");
+    const fx = e ? e.p.map((p, j) => p === n ? '<span class="fx" style="background:' + COLORS[j] + '" title="' + esc(e.noms[j]) + '"></span>' : "").join("") : "";
+    return '<div class="' + cls + '" title="' + n + (s ? " · " + s[1] : oca ? " · Oca" : "") + '"><span class="n">' + n + "</span>" + (s ? '<span class="ic">' + s[0] + "</span>" : oca ? '<span class="ic">🪿</span>' : "") + '<span class="fitxes">' + fx + "</span></div>";
+  }).join("");
+  const sort = e ? e.p.map((p, j) => p === 0 ? '<span class="fx" style="background:' + COLORS[j] + '"></span>' : "").join("") : "";
+  $("sortida").innerHTML = sort ? "Sortida: " + sort : "";
+  $("registre").innerHTML = e && e.reg.length ? e.reg.slice(-40).map((x) => "<p>" + x + "</p>").join("") : '<p style="color:var(--suau)">Aquí sortiran les jugades.</p>';
+  $("registre").scrollTop = 1e6;
+}
+function pintaDau(d, roda) {
+  const dau = $("dau");
+  dau.innerHTML = Array.from({ length: 9 }, (_, i) => '<i class="' + (d && PIPS[d].includes(i) ? "on" : "") + '"></i>').join("");
+  if (roda) { dau.classList.remove("roda"); void dau.offsetWidth; dau.classList.add("roda"); }
+}
+function fitxesJug(e, tornDe, extra) {
+  $("jugadors").innerHTML = e.noms.map((nom, j) => '<div class="jug' + (e.fi < 0 && j === tornDe ? " toca" : "") + '"><span class="pt" style="background:' + COLORS[j] + '"></span><span>' + esc(nom) + (extra ? extra(j) : "") + '</span><span class="meta">· ' + (e.p[j] === 0 ? "sortida" : "casella " + e.p[j]) + (e.pen[j] ? " · ⏸ " + e.pen[j] : "") + "</span></div>").join("");
+}
+
+// ------------------------------------------------------------------ partida local
+function comenca() {
+  if (ONL) return;
+  const noms = mode === "ord" ? ["Tu"].concat(Array.from({ length: nj - 1 }, (_, i) => "🤖 Ordinador" + (nj > 2 ? " " + (i + 1) : ""))) : Array.from({ length: nj }, (_, i) => "Jugador " + NOMCOL[i]);
+  J = { e: nouEstat(noms), ocupat: false };
+  pintaDau(0); pinta(); seguent();
+}
+function esHuma(j) { return mode === "pantalla" || j === 0; }
+function pinta() {
+  if (ONL) return pintaOnl();
+  const e = J.e; dibuixa(e); fitxesJug(e, e.torn);
+  const a = $("avis"); a.className = "avis";
+  if (e.fi >= 0) { a.className = "avis " + (mode === "ord" ? (e.fi === 0 ? "ok" : "mal") : "ok"); a.textContent = e.fi === 0 && mode === "ord" ? "🏆 Has guanyat!" : "🏆 Guanya " + e.noms[e.fi] + "!"; $("bTira").hidden = true; return; }
+  const meu = esHuma(e.torn) && !J.ocupat;
+  $("bTira").hidden = !meu;
+  a.innerHTML = meu ? '<span class="toca-te">' + (mode === "ord" ? "🎯 Et toca! Tira el dau." : "🎯 Torn de " + esc(e.noms[e.torn]) + ": tira el dau.") + "</span>" : esc(e.noms[e.torn]) + " juga…";
+}
+// Avança fins al proper torn que pugui tirar (els que esperen hi perden el torn).
+function seguent() {
+  const e = J.e;
+  if (e.fi >= 0) return pinta();
+  if (e.pen[e.torn] > 0) { passa(e, e.torn); e.torn = (e.torn + 1) % e.noms.length; pinta(); setTimeout(seguent, 700); return; }
+  pinta();
+  if (!esHuma(e.torn)) { J.ocupat = true; pinta(); setTimeout(() => tira(), 800); }
+}
+function tira() {
+  const e = J.e; if (e.fi >= 0) return;
+  const d = 1 + Math.floor(Math.random() * 6);
+  pintaDau(d, true);
+  J.ocupat = true; pinta();
+  setTimeout(() => {
+    const torna = aplica(e, e.torn, d);
+    J.ocupat = false;
+    if (e.fi >= 0) { pinta(); acaba(); return; }
+    if (!torna) e.torn = (e.torn + 1) % e.noms.length;
+    seguent();
+  }, 480);
+}
+function acaba() {
+  if (mode !== "ord") return;
+  const guanya = J.e.fi === 0;
+  E.registra({ joc: "oca", tema: "Contra l'ordinador · " + nj + " jugadors", encerts: guanya ? 1 : 0, total: 1, punts: guanya ? 100 : J.e.p[0], detall: guanya ? "Guanyada" : "Perduda (casella " + J.e.p[0] + ")" });
+}
+$("bTira").addEventListener("click", () => { if (ONL) return tiraOnl(); if (!J || J.ocupat || J.e.fi >= 0 || !esHuma(J.e.torn)) return; tira(); });
+$("bNova").addEventListener("click", comenca);
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+E.pastilles("mode", mode, (v) => { mode = v; desa("oca-mode", v); comenca(); });
+E.pastilles("nj", String(nj), (v) => { nj = Number(v); desa("oca-nj", v); comenca(); });
+E.pissarra($("bPissarra"));
+comenca();
+
+// ------------------------------------------------------------------ en línia, per torns (2-4 jugadors)
+// El dau de cada jugada surt de la llavor de la partida i del número de jugada. Jugades: «t» (tira),
+// «t+» (tira i torna a tirar) i «x» (perd el torn: posada, pou o presó).
+function dauOnl(k) { let h = (ONL.llavor ^ Math.imul(k + 1, 2654435761)) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return 1 + ((h ^ (h >>> 16)) >>> 0) % 6; }
+function refaOnl(t) {
+  const ord = t.ordre.slice(0, 4);
+  const idx = {}; ord.forEach((o, k) => { idx[o.nom] = k; });
+  const e = nouEstat(ord.length ? ord.map((o) => (o.av ? o.av + " " : "") + o.nom) : ["…"]);
+  if (ord.length === 1) e.noms.push("Esperant jugador…"), e.p.push(0), e.pen.push(0);
+  t.jugades.forEach((jg, k) => {
+    if (e.fi >= 0) return;
+    const j = idx[jg.n]; if (j === undefined) return;
+    if (jg.l === "x") { if (e.pen[j] > 0) passa(e, j); return; }
+    if (e.pen[j] > 0) return;
+    aplica(e, j, dauOnl(k));
+  });
+  ONL.e = e; ONL.idx = idx; ONL.k = t.jugades.length;
+  const qui = t.ordre[t.torn] || {};
+  ONL.jTorn = idx[qui.nom];
+  ONL.meu = e.fi < 0 && qui.nom === ONL.jo && !ONL.enviat && ord.length >= 2;
+  ONL.ultDau = t.jugades.length ? dauOnl(t.jugades.length - 1) : 0;
+  if (t.jugades.length && t.jugades[t.jugades.length - 1].l === "x") ONL.ultDau = 0;
+}
+function pintaOnl() {
+  const e = ONL.e, t = ONL.t;
+  dibuixa(e);
+  fitxesJug(e, ONL.jTorn, (j) => { const o = t.ordre[j] || {}; return o.nom === ONL.jo ? " (tu)" : o.on === false ? " 💤" : ""; });
+  if (ONL.k !== ONL.dauVist) { pintaDau(ONL.ultDau, !!ONL.ultDau); ONL.dauVist = ONL.k; }
+  const a = $("avis"); a.className = "avis";
+  $("bTira").hidden = !ONL.meu || (e.pen[ONL.jTorn] > 0);
+  if (e.fi >= 0) { const meu = ONL.idx[ONL.jo]; a.className = "avis " + (e.fi === meu ? "ok" : "mal"); a.textContent = e.fi === meu ? "🏆 Has guanyat!" : "🏆 Guanya " + e.noms[e.fi]; return; }
+  if (t.ordre.length < 2) { a.textContent = "Esperant que entri un altre jugador…"; return; }
+  if (ONL.idx[ONL.jo] === undefined) { a.textContent = "👀 Mires la partida · torn de " + (e.noms[ONL.jTorn] || "…"); return; }
+  if (ONL.meu) a.innerHTML = '<span class="toca-te">' + (e.pen[ONL.jTorn] > 0 ? "⏸ Aquest torn no tires…" : "🎯 Et toca! Tira el dau.") + "</span>";
+  else {
+    const qui = t.ordre[t.torn] || {};
+    const salta = !qui.on || Directe.ara() - t.tornInici > 60000;
+    a.innerHTML = "Torn de " + esc(e.noms[ONL.jTorn] || "…") + (salta ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    ONL.saltaVist = salta;
+  }
+  // Si li toca i ha d'esperar, ho envia sol.
+  if (ONL.meu && e.pen[ONL.jTorn] > 0 && ONL.autoK !== ONL.k) { ONL.autoK = ONL.k; setTimeout(() => { if (ONL && ONL.meu && ONL.autoK === ONL.k) { ONL.enviat = true; ONL.meu = false; Directe.jugada("x"); } }, 1100); }
+}
+function tiraOnl() {
+  if (!ONL || !ONL.meu || ONL.e.pen[ONL.jTorn] > 0) return;
+  const e = JSON.parse(JSON.stringify(ONL.e)); e.reg = [];
+  const torna = aplica(e, ONL.jTorn, dauOnl(ONL.k));
+  ONL.enviat = true; ONL.meu = false;
+  Directe.jugada(torna ? "t+" : "t");
+  pintaOnl();
+}
+Directe.configura({
+  // Joc de l'oca: sempre per torns, de 2 a 4 jugadors (la resta miren).
+  joc: "oca", nom: "El joc de l'oca", temps: 0, opcions: ".cap-opcio",
+  tema: () => "Per torns, de 2 a 4",
+  prepara: async () => ({ torns: true, jugadaLliure: true, repeteix: true, maxJug: 4, saltaMs: 60000, llavor: Math.floor(Math.random() * 2147483647) }),
+  juga: (d) => {
+    ONL = { llavor: d.llavor || 1, jo: "", enviat: false, darrer: "", dauVist: -1 };
+    J = null; $("bNova").hidden = true; $("bAmic").hidden = true;
+    setInterval(() => { if (!ONL || !ONL.t || ONL.meu || (ONL.e && ONL.e.fi >= 0)) return; const q = ONL.t.ordre[ONL.t.torn] || {}; const s = !q.on || Directe.ara() - ONL.t.tornInici > 60000; if (s !== !!ONL.saltaVist) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!ONL) return;
+    ONL.t = t; ONL.jo = jo; ONL.enviat = false;
+    refaOnl(t); pintaOnl();
+    const j = ONL.idx[jo]; if (j === undefined) return;
+    const e = ONL.e, fet = e.fi >= 0, guanya = e.fi === j;
+    const punts = guanya ? 100 : e.p[j], clau = punts + "/" + fet;
+    if (clau !== ONL.darrer && !ONL.fet) { ONL.darrer = clau; if (fet) ONL.fet = true; Directe.progres({ punts, encerts: guanya ? 1 : 0, total: 1, fet, detall: guanya ? "Ha guanyat" : "Casella " + e.p[j] }); }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/equips/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Repte per equips</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.equips-ed{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.equips-ed input{font:inherit;padding:6px 10px;border:2px solid var(--linia);border-radius:10px;width:11em;max-width:100%}
+.marcador{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+.eq{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#fff;border:3px solid var(--linia);font-weight:600}
+.eq b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.eq.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c33;transform:scale(1.05)}
+.eq .pt{width:14px;height:14px;border-radius:50%}
+.capq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cat{padding:3px 12px;border-radius:999px;color:#fff;font-size:.85rem;font-weight:700}
+.rellotge{height:10px;border-radius:999px;background:#eee;overflow:hidden;margin:8px 0 12px}
+.rellotge i{display:block;height:100%;background:var(--ok);transition:width .25s linear}
+.rellotge.poc i{background:var(--mal)}
+.resposta{font-size:1.4rem;font-weight:700;margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--ok2)}
+.botons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+.rebot{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff7e6;border:1px solid #f2d79a;text-align:center}
+.rebot .botons{margin-top:8px}
+.podi{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:16px 0}
+.podi div{background:var(--accent);color:#fff;border-radius:10px 10px 0 0;padding:10px 14px;text-align:center;min-width:110px;font-weight:700}
+.podi div small{display:block;font-weight:400}
+.font{font-size:.8rem;color:var(--suau);margin-top:10px}
+body.pissarra .resposta{font-size:2rem}
+body.pissarra .eq{font-size:1.3rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../dades/trivial.js"></script>
+<script src="../dades/bisbalque.js"></script>
+<script src="../dades/trivial-mes.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🏆 Repte per equips</h1>
+    <p class="sub">Joc de preguntes de cultura per equips, a la pissarra</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+
+  <div id="config">
+    <div class="tria">
+      <div class="fila" data-grup="neq"><span class="et">Equips</span>
+        <button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="4">4</button><button type="button" class="pastilla" data-v="5">5</button><button type="button" class="pastilla" data-v="6">6</button>
+      </div>
+      <div class="fila"><span class="et">Noms</span><div class="equips-ed" id="noms"></div></div>
+      <div class="fila" id="filaCats" data-grup="cat"><span class="et">Tema</span></div>
+      <div class="fila" data-grup="niv"><span class="et">Nivell</span>
+        <button type="button" class="pastilla" data-v="0">Tots</button><button type="button" class="pastilla" data-v="1">🐣 Fàcil</button><button type="button" class="pastilla" data-v="2">🧐 Mitjà</button><button type="button" class="pastilla" data-v="3">🔥 Difícil</button>
+      </div>
+      <div class="fila" data-grup="rondes"><span class="et">Rondes</span>
+        <button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="5">5</button><button type="button" class="pastilla" data-v="8">8</button><button type="button" class="pastilla" data-v="10">10</button>
+      </div>
+      <div class="fila" data-grup="temps"><span class="et">Temps</span>
+        <button type="button" class="pastilla" data-v="20">20 s</button><button type="button" class="pastilla" data-v="30">30 s</button><button type="button" class="pastilla" data-v="45">45 s</button><button type="button" class="pastilla" data-v="0">Sense límit</button>
+      </div>
+      <div class="fila" data-grup="format"><span class="et">Respostes</span>
+        <button type="button" class="pastilla" data-v="op">🔠 Amb quatre opcions</button><button type="button" class="pastilla" data-v="ob">💬 Oberta (es diu en veu alta)</button>
+      </div>
+      <div class="fila" data-grup="rebot"><span class="et">Rebot</span>
+        <button type="button" class="pastilla" data-v="si">Sí: si un equip falla, un altre pot respondre</button><button type="button" class="pastilla" data-v="no">No</button>
+      </div>
+    </div>
+    <div class="marc"><button class="boto" id="bComenca" type="button">▶ Comença el repte</button><button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa">⛶ Pissarra</button></div>
+  </div>
+
+  <div id="joc" hidden>
+    <div class="marcador" id="marcador"></div>
+    <div class="carta" id="carta"></div>
+    <div class="marc" style="margin-top:10px"><button class="boto clar" id="bPlega" type="button">✖ Acaba el repte</button><button class="boto clar bPissarra" id="bPissarra2" type="button">⛶ Pissarra</button></div>
+  </div>
+
+  <footer>Cada ronda, cada equip respon una pregunta. Encert: 2 punts. Amb el rebot, si un equip falla, el primer equip que aixequi la mà pot respondre i, si l'encerta, en guanya 1. Amb les respostes obertes, l'equip diu la resposta en veu alta i el professor la valida. Tecles 1-4 per a les opcions. Les preguntes del tema 🗞️ <b>Bisbal què?</b> són cedides per <a href="https://laguait.cat/bisbalque/" target="_blank" rel="noopener">L'aguait</a>.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const CATS = window.TRIVIAL_CATS, BANC = window.TRIVIAL;
+const BQ_CAT = { id: "bq", nom: "Bisbal què?", ic: "🗞️", color: "#b3262e" };
+const COLS = ["#c0392b", "#2e6fbf", "#2f8f5b", "#d9a420", "#8a5bb5", "#e07b28"];
+const VISTES = Jocs.vistes("equips");
+// Totes les preguntes: { cat, q, bona, falses, niv }
+const TOTES = [];
+CATS.forEach((c) => (BANC[c.id] || []).forEach((r) => TOTES.push({ cat: c.id, q: r[0], bona: r[1], falses: r.slice(2, 5), niv: r[5] || 2 })));
+(window.BISBALQUE || []).forEach((r) => TOTES.push({ cat: "bq", q: r[1], bona: r[2], falses: r.slice(3, 5).filter(Boolean), niv: 0 }));
+const catDe = (id) => id === "bq" ? BQ_CAT : CATS.find((c) => c.id === id);
+
+let neq = Number(llegeix("eq-n", "3")); if (!(neq >= 2 && neq <= 6)) neq = 3;
+let cat = llegeix("eq-cat", "tots"), niv = llegeix("eq-niv", "0"), rondes = Number(llegeix("eq-rondes", "5")), temps = Number(llegeix("eq-temps", "30")), format = llegeix("eq-format", "op"), rebot = llegeix("eq-rebot", "si");
+if (cat !== "tots" && !catDe(cat)) cat = "tots";
+if (!["0", "1", "2", "3"].includes(niv)) niv = "0";
+if (![3, 5, 8, 10].includes(rondes)) rondes = 5;
+if (![0, 20, 30, 45].includes(temps)) temps = 30;
+if (!["op", "ob"].includes(format)) format = "op";
+if (!["si", "no"].includes(rebot)) rebot = "si";
+let noms = []; try { noms = JSON.parse(llegeix("eq-noms", "[]")); } catch (e) {} if (!Array.isArray(noms)) noms = [];
+
+$("filaCats").insertAdjacentHTML("beforeend", '<button type="button" class="pastilla" data-v="tots">🎲 Tots</button>' + CATS.map((c) => '<button type="button" class="pastilla" data-v="' + c.id + '">' + c.ic + " " + esc(c.nom) + "</button>").join("") + '<button type="button" class="pastilla" data-v="bq">' + BQ_CAT.ic + " " + BQ_CAT.nom + "</button>");
+function pintaNoms() {
+  $("noms").innerHTML = Array.from({ length: neq }, (_, i) => '<input type="text" maxlength="24" data-i="' + i + '" value="' + esc(noms[i] || "Equip " + (i + 1)) + '" style="border-color:' + COLS[i] + '" aria-label="Nom de l\'equip ' + (i + 1) + '">').join("");
+}
+$("noms").addEventListener("input", (e) => { const i = Number(e.target.dataset.i); noms[i] = e.target.value; desa("eq-noms", JSON.stringify(noms)); });
+E.pastilles("neq", String(neq), (v) => { neq = Number(v); desa("eq-n", v); pintaNoms(); });
+E.pastilles("cat", cat, (v) => { cat = v; desa("eq-cat", v); });
+E.pastilles("niv", niv, (v) => { niv = v; desa("eq-niv", v); });
+E.pastilles("rondes", String(rondes), (v) => { rondes = Number(v); desa("eq-rondes", v); });
+E.pastilles("temps", String(temps), (v) => { temps = Number(v); desa("eq-temps", v); });
+E.pastilles("format", format, (v) => { format = v; desa("eq-format", v); });
+E.pastilles("rebot", rebot, (v) => { rebot = v; desa("eq-rebot", v); });
+E.pissarra($("bPissarra")); E.pissarra($("bPissarra2"));
+pintaNoms();
+
+// ------------------------------------------------------------------ partida
+let P = null, rell = null;
+function tria(n) {
+  let pool = TOTES.filter((q) => (cat === "tots" || q.cat === cat) && (niv === "0" || q.niv === 0 || String(q.niv) === niv));
+  if (pool.length < n) pool = TOTES.filter((q) => cat === "tots" || q.cat === cat);
+  // Primer les que no s'han vist; després, les que fa més temps
+  const noves = barreja(pool.filter((q) => !VISTES.te(q.q)));
+  const velles = pool.filter((q) => VISTES.te(q.q)).sort((a, b) => VISTES.quan(a.q) - VISTES.quan(b.q));
+  return noves.concat(velles).slice(0, n);
+}
+function comenca() {
+  const eqs = Array.from({ length: neq }, (_, i) => ({ nom: (noms[i] || "").trim() || "Equip " + (i + 1), punts: 0, encerts: 0, col: COLS[i] }));
+  const qs = tria(neq * rondes);
+  if (!qs.length) { alert("No hi ha preguntes d'aquest tema i nivell."); return; }
+  P = { eqs, qs, i: 0, fase: "preg", ops: [], resp: -1 };
+  $("config").hidden = true; $("joc").hidden = false; $("bPlega").hidden = false;
+  mostra();
+}
+const torn = () => P.i % P.eqs.length;
+function marcador() {
+  $("marcador").innerHTML = P.eqs.map((q, k) => '<div class="eq' + (P.fase !== "fi" && k === torn() ? " toca" : "") + '"><span class="pt" style="background:' + q.col + '"></span>' + esc(q.nom) + " <b>" + q.punts + "</b></div>").join("");
+}
+function mostra() {
+  clearInterval(rell);
+  if (P.i >= P.qs.length) return final();
+  const q = P.qs[P.i], c = catDe(q.cat), eq = P.eqs[torn()];
+  P.fase = "preg"; P.resp = -1;
+  P.ops = barreja([q.bona].concat(q.falses));
+  VISTES.afegeix(q.q);
+  marcador();
+  const ronda = Math.floor(P.i / P.eqs.length) + 1;
+  $("carta").innerHTML = '<div class="capq"><span class="cat" style="background:' + c.color + '">' + c.ic + " " + esc(c.nom) + '</span><span class="preg-et">Ronda ' + ronda + " de " + Math.ceil(P.qs.length / P.eqs.length) + ' · respon <b style="color:' + eq.col + '">' + esc(eq.nom) + "</b></span></div>" +
+    (temps ? '<div class="rellotge" id="rell"><i style="width:100%"></i></div>' : "") +
+    '<div class="preg">' + esc(q.q) + "</div>" +
+    (format === "op" ? '<div class="opcions">' + P.ops.map((o, k) => '<button type="button" class="opcio" data-k="' + k + '">' + (k + 1) + ". " + esc(o) + "</button>").join("") + "</div>"
+      : '<div class="botons"><button class="boto" id="bMostra" type="button">👁 Mostra la resposta</button></div>') +
+    '<div id="despres"></div>';
+  if (format === "ob") $("bMostra").addEventListener("click", () => mostraResposta());
+  if (temps) {
+    const fi = Date.now() + temps * 1000;
+    rell = setInterval(() => {
+      const r = Math.max(0, fi - Date.now()), el = $("rell"); if (!el) return clearInterval(rell);
+      el.firstChild.style.width = (100 * r) / (temps * 1000) + "%"; el.classList.toggle("poc", r < 5000);
+      if (!r) { clearInterval(rell); if (P.fase === "preg") { if (format === "op") respon(-1); else mostraResposta(true); } }
+    }, 200);
+  }
+}
+$("carta").addEventListener("click", (e) => { const b = e.target.closest(".opcio"); if (!b || b.disabled || P.fase !== "preg") return; respon(Number(b.dataset.k)); });
+document.addEventListener("keydown", (e) => { if (!P || P.fase !== "preg" || format !== "op" || $("joc").hidden) return; const k = Number(e.key) - 1; if (k >= 0 && k < P.ops.length) respon(k); });
+function respon(k) {
+  clearInterval(rell);
+  const q = P.qs[P.i], bona = P.ops.indexOf(q.bona);
+  document.querySelectorAll("#carta .opcio").forEach((b) => { const j = Number(b.dataset.k); b.disabled = true; if (j === bona) b.classList.add("ok"); else if (j === k) b.classList.add("mal"); });
+  resol(k === bona, k < 0);
+}
+function mostraResposta(tempsFora) {
+  clearInterval(rell);
+  const q = P.qs[P.i]; P.fase = "valida";
+  $("bMostra").parentNode.outerHTML = '<div class="resposta">✔ ' + esc(q.bona) + "</div>" + (tempsFora ? '<p class="avis mal">⏰ S\'ha acabat el temps.</p>' : "") +
+    '<div class="botons"><button class="boto" id="bBe" type="button">✔ L\'han encertada</button><button class="boto clar" id="bMal" type="button">✘ L\'han fallada</button></div>';
+  $("bBe").addEventListener("click", () => resol(true)); $("bMal").addEventListener("click", () => resol(false));
+}
+function resol(ok, tempsFora) {
+  const eq = P.eqs[torn()]; P.fase = "fet";
+  if (ok) { eq.punts += 2; eq.encerts++; }
+  marcador();
+  const q = P.qs[P.i];
+  let h = '<p class="avis ' + (ok ? "ok" : "mal") + '">' + (ok ? "🎉 " + esc(eq.nom) + " suma 2 punts!" : (tempsFora ? "⏰ S'ha acabat el temps. " : "❌ No. ") + (format === "op" ? "Era: " + esc(q.bona) : "")) + "</p>";
+  if (!ok && rebot === "si" && P.eqs.length > 1) h += '<div class="rebot">🙋 <b>Rebot!</b> Quin equip l\'ha encertada?<div class="botons">' + P.eqs.map((x, k) => k === torn() ? "" : '<button type="button" class="boto clar" data-reb="' + k + '" style="border-color:' + x.col + ';color:' + x.col + '">' + esc(x.nom) + " +1</button>").join("") + '<button type="button" class="boto clar" data-reb="-1">Cap</button></div></div>';
+  h += '<div class="botons"><button class="boto" id="bSeg" type="button">' + (P.i + 1 >= P.qs.length ? "🏁 Resultats" : "Següent ▶") + "</button></div>";
+  $("despres").innerHTML = h;
+  $("bSeg").addEventListener("click", () => { P.i++; mostra(); });
+  document.querySelectorAll("[data-reb]").forEach((b) => b.addEventListener("click", () => {
+    const k = Number(b.dataset.reb); if (k >= 0) { P.eqs[k].punts += 1; P.eqs[k].encerts++; }
+    b.closest(".rebot").innerHTML = k >= 0 ? "🎯 " + esc(P.eqs[k].nom) + " suma 1 punt de rebot." + (format === "ob" ? "" : "") : "Ningú no l'ha encertada.";
+    marcador();
+  }));
+}
+function final() {
+  P.fase = "fi"; marcador(); $("bPlega").hidden = true;
+  const ord = P.eqs.slice().sort((a, b) => b.punts - a.punts || b.encerts - a.encerts);
+  const podi = [ord[1], ord[0], ord[2]].filter(Boolean), alt = { 0: 160, 1: 110, 2: 80 };
+  $("carta").innerHTML = '<div class="final"><h2>🏁 Resultats</h2>' + (ord.length > 1 && ord[0].punts === ord[1].punts ? '<p class="gran" style="font-size:1.8rem">🤝 Empat al capdavant!</p>' : '<p class="gran" style="font-size:1.8rem">🏆 Guanya ' + esc(ord[0].nom) + "!</p>") +
+    '<div class="podi">' + podi.map((q) => { const p = ord.indexOf(q); return '<div style="height:' + alt[p] + "px;background:" + q.col + '">' + ["🥇", "🥈", "🥉"][p] + "<br>" + esc(q.nom) + "<small>" + q.punts + " punts</small></div>"; }).join("") + "</div>" +
+    (ord.length > 3 ? "<p>" + ord.slice(3).map((q, k) => (k + 4) + "è " + esc(q.nom) + " · " + q.punts + " punts").join(" · ") + "</p>" : "") +
+    '<div class="botons"><button class="boto" id="bAltra" type="button">↻ Una altra partida</button><button class="boto clar" id="bConfig" type="button">⚙ Canvia les opcions</button></div></div>';
+  $("bAltra").addEventListener("click", comenca);
+  $("bConfig").addEventListener("click", () => { $("joc").hidden = true; $("config").hidden = false; P = null; });
+}
+$("bComenca").addEventListener("click", comenca);
+$("bPlega").addEventListener("click", () => { if (P && P.fase !== "fi" && confirm("Vols acabar el repte ara? Es mostraran els resultats.")) { clearInterval(rell); final(); } });
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
