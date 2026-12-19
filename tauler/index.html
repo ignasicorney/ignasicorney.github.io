@@ -612,6 +612,12 @@ body.gen-imprimeix .gen-ped{overflow:visible}body.gen-imprimeix .gen-ped-g{min-w
 .feina-obre{font:inherit;font-size:.92rem;text-align:left;cursor:pointer;width:100%}
 .feina-obre[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .feina-obre:disabled{opacity:.6;cursor:wait}
+/* Guerra Civil (19.12.2026) */
+.gc-intro{margin:0 0 10px;color:var(--suau,#666)}
+.gc-llista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gc-r{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--linia);border-radius:10px;background:#fbfaf7;color:var(--text);text-decoration:none;line-height:1.3}
+.gc-r:hover{border-color:var(--accent)}.gc-r:hover b{color:var(--accent)}
+.gc-ico{font-size:1.6rem;line-height:1;flex:none}.gc-t{display:flex;flex-direction:column;gap:4px;min-width:0}.gc-t small{font-size:.84rem;color:var(--suau,#666)}
 .feina-logo{height:1.9rem;width:auto;flex:none;display:block}
 .cop-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linia)}
 .cop-fila .cop-info{flex:1 1 200px;font-size:.9rem}.cop-fila small{color:var(--suau)}
@@ -686,6 +692,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       <a class="tdg-acces" target="_blank" rel="noopener" href="/editor/" title="Edita les seccions, el blog i les imatges del web"><span class="tdg-ico">✏️</span><span>Gestió de la web</span></a>
       <button type="button" class="tdg-acces feina-obre" id="genBoto" aria-expanded="false" aria-controls="genealogia" title="Obre la genealogia"><span class="tdg-ico">🌳</span><span>Genealogia</span></button>
       <button type="button" class="tdg-acces feina-obre" id="saBoto" aria-expanded="false" aria-controls="sardanes" title="Obre les sardanes"><span class="tdg-ico">🎶</span><span>Sardanes</span></button>
+      <button type="button" class="tdg-acces feina-obre" id="gcBoto" aria-expanded="false" aria-controls="guerraCivil" title="Obre els recursos de la Guerra Civil"><span class="tdg-ico">🕊️</span><span>Guerra Civil</span></button>
       <button type="button" class="tdg-acces feina-obre" id="instBoto" aria-expanded="false" aria-controls="institut" title="Obre l'Institut"><img src="logo-ins-petit.png?v=1" alt="" class="feina-logo" width="103" height="84"><span>Institut</span></button>
       <a class="tdg-acces" target="_blank" rel="noopener" href="/jocs/" title="Tots els jocs (ignasicorney.github.io/jocs)"><span class="tdg-ico">🎲</span><span>Jocs</span></a>
     </div>
@@ -804,6 +811,23 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     <div id="genCos"><p class="buit">Carregant l'arbre…</p></div>
   </section>
 
+
+  <!-- 19.12.2026: recursos de la Guerra Civil, la República i l'exili (se n'hi aniran afegint) -->
+  <section id="guerraCivil" class="ample" hidden>
+    <h2 style="text-transform:none">🕊️ Guerra Civil</h2>
+    <p class="gc-intro">La Segona República, la guerra, la repressió i l'exili. Recursos per consultar i per a la recerca de la Bisbal i els pobles veïns.</p>
+    <div class="gc-llista">
+      <a class="gc-r" href="https://www.rtve.es/noticias/fosas-guerra-civil-franquismo/mapa/" target="_blank" rel="noopener">
+        <span class="gc-ico">🗺️</span><span class="gc-t"><b>Mapa de fosses de la Guerra Civil i el franquisme</b><small>RTVE · on són les fosses comunes, municipi per municipi</small></span>
+      </a>
+      <a class="gc-r" href="https://documentalqueridowatson.es/destinofrancia1939/buscador.html" target="_blank" rel="noopener">
+        <span class="gc-ico">🔎</span><span class="gc-t"><b>Destino Francia 1939: cercador de refugiats</b><small>Unes 32.400 pàgines dels arxius de la policia francesa (Archives Nationales i l'Aude), llegides amb OCR. Per mirar-hi gent de la Bisbal i els pobles veïns, prova amb noms i cognoms: la pàgina no diu si es pot cercar per municipi d'origen, i l'OCR té errors.</small></span>
+      </a>
+      <a class="gc-r" href="https://www.tonirodon.cat/second-republic-atlas/ca/" target="_blank" rel="noopener">
+        <span class="gc-ico">🗳️</span><span class="gc-t"><b>Atles Electoral de la Segona República</b><small>UPF · resultats de les eleccions generals de 1931, 1933 i 1936 municipi per municipi, amb els municipis d'aleshores (abans de les fusions): la Bisbal, Corçà, Ullastret, Cruïlles, Monells, Sant Sadurní de l'Heura, Vulpellac, Peratallada, Fonteta…</small></span>
+      </a>
+    </div>
+  </section>
 
   <section id="sardanes" class="ample" hidden>
     <div class="sa-cap">
@@ -9572,6 +9596,18 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     document.body.appendChild(sc);
   };
   b.addEventListener("click", carrega, true);
+})();
+</script>
+<script>
+// 19.12.2026: Guerra Civil, s'obre i es tanca com la Genealogia
+(() => {
+  const b = document.getElementById("gcBoto"), sec = document.getElementById("guerraCivil"); if (!b || !sec) return;
+  b.addEventListener("click", () => {
+    const obrir = sec.hidden; sec.hidden = !obrir;
+    b.setAttribute("aria-expanded", obrir ? "true" : "false");
+    b.title = obrir ? "Tanca els recursos de la Guerra Civil" : "Obre els recursos de la Guerra Civil";
+    if (obrir) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 })();
 </script>
 <script src="dates-ca.js?v=4"></script>

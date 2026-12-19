@@ -255,9 +255,22 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   M.forEach(m => (COMS[m.com] = COMS[m.com] || []).push(m));
   const NOMS_COM = Object.keys(COMS).sort((a, b) => a.localeCompare(b, "ca"));
 
+  // 19.12.2026: variant «Ruta dels Ibers» (Museu d'Arqueologia de Catalunya): 29 jaciments en 28 municipis.
+  // Es fa servir com una «comarca» més, però no surt a la llista de comarques.
+  const IB = "Ruta dels Ibers";
+  const JACS = [["El Brull", "Fortificació ibèrica del Montgròs", "ausetans"], ["Folgueroles", "El Casol de Puigcastellet", "ausetans"], ["Roda de Ter", "L'Esquerda", "ausetans"], ["Bolvir", "El Castellot", "ceretans"], ["Sallent", "Poblat ibèric del Cogulló", "lacetans"], ["Avinyonet del Penedès", "La Font de la Canya", "cossetans"], ["Calafell", "Ciutadella Ibèrica de Calafell", "cossetans"], ["Nulles", "Jaciment ibèric de Rabassats", "cossetans"], ["Olèrdola", "Conjunt històric d'Olèrdola", "cossetans"], ["Vilanova i la Geltrú", "Poblat ibèric de Darró", "cossetans"], ["Alcanar", "La Moleta del Remei", "ilercavons"], ["Benifallet", "Poblat ibèric del Castellot de la Roca Roja", "ilercavons"], ["Gandesa", "Poblat ibèric del Coll del Moro", "ilercavons"], ["Tivissa", "Ciutat ibèrica de Kum (Castellet de Banyoles)", "ilercavons"], ["Vinebre", "Sant Miquel", "ilercavons"], ["Agramunt", "Necròpolis d'Almenara", "ilergets"], ["Arbeca", "Fortalesa dels Vilars", "ilergets"], ["Soses", "Poblat ibèric de Gebut", "ilergets"], ["Tornabous", "Ciutat ibèrica del Molí d'Espígol", "ilergets"], ["Verdú", "Jaciment ibèric dels Estinclells", "ilergets"], ["Lloret de Mar", "Puig de Castellet", "indigets"], ["Lloret de Mar", "Turó Rodó", "indigets"], ["Palafrugell", "Sant Sebastià de la Guarda", "indigets"], ["Palamós", "Poblat ibèric de Castell", "indigets"], ["Sant Julià de Ramis", "Poblat ibèric de Sant Julià de Ramis", "indigets"], ["Ullastret", "Ciutat ibèrica d'Ullastret", "indigets"], ["Cànoves i Samalús", "Poblat ibèric del Puig del Castell", "laietans"], ["Cerdanyola del Vallès", "Poblat ibèric de Ca n'Oliver", "laietans"], ["Santa Coloma de Gramenet", "Poblat ibèric de Puig Castellar", "laietans"]];
+  const JAC = new Map();
+  JACS.forEach(([n, j, p]) => { const m = M.find(x => x.nom === n); if (!m) return; if (!JAC.has(m.id)) JAC.set(m.id, []); JAC.get(m.id).push({ j, p }); });
+  COMS[IB] = M.filter(m => JAC.has(m.id));
+  const jacDe = m => (JAC.get(m.id) || []).map(x => x.j).join(" · ");
+  const pobleDe = m => [...new Set((JAC.get(m.id) || []).map(x => x.p))].join(", ");
+  const infoIb = m => (terr === IB && JAC.has(m.id) ? " · 🏺 " + jacDe(m) + " (" + pobleDe(m) + ")" : "");
+  const nomPreg = m => (terr === IB ? "🏺 " + jacDe(m) + " · " + pobleDe(m) : m.nom);
+
   // Article de cada comarca, per escriure «del Baix Empordà», «de la Selva», «de les Garrigues», «d'Osona»…
   const ART_COM = { "la": ["Cerdanya", "Conca de Barberà", "Garrotxa", "Noguera", "Ribera d'Ebre", "Segarra", "Selva", "Terra Alta"], "les": ["Garrigues"], "": ["Osona"] };
   function artCom(c) {
+    if (c === IB) return "la";
     for (const [a, l] of Object.entries(ART_COM)) if (l.includes(c)) return a;
     return /^[AEIOUÀÈÉÍÒÓÚ]/i.test(c) ? "l'" : "el";
   }
@@ -399,7 +412,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     const m = t && t.dataset && PER_ID.get(t.dataset.id);
     if (!m) { baf.style.display = "none"; return; }
     if (enJoc && joc === "loc") { respon(m, e); return; }
-    mostraBaf(e, (m.tr || acabat || joc === "apren") ? m.nom + " · " + m.com : "?  (" + m.com + ")");
+    mostraBaf(e, (m.tr || acabat || joc === "apren") ? m.nom + " · " + m.com + infoIb(m) : "?  (" + m.com + ")");
   }
   function bafA(m, text) {
     const cb = svg.getBoundingClientRect();
@@ -418,11 +431,12 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   const comEl = {};
   function pintaComarques() {
     for (const k in comEl) delete comEl[k];
-    $("titComs").textContent = terr ? "Comarca" : "Per comarques";
+    $("titComs").textContent = terr === IB ? "Ruta" : terr ? "Comarca" : "Per comarques";
     $("coms").innerHTML = (terr ? [terr] : NOMS_COM).map(c => '<div class="com" data-c="' + c.replace(/"/g, "&quot;") + '"><button type="button"><span class="n">' + c + '</span><span class="c"></span><span class="b"><i></i></span></button></div>').join("");
     $("coms").querySelectorAll(".com").forEach(el => (comEl[el.dataset.c] = el));
-    NOMS_COM.forEach(actualitzaCom);
+    actTotes();
   }
+  function actTotes() { NOMS_COM.forEach(actualitzaCom); if (terr === IB) actualitzaCom(IB); }
   function actualitzaCom(c) {
     const el = comEl[c]; if (!el) return;
     const l = COMS[c], n = l.filter(m => m.tr).length;
@@ -437,7 +451,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     if (!ul) { ul = document.createElement("ul"); el.appendChild(ul); }
     const l = COMS[c];
     ul.innerHTML = joc === "apren"
-      ? l.map(m => '<li data-id="' + m.id + '">' + m.nom + "</li>").join("")
+      ? l.map(m => '<li data-id="' + m.id + '">' + m.nom + (c === IB ? " <small>🏺 " + jacDe(m) + " · " + pobleDe(m) + "</small>" : "") + "</li>").join("")
       : acabat
       ? l.map(m => '<li data-id="' + m.id + '" class="' + (m.tr ? "tr" : "fa") + '">' + m.nom + "</li>").join("")
       : l.filter(m => m.tr).map(m => '<li class="tr">' + m.nom + "</li>").join("") + (l.some(m => !m.tr) ? '<li style="color:var(--suau)">… i ' + l.filter(m => !m.tr).length + " més</li>" : "");
@@ -451,7 +465,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
       m.el.classList.add("sel"); setTimeout(() => m.el.classList.remove("sel"), 1400);
       const b = m.el.getBBox();
       if (b.width < vb.w / 25) enfoca(b, 2.5);
-      bafA(m, m.nom + " · " + m.com);
+      bafA(m, m.nom + " · " + m.com + infoIb(m));
       return;
     }
     const el = e.target.closest(".com"); if (!el || !e.target.closest("button")) return;
@@ -510,18 +524,26 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
       : joc === "loc"
       ? "Surt el nom d'un municipi i l'has de tocar al mapa. Tens tres intents: 3 punts si l'encertes a la primera, 2 a la segona i 1 a la tercera."
       : "El mapa amb el nom de cada municipi. Toca'n un per veure'n el nom, o obre la llista de la comarca i toca un nom per veure on és." + (terr ? "" : " A tot Catalunya, els noms surten quan t'apropes al mapa.");
+    if (terr === IB) {
+      $("iniTit").textContent = joc === "escriu" ? "Quants municipis amb jaciments ibèrics saps dir?" : joc === "loc" ? "On és cada jaciment de la Ruta dels Ibers?" : "Aprèn la Ruta dels Ibers";
+      $("iniExp").textContent = joc === "escriu"
+        ? "Escriu els municipis on hi ha un jaciment de la Ruta dels Ibers (" + JACS.length + " jaciments en " + COMS[IB].length + " municipis). No cal posar accents ni l'article."
+        : joc === "loc"
+        ? "Surt el nom del jaciment i el poble ibèric que hi vivia: toca al mapa el municipi on és. Tres intents: 3 punts a la primera, 2 a la segona i 1 a la tercera."
+        : "El mapa amb els municipis que tenen jaciments ibèrics. Toca'n un per veure el jaciment i el poble ibèric que hi vivia, o obre la llista.";
+    }
     $("etTemps").hidden = $("opcTemps").hidden = joc !== "escriu";
     $("etRondes").hidden = $("opcRondes").hidden = joc !== "loc";
     $("bComença").textContent = joc === "apren" ? "Obre el mapa" : "Comença";
   }
   const selTerr = $("selTerr");
-  selTerr.innerHTML = '<option value="">Tot Catalunya (' + TOT + " municipis)</option>" + NOMS_COM.map(c => '<option value="' + c.replace(/"/g, "&quot;") + '">' + c + " (" + COMS[c].length + ")</option>").join("");
+  selTerr.innerHTML = '<option value="">Tot Catalunya (' + TOT + " municipis)</option>" + '<option value="' + IB + '">🏺 ' + IB + " (" + JACS.length + " jaciments)</option>" + NOMS_COM.map(c => '<option value="' + c.replace(/"/g, "&quot;") + '">' + c + " (" + COMS[c].length + ")</option>").join("");
   selTerr.addEventListener("change", () => posaTerr(selTerr.value));
   function posaTerr(c) {
     terr = COMS[c] ? c : "";
     selTerr.value = terr;
     J = terr ? COMS[terr] : M; TOTJ = J.length;
-    M.forEach(m => { m.fora = !!terr && m.com !== terr; m.tr = false; classe(m, ""); m.tx.classList.toggle("amaga", m.fora); });
+    M.forEach(m => { m.fora = !!terr && (terr === IB ? !JAC.has(m.id) : m.com !== terr); m.tr = false; classe(m, ""); m.tx.classList.toggle("amaga", m.fora); });
     acabat = false; posaNoms(false);
     $("nTot").textContent = TOTJ; nTr = 0; marcador();
     $("resultat").innerHTML = "";
@@ -553,7 +575,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     $("bAcaba").disabled = false; $("bAcaba").textContent = "Acaba";
     vistaTerr();
     document.querySelectorAll(".com.obert").forEach(el => { el.classList.remove("obert"); const ul = el.querySelector("ul"); if (ul) ul.remove(); });
-    marcador(); NOMS_COM.forEach(actualitzaCom);
+    marcador(); actTotes();
     inT = Date.now(); restant = durada;
     clearInterval(tic);
     tic = setInterval(rellotge, 250); rellotge();
@@ -576,21 +598,21 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     bloq = false;
     if (!cua.length) return acaba();
     obj = cua.shift(); intents = 0;
-    $("pregNom").textContent = obj.nom;
+    $("pregNom").textContent = nomPreg(obj);
     $("pregInt").textContent = (nTr + 1) + " de " + TOTJ + " · " + punts + " punts";
   }
   const ordinal = n => n === 1 ? "1r" : n === 2 ? "2n" : n === 3 ? "3r" : n + "è";
   function respon(m, e) {
-    if (ST) { if (!ST.meu || ST.enviat === ST.k || m.fora) { if (m.fora) mostraBaf(e, "Aquest és fora " + deCom(terr)); return; } ST.enviat = ST.k; ST.meu = false; Directe.jugada("m" + M.indexOf(m)); return pintaST(); }
+    if (ST) { if (!ST.meu || ST.enviat === ST.k || m.fora) { if (m.fora) mostraBaf(e, terr === IB ? m.nom + ": aquí no hi ha cap jaciment de la ruta" : "Aquest és fora " + deCom(terr)); return; } ST.enviat = ST.k; ST.meu = false; Directe.jugada("m" + M.indexOf(m)); return pintaST(); }
     if (!obj || bloq) return;
-    if (m.fora) { mostraBaf(e, "Aquest és fora " + deCom(terr)); return; }
+    if (m.fora) { mostraBaf(e, terr === IB ? m.nom + ": aquí no hi ha cap jaciment de la ruta" : "Aquest és fora " + deCom(terr)); return; }
     intents++;
     if (m === obj) {
       punts += 4 - intents; nTr++; m.tr = true;
       classe(m, intents === 1 ? "tr" : intents === 2 ? "t2" : "t3");
       mostraBaf(e, "✓ " + m.nom);
-      avis("✓ " + m.nom + (intents > 1 ? " (al " + ordinal(intents) + " intent)" : ""), "ok");
-      marcador(); actualitzaCom(m.com);
+      avis("✓ " + m.nom + (intents > 1 ? " (al " + ordinal(intents) + " intent)" : "") + infoIb(m), "ok");
+      marcador(); actualitzaCom(m.com); if (terr === IB) actualitzaCom(IB);
       bloq = true; setTimeout(novaPregunta, 700);
       return;
     }
@@ -601,7 +623,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   }
   function falla() {
     nTr++; fallats.push(obj); classe(obj, "fa obj");
-    avis("Era aquí: " + obj.nom, "err");
+    avis("Era aquí: " + obj.nom + infoIb(obj), "err");
     bafA(obj, "Era aquí: " + obj.nom);
     marcador(); bloq = true; setTimeout(novaPregunta, 1800);
   }
@@ -632,8 +654,8 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     setTimeout(() => m.el.classList.remove("nou"), 1500);
     darrers.unshift(m.nom); if (darrers.length > 8) darrers.pop();
     $("darrers").innerHTML = darrers.map(n => "<span>" + n + "</span>").join("");
-    avis("✓ " + m.nom + " (" + m.com + ")", "ok");
-    marcador(); actualitzaCom(m.com);
+    avis("✓ " + m.nom + " (" + m.com + ")" + infoIb(m), "ok");
+    marcador(); actualitzaCom(m.com); if (terr === IB) actualitzaCom(IB);
     $("ent").value = "";
     if (nTr === TOTJ) acaba();
   }
@@ -652,7 +674,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
     }
     if (enter && ST) { if (!ST.meu || ST.enviat === ST.k) return; ST.enviat = ST.k; ST.meu = false; avis((m && m.tr ? "Ja hi és: " + m.nom : "No el trobo") , "err"); $("ent").value = ""; Directe.jugada("x"); return pintaST(); }
     if (enter) {
-      if (m && m.fora) { avis(m.nom + " és " + deCom(m.com) + ", no " + deCom(terr) + ".", "err"); $("ent").value = ""; }
+      if (m && m.fora) { avis(terr === IB ? m.nom + " no té cap jaciment de la Ruta dels Ibers." : m.nom + " és " + deCom(m.com) + ", no " + deCom(terr) + ".", "err"); $("ent").value = ""; }
       else if (m && m.tr) avis("Ja hi és: " + m.nom, "err");
       else { avis("No el trobo. Revisa com s'escriu.", "err"); $("ent").classList.remove("mal"); void $("ent").offsetWidth; $("ent").classList.add("mal"); }
     } else if ($("avis").className !== "ok") avis("");
@@ -683,7 +705,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
       '<div style="margin-top:6px;font-size:.9rem;color:var(--suau)">Al mapa, en vermell clar els que han faltat: toca\'n un per veure\'n el nom, obre ' + (terr ? "la comarca" : "una comarca") + ' de la llista o prem 🏷️ Noms.</div>' +
       '<div style="margin-top:8px"><button class="boto" type="button" id="bTorna">Torna a jugar</button></div></div>';
     $("bTorna").onclick = () => { $("inici").hidden = false; mostraRecord(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-    NOMS_COM.forEach(actualitzaCom);
+    actTotes();
     avis("");
   }
   function acabaLoc() {
@@ -699,7 +721,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
       '<div style="margin-top:6px;font-size:.9rem;color:var(--suau)">Al mapa: en verd els trobats a la primera, en verd clar a la segona, en groc a la tercera i en vermell clar els que no. Prem 🏷️ Noms per veure\'ls tots.</div>' +
       '<div style="margin-top:8px"><button class="boto" type="button" id="bTorna">Torna a jugar</button></div></div>';
     $("bTorna").onclick = () => { $("inici").hidden = false; mostraRecord(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-    NOMS_COM.forEach(actualitzaCom);
+    actTotes();
     avis("");
   }
   $("bComença").onclick = comença;
@@ -730,7 +752,7 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   const qs = new URLSearchParams(location.search);
   const qc = qs.get("comarca"), qj = qs.get("joc");
   if (qj && ["escriu", "loc", "apren"].includes(qj)) joc = qj;
-  posaTerr(qc && COMS[qc] ? qc : (qc ? NOMS_COM.find(c => norm(c) === norm(qc)) || "" : ""));
+  posaTerr(qs.get("ruta") === "ibers" ? IB : qc && COMS[qc] ? qc : (qc ? NOMS_COM.find(c => norm(c) === norm(qc)) || "" : ""));
   posaJoc(joc);
   marcador();
   window.addEventListener("resize", midaNoms);
@@ -766,8 +788,8 @@ const D = {"W":2000,"H":1988,"m":[["08222","Sant Llorenç d'Hortons","Alt Pened�
   }
   function pintaST() {
     const t = ST.t, nomDe = (o) => (o.av ? o.av + " " : "") + o.nom, qui = t.ordre[t.torn] || {}, d = ST.darrer;
-    $("nTr").textContent = nTr; $("nTot").textContent = TOTJ; NOMS_COM.forEach(actualitzaCom);
-    if (joc === "loc") { $("pregunta").hidden = ST.acabat; if (obj) { $("pregNom").textContent = obj.nom; $("pregInt").textContent = (ST.k + 1) + " de " + cua.length; } $("bPassa").hidden = true; }
+    $("nTr").textContent = nTr; $("nTot").textContent = TOTJ; actTotes();
+    if (joc === "loc") { $("pregunta").hidden = ST.acabat; if (obj) { $("pregNom").textContent = nomPreg(obj); $("pregInt").textContent = (ST.k + 1) + " de " + cua.length; } $("bPassa").hidden = true; }
     else { $("ent").disabled = !ST.meu; if (ST.meu) $("ent").focus(); }
     let mc = $("marcadorM");
     if (!mc) { mc = document.createElement("div"); mc.id = "marcadorM"; mc.className = "marcador-m"; $("avis").before(mc); }

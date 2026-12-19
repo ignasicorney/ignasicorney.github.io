@@ -469,6 +469,20 @@ ORTO.unidades.push(
 </table>`,
   reales: [["echo","hecho"],["tubo","tuvo"],["revelarse","rebelarse"],["haber","a ver"]],
   items: [
+    "rallo|rayo|Cada mañana rallo el queso para la pasta.",
+    "rayo|rallo|Un rayo cayó en el campanario.",
+    "rayes|ralles|No te rayes por un examen.",
+    "Errar|Herrar|Errar es humano.",
+    "herrar|errar|El herrero va a herrar el caballo.",
+    "ahijada|aijada|Mi ahijada cumple diez años.",
+    "aijada|ahijada|El labrador se apoyaba en la aijada.",
+    "allá|haya/halla|Ponlo allá, al fondo del pasillo.",
+    "aya|haya/halla|El aya cuidaba de los niños de la familia.",
+    "halla|haya/aya|Pedro no halla la respuesta en el libro.",
+    "intención|intensión|Lo hizo sin mala intención.",
+    "baya|valla/vaya|El arándano es una baya.",
+    "vayas|vallas/bayas|Quiero que vayas al médico mañana.",
+
     "rebelarse|revelarse|Los presos decidieron rebelarse contra los guardias.",
     "revelar|rebelar|Nunca quiso revelar su secreto.",
     "rebelaron|revelaron|Los soldados se rebelaron contra la República.",
@@ -507,6 +521,12 @@ ORTO.unidades.push(
     "hay|ahí|No hay noticias de España."
   ],
   reglas: [
+    ["«Errar» significa…", "equivocarse o andar vagando", ["poner herraduras", "marcar con un hierro", "oxidarse"], "Herrar (con h, como hierro) = poner herraduras."],
+    ["¿Qué significa «rallar»?", "desmenuzar con el rallador", ["hacer rayas", "volverse loco", "caer un rayo"], "Rayar (con y) = hacer rayas; coloquial, obsesionarse."],
+    ["«Aya» significa…", "niñera, mujer que cuida a los niños", ["del verbo haber", "del verbo hallar", "en aquel lugar"], "Haya (haber) · halla (hallar) · aya (niñera) · allá (lugar)."],
+    ["«Intensión», con s, significa…", "intensidad", ["propósito", "atención", "nada: es un error"], "Con c, intención: propósito, voluntad."],
+    ["Una exposición que se celebra cada dos años es…", "bienal", ["bianual", "bimensual", "anual"], "Bianual = dos veces al año."],
+
     ["«rebelarse» significa…", "sublevarse contra una autoridad", ["descubrir algo oculto", "volver a ver", "revelar una fotografía"], "Viene de «rebelde» (con b)."],
     ["«revelar» significa…", "descubrir algo que estaba oculto", ["sublevarse", "volver a velar", "rebotar"], "Revelar un secreto, revelar una foto."],
     ["«tubo» con b es…", "un objeto cilíndrico y hueco", ["el pasado de tener", "un instrumento musical siempre", "una falta"], "El pasado de tener es «tuvo», con v."],

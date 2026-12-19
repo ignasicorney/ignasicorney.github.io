@@ -489,6 +489,10 @@ window.ORTO1 = {
 ]
 ],
 "items": [
+"vayas|vallas/bayas|Quiero que vayas al médico mañana.",
+"valla|vaya/baya|El balón pasó por encima de la valla.",
+"baya|valla/vaya|El arándano es una baya.",
+
 "lleva|lleba/yeva|Mi hermano lleva el pelo muy largo.",
 "habían|havian/habian/abían|Todos habían terminado los deberes.",
 "positiva|positiba/pocitiva|Tiene una actitud muy positiva.",
@@ -506,6 +510,8 @@ window.ORTO1 = {
 "volvía|bolvía/volbía/volvia|Juan volvía a casa cantando."
 ],
 "reglas": [
+["«Valla», con v y ll, es…", "una cerca", ["un fruto", "del verbo ir", "una exclamación"], "¡Vaya! (ir o exclamación) · valla (cerca) · baya (fruto)."],
+
 [
 "¿Cuál está bien escrita?",
 "Ella iba al cine y llevaba palomitas.",
@@ -564,6 +570,10 @@ window.ORTO1 = {
 ]
 ],
 "items": [
+"hayas|hallas/ayas|Cuando hayas terminado, avísame.",
+"halla|haya|El tesoro se halla bajo la arena.",
+"allá|haya/halla|Ponlo allá, al fondo.",
+
 "hasta|asta/hásta|Caminamos hasta el final de la calle.",
 "hundirse|undirse/hundir-se|El barco empezó a hundirse.",
 "haber|aver/haver/a ver|Tiene que haber alguna solución.",
@@ -580,6 +590,8 @@ window.ORTO1 = {
 "hay|ahí/ay/hai|Mañana hay examen de Lengua."
 ],
 "reglas": [
+["«Haya», «halla», «aya» y «allá»: ¿cuál es del verbo haber?", "haya", ["halla", "aya", "allá"], "Haya (haber) · halla (hallar, encontrar) · aya (niñera) · allá (lugar)."],
+
 [
 "¿Qué frase está bien escrita?",
 "Hay un gato ahí arriba. ¡Ay, que se cae!",

@@ -300,7 +300,7 @@
   function barra() {
     const b = $("drBarra"); if (!b || !A) return;
     const m = A.est;
-    let h = '<span>📡 <b>' + esc(C.nom) + "</b> · sala " + codiBonic(A.codi) + " · " + esc(A.av ? A.av + " " : "") + esc(A.nom) + "</span>";
+    let h = '<span class="dr-jo-b">' + (A.av ? '<span class="dr-avb">' + esc(A.av) + "</span>" : "") + "<b>" + esc(A.nom) + "</b></span>" + '<span>📡 <b>' + esc(C.nom) + "</b> · sala " + codiBonic(A.codi) + "</span>";
     if (m && m.fase === "joc") {
       if (m.temps) { const resta = m.inici + m.temps * 1000 - (Date.now() - m.desfas); h += '<span class="dr-t' + (resta < 30000 ? " poc" : "") + '">⏱ ' + mmss(resta) + "</span>"; }
       else h += '<span class="dr-t">⏱ ' + mmss(Date.now() - m.desfas - m.inici) + "</span>";
@@ -318,9 +318,13 @@
     if (!m.inici) { finestra("<h2>La partida s'ha tancat</h2><p>S'ha tancat abans de començar.</p><div class=\"dr-peu\"><button type=\"button\" class=\"dr-b dr-pri\" id=\"drSurt\">D'acord</button></div>", { fixa: true }); $("drSurt").addEventListener("click", surt); return; }
     const jo = m.jo;
     const cl = m.classificacio || [];
-    finestra("<h2>🏁 Fi de la partida</h2>" + (jo ? '<p class="dr-gran">' + (jo.posicio <= 3 ? ["🥇", "🥈", "🥉"][jo.posicio - 1] + " " : "") + ordinal(jo.posicio) + " de " + m.n + "</p><p>" + jo.punts + " punts" + (jo.total ? " · " + jo.encerts + " de " + jo.total : "") + "</p>" : "") +
+    finestra("<h2>🏁 Fi de la partida</h2>" + podi(cl) + (jo ? '<p class="dr-gran">' + (A.av ? '<span class="dr-avb">' + esc(A.av) + "</span> " : "") + (jo.posicio <= 3 ? ["🥇", "🥈", "🥉"][jo.posicio - 1] + " " : "") + ordinal(jo.posicio) + " de " + m.n + "</p><p>" + jo.punts + " punts" + (jo.total ? " · " + jo.encerts + " de " + jo.total : "") + "</p>" : "") +
       taula(cl.slice(0, 10), A.nom) + '<div class="dr-peu"><button type="button" class="dr-b dr-pri" id="drSurt">D\'acord</button></div>', { fixa: true });
     $("drSurt").addEventListener("click", surt);
+  }
+  function podi(cl) {
+    if (!cl || !cl.length) return "";
+    return '<div class="dr-podi">' + cl.slice(0, 3).map((x, k) => '<div class="dr-p' + k + '"><div>' + ["🥇", "🥈", "🥉"][k] + (x.av ? " " + esc(x.av) : "") + "</div><b>" + esc(x.nom) + "</b><span>" + x.punts + " punts</span></div>").join("") + "</div>";
   }
   function taula(cl, jo, profe) {
     if (!cl.length) return '<p class="dr-suau">Encara no hi ha ningú.</p>';
@@ -640,7 +644,7 @@
       const fets = cl.filter((x) => x.fet).length;
       h += '<div class="dr-instr">Sala <b>' + codiBonic(m.codi) + "</b> · " + (m.fase === "final" ? "partida acabada" : fets + " de " + cl.length + " han acabat") + "</div></div>" +
         (m.fase === "joc" ? '<div class="dr-codigran" id="drRel"></div>' : '<div class="dr-codigran">🏁</div>') + "</div>";
-      if (m.fase === "final" && cl.length) h += '<div class="dr-podi">' + cl.slice(0, 3).map((x, k) => '<div class="dr-p' + k + '"><div>' + ["🥇", "🥈", "🥉"][k] + (x.av ? " " + esc(x.av) : "") + "</div><b>" + esc(x.nom) + "</b><span>" + x.punts + " punts</span></div>").join("") + "</div>";
+      if (m.fase === "final" && cl.length) h += podi(cl);
       h += taula(cl, "", true);
       h += '<div class="dr-peu">' + (m.fase === "final" ? (m.classe ? '<span class="dr-suau">✔ Resultats desats a la classe.</span>' : "") + '<button type="button" class="dr-b dr-pri" id="drTancaP">Tanca</button>' : '<button type="button" class="dr-b" id="drAcaba">⏹ Acaba la partida</button>') + "</div>";
     }
@@ -672,7 +676,7 @@
       "header{position:relative}.dr-hprofe{font:inherit;font-size:.85rem;color:#b4462c;background:#fff;border:1px solid #e3e1db;border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto;white-space:nowrap}header .tornar~.dr-hprofe{margin-left:6px}@media(max-width:600px){header .dr-hprofe,header .tornar~.dr-hprofe{margin-left:auto}}.dr-hprofe:hover{border-color:#b4462c}" +
       ".dr-opc [data-grup=temps]{display:none}.dr-opc{background:#f6f5f2;border-radius:12px;padding:8px 10px;margin:8px 0}.dr-opc .tria{margin:4px 0}.dr-opc .tria .et{min-width:0}.dr-caixa:has(.dr-opc){max-width:760px}" +
       ".dr-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}.dr-avs button{font-size:1.7rem;line-height:1;padding:8px 0;border-radius:12px;border:2px solid #e3e1db;background:#fff;cursor:pointer}.dr-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4;transform:scale(1.06)}" +
-      ".dr-av{margin-right:6px;font-size:1.2em}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +
+      ".dr-av{margin-right:6px;font-size:1.5em;vertical-align:middle;line-height:1}.dr-avb{font-size:1.7em;line-height:1;vertical-align:middle;margin-right:6px}.dr-jo-b{display:inline-flex;align-items:center;background:rgba(255,255,255,.12);border-radius:999px;padding:0 12px 0 6px}.dr-comp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}" +
       ".dr-baix{margin:8px 0 10px}.dr-unir{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:8px 14px;display:flex;max-width:100%;box-sizing:border-box;gap:10px;flex-wrap:wrap;align-items:center}.dr-unir-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}.dr-unir-f #drAmics{margin-left:20px}@media(max-width:600px){.dr-unir-f #drAmics{margin-left:0}}.dr-unir-f .dr-codi{font:inherit;font-size:1.2rem;letter-spacing:.15em;width:7.5em;padding:4px 10px;border:2px solid #e3e1db;border-radius:10px}.dr-unir-f .dr-b{padding:6px 14px}.dr-barra .dr-b{font-size:.85rem;padding:2px 10px}" +
       ".dr-pcap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dr-pcap h2{margin:0;font-size:1.35rem}" +
       ".dr-pests{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-pest{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #e3e1db;background:#fff;cursor:pointer}.dr-pest[aria-pressed=true]{background:#b4462c;border-color:#b4462c;color:#fff}" +

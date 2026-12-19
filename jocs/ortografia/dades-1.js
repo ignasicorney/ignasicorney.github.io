@@ -295,6 +295,10 @@ ORTO.unidades.push(
 <p class="ojo">⚠️ Según la norma actual, <b>solo</b>, <b>este, ese, aquel</b> y <b>ti</b> no llevan tilde.</p>`,
   reales: [["el","él"],["Mas","Más"],["mas","más"],["aun","aún"],["esta","está"],["como","cómo"],["quien","quién"],["dónde","donde"],["dondé","donde"],["qué iban a morir","que iban a morir"],["quiénes","quienes"],["de por si","de por sí"]],
   items: [
+    "Aún|Aun|Aún no ha llegado el autobús.",
+    "Aun|Aún|Aun así, no me convence.",
+    "aun|aún|Ni aun estudiando consiguió aprobar.",
+
     "él|el|Su hermano se quedó en España, pero él viajó a Rusia.",
     "Él|El|Él nunca olvidó aquel puerto.",
     "el|él|Perdió el billete antes de subir.",
@@ -338,6 +342,8 @@ ORTO.unidades.push(
     "ti|tí|Siempre pienso en ti."
   ],
   reglas: [
+    ["«Aún» lleva tilde cuando…", "equivale a «todavía»", ["equivale a «incluso»", "va al principio de la frase", "siempre"], "Aun (sin tilde) = incluso, hasta, aunque."],
+
     ["¿Cuándo lleva tilde «aun»?", "Cuando equivale a «todavía»", ["Cuando equivale a «incluso»", "Siempre", "Nunca"], "Aún no ha llegado (todavía). Aun así, siguió (incluso así)."],
     ["«mas» sin tilde significa…", "pero", ["más cantidad", "además", "nada: es siempre un error"], "Es una conjunción muy literaria. Lo normal es «más», con tilde."],
     ["«él» con tilde es…", "un pronombre personal", ["un artículo", "un adverbio", "una preposición"], "él viajó solo. El barco (artículo, sin tilde)."],
@@ -375,6 +381,11 @@ ORTO.unidades.push(
 </ul>`,
   reales: [["porqué","porque"],["porquè","porque"],["porqué","por qué"],["sinó","si no"],["sobretodo","sobre todo"],["a el","al"],["des de","desde"],["el fin y al cabo","al fin y al cabo"]],
   items: [
+    "superbién|súper bien/super bien|Lo pasamos superbién en la excursión.",
+    "anteayer|antesdeayer|Llegaron anteayer de Madrid.",
+    "a sí mismo|asimismo/a si mismo|Se miró a sí mismo en el espejo.",
+    "asimismo|a sí mismo/a si mismo|El director recordó asimismo las normas del centro.",
+
     "porque|porqué/por qué/porquè|Lloraban porque echaban de menos a sus padres.",
     "porque|porqué/por qué|Se fueron porque la ciudad era peligrosa.",
     "porque|porqué/por qué|No pudieron volver porque la frontera estaba cerrada.",
@@ -410,6 +421,9 @@ ORTO.unidades.push(
     "De pronto|Depronto|De pronto, el barco empezó a moverse."
   ],
   reglas: [
+    ["«Superbién» se escribe…", "junto y con tilde: superbién", ["separado: súper bien", "separado: super bien", "junto y sin tilde: superbien"], "El prefijo super- va unido; superbién es aguda acabada en -n."],
+    ["¿Qué forma es incorrecta?", "antesdeayer", ["anteayer", "antes de ayer", "antier"], "Anteayer, antes de ayer y antier son correctas."],
+
     ["«porque» (junto y sin tilde) sirve para…", "dar una causa o responder", ["preguntar", "nombrar el motivo con artículo", "nada: es siempre un error"], "Lloraban porque echaban de menos a sus padres."],
     ["«por qué» (separado y con tilde) sirve para…", "preguntar, también de forma indirecta", ["dar una causa", "nombrar el motivo", "unir dos oraciones"], "¿Por qué nos envían? No sé por qué se fueron."],
     ["«el porqué» es…", "un sustantivo que significa «el motivo»", ["una pregunta", "un error", "una conjunción causal"], "Va con artículo: el porqué de la guerra."],
