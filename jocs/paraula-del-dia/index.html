@@ -1,0 +1,120 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/paraula-del-dia/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>La paraula del dia</title>
+<style>
+:root{--fons:#f6f5f2;--targeta:#fff;--text:#1d1d1b;--suau:#6b6b66;--linia:#e3e1db;--accent:#b4462c;--verd:#3a8f57;--verm:#c33}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--fons);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cont{max-width:680px;margin:0 auto;padding:12px 12px 28px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem}header .sub{color:var(--suau);margin:0;font-size:.95rem;width:100%}
+.tornar{margin-left:auto;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:2px 10px;background:var(--targeta)}
+.tria{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.pastilla{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.pastilla[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.carta{background:var(--targeta);border:1px solid var(--linia);border-radius:16px;padding:20px;box-shadow:0 4px 18px #0000000d}
+.data{color:var(--suau);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.mot{font-size:clamp(2rem,9vw,3rem);font-weight:800;margin:4px 0 0;line-height:1.1;color:var(--accent);overflow-wrap:anywhere}
+.cat{color:var(--suau);font-style:italic;margin-bottom:14px}
+.preg{font-weight:600;margin:10px 0 8px}
+.ops{display:grid;gap:8px}
+.op{font:inherit;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--linia);background:#faf9f6;cursor:pointer}
+.op:hover:not(:disabled){border-color:var(--accent)}
+.op.be{border-color:var(--verd);background:#e7f4ec}.op.mal{border-color:var(--verm);background:#fbe9e9}
+.op:disabled{cursor:default;color:inherit}
+.def{font-size:1.15rem;margin:14px 0 6px}.ex{border-left:4px solid var(--accent);padding:4px 12px;margin:10px 0 0;font-style:italic;color:#3d3d38}
+.avis{font-weight:700;margin-top:12px}.avis.ok{color:var(--verd)}.avis.ko{color:var(--verm)}
+h2{font-size:1.05rem;margin:22px 0 8px}
+.arxiu{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.arxiu li{background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px}
+.arxiu b{color:var(--accent)}.arxiu small{color:var(--suau)}
+footer{color:var(--suau);font-size:.8rem;margin-top:22px}
+</style>
+<script src="../comu.js"></script>
+<script src="../dades/paraules-dia.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>📖 La paraula del dia</h1>
+    <a class="tornar" href="../">← Jocs</a>
+    <p class="sub">Cada dia, una paraula en català i una en castellà. Endevina què vol dir abans de veure'n la definició.</p>
+  </header>
+  <div id="jocs-jo"></div>
+  <div class="tria" id="tria">
+    <button type="button" class="pastilla" data-ll="ca">Català</button>
+    <button type="button" class="pastilla" data-ll="es">Castellano</button>
+  </div>
+  <div class="carta" id="carta"></div>
+  <h2 id="tArx">Dies anteriors</h2>
+  <ul class="arxiu" id="arxiu"></ul>
+  <footer>Definicions i exemples redactats per a l'aula. Per a més informació, consulta el DIEC (català) o el DLE (castellà).</footer>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TX = {
+  ca: { preg: "Què vol dir?", be: "Molt bé! Aquesta és la definició.", mal: "No és aquesta. Mira la bona:", ex: "Exemple", arx: "Dies anteriors", demà: "Demà, una paraula nova." },
+  es: { preg: "¿Qué significa?", be: "¡Muy bien! Esta es la definición.", mal: "No es esta. Mira la correcta:", ex: "Ejemplo", arx: "Días anteriores", demà: "Mañana, una palabra nueva." }
+};
+const MESOS = { ca: ["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"], es: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"] };
+const DIES = { ca: ["diumenge","dilluns","dimarts","dimecres","dijous","divendres","dissabte"], es: ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"] };
+let ll = "ca";
+try { const g = localStorage.getItem("pdd-ll"); if (g === "es" || g === "ca") ll = g; } catch (e) {}
+const qs = new URLSearchParams(location.search).get("ll"); if (qs === "es" || qs === "ca") ll = qs;
+
+// Ordre fix i barrejat (sempre el mateix): cada dia toca la paraula següent.
+function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function ordre(n, llavor) { const r = rng(llavor), a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const ORD = { ca: ordre(PARAULES_DIA.ca.length, 2026), es: ordre(PARAULES_DIA.es.length, 1931) };
+const diaN = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+const deDia = (l, n) => PARAULES_DIA[l][ORD[l][((n % ORD[l].length) + ORD[l].length) % ORD[l].length]];
+const dataTxt = (l, d) => {
+  const n = d.getDate();
+  if (l === "ca") { const m = MESOS.ca[d.getMonth()]; return DIES.ca[d.getDay()] + ", " + n + (/^[aeiou]/.test(m) ? " d'" : " de ") + m; }
+  return DIES.es[d.getDay()] + ", " + n + " de " + MESOS.es[d.getMonth()];
+};
+
+function pinta() {
+  document.documentElement.lang = ll;
+  document.querySelectorAll("[data-ll]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ll === ll)));
+  const avui = new Date(), n = diaN(avui), p = deDia(ll, n), t = TX[ll];
+  // Dues definicions d'altres paraules com a opcions falses (sempre les mateixes per a aquest dia)
+  const r = rng(n * 7 + (ll === "ca" ? 1 : 2)), alt = [];
+  while (alt.length < 2) { const q = PARAULES_DIA[ll][Math.floor(r() * PARAULES_DIA[ll].length)]; if (q !== p && !alt.includes(q)) alt.push(q); }
+  const ops = [p, ...alt].map((x) => x[2]); for (let i = ops.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ops[i], ops[j]] = [ops[j], ops[i]]; }
+  let fet = null; try { fet = JSON.parse(localStorage.getItem("pdd-" + ll + "-" + n) || "null"); } catch (e) {}
+  $("carta").innerHTML = '<div class="data">' + esc(dataTxt(ll, avui)) + '</div><p class="mot">' + esc(p[0]) + '</p><div class="cat">' + esc(p[1]) + "</div>" +
+    '<div class="preg">' + t.preg + '</div><div class="ops">' + ops.map((o, i) => '<button type="button" class="op" data-i="' + i + '">' + esc(o) + "</button>").join("") + "</div>" +
+    '<div id="sol"></div>';
+  const mostra = (tria) => {
+    const bona = ops.indexOf(p[2]);
+    document.querySelectorAll(".op").forEach((b, i) => { b.disabled = true; if (i === bona) b.classList.add("be"); else if (i === tria) b.classList.add("mal"); });
+    $("sol").innerHTML = '<p class="avis ' + (tria === bona ? "ok" : "ko") + '">' + (tria === bona ? t.be : t.mal) + '</p><p class="def"><b>' + esc(p[0]) + "</b>: " + esc(p[2]) + '</p><p class="ex">' + esc(p[3]) + '</p><p class="data" style="margin-top:14px">' + t.demà + "</p>";
+  };
+  if (fet && fet.p === p[0]) mostra(fet.t);
+  document.querySelectorAll(".op").forEach((b) => b.addEventListener("click", () => {
+    const i = Number(b.dataset.i);
+    try { localStorage.setItem("pdd-" + ll + "-" + n, JSON.stringify({ p: p[0], t: i })); } catch (e) {}
+    mostra(i);
+    if (window.Jocs && Jocs.registra) try { Jocs.registra({ joc: "paraula-dia", tema: ll === "ca" ? "Català" : "Castellano", encerts: i === ops.indexOf(p[2]) ? 1 : 0, total: 1, punts: i === ops.indexOf(p[2]) ? 100 : 0, detall: p[0] }); } catch (e) {}
+  }));
+  $("tArx").textContent = t.arx;
+  $("arxiu").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((k) => { const d = new Date(avui); d.setDate(d.getDate() - k); const q = deDia(ll, n - k); return "<li><small>" + esc(dataTxt(ll, d)) + "</small><br><b>" + esc(q[0]) + "</b> <small>(" + esc(q[1]) + ")</small>: " + esc(q[2]) + "</li>"; }).join("");
+}
+document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click", () => { ll = b.dataset.ll; try { localStorage.setItem("pdd-ll", ll); } catch (e) {} pinta(); }));
+pinta();
+</script>
+</body>
+</html>

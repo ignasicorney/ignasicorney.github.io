@@ -49,7 +49,6 @@ const PARAULES_DIA = {
     ["rosada", "nom femení", "Gotes d'aigua que es formen a la nit sobre les plantes.", "Al matí, l'herba era molla de rosada."],
     ["pagès", "nom masculí", "Persona que treballa la terra.", "El pagès cull les tomates a primera hora."],
     ["argila", "nom femení", "Terra que, barrejada amb aigua, es pot modelar i coure, com la de la terrissa de la Bisbal.", "Les olles de la Bisbal es fan amb argila."],
-    ["xerric-xerrac", "onomatopeia", "So repetit d'una serra o d'unes tisores.", "Tot el matí es va sentir el xerric-xerrac de la serra."],
     ["escarransit", "adjectiu", "Massa petit o massa escàs.", "Ens van donar un entrepà escarransit."],
     ["estalviar", "verb", "Guardar diners o evitar gastar-ne; també, evitar una molèstia.", "Si estalvies cada setmana, et podràs comprar la bicicleta."],
     ["enrenou", "nom masculí", "Moviment, soroll i confusió de gent.", "Amb l'arribada del circ, el poble era un enrenou."],
