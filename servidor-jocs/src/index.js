@@ -11,6 +11,8 @@
 // El professorat s'identifica amb la clau PROFE_CLAU (secret del Worker).
 // =============================================================================
 
+import { definicio } from "./definicions.js";
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -28,7 +30,7 @@ function esProfe(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "");
@@ -109,6 +111,9 @@ export default {
         const partida = env.PARTIDA.get(env.PARTIDA.idFromName("scr:" + mScr[1]));
         return partida.fetch(req);
       }
+
+      // --- definicions de les paraules (Paraules encreuades)
+      if (p === "/api/definicio" && req.method === "GET") return definicio(url, ctx);
 
       // --- registre (classes, tasques, resultats)
       if (p.startsWith("/api/")) {

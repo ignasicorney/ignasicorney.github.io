@@ -102,6 +102,12 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 .fparaula{display:flex;gap:6px}.comprova-p .petit{margin:4px 0 0}.comprova-p .petit:empty{display:none}.fparaula input{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--linia);border-radius:8px}
 .petit.ok{color:var(--ok)}
 .pista:empty{display:none}.pista{margin-top:8px;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px}.pista .pista-t{color:var(--text);margin:0 0 8px;font-size:.92rem}
+.defs:empty{display:none}.defs{margin-top:8px;background:var(--targeta);border:1px solid var(--linia);border-radius:12px;padding:8px 12px;font-size:.9rem;line-height:1.4;max-height:260px;overflow:auto;-webkit-overflow-scrolling:touch}
+.defs .def-t{font-size:.75rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+.defs .def+.def{border-top:1px solid var(--linia);margin-top:6px;padding-top:6px}
+.defs .def-p{font-family:Georgia,serif;font-weight:700}.defs .def-n{color:var(--suau);font-size:.85rem}
+.defs ol{margin:4px 0 2px;padding-left:1.4em}.defs li{margin:2px 0}.defs .def-f{font-size:.78rem;color:var(--suau)}.defs .def-f a{color:inherit}
+.hist li.amb-def{cursor:pointer}.hist li.amb-def:hover span,.hist li.vista span{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 .et{font-size:.75rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 .modal section[hidden],.modal [hidden]{display:none}
 .opc.mode .pastilla{flex:1 1 200px;padding:9px 12px}
@@ -128,7 +134,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <div class="marcador" id="marcador"></div>
       <div class="faristol-cont"><div id="faristol"></div></div>
       <div class="comprova-p"><form id="fParaula" class="fparaula"><input type="text" id="iParaula" placeholder="Comprova una paraula" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paraula per comprovar"><button class="boto clar" type="submit">🔍</button></form>
-        <p class="petit" id="rParaula" aria-live="polite"></p><div id="pista" class="pista" aria-live="polite"></div></div>
+        <p class="petit" id="rParaula" aria-live="polite"></p><div id="defP" class="defs" aria-live="polite"></div><div id="defJ" class="defs" aria-live="polite"></div><div id="pista" class="pista" aria-live="polite"></div></div>
       <div id="avis" aria-live="polite"></div>
       <div class="botons" id="botons">
         <button class="boto" id="bJuga" type="button">✔ Juga</button>
@@ -150,7 +156,8 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <details class="targeta"><summary>Com es juga</summary>
         <ul>
           <li>«💡 Pista» (si en crear la partida s'han triat pistes; el número entre parèntesis és les que et queden) busca les millors jugades amb les teves fitxes i les del taulell. Primer et diu quants punts val i per quina lletra comença; si demanes més pista, on va i quina paraula és, i al final te la pot posar al taulell.</li>
-          <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota de les teves fitxes pots comprovar qualsevol paraula, també mentre juga l'altre.</li>
+          <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota de les teves fitxes pots comprovar qualsevol paraula, també mentre juga l'altre, i en veuràs la definició (DLE de la RAE en castellà, Viccionari i enllaç al DIEC en català).</li>
+          <li>📖 A sota també surt la definició de les paraules de la darrera jugada. Si toques una jugada de la llista «Jugades», hi veuràs les seves.</li>
           <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
           <li>Caselles: <b style="color:var(--dl)">DL</b> doble lletra, <b style="color:var(--tl)">TL</b> triple lletra, <b style="color:var(--dw)">DP</b> doble paraula, <b style="color:var(--tw)">TP</b> triple paraula. Si fas servir les set fitxes, +50 punts.</li>
@@ -214,6 +221,55 @@ function carregaFitxer(ll, k) {   // k: nom del fitxer (dues lletres, amb ç ñ 
 }
 async function existeix(ll, paraula) {
   return (await carregaFitxer(ll, [...paraula.slice(0, 2)].map((c) => FN[c] || c).join(""))).has(paraula);
+}
+// ---------------------------------------------------------------- definicions (DLE de la RAE, Viccionari, Wiktionary), a través del servidor dels jocs
+const DEFS = {};
+const servidorJocs = () => (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev");
+function definicio(ll, w) {
+  const k = ll + "/" + w;
+  if (!DEFS[k]) DEFS[k] = fetch(servidorJocs() + "/api/definicio?ll=" + ll + "&w=" + encodeURIComponent(w.replace(/ŀ/g, "l·l")))
+    .then((r) => r.json()).catch(() => { delete DEFS[k]; return { ok: false, xarxa: true }; });
+  return DEFS[k];
+}
+// paraules d'una línia de «Jugades» («RE, SE», «HALAD (+50)»); les altres línies («passa», «canvia 3 fitxes»…) no en tenen
+function paraulesJugada(h) {
+  if (!h || !(h.p > 0) || !h.txt) return [];
+  const ps = String(h.txt).replace(/\s*\(\+50\)\s*$/, "").split(/,\s*/);
+  return ps.every((x) => /^[A-ZÀ-ÚÑÇÏÜ·]{2,}$/.test(x)) ? ps.map((x) => x.toLowerCase().replace(/l·l/g, "ŀ")) : [];
+}
+function defHTML(w, d) {
+  const cap = '<div class="def"><span class="def-p">' + esc(mostraParaula(w)) + "</span>";
+  const altres = (d.altres || []).map((a) => ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.nom) + " ↗</a>").join("");
+  if (!d.ok) return cap + ' <span class="def-n">' + (d.xarxa ? "No s'ha pogut carregar la definició." : "No n'he trobat la definició.") + "</span>" + (altres ? '<div class="def-f">Consulta-la a' + altres.slice(2) + "</div>" : "") + "</div>";
+  return cap + d.entrades.map((e) =>
+    (e.nota || e.lema !== w.replace(/ŀ/g, "l·l") ? ' <span class="def-n">→ ' + esc(e.nota || e.lema) + "</span>" : "") +
+    "<ol>" + e.defs.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol>").join("") +
+    '<div class="def-f">Font: <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.font) + " ↗</a>" + altres + "</div></div>";
+}
+async function pintaDefs(cont, titol, paraules) {
+  const marca = Symbol(); cont._marca = marca;
+  const cap = '<p class="def-t">' + esc(titol) + "</p>";
+  cont.innerHTML = cap + paraules.map((w) => '<div class="def"><span class="def-p">' + esc(mostraParaula(w)) + '</span> <span class="def-n">Buscant la definició…</span></div>').join("");
+  const ll = J ? J.ll : "ca";
+  const res = await Promise.all(paraules.map((w) => definicio(ll, w)));
+  if (cont._marca !== marca) return;   // mentrestant se n'ha demanat una altra
+  cont.innerHTML = cap + paraules.map((w, i) => defHTML(w, res[i])).join("");
+}
+const defJ = { i: -1, n: -1 };   // jugada que es mostra i llargada de «Jugades» quan s'ha mirat
+function mostraDefJugada(i) {
+  const h = J && J.hist[i]; const ps = paraulesJugada(h);
+  if (!ps.length) return;
+  defJ.i = i;
+  const darrera = J.hist.map((x, k) => [x, k]).filter(([x]) => paraulesJugada(x).length).pop();
+  pintaDefs($("defJ"), (darrera && darrera[1] === i ? "📖 Darrera jugada" : "📖 Jugada") + " · " + h.qui, ps);
+  $("hist").querySelectorAll("[data-h]").forEach((li) => li.classList.toggle("vista", Number(li.dataset.h) === i));
+}
+function actualitzaDefJugada() {   // en arribar una jugada nova (o en obrir la partida), mostra'n la definició
+  if (!J || J.hist.length === defJ.n) return;
+  defJ.n = J.hist.length;
+  const darrera = J.hist.map((x, k) => [x, k]).filter(([x]) => paraulesJugada(x).length).pop();
+  if (!darrera) { defJ.i = -1; $("defJ").innerHTML = ""; return; }
+  if (darrera[1] !== defJ.i) mostraDefJugada(darrera[1]);
 }
 // ---------------------------------------------------------------- pista: busca la millor jugada amb les fitxes del faristol
 const LLISTA = {};
@@ -503,7 +559,9 @@ function pinta() {
     f.querySelectorAll("[data-i]").forEach((d) => d.onclick = () => clicFaristol(Number(d.dataset.i)));
   }
   $("bossa").textContent = "Bossa: " + J.bossa.length + " fitxes";
-  $("hist").innerHTML = J.hist.slice().reverse().map((h) => "<li><span>" + esc(h.qui) + ": " + esc(h.txt) + "</span><b>" + (h.p > 0 ? "+" : "") + h.p + "</b></li>").join("");
+  $("hist").innerHTML = J.hist.map((h, i) => [h, i]).reverse().map(([h, i]) => { const amb = paraulesJugada(h).length > 0; return "<li" + (amb ? ' class="amb-def' + (i === defJ.i ? " vista" : "") + '" data-h="' + i + '" title="Mostra\'n la definició"' : "") + "><span>" + esc(h.qui) + ": " + esc(h.txt) + "</span><b>" + (h.p > 0 ? "+" : "") + h.p + "</b></li>"; }).join("");
+  $("hist").querySelectorAll("[data-h]").forEach((li) => li.onclick = () => mostraDefJugada(Number(li.dataset.h)));
+  actualitzaDefJugada();
   const a = actiu();
   $("bJuga").disabled = !a || (!modeCanvi && !pendents().length);
   $("bJuga").textContent = modeCanvi ? "⇄ Canvia les marcades" : "✔ Juga";
@@ -1014,7 +1072,8 @@ $("fParaula").onsubmit = async (e) => {   // comprova una paraula qualsevol al d
   if (!cru) return;
   const w = cru.replace(/l[·.]l/g, "ŀ").replace(/[^a-zà-ÿŀ]/g, "").split("").map((c) => c === "ñ" || c === "ç" ? c : c.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).join("");
   const r = $("rParaula"); r.textContent = "Comprovant…"; r.className = "petit";
-  try { const ok = w.length >= 2 && await existeix(J.ll, w); r.textContent = (ok ? "✔ " : "✘ ") + mostraParaula(w) + (ok ? " és al diccionari." : " no és al diccionari."); r.className = "petit " + (ok ? "ok" : "mal"); }
+  $("defP").innerHTML = "";
+  try { const ok = w.length >= 2 && await existeix(J.ll, w); r.textContent = (ok ? "✔ " : "✘ ") + mostraParaula(w) + (ok ? " és al diccionari." : " no és al diccionari."); r.className = "petit " + (ok ? "ok" : "mal"); if (ok) pintaDefs($("defP"), "📖 Paraula comprovada", [w]); }
   catch (err) { r.textContent = "No s'ha pogut consultar el diccionari."; r.className = "petit mal"; }
 };
 $("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); avis(""); pinta(); } else recull(); };
