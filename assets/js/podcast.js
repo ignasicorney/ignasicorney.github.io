@@ -1,0 +1,121 @@
+// Reproductor del pòdcast La Torre de Guaita (/latdg/).
+// Llegeix /latdg/episodis.json (l'actualitza l'acció podcast-latdg.yml a partir de l'RSS d'Anchor);
+// si no hi és, prova de llegir l'RSS directament.
+(function () {
+  const RSS = "https://anchor.fm/s/115b6ee58/podcast/rss";
+  const PER_PAGINA = 20;
+  const CLAU = "latdg-podcast";
+  const $ = id => document.getElementById(id);
+  const audio = $("podAudio"), llista = $("podLlista"), cerca = $("podCerca"), mes = $("podMes");
+  if (!audio) return;
+
+  let EP = [], visibles = [], mostrats = PER_PAGINA, actual = -1, darrerDesat = 0;
+  const VEL = [1, 1.25, 1.5, 1.75, 2, 0.75];
+  let vel = 0;
+
+  const dataCat = iso => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const p = new Intl.DateTimeFormat("ca-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric" }).formatToParts(d);
+    const v = t => (p.find(x => x.type === t) || {}).value;
+    return v("day") + "." + v("month") + "." + v("year");
+  };
+  const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
+  const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
+
+  async function carrega() {
+    try {
+      const r = await fetch("/latdg/episodis.json?h=" + Math.floor(Date.now() / 600000));
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      if (j.imatge) $("podImg").src = j.imatge;
+      return j.episodis || [];
+    } catch (e) {
+      const r = await fetch(RSS);
+      const x = new DOMParser().parseFromString(await r.text(), "text/xml");
+      const IT = "http://www.itunes.com/dtds/podcast-1.0.dtd";
+      return [...x.querySelectorAll("item")].map(it => {
+        const enc = it.querySelector("enclosure");
+        const tx = s => (it.getElementsByTagName(s)[0] || {}).textContent || "";
+        const div = document.createElement("div"); div.innerHTML = tx("description");
+        let dur = (it.getElementsByTagNameNS(IT, "duration")[0] || {}).textContent || "";
+        dur = dur.replace(/^00:/, "").replace(/^0(\d:)/, "$1");
+        return { t: tx("title").trim(), d: new Date(tx("pubDate")).toISOString(), a: enc && enc.getAttribute("url"), dur, desc: div.textContent.trim().slice(0, 400) };
+      }).filter(e => e.a).sort((a, b) => b.d.localeCompare(a.d));
+    }
+  }
+
+  function pinta() {
+    const q = cerca.value.trim().toLowerCase();
+    visibles = EP.map((e, i) => i).filter(i => !q || (EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc).toLowerCase().includes(q));
+    const tros = visibles.slice(0, mostrats);
+    llista.innerHTML = tros.length ? tros.map(i => {
+      const e = EP[i];
+      return '<li data-i="' + i + '"' + (i === actual ? ' aria-current="true"' : "") + '><button type="button" class="pod-ep">' +
+        '<span class="ico" aria-hidden="true">' + (i === actual && !audio.paused ? "❚❚" : "▶") + "</span>" +
+        '<span class="tx"><span class="t">' + esc(e.t) + '</span><span class="m">' + dataCat(e.d) + (e.dur ? " · " + esc(e.dur) : "") + "</span>" +
+        (e.desc ? '<span class="ds">' + esc(e.desc) + "</span>" : "") + "</span></button></li>";
+    }).join("") : '<li class="pod-buit">Cap episodi no coincideix amb la cerca.</li>';
+    mes.hidden = visibles.length <= mostrats;
+    mes.textContent = "Mostra'n més (" + (visibles.length - mostrats) + ")";
+  }
+
+  function capcal() {
+    const e = EP[actual];
+    $("podAra").textContent = (audio.paused ? "Episodi seleccionat" : "Ara sona") + (actual === 0 ? " · el més recent" : "");
+    $("podTitol").textContent = e.t;
+    $("podData").textContent = dataCat(e.d) + (e.dur ? " · " + e.dur : "");
+    $("podNou").disabled = actual <= 0;
+    $("podVell").disabled = actual >= EP.length - 1;
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: e.t, artist: "La Torre de Guaita", album: dataCat(e.d), artwork: [{ src: $("podImg").src, sizes: "512x512" }] });
+    }
+  }
+
+  function tria(i, sona, temps) {
+    if (i < 0 || i >= EP.length) return;
+    if (i === actual) { if (sona) audio.paused ? audio.play() : audio.pause(); return; }
+    actual = i;
+    audio.src = EP[i].a;
+    audio.playbackRate = VEL[vel];
+    if (temps) audio.addEventListener("loadedmetadata", () => { audio.currentTime = temps; }, { once: true });
+    if (temps && !sona) audio.preload = "metadata";
+    capcal(); pinta(); desa();
+    if (sona) audio.play().catch(() => {});
+  }
+
+  llista.addEventListener("click", ev => {
+    const li = ev.target.closest("li[data-i]");
+    if (li) tria(+li.dataset.i, true);
+  });
+  cerca.addEventListener("input", () => { mostrats = PER_PAGINA; pinta(); });
+  mes.addEventListener("click", () => { mostrats += PER_PAGINA; pinta(); });
+  $("podNou").addEventListener("click", () => tria(actual - 1, !audio.paused));
+  $("podVell").addEventListener("click", () => tria(actual + 1, !audio.paused));
+  $("podVel").addEventListener("click", () => {
+    vel = (vel + 1) % VEL.length;
+    audio.playbackRate = VEL[vel];
+    $("podVel").textContent = String(VEL[vel]).replace(".", ",") + "×";
+    desa();
+  });
+  ["play", "pause"].forEach(t => audio.addEventListener(t, () => { if (actual >= 0) { capcal(); pinta(); desa(); } }));
+  audio.addEventListener("timeupdate", () => { if (Date.now() - darrerDesat > 5000) { darrerDesat = Date.now(); desa(); } });
+  audio.addEventListener("ended", () => { if (actual < EP.length - 1) tria(actual + 1, true); });
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("previoustrack", () => tria(actual - 1, true));
+    navigator.mediaSession.setActionHandler("nexttrack", () => tria(actual + 1, true));
+  }
+
+  carrega().then(ep => {
+    EP = ep;
+    if (!EP.length) throw 0;
+    const g = llegeix();
+    if (g.v) { vel = g.v % VEL.length; $("podVel").textContent = String(VEL[vel]).replace(".", ",") + "×"; }
+    const i = g.a ? EP.findIndex(e => e.a === g.a) : -1;
+    if (i >= 0) tria(i, false, g.t || 0); else tria(0, false);
+  }).catch(() => {
+    $("podAra").textContent = "No s'han pogut carregar els episodis.";
+    llista.innerHTML = '<li class="pod-buit">Torna-ho a provar d\'aquí a una estona, o escolta\'l a <a href="https://laguait.cat/series/latdg/">L\'aguait</a>.</li>';
+  });
+})();

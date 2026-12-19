@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="/assets/css/podcast.css?v=1">
+<section class="pod" id="pod" aria-labelledby="podCap">
+  <h2 id="podCap">Escolta el pòdcast</h2>
+  <div class="pod-reprod">
+    <img id="podImg" src="/assets/img/web/8c672aaa5054407dbd511067564d3d0c.jpg" alt="" width="88" height="88">
+    <div class="pod-info">
+      <p class="pod-ara" id="podAra">Carregant els episodis…</p>
+      <p class="pod-titol" id="podTitol"></p>
+      <p class="pod-data" id="podData"></p>
+    </div>
+  </div>
+  <audio id="podAudio" controls preload="none" controlsList="nodownload noplaybackrate" oncontextmenu="return false"></audio>
+  <div class="pod-ctrl">
+    <button type="button" id="podNou" title="Episodi més nou">⏮ Més nou</button>
+    <button type="button" id="podVel" title="Velocitat de reproducció">1×</button>
+    <button type="button" id="podVell" title="Episodi anterior">Anterior ⏭</button>
+  </div>
+  <label class="ocult" for="podCerca">Cerca un episodi</label>
+  <input type="search" id="podCerca" class="pod-cerca" placeholder="Cerca per títol, data o tema…" autocomplete="off">
+  <ol class="pod-llista" id="podLlista"></ol>
+  <button type="button" class="pod-mes" id="podMes" hidden>Mostra'n més</button>
+</section>
+<script src="/assets/js/podcast.js?v=1" defer></script>
