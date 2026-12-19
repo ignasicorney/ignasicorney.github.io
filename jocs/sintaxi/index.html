@@ -41,6 +41,17 @@ permalink: /jocs/sintaxi/
 .final{text-align:center}.final .gran{font-size:3rem;font-weight:800}
 body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
 @media (max-width:560px){.oracio{font-size:1.2rem}.tall{width:16px}}
+.com{background:#fff8e1;border-left:4px solid #f0b400;border-radius:10px;padding:10px 14px;margin:0 0 12px;line-height:1.5}
+.com summary{cursor:pointer;font-weight:700}
+.com .ex{font-size:1.1rem;margin:8px 0 4px}.com .ex b{color:var(--accent)}
+.com .ex span{display:inline-block;background:#fff;border:2px solid var(--linia);border-radius:8px;padding:2px 8px;margin:2px}
+.com .ex small{display:block;font-size:.8rem;color:var(--suau);text-align:center}
+.compta{font-size:.92rem;color:var(--suau);margin:-6px 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.compta button{font:inherit;font-size:.88rem;padding:4px 10px;border-radius:999px;border:1px solid var(--linia);background:#fff;cursor:pointer}
+.tall.be::after{content:"|";color:var(--ok)}.tall.be{background:var(--ok2)}
+.tall.falta::after{content:"|";color:#e07b1c}.tall.falta{background:#ffe2c4;outline:2px dashed #e07b1c}
+.tall.sobra::after{content:"|";color:var(--mal);text-decoration:line-through}.tall.sobra{background:var(--mal2)}
+.llegtall{font-size:.85rem;color:var(--suau);margin:-8px 0 10px}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
@@ -78,7 +89,7 @@ body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
 
   <div class="carta" id="carta"></div>
 
-  <footer>1) Toca el espacio entre dos palabras para separar los grupos (sujeto, verbo, complementos). 2) Elige la función de cada grupo. 3) Di qué tipo de oración es y comprueba. Si el sujeto está omitido, no hay grupo de sujeto: después de comprobar verás cuál es. Las oraciones son las del banco de análisis de la oración simple, revisadas una a una.</footer>
+  <footer>1) Toca el espacio entre dos palabras para separar todos los grupos: sujeto, verbo (con sus auxiliares) y cada complemento. 2) Elige la función de cada grupo. 3) Di qué tipo de oración es y comprueba. Si el sujeto está omitido, no hay grupo de sujeto: después de comprobar verás cuál es. Las oraciones son las del banco de análisis de la oración simple, revisadas una a una.</footer>
 </div>
 
 <script>
@@ -129,6 +140,12 @@ function grups(q) {
   t.concat([q.mots.length]).forEach((f) => { r.push({ ini, fi: f, text: q.mots.slice(ini, f).join(" ") }); ini = f; });
   return r;
 }
+// Grups correctes que toquen el grup de l'alumne (per dir-li com s'havia de tallar)
+function dinsDe(q, g) {
+  let k = 0; const parts = [];
+  q.x.c.forEach((c) => { const n = netes(c[0]).length, ini = k, fi = k + n; k = fi; if (ini < g.fi && fi > g.ini) parts.push("«" + c[0] + "» (" + NOM[c[1]].replace(" (núcleo del predicado)", "") + ")"); });
+  return parts.length ? '<span class="pista">Aquí había: ' + parts.map(esc).join(" + ") + ".</span>" : "";
+}
 function nivDe(q) { return String(niv === "0" ? 3 : Math.max(Number(niv), q.x.n)); }
 function pinta() {
   const c = $("carta");
@@ -142,12 +159,24 @@ function pinta() {
   const q = P.qs[P.i];
   $("nPreg").textContent = P.i + 1;
   const opts = FUNC[nivDe(q)].map((f) => '<option value="' + f + '">' + esc(NOM[f]) + "</option>").join("");
-  let h = '<div class="pas">1 · Separa los grupos</div><p class="ajuda">Toca el espacio entre dos palabras para poner o quitar una separación.</p><div class="oracio">';
+  let h = '<details class="com"' + (llegeix("sx-com", "1") === "1" ? " open" : "") + ' id="com"><summary>¿Cómo se juega?</summary>' +
+    '<p style="margin:6px 0 0">Corta la oración en <b>todos</b> sus grupos: el <b>sujeto</b>, el <b>verbo</b> (con sus auxiliares, como «fueron recibidos» o «ha comido») y <b>cada complemento</b> por separado. Después, pon la función de cada grupo y el tipo de oración.</p>' +
+    '<div class="ex"><span>Laura<small>Sujeto</small></span> <b>|</b> <span>compró<small>Verbo</small></span> <b>|</b> <span>un libro<small>CD</small></span> <b>|</b> <span>en la feria<small>CC de lugar</small></span></div>' +
+    '<p style="margin:4px 0 0">Tipo: predicativa transitiva (tiene CD). Si el sujeto está omitido («Iremos al cine»), no hay grupo de sujeto.</p></details>';
+  h += '<div class="pas">1 · Separa los grupos</div><p class="ajuda">Toca el espacio entre dos palabras para poner o quitar una separación.</p><div class="oracio">';
   q.mots.forEach((m, i) => {
-    if (i > 0) h += '<button type="button" class="tall' + (q.sel.has(i) ? " on" : "") + '" data-k="' + i + '" aria-label="Separar antes de «' + esc(m) + '»"' + (q.fet ? " disabled" : "") + "></button>";
+    if (i > 0) {
+      let cls = q.sel.has(i) ? " on" : "";
+      if (q.fet) { const bo = q.bons.includes(i), te = q.sel.has(i); cls = bo && te ? " be" : bo ? " falta" : te ? " sobra" : ""; }
+      h += '<button type="button" class="tall' + cls + '" data-k="' + i + '" aria-label="Separar antes de «' + esc(m) + '»"' + (q.fet ? " disabled" : "") + "></button>";
+    }
     h += '<span class="mot">' + esc(m) + "</span>";
   });
-  h += '</div><div class="pas">2 · Pon la función de cada grupo</div><div class="grups">';
+  h += "</div>";
+  const nG = q.sel.size + 1;
+  if (!q.fet) h += '<div class="compta"><span>Ahora tienes <b>' + nG + (nG === 1 ? " grupo" : " grupos") + "</b>.</span>" + (q.pista ? " <span>💡 Esta oración tiene <b>" + q.x.c.length + " grupos</b>.</span>" : ' <button type="button" id="bPista">💡 ¿Cuántos grupos hay?</button>') + "</div>";
+  else if (!q.bons.every((k) => q.sel.has(k)) || [...q.sel].some((k) => !q.bons.includes(k))) h += '<p class="llegtall">En verde, los cortes bien hechos; en naranja, los que faltaban; en rojo, los que sobraban.</p>';
+  h += '<div class="pas">2 · Pon la función de cada grupo</div><div class="grups">';
   const gs = grups(q);
   gs.forEach((g, i) => {
     const k = g.ini + "-" + g.fi;
@@ -156,7 +185,7 @@ function pinta() {
       const funcBona = q.rang[k] || null;
       const be = funcBona && q.funcs[k] === funcBona;
       cls = be ? " ok" : " mal";
-      if (!be) extra = funcBona ? '<span class="corr">✔ ' + esc(NOM[funcBona]) + "</span>" + (PISTA[funcBona] ? '<span class="pista">' + esc(PISTA[funcBona]) + "</span>" : "") : '<span class="corr" style="color:var(--mal)">Este grupo no está bien separado</span>';
+      if (!be) extra = funcBona ? '<span class="corr">✔ ' + esc(NOM[funcBona]) + "</span>" + (PISTA[funcBona] ? '<span class="pista">' + esc(PISTA[funcBona]) + "</span>" : "") : '<span class="corr" style="color:var(--mal)">Este grupo no está bien separado.</span>' + dinsDe(q, g);
     }
     h += '<div class="grup' + cls + '"><span class="t">' + esc(g.text) + '</span><select data-g="' + k + '"' + (q.fet ? " disabled" : "") + '><option value="">— función —</option>' + opts + "</select>" + extra + "</div>";
   });
@@ -170,6 +199,8 @@ function pinta() {
   const st = $("selTipus"); st.value = q.tipus; st.addEventListener("change", () => { q.tipus = st.value; });
   c.querySelectorAll(".tall:not([disabled])").forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.k); if (q.sel.has(k)) q.sel.delete(k); else q.sel.add(k); pinta(); }));
   const bc = $("bComp"); if (bc) bc.addEventListener("click", () => comprova(q));
+  const bp = $("bPista"); if (bp) bp.addEventListener("click", () => { q.pista = true; pinta(); });
+  const cm = $("com"); if (cm) cm.addEventListener("toggle", () => desa("sx-com", cm.open ? "1" : "0"));
   const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.qs.length) acaba(); pinta(); window.scrollTo({ top: $("carta").offsetTop - 10, behavior: "smooth" }); });
 }
 function comprova(q) {
