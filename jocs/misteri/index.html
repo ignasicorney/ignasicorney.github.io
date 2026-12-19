@@ -43,6 +43,9 @@ permalink: /jocs/misteri/
 .sobre span{background:#fff;border:2px solid var(--accent);border-radius:12px;padding:10px 14px;font-weight:700}
 .toca-te{font-weight:700;color:var(--ok)}
 body.dr-alumne .tria{display:none}
+.cara{width:1.9em;height:1.9em;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:2px solid #fff;box-shadow:0 1px 3px #0004}
+td .cara{width:1.6em;height:1.6em}
+.sobre .cara,.gran .cara{width:2.6em;height:2.6em}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
@@ -118,13 +121,33 @@ const S = IC_S.map((ic, i) => [ic, nomCl(CLAUSTRE[i])]);
 function triaSospitosos(llavor) {
   const r = rng((llavor ^ 0x5bd1e995) >>> 0), v = CLAUSTRE.slice();
   for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
-  for (let k = 0; k < 6; k++) { CARTES[k].nom = nomCl(v[k]); CARTES[k].ic = IC_S[k]; }
+  for (let k = 0; k < 6; k++) { CARTES[k].base = v[k][0]; CARTES[k].nom = nomCl(v[k]); CARTES[k].ic = IC_S[k]; }
 }
 const O = [["🎒", "la motxilla"], ["🎸", "la funda de la guitarra"], ["🧹", "el carretó de la neteja"], ["📦", "la caixa de cartró"], ["⚽", "la bossa d'esport"], ["📕", "el diccionari buidat"]];
 const L = [["📚", "la biblioteca"], ["🏀", "el gimnàs"], ["🧪", "el laboratori"], ["🍽️", "la cantina"], ["🌳", "el pati"], ["🎵", "l'aula de música"], ["☕", "la sala de professors"], ["🛎️", "la consergeria"], ["💻", "l'aula d'informàtica"]];
 const CARTES = S.map((x) => ({ cat: 0, ic: x[0], nom: x[1] })).concat(O.map((x) => ({ cat: 1, ic: x[0], nom: x[1] })), L.map((x) => ({ cat: 2, ic: x[0], nom: x[1] })));  // 0-5, 6-11, 12-20
 const CAT = [[0, 6], [6, 12], [12, 21]];
 const nomC = (c) => CARTES[c].ic + " " + CARTES[c].nom;
+// 19.12.2026: fotos de l'orla del claustre. Només surten als ordinadors on la Bitàcola té desada la clau de l'orla
+// (els de l'Ignasi); als dels alumnes, només els noms. Les fotos continuen xifrades al repo.
+const FOTOS = new Map();
+const ALIES_ORLA = { "Meritxell Martínez": "Xell Martínez", "Toni Rocha": "Antonio Rocha" };
+const tokN = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[·.,'’()-]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+const fotoC = (c) => { const x = CARTES[c]; const f = x && x.cat === 0 && x.base ? FOTOS.get(tokN(ALIES_ORLA[x.base] || x.base)) : null; return f ? '<img class="cara" src="' + f + '" alt="">' : ""; };
+(async () => {
+  let k = ""; try { k = localStorage.getItem("tauler.orlaClaustreClau") || ""; } catch (e) {}
+  if (!k || !window.crypto || !crypto.subtle) return;
+  try {
+    const b64 = k.replace(/-/g, "+").replace(/_/g, "/");
+    const kb = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (ch) => ch.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+    const r = await fetch("/tauler/orla-claustre.bin?v=2627"); if (!r.ok) return;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12))));
+    (d.claustre || []).forEach((sec) => sec.gent.forEach((p) => { if (p.img) FOTOS.set(tokN(p.nom), URL.createObjectURL(new Blob([Uint8Array.from(atob(p.img), (ch) => ch.charCodeAt(0))], { type: "image/webp" }))); }));
+    try { if (ONL) pintaOnl(); else if (G) pinta(); } catch (e) {}
+  } catch (e) {}
+})();
 const NOMS_BOT = ["Agatha", "Hèrcules", "Sherlock", "Miss Marple", "Petra Delicado"];
 let nr = Number(llegeix("mis-nr", "3")); if (![2, 3, 4, 5].includes(nr)) nr = 3;
 let niv = llegeix("mis-niv", "2"); if (!["1", "2"].includes(niv)) niv = "2";
@@ -246,7 +269,7 @@ function xips() {
   const jo = jugadorJo(), meves = G && jo >= 0 ? G.mans[jo] : [];
   [["xS", 0], ["xO", 1], ["xL", 2]].forEach(([id, cat]) => {
     const [a, b] = CAT[cat]; let h = "";
-    for (let c = a; c < b; c++) h += '<button type="button" class="xip' + (meves.includes(c) ? " meva" : "") + '" data-c="' + c + '" aria-pressed="' + (triat[cat] === c) + '">' + esc(nomC(c)) + "</button>";
+    for (let c = a; c < b; c++) h += '<button type="button" class="xip' + (meves.includes(c) ? " meva" : "") + '" data-c="' + c + '" aria-pressed="' + (triat[cat] === c) + '">' + fotoC(c) + esc(nomC(c)) + "</button>";
     $(id).innerHTML = h;
   });
 }
@@ -278,7 +301,7 @@ function notes() {
       if (e && jo >= 0 && e.mans[jo].includes(c)) { m = "🃏 teva"; cls = "no"; fora = true; }
       else if (vistes[c] !== undefined) { m = "👁 " + esc(String(e.noms[vistes[c]]).replace(/^\S+ /, "").slice(0, 10)); cls = "no"; fora = true; }
       else { const v = marques[c] || ""; m = v === "x" ? "✗" : v === "?" ? "?" : v === "v" ? "✓" : "·"; cls = v === "x" ? "no" : v === "?" ? "dubte" : v === "v" ? "si" : ""; fora = v === "x"; }
-      h += '<tr class="' + (fora ? "fora" : "") + '"><td>' + esc(nomC(c)) + '</td><td class="m ' + cls + '" data-c="' + c + '">' + m + "</td></tr>";
+      h += '<tr class="' + (fora ? "fora" : "") + '"><td>' + fotoC(c) + esc(nomC(c)) + '</td><td class="m ' + cls + '" data-c="' + c + '">' + m + "</td></tr>";
     }
   });
   $("notes").innerHTML = h;
@@ -291,10 +314,10 @@ function pintaComu(e, jo, extra) {
   if (e.fi >= 0 || (jo >= 0 && e.fora[jo])) {
     res.hidden = false;
     res.innerHTML = (e.fi >= 0 ? '<div class="gran">' + (e.fi === jo ? "🏆 Has resolt el misteri!" : "🔎 " + esc(e.noms[e.fi]) + " ha resolt el misteri.") + "</div>" : '<div class="gran">❌ T\'has equivocat i quedes eliminat.</div>') +
-      '<p>La solució era:</p><div class="sobre">' + e.sol.map((c) => "<span>" + esc(nomC(c)) + "</span>").join("") + "</div>";
+      '<p>La solució era:</p><div class="sobre">' + e.sol.map((c) => "<span>" + fotoC(c) + esc(nomC(c)) + "</span>").join("") + "</div>";
   } else if (u && u.j === jo) {
     res.hidden = false;
-    res.innerHTML = u.qui < 0 ? '<div class="gran">🤫 Ningú no té cap d\'aquestes cartes!</div><p>Les que no siguin teves… potser són la solució.</p>' : '<div class="gran">' + esc(e.noms[u.qui]) + " t'ensenya: " + esc(nomC(u.carta)) + "</div>";
+    res.innerHTML = u.qui < 0 ? '<div class="gran">🤫 Ningú no té cap d\'aquestes cartes!</div><p>Les que no siguin teves… potser són la solució.</p>' : '<div class="gran">' + esc(e.noms[u.qui]) + " t'ensenya: " + fotoC(u.carta) + esc(nomC(u.carta)) + "</div>";
   } else res.hidden = true;
   xips(); notes();
 }

@@ -1903,6 +1903,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     { let nou = false;   // així també les té l'altre ordinador
       if (k && !dades.orlesClau) { dades.orlesClau = k; nou = true; }
       if (kc && !dades.orlaClaustreClau) { dades.orlaClaustreClau = kc; nou = true; }
+      if (kc && lsLlegeix("tauler.orlaClaustreClau") !== kc) lsEscriu("tauler.orlaClaustreClau", kc);   // 19.12.2026: perquè el joc del Misteri hi pugui posar les fotos
       if (nou) desa(); }
     orlesPromesa = (async () => {
       try {
