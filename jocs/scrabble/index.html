@@ -1001,7 +1001,7 @@ function configuracio(modeInicial, codiInicial) {
   const quants = (id) => '<div class="et">Jugadors</div><div class="opc" role="group" id="' + id + '">' + [2, 3, 4].map((x) => '<button type="button" class="pastilla" data-n="' + x + '">' + x + "</button>").join("") + "</div>";
   const tempsHTML = '<div class="et">Temps per jugada</div><div class="opc" role="group" aria-label="Temps per jugada">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"]].map(([x, t]) => '<button type="button" class="pastilla" data-t="' + x + '">' + t + "</button>").join("") + "</div>";
   const pistesHTML = '<div class="et">Pistes per jugador</div><div class="opc" role="group" aria-label="Pistes per jugador">' + [[0, "Cap"], [1, "1"], [3, "3"], [5, "5"], [-1, "Sense límit"]].map(([x, t]) => '<button type="button" class="pastilla" data-pi="' + x + '">' + t + "</button>").join("") + "</div>";
-  m.innerHTML = '<div><h2>Partida nova</h2>' +
+  m.innerHTML = '<div><h2>Partida nova <button type="button" class="boto clar" style="float:right;font-size:.8rem" onclick="window.scrProfe && scrProfe()">👩‍🏫 Mode professor</button></h2>' +
     '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
     '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + tempsHTML + pistesHTML + '<div id="noms"></div>' +
       '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
@@ -1131,6 +1131,60 @@ document.addEventListener("keydown", (e) => {
     if (g && g.taulell && g.taulell.length === 225) { J = g; if (!Array.isArray(J.punts)) J = null; else visible = !J.amaga || J.fi; }
   } catch (e) {}
   if (J) pinta(); else configuracio();
+})();
+</script>
+<script>
+// 19.12.2026: mode professor: segueix totes les partides en línia dels darrers dos dies (es refresca sol)
+(function () {
+  const esc2 = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const cap = document.querySelector("header"); if (!cap || !window.Jocs) return;
+  const bp = document.createElement("button"); bp.type = "button"; bp.className = "boto clar sp-profe"; bp.textContent = "👩‍🏫 Mode professor"; cap.appendChild(bp);
+  const st = document.createElement("style");
+  st.textContent = "#spPanell{position:fixed;inset:0;background:#f6f5f2;z-index:9999;overflow:auto}#spPanell .sp-c{max-width:1100px;margin:0 auto;padding:14px}#spPanell .sp-cap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#spPanell h2{margin:0;flex:1;font-size:1.25rem}" +
+    ".sp-ll{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:12px}.sp-p{background:#fff;border:1px solid #e3e1db;border-radius:14px;padding:12px}.sp-p h3{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;gap:6px}.sp-p h3 small{color:#6b6b66;font-weight:400}" +
+    ".sp-j{display:flex;align-items:center;gap:6px;margin:3px 0}.sp-j.toca{font-weight:700}.sp-j .pt{margin-left:auto;font-variant-numeric:tabular-nums}.sp-on{width:8px;height:8px;border-radius:50%;background:#bbb;flex:none}.sp-on.si{background:#3a8f57}" +
+    ".sp-t{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:#e3e1db;border:1px solid #e3e1db;margin-top:8px;max-width:260px}.sp-t span{aspect-ratio:1;background:#fbfaf6;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}.sp-t span.l{background:#f3d9a4}.sp-d{color:#6b6b66;font-size:.85rem;margin-top:6px}.sp-profe{margin-left:6px}";
+  document.head.appendChild(st);
+  let timer = null;
+  const tanca = () => { clearInterval(timer); const d = document.getElementById("spPanell"); if (d) d.remove(); };
+  const FASE = { espera: "⏳ Esperant jugadors", joc: "▶️ En joc", final: "🏁 Acabada" };
+  const hora = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  async function pinta(d) {
+    const cos = d.querySelector("#spCos");
+    try {
+      const r = await Jocs.api("/api/scrabble/actives", { profe: true });
+      const ps = r.partides || [];
+      cos.innerHTML = ps.length ? '<div class="sp-ll">' + ps.map((p) => '<div class="sp-p"><h3><span>Partida ' + esc2(p.codi) + " · " + (p.ll === "es" ? "castellà" : "català") + "</span><small>" + FASE[p.fase] + "</small></h3>" +
+        p.jugadors.map((j, k) => '<div class="sp-j' + (p.fase === "joc" && k === p.torn ? " toca" : "") + '"><span class="sp-on' + (j.con ? " si" : "") + '"></span>' + esc2(j.av ? j.av + " " : "") + esc2(j.nom) + (p.fase === "joc" && k === p.torn ? " ✏️" : "") + '<span class="pt">' + j.punts + "</span></div>").join("") +
+        (p.fase === "espera" ? '<div class="sp-d">' + p.jugadors.length + " de " + p.n + " jugadors</div>" : "") +
+        (p.darrera ? '<div class="sp-d">Última jugada: ' + esc2(p.darrera.qui) + " · " + esc2(p.darrera.txt) + (p.darrera.p ? " (+" + p.darrera.p + ")" : "") + "</div>" : "") +
+        '<div class="sp-t">' + p.taulell.map((c) => '<span class="' + (c ? "l" : "") + '">' + esc2(c) + "</span>").join("") + "</div>" +
+        '<div class="sp-d">' + p.jugades + " jugades · queden " + p.bossa + " fitxes a la bossa · " + hora(p.mogut) + "</div></div>").join("") + "</div>"
+        : "<p>No hi ha cap partida en línia dels darrers dos dies.</p>";
+    } catch (e) {
+      if (/Clau/.test(e.message)) { Jocs.posaClauProfe(null); return demanaClau(d, "Clau incorrecta."); }
+      cos.innerHTML = "<p>" + esc2(e.message === "Failed to fetch" ? "No hi ha connexió amb el servidor." : e.message) + "</p>";
+    }
+  }
+  function demanaClau(d, avis) {
+    clearInterval(timer);
+    d.querySelector("#spCos").innerHTML = '<p>Escriu la clau del professor (la mateixa a tots els jocs).</p><input id="spK" type="password" autocomplete="off" style="font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #e3e1db"> <button type="button" class="boto" id="spOk">Entra</button><p style="color:#c33">' + esc2(avis || "") + "</p>";
+    const go = () => { const k = d.querySelector("#spK").value.trim(); if (!k) return; Jocs.posaClauProfe(k); obre(); };
+    d.querySelector("#spOk").addEventListener("click", go); d.querySelector("#spK").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+  function obre() {
+    tanca();
+    const d = document.createElement("div"); d.id = "spPanell";
+    d.innerHTML = '<div class="sp-c"><div class="sp-cap"><h2>👩‍🏫 Partides en línia de Paraules encreuades</h2><button type="button" class="boto clar" id="spRef">↻ Actualitza</button><button type="button" class="boto clar" id="spTanca">← Torna al joc</button></div><p class="sp-d">Es veuen les partides dels darrers dos dies, amb qui juga, els punts, a qui toca i el taulell. S\'actualitza sola cada 10 segons. ● verd: connectat.</p><div id="spCos"><p>Carregant…</p></div></div>';
+    document.body.appendChild(d);
+    d.querySelector("#spTanca").addEventListener("click", tanca);
+    d.querySelector("#spRef").addEventListener("click", () => pinta(d));
+    if (!Jocs.clauProfe()) return demanaClau(d);
+    pinta(d); timer = setInterval(() => pinta(d), 10000);
+  }
+  bp.addEventListener("click", obre);
+  window.scrProfe = obre;
+  if (new URLSearchParams(location.search).has("profe")) obre();
 })();
 </script>
 <script src="../violentometre.js"></script>

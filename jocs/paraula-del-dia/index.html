@@ -42,6 +42,7 @@ footer{color:var(--suau);font-size:.8rem;margin-top:22px}
 </style>
 <script src="../comu.js"></script>
 <script src="../dades/paraules-dia.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -115,6 +116,35 @@ function pinta() {
 }
 document.querySelectorAll("[data-ll]").forEach((b) => b.addEventListener("click", () => { ll = b.dataset.ll; try { localStorage.setItem("pdd-ll", ll); } catch (e) {} pinta(); }));
 pinta();
+
+// 19.12.2026: en directe, el professor reparteix una tanda de paraules (del banc) i veu com va cada alumne
+function jugaTanda(d) {
+  ll = d.ll; const t = TX[ll]; let i = 0, be = 0;
+  document.querySelectorAll("[data-ll]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ll === ll)));
+  $("tArx").hidden = true; $("arxiu").hidden = true;
+  const una = () => {
+    if (i >= d.items.length) { $("carta").innerHTML = '<div class="data">' + (ll === "ca" ? "Fi de la tanda" : "Fin de la tanda") + '</div><p class="mot">' + be + " / " + d.items.length + "</p>"; return; }
+    const it = d.items[i], p = PARAULES_DIA[ll][it.w];
+    $("carta").innerHTML = '<div class="data">' + (i + 1) + " / " + d.items.length + '</div><p class="mot">' + esc(p[0]) + '</p><div class="cat">' + esc(p[1]) + '</div><div class="preg">' + t.preg + '</div><div class="ops">' + it.ops.map((o, k) => '<button type="button" class="op" data-k="' + k + '">' + esc(o) + "</button>").join("") + '</div><div id="sol"></div>';
+    document.querySelectorAll(".op").forEach((b) => b.addEventListener("click", () => {
+      const k = Number(b.dataset.k), bona = it.ops.indexOf(p[2]); if (k === bona) be++;
+      document.querySelectorAll(".op").forEach((x, j) => { x.disabled = true; if (j === bona) x.classList.add("be"); else if (j === k) x.classList.add("mal"); });
+      Directe.progres({ punts: be * 10, encerts: be, total: d.items.length, fet: i + 1 >= d.items.length, detall: be + " de " + (i + 1) });
+      $("sol").innerHTML = '<p class="def"><b>' + esc(p[0]) + "</b>: " + esc(p[2]) + '</p><p class="ex">' + esc(p[3]) + '</p><button type="button" class="pastilla" id="seg" style="margin-top:10px">' + (ll === "ca" ? "Següent →" : "Siguiente →") + "</button>";
+      $("seg").addEventListener("click", () => { i++; una(); });
+    }));
+  };
+  una();
+}
+if (window.Directe) Directe.configura({
+  joc: "paraula-dia", nom: "La paraula del dia", temps: 300, quantitat: { et: "Paraules", v: [5, 10, 15], def: 5 },
+  tema: () => (ll === "ca" ? "Català" : "Castellano") + " · tanda de paraules",
+  prepara: (n) => {
+    const B = PARAULES_DIA[ll], idx = [...B.keys()].sort(() => Math.random() - 0.5).slice(0, n || 5);
+    return { ll, items: idx.map((w) => { const alt = [...B.keys()].filter((x) => x !== w).sort(() => Math.random() - 0.5).slice(0, 2); return { w, ops: [w, ...alt].map((x) => B[x][2]).sort(() => Math.random() - 0.5) }; }) };
+  },
+  juga: jugaTanda
+});
 </script>
 </body>
 </html>

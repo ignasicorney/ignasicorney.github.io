@@ -14,6 +14,7 @@ permalink: /jocs/catala-facil/
 <link rel="stylesheet" href="../estil.css">
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
+<script src="../directe.js"></script>
 <script src="../dades/catala-facil-preguntes.js"></script>
 <style>
 .cont{max-width:1000px}
@@ -418,8 +419,11 @@ function finalHTML(encerts, total, extra) {
   return '<div class="final"><h2>' + (pc >= 80 ? "Molt bé! 🎉" : pc >= 50 ? "Ben fet! 👍" : "A practicar una mica més 💪") + '</h2><div class="gran">' + encerts + " / " + total + "</div>" + (extra || "") + '<p><button class="boto" type="button" id="bTorna">↻ Torna-hi</button></p></div>';
 }
 // Partida a mitges: després de cada resposta
-function enCursCF(tipus, fetes, ok, detall) { if (fetes < A.qs.length) E.enCurs({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts: ok, punts: ok, fetes, total: A.qs.length, detall }); }
+const temaCF = (tipus) => "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus;
+function dirCF(tipus, ok, fetes, total, fet, detall) { if (window.Directe) Directe.progres({ punts: ok * 10, encerts: ok, total, fet, detall: (detall || "").slice(0, 300) || ok + " de " + fetes, tema: () => temaCF(tipus) }); }
+function enCursCF(tipus, fetes, ok, detall) { dirCF(tipus, ok, fetes, A.qs.length, false, detall); if (fetes < A.qs.length) E.enCurs({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts: ok, punts: ok, fetes, total: A.qs.length, detall }); }
 function registra(tipus, encerts, total, detall) {
+  dirCF(tipus, encerts, total, total, true, detall);
   E.registra({ joc: "catala-facil", tema: "Episodi " + numEp(ep) + " · " + titolNet(ep) + " · " + tipus, encerts, total, punts: encerts, detall });
 }
 
@@ -584,6 +588,19 @@ E.pissarra($("bPissarra"));
   tria(e, false, pos && pos.id === e.id ? pos.t : 0);
   aplicaRitme(); $("subs").classList.toggle("on", subsOn);
 })();
+</script>
+<script>
+// 19.12.2026: partida en directe: el professor tria l'episodi i l'activitat, i veu com va cada alumne
+const NOMS_ACT = { comprensio: "Comprensió", completa: "Escolta i completa", pronuncia: "Pronunciació", transcripcio: "Transcripció" };
+if (window.Directe) Directe.configura({
+  joc: "catala-facil", nom: "Català fàcil", temps: 1200,
+  tema: () => ep ? temaCF(NOMS_ACT[act] || act) : "Català fàcil",
+  prepara: () => { if (!ep) throw new Error("Tria primer l'episodi (i l'activitat) que han de fer els alumnes."); return { n: numEp(ep), act: act === "transcripcio" ? "comprensio" : act }; },
+  juga: (d) => {
+    const vés = () => { if (!EPS.length) return setTimeout(vés, 300); act = d.act; marcaAct(act); vesA(d.n); };
+    vés();
+  }
+});
 </script>
 <script src="../violentometre.js"></script>
 </body>

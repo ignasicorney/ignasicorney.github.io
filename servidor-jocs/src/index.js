@@ -100,10 +100,21 @@ export default {
           const codi = codiNou(6);
           const partida = env.PARTIDA.get(env.PARTIDA.idFromName("scr:" + codi));
           const r = await partida.fetch("https://partida/crea", { method: "POST", body: JSON.stringify({ ...cos, codi }) });
-          if (r.status === 200) return json({ codi });
+          if (r.status === 200) {
+            // 19.12.2026: índex de partides perquè el professor les pugui seguir
+            try { await env.PARTIDA.get(env.PARTIDA.idFromName("scr-index")).fetch("https://partida/idx-afegeix", { method: "POST", body: JSON.stringify({ codi }) }); } catch (e) {}
+            return json({ codi });
+          }
           if (r.status === 400) return error(await r.text());
         }
         return error("No s'ha pogut crear la partida", 500);
+      }
+      // 19.12.2026: el professor segueix les partides de Paraules encreuades dels darrers dos dies
+      if (p === "/api/scrabble/actives") {
+        if (!esProfe(req, env)) return error("Clau incorrecta", 401);
+        const codis = await (await env.PARTIDA.get(env.PARTIDA.idFromName("scr-index")).fetch("https://partida/idx-llista")).json();
+        const llista = await Promise.all(codis.map(async (c) => { try { const r = await env.PARTIDA.get(env.PARTIDA.idFromName("scr:" + c)).fetch("https://partida/resum"); return r.ok ? await r.json() : null; } catch (e) { return null; } }));
+        return json({ partides: llista.filter(Boolean).sort((a, b) => (b.mogut || 0) - (a.mogut || 0)) });
       }
       const mScr = p.match(/^\/ws\/scrabble\/(\d{6})$/);
       if (mScr) {
@@ -706,6 +717,27 @@ export class Partida {
       let v = await this.ctx.storage.get("vapid");
       if (!v) { v = await creaClausVapid(); await this.ctx.storage.put("vapid", v); }
       return new Response(JSON.stringify(v));
+    }
+    // 19.12.2026: índex de partides (objecte «scr-index») i resum d'una partida per al professor
+    if (url.pathname === "/idx-afegeix") {
+      const { codi } = await req.json();
+      const idx = (await this.ctx.storage.get("idx")) || {}, ara = Date.now();
+      for (const c of Object.keys(idx)) if (ara - idx[c] > SET_DIES) delete idx[c];
+      idx[codi] = ara;
+      await this.ctx.storage.put("idx", idx);
+      return new Response("ok");
+    }
+    if (url.pathname === "/idx-llista") {
+      const idx = (await this.ctx.storage.get("idx")) || {}, ara = Date.now();
+      return new Response(JSON.stringify(Object.keys(idx).filter((c) => ara - idx[c] < 2 * 86400000)));
+    }
+    if (url.pathname === "/resum") {
+      const est = await this.carrega();
+      if (!est) return new Response("no", { status: 404 });
+      const h = est.hist[est.hist.length - 1] || null;
+      return new Response(JSON.stringify({ codi: est.codi, ll: est.ll, fase: est.fase, n: est.n, torn: est.torn, mogut: est.mogut || est.creat || 0, bossa: est.bossa.length,
+        jugadors: est.jugadors.map((x, i) => ({ nom: x.nom, av: x.av || "", punts: x.punts, fitxes: x.far.length, con: this.connectat(i) })),
+        darrera: h ? { qui: h.qui, txt: h.txt, p: h.p || 0 } : null, jugades: est.hist.length, taulell: est.taulell.map((c) => c ? (c.as || c.l) : "") }));
     }
     if (url.pathname === "/crea") {
       if (await this.carrega()) return new Response("ocupada", { status: 409 });
