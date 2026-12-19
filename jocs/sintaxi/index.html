@@ -1,0 +1,203 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/sintaxi/
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Analiza la oración</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.pas{font-weight:700;color:var(--suau);font-size:.9rem;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 6px}
+.oracio{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;font-size:1.4rem;line-height:1.3;margin:6px 0 14px}
+.mot{padding:6px 4px}
+.tall{all:unset;cursor:pointer;width:18px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:transparent;font-weight:700}
+.tall:hover{background:#f0ede6;color:var(--suau)}
+.tall:focus-visible{outline:2px solid var(--accent)}
+.tall.on{color:var(--accent);background:#fbe9e4}
+.tall.on::after{content:"|";color:var(--accent);font-size:1.6rem}
+.tall:not(.on)::after{content:"·"}
+.tall[disabled]{cursor:default}
+.grups{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.grup{border:2px solid var(--linia);border-radius:12px;padding:8px 10px;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:120px;flex:1 1 150px;max-width:100%}
+.grup .t{font-size:1.1rem;font-weight:600}
+.grup select,.tipus select{font:inherit;font-size:1rem;padding:6px 8px;border-radius:8px;border:1px solid var(--linia);background:#fff;max-width:100%}
+.grup.ok{border-color:var(--ok);background:var(--ok2)}
+.grup.mal{border-color:var(--mal);background:var(--mal2)}
+.grup .corr{font-size:.92rem;color:var(--ok);font-weight:700}
+.grup .pista{font-size:.85rem;color:var(--suau)}
+.tipus{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.tipus.ok select{border-color:var(--ok);background:var(--ok2)}.tipus.mal select{border-color:var(--mal);background:var(--mal2)}
+.sol{background:#f6f5f2;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.5}
+.sol b{color:var(--accent)}
+.botons{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.ajuda{font-size:.92rem;color:var(--suau);margin:0 0 8px}
+.final{text-align:center}.final .gran{font-size:3rem;font-weight:800}
+body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
+@media (max-width:560px){.oracio{font-size:1.2rem}.tall{width:16px}}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🌳 Analiza la oración</h1>
+    <p class="sub">Separa los grupos de la oración, di qué función tiene cada uno y qué tipo de oración es</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="niv"><span class="et">Nivel</span>
+      <button type="button" class="pastilla" data-v="1">1 · Sujeto, CD, CI, atributo y CC</button>
+      <button type="button" class="pastilla" data-v="2">2 · Régimen, predicativo y agente</button>
+      <button type="button" class="pastilla" data-v="3">3 · Impersonales y «se»</button>
+      <button type="button" class="pastilla" data-v="0">Todo mezclado</button>
+    </div>
+    <div class="fila" data-grup="n"><span class="et">Oraciones</span>
+      <button type="button" class="pastilla" data-v="5">5</button>
+      <button type="button" class="pastilla" data-v="10">10</button>
+      <button type="button" class="pastilla" data-v="15">15</button>
+    </div>
+  </div>
+
+  <div class="marc">
+    <span class="xifra"><b id="nPreg">1</b> <small>/ <span id="nN">5</span></small></span>
+    <span class="xifra"><b id="nPerf">0</b> <small>perfectas</small></span>
+    <button class="boto clar" id="bNova" type="button">↻ Nueva tanda</button>
+    <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa i lletra grossa">⛶ Pissarra</button>
+  </div>
+
+  <div class="carta" id="carta"></div>
+
+  <footer>1) Toca el espacio entre dos palabras para separar los grupos (sujeto, verbo, complementos). 2) Elige la función de cada grupo. 3) Di qué tipo de oración es y comprueba. Si el sujeto está omitido, no hay grupo de sujeto: después de comprobar verás cuál es. Las oraciones son las del banco de análisis de la oración simple, revisadas una a una.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const NOM = { S: "Sujeto", V: "Verbo (núcleo del predicado)", CD: "Complemento directo", CI: "Complemento indirecto", ATR: "Atributo", CRV: "Complemento de régimen", CPVO: "Complemento predicativo", CAG: "Complemento agente",
+  CCT: "CC de tiempo", CCL: "CC de lugar", CCM: "CC de modo", CCCANT: "CC de cantidad", CCCOMP: "CC de compañía", CCINS: "CC de instrumento", CCFIN: "CC de finalidad", CCCAU: "CC de causa", MI: "Marca de impersonalidad («se»)", MPR: "Marca de pasiva refleja («se»)" };
+const PISTA = { S: "Concuerda en número y persona con el verbo.", CD: "Se puede sustituir por lo, la, los, las.", CI: "Se puede sustituir por le o les.", ATR: "Va con ser, estar o parecer y se puede sustituir por «lo».",
+  CRV: "Lleva una preposición que exige el verbo (confiar en, hablar de…).", CPVO: "Va con un verbo predicativo y concuerda con el sujeto o con el CD.", CAG: "En la pasiva, indica quién hace la acción; va con «por».",
+  MI: "Impersonal refleja: no hay sujeto y el verbo va en singular.", MPR: "Pasiva refleja: el sujeto concuerda con el verbo (se venden pisos)." };
+const TIPUS = { cop: "Copulativa", tr: "Predicativa transitiva", intr: "Predicativa intransitiva", pas: "Pasiva perifrástica", pr: "Pasiva refleja", imp: "Impersonal", refl: "Reflexiva", rec: "Recíproca" };
+// Funcions que surten al desplegable segons el nivell
+const FUNC = {
+  1: ["S", "V", "CD", "CI", "ATR", "CCT", "CCL", "CCM", "CCCANT", "CCCOMP"],
+  2: ["S", "V", "CD", "CI", "ATR", "CRV", "CPVO", "CAG", "CCT", "CCL", "CCM", "CCCANT", "CCCOMP", "CCINS", "CCFIN", "CCCAU"],
+  3: Object.keys(NOM)
+};
+const netes = (s) => s.replace(/[.,;:¡!¿?«»"]/g, "").split(/\s+/).filter(Boolean);
+
+let niv = llegeix("sx-niv", "1"); if (!["0", "1", "2", "3"].includes(niv)) niv = "1";
+let N = Number(llegeix("sx-n", "5")); if (![5, 10, 15].includes(N)) N = 5;
+let ORA = [], P = null;
+// Oracions ja vistes en aquest aparell (no es repeteixen fins que s'han vist totes les del nivell)
+const VISTES = new Set(JSON.parse(llegeix("sx-vistes", "[]")));
+const desaVistes = () => desa("sx-vistes", JSON.stringify([...VISTES].slice(-400)));
+
+async function carrega() {
+  if (ORA.length) return;
+  ORA = await (await fetch("../preguntes/oracions-es.json", { cache: "no-cache" })).json();
+}
+function nova() {
+  const pool = ORA.filter((x) => niv === "0" || String(x.n) === niv);
+  let lliures = pool.filter((x) => !VISTES.has(x.o));
+  if (lliures.length < N) { pool.forEach((x) => VISTES.delete(x.o)); lliures = pool.slice(); }
+  const qs = barreja(lliures).slice(0, N).map((x) => {
+    const mots = netes(x.o), talls = [];
+    const rang = {}; let k = 0;
+    x.c.forEach((g, i) => { const ini = k; k += netes(g[0]).length; rang[ini + "-" + k] = g[1]; if (i < x.c.length - 1) talls.push(k); });
+    return { x, mots, bons: talls, rang, sel: new Set(), funcs: {}, tipus: "", fet: false };
+  });
+  P = { qs, i: 0, perf: 0, grupsOk: 0, grupsTot: 0, fi: false };
+  $("nN").textContent = qs.length;
+  pinta();
+}
+// Grups que ha fet l'alumne a partir dels talls: [{ ini, fi, text }]
+function grups(q) {
+  const t = [...q.sel].sort((a, b) => a - b), r = []; let ini = 0;
+  t.concat([q.mots.length]).forEach((f) => { r.push({ ini, fi: f, text: q.mots.slice(ini, f).join(" ") }); ini = f; });
+  return r;
+}
+function nivDe(q) { return String(niv === "0" ? 3 : Math.max(Number(niv), q.x.n)); }
+function pinta() {
+  const c = $("carta");
+  $("nPerf").textContent = P.perf;
+  if (P.fi) {
+    const n = P.qs.length;
+    c.innerHTML = '<div class="final"><h2>Fin de la tanda</h2><div class="gran">' + P.perf + " / " + n + '</div><p>oraciones perfectas · ' + P.grupsOk + " de " + P.grupsTot + ' grupos bien analizados</p><div class="botons" style="justify-content:center"><button class="boto" id="bAltra" type="button">Otra tanda</button></div></div>';
+    $("bAltra").addEventListener("click", nova);
+    return;
+  }
+  const q = P.qs[P.i];
+  $("nPreg").textContent = P.i + 1;
+  const opts = FUNC[nivDe(q)].map((f) => '<option value="' + f + '">' + esc(NOM[f]) + "</option>").join("");
+  let h = '<div class="pas">1 · Separa los grupos</div><p class="ajuda">Toca el espacio entre dos palabras para poner o quitar una separación.</p><div class="oracio">';
+  q.mots.forEach((m, i) => {
+    if (i > 0) h += '<button type="button" class="tall' + (q.sel.has(i) ? " on" : "") + '" data-k="' + i + '" aria-label="Separar antes de «' + esc(m) + '»"' + (q.fet ? " disabled" : "") + "></button>";
+    h += '<span class="mot">' + esc(m) + "</span>";
+  });
+  h += '</div><div class="pas">2 · Pon la función de cada grupo</div><div class="grups">';
+  const gs = grups(q);
+  gs.forEach((g, i) => {
+    const k = g.ini + "-" + g.fi;
+    let cls = "", extra = "";
+    if (q.fet) {
+      const funcBona = q.rang[k] || null;
+      const be = funcBona && q.funcs[k] === funcBona;
+      cls = be ? " ok" : " mal";
+      if (!be) extra = funcBona ? '<span class="corr">✔ ' + esc(NOM[funcBona]) + "</span>" + (PISTA[funcBona] ? '<span class="pista">' + esc(PISTA[funcBona]) + "</span>" : "") : '<span class="corr" style="color:var(--mal)">Este grupo no está bien separado</span>';
+    }
+    h += '<div class="grup' + cls + '"><span class="t">' + esc(g.text) + '</span><select data-g="' + k + '"' + (q.fet ? " disabled" : "") + '><option value="">— función —</option>' + opts + "</select>" + extra + "</div>";
+  });
+  h += '</div><div class="pas">3 · ¿Qué tipo de oración es?</div><div class="tipus' + (q.fet ? (q.tipus === q.x.t ? " ok" : " mal") : "") + '"><select id="selTipus"' + (q.fet ? " disabled" : "") + '><option value="">— tipo —</option>' + Object.keys(TIPUS).map((t) => '<option value="' + t + '">' + TIPUS[t] + "</option>").join("") + "</select>" + (q.fet && q.tipus !== q.x.t ? ' <span class="corr" style="color:var(--ok);font-weight:700">✔ ' + TIPUS[q.x.t] + "</span>" : "") + "</div>";
+  if (q.fet) {
+    h += '<div class="sol"><b>Análisis:</b> ' + q.x.c.map((g) => "[" + esc(g[0]) + "] " + esc(NOM[g[1]])).join(" · ") + (q.x.so ? "<br><b>Sujeto omitido:</b> " + esc(q.x.so) : "") + "<br><b>Tipo:</b> " + TIPUS[q.x.t] + ".</div>";
+    h += '<div class="botons"><button class="boto" id="bSeg" type="button">' + (P.i + 1 < P.qs.length ? "Siguiente ▶" : "Ver el resultado") + "</button></div>";
+  } else h += '<div class="botons"><button class="boto" id="bComp" type="button">✔ Comprobar</button></div>';
+  c.innerHTML = h;
+  c.querySelectorAll("select[data-g]").forEach((s) => { s.value = q.funcs[s.dataset.g] || ""; s.addEventListener("change", () => { q.funcs[s.dataset.g] = s.value; }); });
+  const st = $("selTipus"); st.value = q.tipus; st.addEventListener("change", () => { q.tipus = st.value; });
+  c.querySelectorAll(".tall:not([disabled])").forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.k); if (q.sel.has(k)) q.sel.delete(k); else q.sel.add(k); pinta(); }));
+  const bc = $("bComp"); if (bc) bc.addEventListener("click", () => comprova(q));
+  const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.qs.length) acaba(); pinta(); window.scrollTo({ top: $("carta").offsetTop - 10, behavior: "smooth" }); });
+}
+function comprova(q) {
+  const gs = grups(q);
+  if (gs.some((g) => !q.funcs[g.ini + "-" + g.fi]) || !q.tipus) { alert("Falta poner la función de algún grupo o el tipo de oración."); return; }
+  q.fet = true;
+  let ok = 0;
+  gs.forEach((g) => { const k = g.ini + "-" + g.fi; if (q.rang[k] && q.rang[k] === q.funcs[k]) ok++; });
+  const perfecta = ok === q.x.c.length && gs.length === q.x.c.length && q.tipus === q.x.t;
+  if (perfecta) P.perf++;
+  P.grupsOk += ok; P.grupsTot += q.x.c.length;
+  q.ok = ok; q.perfecta = perfecta;
+  VISTES.add(q.x.o); desaVistes();
+  E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
+  pinta();
+}
+function tema() { return "Análisis de la oración · " + (niv === "0" ? "todo mezclado" : "nivel " + niv); }
+function acaba() {
+  P.fi = true;
+  const mals = P.qs.filter((q) => !q.perfecta).map((q) => q.x.o);
+  E.registra({ joc: "sintaxi", tema: tema(), encerts: P.perf, total: P.qs.length, punts: P.grupsOk, detall: P.grupsOk + " de " + P.grupsTot + " grupos bien" + (mals.length ? " · Para repasar: " + mals.join(" / ").slice(0, 700) : "") });
+}
+E.pastilles("niv", niv, (v) => { niv = v; desa("sx-niv", v); nova(); });
+E.pastilles("n", String(N), (v) => { N = Number(v); desa("sx-n", v); nova(); });
+$("bNova").addEventListener("click", nova);
+E.pissarra($("bPissarra"));
+carrega().then(nova).catch(() => { $("carta").innerHTML = '<p class="avis-err">No se han podido cargar las oraciones. Vuelve a probarlo.</p>'; });
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

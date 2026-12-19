@@ -13,6 +13,7 @@ permalink: /jocs/temps/
 <title>Línia del temps · Literatura</title>
 <link rel="stylesheet" href="../estil.css">
 <style>
+[hidden]{display:none!important}
 .joc{display:grid;gap:14px}
 @media (min-width:760px){.joc{grid-template-columns:300px 1fr;align-items:start}.ara{position:sticky;top:10px}}
 .ara .targeta{border-color:var(--accent);border-width:2px}
@@ -40,6 +41,7 @@ body.pissarra .forat{font-size:1.1rem;padding:8px}
 <script src="../torns.js"></script>
 <script src="../dades/literatura.js"></script>
 <script src="../dades/obres.js"></script>
+<script src="../dades/personatges.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -59,6 +61,7 @@ body.pissarra .forat{font-size:1.1rem;padding:8px}
     <div class="fila" data-grup="tema"><span class="et">Cartes</span>
       <button type="button" class="pastilla" data-v="obres">📚 Obres (any de publicació)</button>
       <button type="button" class="pastilla" data-v="autors">✍️ Autors (any de naixement)</button>
+      <button type="button" class="pastilla" data-v="persones">🌍 Qui va viure quan? (personatges)</button>
     </div>
   </div>
 
@@ -82,10 +85,12 @@ body.pissarra .forat{font-size:1.1rem;padding:8px}
 const { $, esc, barreja, llegeix, desa } = E;
 const VIDES = 3;
 let ll = llegeix("tmp-ll", "ca"), tema = llegeix("tmp-tema", "obres");
-if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["obres", "autors"].includes(tema)) tema = "obres";
+if (!["ca", "es", "tot"].includes(ll)) ll = "ca"; if (!["obres", "autors", "persones"].includes(tema)) tema = "obres";
 let P = null;
+const nomTema = () => tema === "persones" ? "Qui va viure quan?" : { obres: "Obres", autors: "Autors" }[tema] + " · literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll];
 
 function cartes() {
+  if (tema === "persones") return PERSONATGES.map((p) => ({ t: p[0], a: p[1] + " · any de naixement", any: p[2] }));
   if (tema === "obres") return OBRES.filter((o) => ll === "tot" || o[3] === ll).map((o) => ({ t: o[0], a: o[1], any: o[2] }));
   return LIT.autors.filter((a) => ll === "tot" || a.ll === ll).map((a) => ({ t: a.nom, a: a.ep[0] + (a.dates.startsWith("c.") ? " · data aproximada" : ""), any: a.neix }));
 }
@@ -98,7 +103,7 @@ function nova() {
 function pinta(avis) {
   $("nPunts").textContent = P.punts;
   $("vides").textContent = "❤️".repeat(P.vides) + "🤍".repeat(VIDES - P.vides);
-  if (window.Directe && !ST) Directe.progres({ tema: () => ({ obres: "Obres", autors: "Autors" }[tema] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll]), punts: P.punts, encerts: P.punts, total: P.punts + VIDES - P.vides, fet: P.fi });
+  if (window.Directe && !ST) Directe.progres({ tema: () => (nomTema()), punts: P.punts, encerts: P.punts, total: P.punts + VIDES - P.vides, fet: P.fi });
   const carta = (c, cls) => '<div class="targeta' + (cls ? " " + cls : "") + '"><span class="any">' + c.any + '</span><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + "</div></div>";
   const ara = $("ara");
   if (P.fi) {
@@ -130,10 +135,12 @@ function posa(i) {
   pinta(be ? ["ok", "✔ Ben posada: " + c.any] : ["mal", "✘ Era del " + c.any + "."]);
 }
 function acaba() {
-  E.registra({ joc: "temps", tema: { obres: "Obres", autors: "Autors" }[tema] + " · " + { ca: "catalana", es: "castellana", tot: "totes dues" }[ll], encerts: P.punts, total: P.punts + (VIDES - P.vides), punts: P.punts, detall: P.punts + " cartes ben posades amb " + (VIDES - P.vides) + " errors" });
+  E.registra({ joc: "temps", tema: nomTema(), encerts: P.punts, total: P.punts + (VIDES - P.vides), punts: P.punts, detall: P.punts + " cartes ben posades amb " + (VIDES - P.vides) + " errors" });
 }
 E.pastilles("ll", ll, (v) => { ll = v; desa("tmp-ll", v); nova(); });
-E.pastilles("tema", tema, (v) => { tema = v; desa("tmp-tema", v); nova(); });
+const filaLl = () => { document.querySelector('[data-grup="ll"]').hidden = tema === "persones"; };
+E.pastilles("tema", tema, (v) => { tema = v; desa("tmp-tema", v); filaLl(); nova(); });
+filaLl();
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
 nova();
@@ -183,7 +190,7 @@ function pintaST() {
 Directe.configura({
   torns: (t, jo) => { if (!ST) return; ST.t = t; ST.jo = jo; refaST(t); pintaST(); },
   joc: "temps", nom: "Línia del temps", temps: 300, quantitat: { et: "Cartes", v: [10, 15, 20, 30, 40], def: 15 },
-  tema: () => { const o = { obres: "Obres", autors: "Autors" }[tema] + " · literatura " + { ca: "catalana", es: "castellana", tot: "catalana i castellana" }[ll]; return o; },
+  tema: () => { return nomTema(); },
   prepara: (n) => { nova(); const d = { ll, tema, cartes: [P.linia[0], P.ara].concat(P.munt).slice(0, (n || 15) + 1) }; return modalitatT() === "torns" ? Object.assign(d, { torns: true, jugadaLliure: true, saltaMs: 45000 }) : d; },
   juga: (d) => {
     if (d.torns) {
