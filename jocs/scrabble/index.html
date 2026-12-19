@@ -115,6 +115,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 @media (max-width:600px){header h1{font-size:1.25rem}#bPissarra{display:none}.jug .pts{font-size:1.5rem}.marc-taulell{padding:5px;border-radius:10px}.taulell{gap:1px}}
 .avj{font-size:1.5em;line-height:1;vertical-align:middle;margin-right:5px}
 .avs-scr{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.avs-scr button{font-size:1.4rem;line-height:1;padding:4px 6px;border-radius:8px;border:2px solid transparent;background:#f6f3ec;cursor:pointer}.avs-scr button[aria-pressed="true"]{border-color:var(--accent);background:#fbe9e4}
+.clas-fi{list-style:none;padding:0;margin:8px 0;text-align:left;display:inline-block}.clas-fi li{margin:4px 0;font-size:1.05rem}
 </style>
 <script src="../comu.js"></script>
 <script src="../musica.js"></script>
@@ -547,8 +548,12 @@ function pinta() {
   const f = $("faristol");
   const fa = far();
   if (J.fi) {
-    const guanyadors = J.noms.filter((_, k) => J.punts[k] === max);
-    f.innerHTML = '<div class="amagat-f"><b>' + (guanyadors.length > 1 ? "Empat: " + esc(guanyadors.join(", ")) + "!" : "Guanya " + esc(guanyadors[0]) + "!") + '</b><button class="boto" id="bRev" type="button">＋ Partida nova</button></div>';
+    const avN = (k) => (J.avs && J.avs[k] ? J.avs[k] + " " : "") + J.noms[k];
+    const guanyadors = J.noms.map((_, k) => k).filter((k) => J.punts[k] === max).map(avN);
+    // 19.12.2026: classificació final amb l'avatar de cadascú
+    const cl = J.noms.map((_, k) => k).sort((x, y) => J.punts[y] - J.punts[x]);
+    const clas = '<ol class="clas-fi">' + cl.map((k, i) => "<li>" + (["🥇", "🥈", "🥉"][i] || (i + 1) + ".") + ' <span class="avj">' + esc(J.avs && J.avs[k] || "") + "</span>" + esc(J.noms[k]) + " · <b>" + J.punts[k] + "</b> punts</li>").join("") + "</ol>";
+    f.innerHTML = '<div class="amagat-f"><b>' + (guanyadors.length > 1 ? "Empat: " + esc(guanyadors.join(", ")) + "!" : "Guanya " + esc(guanyadors[0]) + "!") + "</b>" + clas + '<button class="boto" id="bRev" type="button">＋ Partida nova</button></div>';
     $("bRev").onclick = configuracio;
   } else if (OL && OL.fase === "espera") {
     f.innerHTML = '<div class="amagat-f">Quan comenci la partida hi veuràs les teves fitxes.</div>';
@@ -865,7 +870,7 @@ function acaba(quiAcaba) {
 
 // ---------------------------------------------------------------- en línia
 // 19.12.2026: avatar del jugador (el mateix que es tria a les partides en directe dels altres jocs)
-const AVATARS_SCR = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+const AVATARS_SCR = (window.Jocs && Jocs.AVATARS) || ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
 function avJo() { let a = ""; try { a = localStorage.getItem("dr-avatar") || ""; } catch (e) {} if (!AVATARS_SCR.includes(a)) { a = AVATARS_SCR[Math.floor(Math.random() * AVATARS_SCR.length)]; try { localStorage.setItem("dr-avatar", a); } catch (e) {} } return a; }
 function urlWs(codi, nom, tok) {
   const base = (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev").replace(/^http/, "ws");

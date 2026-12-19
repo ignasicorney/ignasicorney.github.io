@@ -17,7 +17,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SERV = () => (window.Jocs ? Jocs.SERVIDOR : "https://jocs.ignasicorney.workers.dev");
-  const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+  const AVATARS = (window.Jocs && Jocs.AVATARS) || ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
   const tokenJo = () => { const jo = window.Jocs && Jocs.jo(); return jo && jo.token ? jo.token : ""; };
   const wsUrl = (codi, rol, nom, av) => SERV().replace(/^http/, "ws") + "/ws/cursa/" + codi + "?rol=" + rol + (nom ? "&nom=" + encodeURIComponent(nom) : "") + (av ? "&av=" + encodeURIComponent(av) : "") + (rol === "alumne" && tokenJo() ? "&tok=" + encodeURIComponent(tokenJo()) : "") + (rol === "alumne" && amfDe(codi) ? "&amf=" + amfDe(codi) : "") + (rol === "profe" ? "&clau=" + encodeURIComponent(Jocs.clauProfe()) : "");
   // Partides «amb amics» (sense classe): qui la crea en té la clau d'amfitrió per començar-la i acabar-la.

@@ -113,15 +113,40 @@
       return V;
     },
     // Caixa petita «Jugues com a …» per a qualsevol joc: <div id="jocs-jo"></div>
+    // 19.12.2026: l'avatar de cada jugador, el mateix a tots els jocs (es tria a la caixa «Jugues com a…»)
+    AVATARS: ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷", "🐷", "🐮", "🐔", "🦒", "🐘", "🦈", "🐠", "🦥", "🦦", "🐹", "🦅", "🐭", "🦓", "🦚", "🐊"],
+    avatar() {
+      let a = ""; try { a = localStorage.getItem("dr-avatar") || ""; } catch (e) {}
+      if (!Jocs.AVATARS.includes(a)) { a = Jocs.AVATARS[Math.floor(Math.random() * Jocs.AVATARS.length)]; try { localStorage.setItem("dr-avatar", a); } catch (e) {} }
+      return a;
+    },
+    posaAvatar(a) { try { localStorage.setItem("dr-avatar", a); } catch (e) {} Jocs.pintaJo(); try { document.dispatchEvent(new CustomEvent("jocs-avatar", { detail: a })); } catch (e) {} },
+    dialegAvatar() {
+      let d = document.getElementById("jocs-dialeg"); if (d) d.remove();
+      d = document.createElement("div"); d.id = "jocs-dialeg";
+      const ara = Jocs.avatar();
+      d.innerHTML = '<div class="jd-caixa" role="dialog" aria-modal="true" aria-label="Tria el teu avatar"><h2>Tria el teu avatar</h2><p class="jd-suau">Et sortirà a tots els jocs: al marcador, a les partides en directe i al podi.</p><div class="jd-avs">' +
+        Jocs.AVATARS.map((a) => '<button type="button" data-a="' + a + '" aria-pressed="' + (a === ara) + '">' + a + "</button>").join("") + '</div><div class="jd-botons"><button type="button" id="jdTanca">Tanca</button></div></div>';
+      document.body.appendChild(d);
+      const tanca = () => d.remove();
+      d.addEventListener("click", (e) => { if (e.target === d) tanca(); });
+      d.querySelector("#jdTanca").addEventListener("click", tanca);
+      d.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => { Jocs.posaAvatar(b.dataset.a); tanca(); }));
+    },
     pintaJo() {
-      const el = document.getElementById("jocs-jo");
-      if (!el) return;
+      let el = document.getElementById("jocs-jo");
+      if (!el) {   // 19.12.2026: els jocs que no tenien la caixa també la tenen (per l'avatar)
+        const h = document.querySelector("header"); if (!h) return;
+        el = document.createElement("div"); el.id = "jocs-jo"; h.insertAdjacentElement("afterend", el);
+      }
       const jo = Jocs.jo();
       el.className = "jocs-jo";
-      el.innerHTML = jo && jo.alumne
-        ? '👤 <b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + (jo.correu ? ' <span class="jd-cor">(' + esc(jo.correu) + ")</span>" : "") + ' <button type="button" data-jo="canvia">Canvia</button>' + (jo.token ? ' <button type="button" data-jo="progres">📈 El meu progrés</button>' : "")
-        : '👤 Si vols que el professor vegi els teus resultats, <button type="button" data-jo="entra">identifica\'t</button>';
-      el.querySelector("button").addEventListener("click", () => Jocs.dialegJo());
+      const avB = '<button type="button" class="jd-avb" data-jo="av" title="Canvia el teu avatar" aria-label="El teu avatar: ' + Jocs.avatar() + '. Canvia\'l">' + Jocs.avatar() + "</button> ";
+      el.innerHTML = avB + (jo && jo.alumne
+        ? '<b>' + esc(jo.alumne) + "</b> · " + esc(jo.classeNom || "") + (jo.correu ? ' <span class="jd-cor">(' + esc(jo.correu) + ")</span>" : "") + ' <button type="button" data-jo="canvia">Canvia</button>' + (jo.token ? ' <button type="button" data-jo="progres">📈 El meu progrés</button>' : "")
+        : 'Si vols que el professor vegi els teus resultats, <button type="button" data-jo="entra">identifica\'t</button>');
+      el.querySelector('[data-jo="av"]').addEventListener("click", () => Jocs.dialegAvatar());
+      el.querySelector('[data-jo="canvia"],[data-jo="entra"]').addEventListener("click", () => Jocs.dialegJo());
       const bp = el.querySelector('[data-jo="progres"]'); if (bp) bp.addEventListener("click", () => Jocs.progres());
     },
     // 15.12.2026: «El meu progrés» per a l'alumne: per temes, com li anava al principi i com li va ara (sense el detall del professor)
@@ -232,7 +257,40 @@
     ".jd-llista{display:grid;gap:6px;grid-template-columns:1fr 1fr}.jd-nom{font:inherit;text-align:left;padding:8px 10px;border:1px solid #e3e1db;border-radius:10px;background:#f6f5f2;cursor:pointer}.jd-nom:hover{border-color:#b4462c}" +
     ".jd-caixa h3{font-size:1rem;margin:12px 0 4px}.jd-prog{margin:0;padding-left:18px}.jd-prog li{margin:4px 0}.jd-suau{color:#6b6b66;font-size:.9rem}" +
     ".jd-avis{color:#c33;min-height:1em}.jd-caixa input[type=email]{font:inherit;font-size:1rem;letter-spacing:0;margin-left:0;width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #e3e1db;border-radius:10px;margin-top:4px}.jd-pri{background:#b4462c!important;color:#fff!important;border-color:#b4462c!important;padding:6px 14px!important}.jd-antic{margin-top:10px;font-size:.9rem;color:#6b6b66}.jd-cor{color:#6b6b66;font-size:.8rem}"+".jd-botons{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}@media(max-width:480px){.jd-llista{grid-template-columns:1fr}}";
+  estil.textContent += ".jocs-jo .jd-avb{font-size:1.6rem;line-height:1;padding:2px 6px;border-radius:12px;vertical-align:middle;margin-right:4px;background:#f6f3ec}.jd-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:10px 0}.jd-avs button{font-size:1.9rem;line-height:1;padding:6px;border-radius:12px;border:2px solid #e3e1db;background:#f6f5f2;cursor:pointer}.jd-avs button[aria-pressed=true]{border-color:#b4462c;background:#fbe9e4}";
   document.head.appendChild(estil);
+
+  // 19.12.2026: els avatars es veuen com a imatges 3D (Fluent Emoji de Microsoft, MIT) a tots els jocs.
+  // L'avatar es continua guardant i enviant com a emoji; aquí només es canvia com es dibuixa.
+  const BASE_AV = (function () { try { return new URL("avatars/", document.currentScript.src).href; } catch (e) { return "/jocs/avatars/"; } })();
+  const codiAv = (a) => Array.from(a).filter((c) => c !== "\ufe0f").map((c) => c.codePointAt(0).toString(16)).join("-");
+  const RE_AV = new RegExp("(" + Jocs.AVATARS.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\ufe0f?", "gu");
+  Jocs.avImg = (a, cls) => Jocs.AVATARS.includes(a) ? '<img class="jav' + (cls ? " " + cls : "") + '" src="' + BASE_AV + codiAv(a) + '.webp" alt="' + a + '" draggable="false">' : esc(a || "");
+  const SALTA = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|TITLE|CANVAS|SVG|CODE|PRE)$/;
+  function canviaAvatars(arrel) {
+    const tw = document.createTreeWalker(arrel, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+      for (let p = n.parentNode; p && p !== document.body; p = p.parentNode) { if (SALTA.test(p.nodeName) || (p.classList && p.classList.contains("sense-av")) || p.isContentEditable) return NodeFilter.FILTER_REJECT; }
+      RE_AV.lastIndex = 0; return RE_AV.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    } });
+    const llista = []; while (tw.nextNode()) llista.push(tw.currentNode);
+    llista.forEach((n) => {
+      const f = document.createDocumentFragment(); let i = 0, m; RE_AV.lastIndex = 0;
+      const t = n.nodeValue;
+      while ((m = RE_AV.exec(t))) {
+        if (m.index > i) f.appendChild(document.createTextNode(t.slice(i, m.index)));
+        const img = document.createElement("img"); img.className = "jav"; img.alt = m[1]; img.draggable = false; img.src = BASE_AV + codiAv(m[1]) + ".webp";
+        f.appendChild(img); i = m.index + m[0].length;
+      }
+      if (i < t.length) f.appendChild(document.createTextNode(t.slice(i)));
+      n.parentNode.replaceChild(f, n);
+    });
+  }
+  const estilAv = document.createElement("style");
+  estilAv.textContent = "img.jav{height:1.3em;width:1.3em;vertical-align:-.3em;object-fit:contain;display:inline-block;margin:0 .05em;pointer-events:none;user-select:none}";
+  document.head.appendChild(estilAv);
+  let pendentAv = false;
+  const obsAv = new MutationObserver(() => { if (pendentAv) return; pendentAv = true; requestAnimationFrame(() => { pendentAv = false; canviaAvatars(document.body); }); });
+  document.addEventListener("DOMContentLoaded", () => { canviaAvatars(document.body); obsAv.observe(document.body, { childList: true, subtree: true, characterData: true }); });
   window.Jocs = Jocs;
   document.addEventListener("DOMContentLoaded", () => { Jocs.pintaJo(); Jocs.buidaCua(); });
 })();

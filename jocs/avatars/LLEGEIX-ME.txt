@@ -1,0 +1,2 @@
+Avatars: Fluent Emoji 3D de Microsoft (via @lobehub/fluent-emoji-3d), llicència MIT.
+https://github.com/microsoft/fluentui-emoji

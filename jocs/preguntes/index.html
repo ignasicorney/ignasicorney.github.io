@@ -235,7 +235,7 @@ function botoMusica(id, refa) {
   pinta();
   b.onclick = () => { Musica.posa(!Musica.actiu()); pinta(); if (Musica.actiu() && refa) refa(); };
 }
-const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
+const AVATARS = (window.Jocs && Jocs.AVATARS) || ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦉", "🐧", "🐨", "🐵", "🦄", "🐲", "🐢", "🦖", "🐬", "🦋", "🐝", "🐞", "🦀", "🐳", "🐺", "🦝", "🐻", "🐰", "🐱", "🐶", "🦔", "🦩", "🦜", "🐌", "👽", "🤖", "👻", "🧙", "🦸", "🥷"];
 const nomJ = (j) => (j.al || j.nom);
 const avJ = (j) => '<span class="av">' + esc(j.av || "🙂") + "</span>";
 function podi(c) {
@@ -694,7 +694,7 @@ function tancaWs() { wsTancatAposta = true; if (ws) try { ws.close(); } catch (e
 function entraSala(codi) {
   if (!/^\d{6}$/.test(codi)) { const a = $("avisUnir"); if (a) a.textContent = "El codi té sis xifres."; return; }
   const jo = Jocs.jo();
-  let av = llegeix("pq-av", "");
+  let av = window.Jocs ? Jocs.avatar() : llegeix("pq-av", "");
   if (!AVATARS.includes(av)) av = tria(AVATARS);
   app().innerHTML = '<div class="carta"><h2 style="margin-top:0">Partida ' + esc(codi) + "</h2>" +
     (jo && jo.alumne ? "<p>Jugues com a <b>" + esc(jo.alumne) + "</b> (" + esc(jo.classeNom || "") + ").</p>" : '<p>Com et dius? (Si t\'identifiques amb el codi de classe, a dalt, el resultat es desarà amb el teu nom.)</p><div class="fila"><input type="text" id="nomSala" maxlength="40" placeholder="El teu nom" autocomplete="off"></div>') +
@@ -706,7 +706,7 @@ function entraSala(codi) {
     const nom = jo && jo.alumne ? jo.alumne : $("nomSala").value.trim();
     if (!nom) { $("avisEntra").textContent = "Escriu el teu nom."; $("nomSala").focus(); return; }
     const al = $("aliesSala").value.trim();
-    desa("pq-av", av); desa("pq-al", al);
+    desa("pq-av", av); try { localStorage.setItem("dr-avatar", av); } catch (e) {} desa("pq-al", al);
     connectaAlumne(codi, nom, av, al);
   };
   $("bEntra").onclick = go;
