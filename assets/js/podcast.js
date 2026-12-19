@@ -29,7 +29,6 @@
       const r = await fetch("/latdg/episodis.json?h=" + Math.floor(Date.now() / 600000));
       if (!r.ok) throw 0;
       const j = await r.json();
-      if (j.imatge) $("podImg").src = j.imatge;
       return j.episodis || [];
     } catch (e) {
       const r = await fetch(RSS);
@@ -65,7 +64,8 @@
     const e = EP[actual];
     $("podAra").textContent = (audio.paused ? "Episodi seleccionat" : "Ara sona") + (actual === 0 ? " · el més recent" : "");
     $("podTitol").textContent = e.t;
-    $("podData").textContent = dataCat(e.d) + (e.dur ? " · " + e.dur : "");
+    $("podData").innerHTML = esc(dataCat(e.d) + (e.dur ? " · " + e.dur : "")) +
+      (e.link ? ' · <a href="' + esc(e.link) + '" target="_blank" rel="noopener">Sinopsi a L\'aguait</a>' : "");
     $("podNou").disabled = actual <= 0;
     $("podVell").disabled = actual >= EP.length - 1;
     if ("mediaSession" in navigator) {
@@ -107,8 +107,16 @@
     navigator.mediaSession.setActionHandler("nexttrack", () => tria(actual + 1, true));
   }
 
+  // Les descripcions d'Anchor són un avís fix amb l'enllaç a la sinopsi de L'aguait: se'n treu l'enllaç i no es mostra l'avís
+  const prepara = e => {
+    const m = (e.desc || "").match(/https?:\/\/[^\s<>"]+/);
+    e.link = m ? m[0].replace(/[.,;)]+$/, "") : "";
+    if (/^Aquest espai es troba limitat/i.test(e.desc || "")) e.desc = "";
+    return e;
+  };
+
   carrega().then(ep => {
-    EP = ep;
+    EP = ep.map(prepara);
     if (!EP.length) throw 0;
     const g = llegeix();
     if (g.v) { vel = g.v % VEL.length; $("podVel").textContent = String(VEL[vel]).replace(".", ",") + "×"; }
