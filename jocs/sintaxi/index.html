@@ -62,6 +62,7 @@ body.pissarra .oracio{font-size:2.2rem}body.pissarra .grup .t{font-size:1.5rem}
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
 <script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -136,16 +137,25 @@ function nova() {
   const pool = ORA.filter((x) => niv === "b" || String(x.n) === niv);
   let lliures = pool.filter((x) => !VISTES.has(x.o));
   if (lliures.length < N) { pool.forEach((x) => VISTES.delete(x.o)); lliures = pool.slice(); }
-  const qs = barreja(lliures).slice(0, N).map((x) => {
+  comença(barreja(lliures).slice(0, N).map((x) => [x.o, "s"]));
+}
+// 19.12.2026: una partida és una llista d'oracions [text, "s" (simple) | "c" (composta)], per poder-la repartir igual en directe
+function fesSimple(x) {
     const mots = netes(x.o), talls = [];
     const rang = {}; let k = 0;
     x.c.forEach((g, i) => { const ini = k; k += netes(g[0]).length; rang[ini + "-" + k] = g[1]; if (i < x.c.length - 1) talls.push(k); });
     return { x, mots, bons: talls, rang, sel: new Set(), funcs: {}, tipus: "", fet: false };
-  });
+}
+function comença(llista) {
+  const qs = llista.map(([o, k]) => {
+    if (niv === "c") { const x = (k === "c" ? COMP : ORA).find((y) => y.o === o); return x && { comp: true, simple: k !== "c", x, mots: netes(x.o), sel: new Set(), tria: "", cl: "", fet: false }; }
+    const x = ORA.find((y) => y.o === o); return x && fesSimple(x);
+  }).filter(Boolean);
   P = { qs, i: 0, perf: 0, grupsOk: 0, grupsTot: 0, fi: false };
   $("nN").textContent = qs.length;
   pinta();
 }
+function informa() { if (window.Directe) Directe.progres({ punts: P.grupsOk, encerts: P.perf, total: P.qs.length, fet: P.i + 1 >= P.qs.length, detall: P.grupsOk + " de " + P.grupsTot + " bien", tema }); }
 // Grups que ha fet l'alumne a partir dels talls: [{ ini, fi, text }]
 function grups(q) {
   const t = [...q.sel].sort((a, b) => a - b), r = []; let ini = 0;
@@ -221,11 +231,9 @@ function novaComp() {
   let lliures = COMP.filter((x) => !VISTES.has(x.o));
   if (lliures.length < N) { COMP.forEach((x) => VISTES.delete(x.o)); lliures = COMP.slice(); }
   const nS = Math.max(1, Math.round(N / 5));   // alguna oració simple, per distingir-les
-  const simples = barreja(ORA.filter((x) => x.n >= 2)).slice(0, nS).map((x) => ({ comp: true, simple: true, x, mots: netes(x.o), sel: new Set(), tria: "", cl: "", fet: false }));
-  const comps = barreja(lliures).slice(0, N - nS).map((x) => ({ comp: true, simple: false, x, mots: netes(x.o), sel: new Set(), tria: "", cl: "", fet: false }));
-  P = { qs: barreja(comps.concat(simples)), i: 0, perf: 0, grupsOk: 0, grupsTot: 0, fi: false };
-  $("nN").textContent = P.qs.length;
-  pinta();
+  const simples = barreja(ORA.filter((x) => x.n >= 2)).slice(0, nS).map((x) => [x.o, "s"]);
+  const comps = barreja(lliures).slice(0, N - nS).map((x) => [x.o, "c"]);
+  comença(barreja(comps.concat(simples)));
 }
 function pintaComp(q) {
   const c = $("carta"), x = q.x, nx = q.simple ? [] : x.nx;
@@ -258,7 +266,7 @@ function pintaComp(q) {
     if (q.okTot) P.perf++;
     P.grupsOk += parts.filter(Boolean).length; P.grupsTot += parts.length; q.perfecta = q.okTot;
     VISTES.add(x.o); desaVistes();
-    E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
+    informa(); E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
     pintaComp(q);
   });
   const bs = $("bSeg"); if (bs) bs.addEventListener("click", () => { P.i++; if (P.i >= P.qs.length) acaba(); pinta(); window.scrollTo({ top: $("carta").offsetTop - 10, behavior: "smooth" }); });
@@ -274,7 +282,7 @@ function comprova(q) {
   P.grupsOk += ok; P.grupsTot += q.x.c.length;
   q.ok = ok; q.perfecta = perfecta;
   VISTES.add(q.x.o); desaVistes();
-  E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
+  informa(); E.enCurs({ joc: "sintaxi", tema: tema(), encerts: P.perf, punts: P.grupsOk, fetes: P.i + 1, total: P.qs.length });
   pinta();
 }
 function tema() { return "Análisis de la oración · " + { 1: "nivel 1", 2: "nivel 2", 3: "nivel 3", b: "4.º ESO, toda la oración simple", c: "Bachillerato, oración compuesta" }[niv]; }
@@ -287,6 +295,12 @@ E.pastilles("niv", niv, (v) => { niv = v; desa("sx-niv", v); nova(); });
 E.pastilles("n", String(N), (v) => { N = Number(v); desa("sx-n", v); nova(); });
 $("bNova").addEventListener("click", nova);
 E.pissarra($("bPissarra"));
+if (window.Directe) Directe.configura({
+  joc: "sintaxi", nom: "Analiza la oración", temps: 900, quantitat: { et: "Oraciones", v: [5, 10, 15], def: 5 },
+  tema,
+  prepara: async (n) => { await carrega(); const ant = N; N = n || 5; const g = comença; let ll = null; comença = (l) => { ll = l; }; try { nova(); } finally { comença = g; N = ant; } return { niv, ll }; },
+  juga: async (d) => { await carrega(); niv = d.niv; document.querySelectorAll('[data-grup="niv"] .pastilla').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === niv))); comença(d.ll); }
+});
 carrega().then(nova).catch(() => { $("carta").innerHTML = '<p class="avis-err">No se han podido cargar las oraciones. Vuelve a probarlo.</p>'; });
 </script>
 <script src="../violentometre.js"></script>

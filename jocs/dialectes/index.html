@@ -44,6 +44,7 @@ footer{color:var(--suau);font-size:.8rem;margin-top:16px}
 <script src="../mapa/leaflet/leaflet.js"></script>
 <script src="../mapa/leaflet/topojson-client.min.js"></script>
 <script src="../comu.js"></script>
+<script src="../directe.js"></script>
 </head>
 <body>
 <div class="cont">
@@ -123,11 +124,17 @@ function mostraDialecte(k, resalta) {
 }
 
 let mode = "lloc", P = null;
-function nova() {
-  const base = mode === "tret" ? TRETS.map((t) => ({ t: "tret", d: t })) : mode === "lloc" ? LLOCS.map((l) => ({ t: "lloc", d: l })) : barreja(LLOCS).slice(0, 6).map((l) => ({ t: "lloc", d: l })).concat(TRETS.map((t) => ({ t: "tret", d: t })));
-  P = { qs: barreja(base).slice(0, 10), i: 0, be: 0 };
+// Una partida és una llista de [tipus, índex]: així el professor la pot repartir igual a tothom (en directe)
+function triaPreguntes(n) {
+  const L = LLOCS.map((_, i) => ["lloc", i]), T = TRETS.map((_, i) => ["tret", i]);
+  const base = mode === "tret" ? T : mode === "lloc" ? L : barreja(L).slice(0, 6).concat(T);
+  return barreja(base).slice(0, n || 10);
+}
+function comença(llista) {
+  P = { qs: llista.map(([t, i]) => ({ t, d: t === "lloc" ? LLOCS[i] : TRETS[i] })), i: 0, be: 0 };
   pregunta();
 }
+function nova() { comença(triaPreguntes(10)); }
 function pregunta() {
   const q = P.qs[P.i], dial = q.t === "lloc" ? q.d[1] : q.d[1];
   capa.clearLayers();
@@ -141,6 +148,7 @@ function pregunta() {
 }
 function respon(k, dial, q) {
   const be = k === dial; if (be) P.be++;
+  if (window.Directe) Directe.progres({ punts: P.be * 10, encerts: P.be, total: P.qs.length, fet: P.i + 1 >= P.qs.length, detall: P.be + " de " + P.qs.length, tema: () => "Els dialectes" });
   document.querySelectorAll(".op").forEach((b) => { b.disabled = true; if (b.dataset.k === dial) b.classList.add("be"); else if (b.dataset.k === k) b.classList.add("mal"); });
   const d = D[dial];
   const expl = q.t === "lloc" ? "A " + esc(q.d[0]) + " es parla <b>" + d.nom.toLowerCase() + "</b>, del bloc " + d.bloc + ". Es parla a " + esc(d.on) + "." : esc(q.d[2]) + " El " + d.nom.toLowerCase() + " es parla a " + esc(d.on) + ".";
@@ -153,11 +161,18 @@ function final() {
   capa.clearLayers(); LLOCS.forEach((l) => punt([l[2], l[3]], D[l[1]].color, 6).bindTooltip(l[0] + " · " + D[l[1]].nom).addTo(capa)); ajusta();
   $("carta").innerHTML = '<div class="final"><h2>Fi de la partida</h2><div class="gran">' + P.be + " / " + P.qs.length + "</div><p>" + (P.be === P.qs.length ? "Perfecte! 🏆" : P.be >= 7 ? "Molt bé!" : "Torna-ho a provar.") + '</p><p style="color:var(--suau)">Al mapa hi tens tots els llocs, pintats segons el dialecte.</p><button type="button" class="seg" id="torna">Torna a jugar</button></div>';
   $("torna").addEventListener("click", nova);
-  if (window.Jocs) try { Jocs.registra({ joc: "dialectes", tema: { lloc: "On som?", tret: "Com parlen?", tot: "Barrejat" }[mode], encerts: P.be, total: P.qs.length, punts: P.be * 10, detall: P.be + " de " + P.qs.length }); } catch (e) {}
+  if (window.Jocs && !(window.Directe && Directe.actiu)) try { Jocs.registra({ joc: "dialectes", tema: { lloc: "On som?", tret: "Com parlen?", tot: "Barrejat" }[mode], encerts: P.be, total: P.qs.length, punts: P.be * 10, detall: P.be + " de " + P.qs.length }); } catch (e) {}
 }
 document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); nova(); }));
 document.querySelector('[data-m="lloc"]').setAttribute("aria-pressed", "true");
 nova();
+const NOMS_MODE = { lloc: "On som?", tret: "Com parlen?", tot: "Barrejat" };
+if (window.Directe) Directe.configura({
+  joc: "dialectes", nom: "Els dialectes del català", temps: 300, quantitat: { et: "Preguntes", v: [5, 10, 15], def: 10 },
+  tema: () => NOMS_MODE[mode],
+  prepara: (n) => ({ mode, qs: triaPreguntes(n || 10) }),
+  juga: (d) => { mode = d.mode; document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === mode))); comença(d.qs); }
+});
 </script>
 </body>
 </html>
