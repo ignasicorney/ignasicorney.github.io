@@ -181,12 +181,17 @@ export async function definicio(url, ctx) {
   const w = String(url.searchParams.get("w") || "").toLowerCase().replace(/ŀ/g, "l·l").replace(/l\.l/g, "l·l").trim();
   const cap = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
   if (!["ca", "es", "en"].includes(ll) || !/^[a-zà-ÿñç·]{2,24}$/.test(w)) return new Response(JSON.stringify({ ok: false, error: "Paraula no vàlida" }), { status: 400, headers: cap });
-  const clau = new Request("https://definicions.jocs/v3/" + ll + "/" + encodeURIComponent(w));
+  const clau = new Request("https://definicions.jocs/v4/" + ll + "/" + encodeURIComponent(w));
   const cau = caches.default;
   const desat = await cau.match(clau);
   if (desat) return desat;
   let r = null;
-  if (ll === "es") r = (await segur(() => rae(w))) || (await segur(() => wiki("es", w)));
+  if (ll === "es") {
+    r = await segur(() => rae(w));
+    // les paraules del joc van sense accents («arbol»): busca'n la forma accentuada i torna-ho a provar a la RAE
+    if (!r) for (const t of ((await segur(() => wikiTitols("es.wiktionary.org", w))) || []).filter((t) => t !== w).slice(0, 3)) { r = await segur(() => rae(t)); if (r) break; }
+    if (!r) r = await segur(() => wiki("es", w));
+  }
   else if (ll === "ca") r = await segur(() => wiki("ca", w));
   else r = await segur(() => wiktionaryEn(w));
   const lema = r ? r.entrades[0].lema : w;
