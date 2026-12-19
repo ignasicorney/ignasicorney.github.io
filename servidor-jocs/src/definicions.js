@@ -45,7 +45,9 @@ async function rae(w) {
   let desc = meta("description") || meta("og:description");
   desc = desc.replace(/^[^:]*Diccionario[^:]*:\s*/i, "");
   if (!desc || /^versi[oó]n electr[oó]nica/i.test(desc)) return null;
-  let defs = desc.split(/\s+(?=\d{1,2}\.\s)/).map((d) => d.replace(/^\d{1,2}\.\s*/, "").trim()).filter(Boolean);
+  // la descripció porta les accepcions seguides («Tirar de un cabo… bogar. Tirar hacia sí. …»), amb número o sense
+  let defs = (/(^|\s)\d{1,2}\.\s/.test(desc) ? desc.split(/\s+(?=\d{1,2}\.\s)/) : desc.split(/(?<=[.…])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡«])/))
+    .map((d) => d.replace(/^\d{1,2}\.\s*/, "").trim()).filter(Boolean);
   defs = defs.slice(0, MAX_DEFS).map((d) => retalla(d));
   if (!defs.length) return null;
   return { entrades: [{ lema, nota: plega(lema) !== plega(w) ? "Forma de «" + lema + "»" : "", defs }], font: "DLE (RAE)", url: "https://dle.rae.es/" + encodeURIComponent(lema) };
@@ -179,7 +181,7 @@ export async function definicio(url, ctx) {
   const w = String(url.searchParams.get("w") || "").toLowerCase().replace(/ŀ/g, "l·l").replace(/l\.l/g, "l·l").trim();
   const cap = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
   if (!["ca", "es", "en"].includes(ll) || !/^[a-zà-ÿñç·]{2,24}$/.test(w)) return new Response(JSON.stringify({ ok: false, error: "Paraula no vàlida" }), { status: 400, headers: cap });
-  const clau = new Request("https://definicions.jocs/v2/" + ll + "/" + encodeURIComponent(w));
+  const clau = new Request("https://definicions.jocs/v3/" + ll + "/" + encodeURIComponent(w));
   const cau = caches.default;
   const desat = await cau.match(clau);
   if (desat) return desat;
