@@ -108,7 +108,8 @@ body.dr-alumne .tria{display:none}
 <script>
 "use strict";
 const { $, esc, llegeix, desa } = E;
-const S = [["🏫", "la directora Puig"], ["🔑", "el conserge Ferran"], ["🎻", "la professora Coral"], ["📋", "el cap d'estudis Rovira"], ["📚", "la bibliotecària Elisenda"], ["👨‍🍳", "el cuiner Marcel·lí"]];
+// 19.12.2026: sospitosos amb noms reals de l'organigrama de l'INS la Bisbal (curs 2026-27)
+const S = [["🏫", "el director Jordi Ferrer"], ["📋", "la cap d'estudis Cristina Gaya"], ["🗂️", "la secretària Nuri Cassanyes"], ["🎵", "el cap de Música Joan Gay"], ["📖", "la cap de Castellà Anna Lozano"], ["🔧", "el coordinador de manteniment Jordi Fanals"]];
 const O = [["🎒", "la motxilla"], ["🎸", "la funda de la guitarra"], ["🧹", "el carretó de la neteja"], ["📦", "la caixa de cartró"], ["⚽", "la bossa d'esport"], ["📕", "el diccionari buidat"]];
 const L = [["📚", "la biblioteca"], ["🏀", "el gimnàs"], ["🧪", "el laboratori"], ["🍽️", "la cantina"], ["🌳", "el pati"], ["🎵", "l'aula de música"], ["☕", "la sala de professors"], ["🛎️", "la consergeria"], ["💻", "l'aula d'informàtica"]];
 const CARTES = S.map((x) => ({ cat: 0, ic: x[0], nom: x[1] })).concat(O.map((x) => ({ cat: 1, ic: x[0], nom: x[1] })), L.map((x) => ({ cat: 2, ic: x[0], nom: x[1] })));  // 0-5, 6-11, 12-20
