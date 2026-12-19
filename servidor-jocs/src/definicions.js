@@ -160,9 +160,14 @@ async function wiktionaryEn(w, segueix = true) {
   }
   const defs = [];
   for (const pos of d.en) for (const x of pos.definitions || []) {
-    const t = neteja(x.definition);
-    if (t) defs.push({ t: (pos.partOfSpeech ? pos.partOfSpeech.toLowerCase() + ": " : "") + t, h: x.definition || "" });
+    const h = String(x.definition || "").replace(/<(span|div)[^>]*class="[^"]*(maintenance|rfd|request)[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, "");
+    const t = neteja(h);
+    const cat = String(pos.partOfSpeech || "").toLowerCase();
+    // fora els codis (ISO 639…), els símbols i els sentits que s'han proposat d'esborrar
+    if (!t || /^(symbol|letter|number|numeral)$/.test(cat) || /ISO 639|requested for deletion|\bRFD\b/i.test(t)) continue;
+    defs.push({ t: (cat ? cat + ": " : "") + t, h, o: /^(noun|verb|adjective|adverb)$/.test(cat) ? 0 : 1 });
   }
+  defs.sort((a, b) => a.o - b.o);   // primer els noms, verbs, adjectius i adverbis
   if (!defs.length) return null;
   const url = "https://en.wiktionary.org/wiki/" + encodeURIComponent(titol);
   const f = defs.find((x) => /form-of|\b(plural|past|participle|present|third-person|comparative|superlative|spelling) of\b/i.test(x.h + " " + x.t));
@@ -184,7 +189,7 @@ export async function definicio(url, ctx) {
   const w = String(url.searchParams.get("w") || "").toLowerCase().replace(/ŀ/g, "l·l").replace(/l\.l/g, "l·l").trim();
   const cap = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
   if (!["ca", "es", "en"].includes(ll) || !/^[a-zà-ÿñç·]{2,24}$/.test(w)) return new Response(JSON.stringify({ ok: false, error: "Paraula no vàlida" }), { status: 400, headers: cap });
-  const clau = new Request("https://definicions.jocs/v5/" + ll + "/" + encodeURIComponent(w));
+  const clau = new Request("https://definicions.jocs/v6/" + ll + "/" + encodeURIComponent(w));
   const cau = caches.default;
   const desat = await cau.match(clau);
   if (desat) return desat;
