@@ -124,7 +124,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
 <div class="cont">
   <header>
     <h1>Paraules encreuades</h1>
-    <p class="sub" id="sub">De 2 a 4 jugadors</p>
+    <p class="sub" id="sub">Sol contra l'ordinador o de 2 a 4 jugadors</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
@@ -292,7 +292,7 @@ function trossos(w, fitxes) {
   va(0, []);
   return out;
 }
-async function buscaJugades() {
+async function buscaJugades(lim) {
   const ll = J.ll;
   const fitxes = JOCS[ll].fitxes.map((x) => x[0]).filter((x) => x !== "?").sort((a, b) => b.length - a.length);
   const valor = Object.fromEntries(JOCS[ll].fitxes.map((x) => [x[0], x[2]]));
@@ -403,7 +403,7 @@ async function buscaJugades() {
   millors.sort((a, b) => b.punts - a.punts || b.w.length - a.w.length);
   // una sola proposta per paraula
   const vistes = new Set();
-  return millors.filter((m) => !vistes.has(m.w) && vistes.add(m.w)).slice(0, 5);
+  return millors.filter((m) => !vistes.has(m.w) && vistes.add(m.w)).slice(0, lim || 5);
 }
 const maxPistes = () => (J.maxPistes == null ? -1 : J.maxPistes);
 const pistesQueden = () => { const mx = maxPistes(); if (mx < 0) return Infinity; const k = OL ? OL.jo : J.torn; return Math.max(0, mx - ((J.pistes || [])[k] || 0)); };
@@ -479,10 +479,14 @@ let OL = null;         // partida en línia: { codi, nom, tok, ws, jo, fase, jug
 
 const MAXJ = 4;
 function nouId() { return Math.random().toString(36).slice(2, 9); }
-const meu = () => (OL ? OL.jo : J.torn);              // de qui és el faristol que es veu
+const meu = () => (OL ? OL.jo : J.torn);              // de qui és el faristol que juga ara
+// 20.12.2026: partides contra l'ordinador. J.bots[k] és el nivell de l'ordinador k (null = persona: sempre el jugador 0)
+const esMaquina = () => !OL && !!J && !!J.bots && !!J.bots[J.torn];
+const vista = () => (OL ? OL.jo : J.bots ? 0 : J.torn);   // faristol que es veu a la pantalla
+let maquina = false;   // l'ordinador fa la seva jugada
 const far = () => J.faristols[meu()];
 const elMeuTorn = () => !OL || (OL.fase === "joc" && J.torn === OL.jo);
-const actiu = () => !!J && !J.fi && visible && elMeuTorn() && !(OL && OL.esperant);
+const actiu = () => !!J && !J.fi && visible && elMeuTorn() && !(OL && OL.esperant) && (!esMaquina() || maquina);
 
 function novaPartida(cfg) {
   // La partida d'aquest aparell es desa i es pot reprendre; només queda a mitges si se'n comença una altra sense acabar-la
@@ -492,7 +496,7 @@ function novaPartida(cfg) {
   for (const [l, n, v] of JOCS[cfg.ll].fitxes) for (let i = 0; i < n; i++) bossa.push({ id: nouId(), l, v });
   for (let i = bossa.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bossa[i], bossa[j]] = [bossa[j], bossa[i]]; }
   const n = cfg.noms.length;
-  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [], temps: cfg.temps || 0, limit: 0, maxPistes: cfg.pistes == null ? -1 : cfg.pistes, pistes: Array(n).fill(0) };
+  J = { ll: cfg.ll, noms: cfg.noms, comprova: cfg.comprova, amaga: cfg.amaga, taulell: Array(225).fill(null), bossa, faristols: Array.from({ length: n }, () => []), punts: Array(n).fill(0), torn: 0, sensePunts: 0, hist: [], fi: false, darrera: [], temps: cfg.temps || 0, limit: 0, maxPistes: cfg.pistes == null ? -1 : cfg.pistes, pistes: Array(n).fill(0), bots: cfg.bots || null, nivell: cfg.nivell || "" };
   for (const f of J.faristols) while (f.length < 7 && J.bossa.length) f.push(J.bossa.pop());
   sel = -1; cursor = -1; modeCanvi = false; canviSel.clear();
   visible = !J.amaga;
@@ -546,7 +550,7 @@ function pinta() {
   }).join("");
   // faristol
   const f = $("faristol");
-  const fa = far();
+  const fa = J.faristols[vista()];
   if (J.fi) {
     const avN = (k) => (J.avs && J.avs[k] ? J.avs[k] + " " : "") + J.noms[k];
     const guanyadors = J.noms.map((_, k) => k).filter((k) => J.punts[k] === max).map(avN);
@@ -562,7 +566,8 @@ function pinta() {
     $("bMostra").onclick = () => { visible = true; if (!J.limit) engegaRellotge(); desaJ(); pinta(); };
   } else {
     f.innerHTML = '<div class="faristol">' + Array.from({ length: 7 }, (_, i) => fa[i] ? '<div class="ff' + (i === sel ? " sel" : "") + (canviSel.has(i) ? " canvi" : "") + '" data-i="' + i + '">' + fitxaHTML(fa[i], "") + "</div>" : '<div class="ff buida"></div>').join("") + "</div>" +
-      (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>.<br>Mentrestant pots ordenar les teves fitxes.</div>" : "");
+      (OL && !elMeuTorn() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>.<br>Mentrestant pots ordenar les teves fitxes.</div>" : "") +
+      (esMaquina() ? '<div class="espera-torn">Ara juga <b>' + esc(J.noms[J.torn]) + "</b>…</div>" : "");
     f.querySelectorAll("[data-i]").forEach((d) => d.onclick = () => clicFaristol(Number(d.dataset.i)));
   }
   $("bossa").textContent = "Bossa: " + J.bossa.length + " fitxes";
@@ -580,7 +585,7 @@ function pinta() {
   pintaPista();
   $("bRecull").disabled = !a || (!pendents().length && !modeCanvi);
   $("bRecull").textContent = modeCanvi ? "Cancel·la" : "↩ Recull";
-  $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc");
+  $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc") || esMaquina();
   $("bCanvia").disabled = !a || J.bossa.length < 7 || modeCanvi;
   $("bPassa").disabled = !a;
   $("bNova").textContent = OL ? "＋ Surt i fes una partida nova" : "＋ Partida nova";
@@ -674,6 +679,7 @@ async function compartix() {
 
 // ---------------------------------------------------------------- interacció
 function clicFaristol(i) {
+  if (esMaquina()) return;
   if (modeCanvi) { canviSel.has(i) ? canviSel.delete(i) : canviSel.add(i); return pinta(); }
   if (sel === i) sel = -1;
   else if (sel >= 0) { const f = far(); [f[sel], f[i]] = [f[i], f[sel]]; sel = -1; desaJ(); }
@@ -828,6 +834,49 @@ function passaTorn() {
   visible = !J.amaga;
   J.limit = 0; if (visible) engegaRellotge();
   desaJ(); pinta();
+  programaMaquina();
+}
+// ---------------------------------------------------------------- l'ordinador juga
+const NIVM = { f: "fàcil", m: "mitjà", d: "difícil" };
+let maqT = null;
+function programaMaquina() { clearTimeout(maqT); if (J && esMaquina() && !J.fi) maqT = setTimeout(jugaMaquina, 900); }
+function posaMaquina(m) {
+  const fa = far(), blancs = new Set(m.blancs);
+  for (const k of m.noves) {
+    const i = m.ini + k * m.pas;
+    let j = blancs.has(k) ? -1 : fa.findIndex((t) => t.l === m.tk[k]);
+    if (j < 0) j = fa.findIndex((t) => t.l === "?");
+    if (j < 0) continue;
+    const t = fa.splice(j, 1)[0];
+    if (t.l === "?") t.as = m.tk[k];
+    t.nova = true; J.taulell[i] = t;
+  }
+}
+async function jugaMaquina() {
+  if (!J || !esMaquina() || J.fi || maquina) return;
+  const torn = J.torn, nh = J.hist.length;
+  avis("🤖 " + J.noms[torn] + " està pensant…", "fix");
+  maquina = true;
+  try {
+    let ll = [];
+    try { ll = await buscaJugades(80); } catch (e) { ll = []; }
+    if (!J || J.fi || J.torn !== torn || J.hist.length !== nh) return;
+    const niv = J.bots[torn];
+    let m = null;
+    if (ll.length) {
+      if (niv === "d") m = ll[0];
+      else if (niv === "m") { const a = Math.floor(ll.length * 0.1), b = Math.max(a + 1, Math.ceil(ll.length * 0.45)); m = ll[a + Math.floor(Math.random() * (b - a))]; }
+      else { const max = ll[0].punts, v0 = ll.filter((x) => x.punts <= Math.max(8, max * 0.4) && x.tk.length <= 5), v = v0.length ? v0 : ll.slice(-Math.max(1, Math.ceil(ll.length / 3))); m = v[Math.floor(Math.random() * v.length)]; }
+    }
+    if (m) {
+      posaMaquina(m);
+      await juga();
+      if (J.fi || J.torn !== torn || J.hist.length !== nh) return;
+      recull();   // la jugada no ha valgut (no hauria de passar): passa
+    }
+    if (J.bossa.length >= 7) { modeCanvi = false; canviSel.clear(); far().forEach((_, i) => canviSel.add(i)); fesCanvi(); }
+    else passa();
+  } finally { maquina = false; if (J) pinta(); }
 }
 function senseJugada() {
   // Tres voltes seguides sense que ningú faci punts: s'acaba la partida.
@@ -865,7 +914,8 @@ function acaba(quiAcaba) {
   });
   J.fi = true; visible = true; desaJ(); pinta();
   avis("Partida acabada: " + resum(), "fix");
-  if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, total: 0, punts: Math.max(...J.punts), detall: resum() });
+  if (window.Jocs && J.bots) { const g = J.punts[0] === Math.max(...J.punts); Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom + " · contra l'ordinador (" + (NIVM[J.nivell] || "") + ")", encerts: g ? 1 : 0, total: 1, punts: Math.max(0, J.punts[0]), detall: (g ? "Guanyada · " : "Perduda · ") + resum() }); }
+  else if (window.Jocs) Jocs.registra({ joc: "scrabble", tema: JOCS[J.ll].nom, encerts: 0, total: 0, punts: Math.max(...J.punts), detall: resum() });
 }
 
 // ---------------------------------------------------------------- en línia
@@ -996,13 +1046,20 @@ function configuracio(modeInicial, codiInicial) {
   let temps = Number(llegeix("scr-temps", "0")) || 0;
   let pistes = Number(llegeix("scr-pistes", "3")); if (![0, 1, 3, 5, -1].includes(pistes)) pistes = 3;
   let ll = ant.ll, n = Math.min(MAXJ, Math.max(2, ant.noms.length)), nOL = Number(llegeix("scr-n", "2")) || 2;
+  let nM = Number(llegeix("scr-nm", "1")); if (![1, 2, 3].includes(nM)) nM = 1;
+  let nivM = llegeix("scr-niv", "m"); if (!NIVM[nivM]) nivM = "m";
   const m = document.createElement("div"); m.className = "modal";
   const llengues = '<div class="et">Llengua</div><div class="opc" role="group" aria-label="Llengua">' + Object.entries(JOCS).map(([k, v]) => '<button type="button" class="pastilla" data-ll="' + k + '" aria-pressed="' + (k === ll) + '">' + v.nom + "</button>").join("") + "</div>";
   const quants = (id) => '<div class="et">Jugadors</div><div class="opc" role="group" id="' + id + '">' + [2, 3, 4].map((x) => '<button type="button" class="pastilla" data-n="' + x + '">' + x + "</button>").join("") + "</div>";
   const tempsHTML = '<div class="et">Temps per jugada</div><div class="opc" role="group" aria-label="Temps per jugada">' + [[0, "Sense límit"], [60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"]].map(([x, t]) => '<button type="button" class="pastilla" data-t="' + x + '">' + t + "</button>").join("") + "</div>";
   const pistesHTML = '<div class="et">Pistes per jugador</div><div class="opc" role="group" aria-label="Pistes per jugador">' + [[0, "Cap"], [1, "1"], [3, "3"], [5, "5"], [-1, "Sense límit"]].map(([x, t]) => '<button type="button" class="pastilla" data-pi="' + x + '">' + t + "</button>").join("") + "</div>";
   m.innerHTML = '<div><h2>Partida nova <button type="button" class="boto clar" style="float:right;font-size:.8rem" onclick="window.scrProfe && scrProfe()">👩‍🏫 Mode professor</button></h2>' +
-    '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
+    '<div class="opc mode" role="group" aria-label="On es juga"><button type="button" class="pastilla" data-m="maquina">🤖 Sol, contra l\'ordinador</button><button type="button" class="pastilla" data-m="local">📱 Tots en aquest dispositiu</button><button type="button" class="pastilla" data-m="online">🌐 Cadascú al seu dispositiu</button></div>' +
+    '<section id="sMaq">' + llengues.replace(/data-ll/g, "data-llm") +
+      '<div class="et">Rivals</div><div class="opc" role="group" id="nMaq">' + [1, 2, 3].map((x) => '<button type="button" class="pastilla" data-nm="' + x + '">' + x + "</button>").join("") + "</div>" +
+      '<div class="et">Nivell de l\'ordinador</div><div class="opc" role="group" id="nivM">' + [["f", "🐣 Fàcil"], ["m", "🙂 Mitjà"], ["d", "🔥 Difícil"]].map(([x, t]) => '<button type="button" class="pastilla" data-nv="' + x + '">' + t + "</button>").join("") + "</div>" +
+      pistesHTML + '<label>El teu nom <input type="text" id="nomM" maxlength="30" value="' + esc(nomDefecte) + '" placeholder="Tu"></label>' +
+      '<div class="botons" style="margin-top:12px"><button class="boto" type="button" id="bComM">Comença</button></div></section>' +
     '<section id="sLocal">' + llengues.replace(/data-ll/g, "data-lla") + quants("nLoc") + tempsHTML + pistesHTML + '<div id="noms"></div>' +
       '<label><input type="checkbox" id="chC"' + (ant.comprova ? " checked" : "") + '> Comprova les paraules amb el diccionari</label>' +
       '<label><input type="checkbox" id="chA"' + (ant.amaga ? " checked" : "") + '> Tapa les fitxes en canviar de torn</label>' +
@@ -1024,11 +1081,13 @@ function configuracio(modeInicial, codiInicial) {
   };
   const refresca = () => {
     m.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
-    q("#sLocal").hidden = mode !== "local"; q("#sOnline").hidden = mode !== "online";
+    q("#sLocal").hidden = mode !== "local"; q("#sOnline").hidden = mode !== "online"; q("#sMaq").hidden = mode !== "maquina";
+    m.querySelectorAll("[data-nm]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.nm) === nM)));
+    m.querySelectorAll("[data-nv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nv === nivM)));
     m.querySelectorAll("[data-o]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === ol)));
     q("#oCrea").hidden = ol !== "crea"; q("#oEntra").hidden = ol !== "entra";
     q("#bComOL").textContent = ol === "crea" ? "Crea la partida" : "Entra a la partida";
-    m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.lla || b.dataset.llo) === ll)));
+    m.querySelectorAll("[data-lla],[data-llo],[data-llm]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.lla || b.dataset.llo || b.dataset.llm) === ll)));
     m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
     m.querySelectorAll("#nOL [data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === nOL)));
     m.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.t) === temps)));
@@ -1038,7 +1097,9 @@ function configuracio(modeInicial, codiInicial) {
   m.querySelectorAll("[data-pi]").forEach((b) => b.onclick = () => { pistes = Number(b.dataset.pi); refresca(); });
   m.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mode = b.dataset.m; refresca(); });
   m.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { ol = b.dataset.o; q("#errOL").textContent = ""; refresca(); });
-  m.querySelectorAll("[data-lla],[data-llo]").forEach((b) => b.onclick = () => { ll = b.dataset.lla || b.dataset.llo; refresca(); });
+  m.querySelectorAll("[data-lla],[data-llo],[data-llm]").forEach((b) => b.onclick = () => { ll = b.dataset.lla || b.dataset.llo || b.dataset.llm; refresca(); });
+  m.querySelectorAll("[data-nm]").forEach((b) => b.onclick = () => { nM = Number(b.dataset.nm); refresca(); });
+  m.querySelectorAll("[data-nv]").forEach((b) => b.onclick = () => { nivM = b.dataset.nv; refresca(); });
   m.querySelectorAll("#nLoc [data-n]").forEach((b) => b.onclick = () => { n = Number(b.dataset.n); pintaNoms(); refresca(); });
   m.querySelectorAll("#nOL [data-n]").forEach((b) => b.onclick = () => { nOL = Number(b.dataset.n); refresca(); });
   pintaNoms(); refresca();
@@ -1046,6 +1107,12 @@ function configuracio(modeInicial, codiInicial) {
     const noms = [...m.querySelectorAll("#noms input")].map((x, k) => x.value.trim() || "Jugador " + (k + 1));
     desa("scr-ll", ll); desa("scr-mode", "local"); desa("scr-temps", String(temps)); desa("scr-pistes", String(pistes)); m.remove();
     novaPartida({ ll, noms, comprova: q("#chC").checked, amaga: q("#chA").checked, temps, pistes });
+  };
+  q("#bComM").onclick = () => {
+    const nom = q("#nomM").value.trim() || "Tu";
+    const noms = [nom].concat(["Anna", "Biel", "Clara"].slice(0, nM).map((x) => "🤖 " + x));
+    desa("scr-ll", ll); desa("scr-mode", "maquina"); desa("scr-pistes", String(pistes)); desa("scr-nm", String(nM)); desa("scr-niv", nivM); if (q("#nomM").value.trim()) desa("scr-nom", nom); m.remove();
+    novaPartida({ ll, noms, comprova: true, amaga: false, temps: 0, pistes, bots: [null].concat(Array(nM).fill(nivM)), nivell: nivM });
   };
   q("#bComOL").onclick = async () => {
     const err = (t) => { q("#errOL").textContent = t; q("#errOL").className = "petit mal"; };
@@ -1089,7 +1156,7 @@ $("fParaula").onsubmit = async (e) => {   // comprova una paraula qualsevol al d
   catch (err) { r.textContent = "No s'ha pogut consultar el diccionari."; r.className = "petit mal"; }
 };
 $("bRecull").onclick = () => { if (modeCanvi) { modeCanvi = false; canviSel.clear(); avis(""); pinta(); } else recull(); };
-$("bBarreja").onclick = () => { const f = far(); for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
+$("bBarreja").onclick = () => { if (esMaquina()) return; const f = far(); for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } sel = -1; desaJ(); pinta(); };
 $("bCanvia").onclick = () => { recull(); modeCanvi = true; canviSel.clear(); sel = -1; avis("Marca les fitxes que vols canviar i prem «Canvia les marcades». Perdràs el torn.", "fix"); pinta(); };
 let segurPassa = false;
 $("bPassa").onclick = () => { if (!segurPassa) { segurPassa = true; $("bPassa").textContent = "Segur?"; setTimeout(() => { segurPassa = false; $("bPassa").textContent = "Passa"; }, 3000); return; } segurPassa = false; $("bPassa").textContent = "Passa"; passa(); };
@@ -1130,7 +1197,7 @@ document.addEventListener("keydown", (e) => {
     const g = JSON.parse(llegeix("scr-partida", ""));
     if (g && g.taulell && g.taulell.length === 225) { J = g; if (!Array.isArray(J.punts)) J = null; else visible = !J.amaga || J.fi; }
   } catch (e) {}
-  if (J) pinta(); else configuracio();
+  if (J) { pinta(); programaMaquina(); } else configuracio();
 })();
 </script>
 <script>
