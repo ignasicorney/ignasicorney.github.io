@@ -1,0 +1,418 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/microbis/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Microbis!</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.intro{background:#1d1d1b;color:#f6f5f2;border-radius:14px;padding:12px 16px;margin-bottom:12px;line-height:1.5;font-size:.95rem}
+.intro b{color:#f3c64e}
+.taula{display:grid;gap:10px}
+.jug{background:#fff;border:2px solid var(--linia);border-radius:14px;padding:8px 10px}
+.jug.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22}
+.jug.diana{outline:3px dashed var(--ok);outline-offset:2px;cursor:pointer}
+.jug h3{margin:0 0 6px;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jug h3 small{color:var(--suau);font-weight:400}
+.rivals{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cos{display:flex;gap:6px;flex-wrap:wrap}
+.slot{position:relative;width:52px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;border:2px dashed #d8d4cb;color:#0002}
+.slot.ple{border:2px solid #fff;box-shadow:0 2px 4px #0003;color:inherit}
+.slot.inf{filter:saturate(.5)}
+.slot.inf::after{content:"🦠";position:absolute;right:-6px;top:-8px;font-size:1.1rem}
+.slot.vac::after{content:"💊";position:absolute;right:-6px;top:-8px;font-size:1.1rem}
+.slot.imm::after{content:"🛡️";position:absolute;right:-6px;top:-8px;font-size:1.1rem}
+.slot.diana{outline:3px solid var(--ok);outline-offset:2px;cursor:pointer;animation:bat 1s infinite}
+.slot.triat{outline:3px solid #f3c64e;outline-offset:2px}
+@keyframes bat{50%{outline-color:#2f8f5b55}}
+.k0{background:#e46b5f}.k1{background:#5f8fd8}.k2{background:#58b27c}.k3{background:#e9c44f}.k4{background:conic-gradient(#e46b5f 0 25%,#5f8fd8 0 50%,#58b27c 0 75%,#e9c44f 0)}
+.ma{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.cartam{all:unset;box-sizing:border-box;cursor:pointer;width:96px;height:132px;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 6px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#1d1d1b;text-align:center;padding:4px;transition:transform .12s}
+.cartam .em{font-size:2.3rem;line-height:1}
+.cartam .tt{font-size:.78rem;font-weight:700;line-height:1.15}
+.cartam.trac{background:#f3efe4}
+.cartam[aria-pressed="true"]{transform:translateY(-8px);box-shadow:0 0 0 4px var(--accent),0 6px 10px #0003}
+.cartam.desc{outline:4px solid var(--mal)}
+.cartam[disabled]{cursor:default;opacity:.55}
+.accions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.toca-te{font-weight:700;color:var(--ok)}
+.registre{max-height:130px;overflow:auto;font-size:.88rem;background:#f6f5f2;border-radius:10px;padding:8px 12px;margin-top:10px}
+.registre p{margin:2px 0}
+body.dr-alumne .tria{display:none}
+@media (max-width:600px){.slot{width:44px;height:52px;font-size:1.4rem}.cartam{width:84px;height:118px}.cartam .em{font-size:2rem}}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🦠 Microbis!</h1>
+    <p class="sub">Fes créixer un cos sa abans que els microbis dels rivals te'l desfacin. De 2 a 6 jugadors</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="intro">🏆 <b>Guanya qui té primer 4 òrgans sans</b> de colors diferents (❤️ cor, 🧠 cervell, 🫁 pulmons, 🦴 os; 🌈 l'òrgan comodí compta com un color). Tens 3 cartes. Al teu torn, <b>juga'n una</b> o <b>descarta'n</b> d'1 a 3, i en robes fins a tornar a tenir-ne 3. 🦠 Un microbi infecta un òrgan d'un rival del mateix color; si ja n'hi havia un, l'òrgan es mor. 💊 Un medicament cura un òrgan teu infectat, o el vacuna; amb dues vacunes queda 🛡️ immunitzat per sempre. Els colors 🌈 van amb tot.</div>
+
+  <div class="tria">
+    <div class="fila" data-grup="nj"><span class="et">Rivals</span><button type="button" class="pastilla" data-v="1">1</button><button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button><button type="button" class="pastilla" data-v="5">5</button></div>
+  </div>
+  <div class="marc" data-no-directe>
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bAmic" type="button">👫 Juga amb companys</button>
+    <span class="xifra" id="marcador"></span>
+  </div>
+
+  <div class="carta">
+    <div class="rivals" id="rivals"></div>
+    <p class="avis" id="avis" style="text-align:center"></p>
+    <div class="accions"><button class="boto" id="bComenca" type="button" hidden>▶ Comença la partida</button></div>
+    <div class="jug" id="meu"></div>
+    <div class="ma" id="ma"></div>
+    <div class="accions"><button class="boto" id="bJuga" type="button" hidden>✔ Juga-la</button><button class="boto clar" id="bDesc" type="button">🗑️ Descarta</button><button class="boto verm" id="bDescOk" type="button" hidden>🗑️ Descarta les triades</button><button class="boto clar" id="bCancel" type="button" hidden>✖ Cancel·la</button></div>
+    <p style="text-align:center" id="novaP" hidden><button class="boto" id="bNova2" type="button">↻ Nova partida</button></p>
+    <div class="registre" id="registre"></div>
+  </div>
+
+  <footer>Cartes especials: 🔄 <b>Trasplantament</b>: canvia un òrgan teu per un d'un rival (amb tot el que tinguin a sobre). 🦹 <b>Lladre d'òrgans</b>: pren un òrgan a un rival, si no en tens cap d'aquell color. 🤧 <b>Contagi</b>: passa els microbis dels teus òrgans infectats a òrgans sans (sense vacuna) dels rivals. 🧤 <b>Guant de làtex</b>: tots els rivals llencen les cartes de la mà i en roben de noves. 🩺 <b>Error mèdic</b>: canvia tot el teu cos pel d'un rival. Els òrgans 🛡️ immunitzats no es poden robar ni canviar. No pots tenir dos òrgans del mateix color. Joc propi inspirat en els jocs de cartes de virus i òrgans.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const ORG = ["❤️", "🧠", "🫁", "🦴", "🌈"], NOMO = ["cor", "cervell", "pulmons", "os", "òrgan comodí"], NOMC = ["vermell", "blau", "verd", "groc", "comodí"];
+const TRAC = { tras: ["🔄", "Trasplantament"], lladre: ["🦹", "Lladre d'òrgans"], contagi: ["🤧", "Contagi"], guant: ["🧤", "Guant de làtex"], error: ["🩺", "Error mèdic"] };
+// Baralla de 67 cartes: { t: "org" | "mic" | "med" | "trac", c: color 0-4, x: tipus de tractament }
+const BAR = [];
+for (let c = 0; c < 4; c++) { for (let k = 0; k < 5; k++) BAR.push({ t: "org", c }); for (let k = 0; k < 4; k++) BAR.push({ t: "mic", c }, { t: "med", c }); }
+BAR.push({ t: "org", c: 4 }, { t: "mic", c: 4 });
+for (let k = 0; k < 4; k++) BAR.push({ t: "med", c: 4 });
+[["tras", 2], ["lladre", 3], ["contagi", 2], ["guant", 1], ["error", 1]].forEach(([x, n]) => { for (let k = 0; k < n; k++) BAR.push({ t: "trac", c: -1, x }); });
+const nomCarta = (id) => { const k = BAR[id]; if (k.t === "org") return k.c === 4 ? "l'òrgan comodí" : "un " + NOMO[k.c]; if (k.t === "mic") return "un microbi " + NOMC[k.c]; if (k.t === "med") return "un medicament " + NOMC[k.c]; return "«" + TRAC[k.x][1] + "»"; };
+const casa = (a, b) => a === b || a === 4 || b === 4;
+const MAXJ = 6;
+let nRiv = Number(llegeix("mic-nriv", "2")); if (![1, 2, 3, 5].includes(nRiv)) nRiv = 2;
+let marc = { jo: 0, ord: 0 }; try { marc = Object.assign(marc, JSON.parse(llegeix("mic-marc", "{}"))); } catch (e) {}
+let J = null, ONL = null, sel = -1, selS = -1, descMode = false, descSel = [];
+
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function barreja(v, r) { v = v.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
+
+// ------------------------------------------------------------------ regles
+function nouEstat(noms, llavor) {
+  const r = rng(llavor), ordre = barreja(BAR.map((_, i) => i), r);
+  const mans = noms.map((_, k) => ordre.slice(k * 3, k * 3 + 3));
+  return { noms, mans, cos: noms.map(() => [null, null, null, null, null]), pila: ordre.slice(noms.length * 3), desc: [], torn: 0, fi: -1, reg: ["Comença la partida. Torn de " + esc(noms[0]) + "."], llavor, barreges: 0 };
+}
+function agafa(e) {
+  if (!e.pila.length && e.desc.length) { e.barreges++; e.pila = barreja(e.desc, rng(e.llavor + e.barreges * 7919)); e.desc = []; e.reg.push("🔄 Es barregen les cartes llençades."); }
+  return e.pila.length ? e.pila.shift() : -1;
+}
+function omple(e, j) { while (e.mans[j].length < 3) { const id = agafa(e); if (id < 0) break; e.mans[j].push(id); } }
+const sans = (cos) => cos.filter((s) => s && !s.mic.length).length;
+const llenca = (e, ids) => { e.desc.push(...ids); };
+function contagis(e, j) {
+  const res = [], usats = new Set();
+  e.cos[j].forEach((s, si) => {
+    if (!s || s.mic.length !== 1) return;
+    const mc = BAR[s.mic[0]].c;
+    for (let d = 1; d < e.noms.length; d++) {
+      const a = (j + d) % e.noms.length; let trobat = false;
+      for (let t = 0; t < 5; t++) { const o = e.cos[a][t]; if (o && !o.mic.length && !o.med.length && casa(mc, t) && !usats.has(a + "-" + t)) { res.push({ s: si, a, t }); usats.add(a + "-" + t); trobat = true; break; } }
+      if (trobat) break;
+    }
+  });
+  return res;
+}
+// Totes les jugades possibles de la carta id per al jugador j: { id, a, s, s2 }
+function jugades(e, j, id) {
+  const k = BAR[id], n = e.noms.length, v = [], meu = e.cos[j];
+  if (k.t === "org") { if (!meu[k.c]) v.push({ id, a: j, s: k.c }); }
+  else if (k.t === "mic") { for (let a = 0; a < n; a++) if (a !== j) e.cos[a].forEach((s, si) => { if (s && casa(k.c, si) && s.med.length < 2) v.push({ id, a, s: si }); }); }
+  else if (k.t === "med") { meu.forEach((s, si) => { if (s && casa(k.c, si) && s.med.length < 2) v.push({ id, a: j, s: si }); }); }
+  else if (k.x === "tras") { for (let a = 0; a < n; a++) if (a !== j) meu.forEach((x, s1) => { if (!x || x.med.length === 2) return; e.cos[a].forEach((y, s2) => { if (!y || y.med.length === 2) return; if (s1 === s2 || (!e.cos[a][s1] && !meu[s2])) v.push({ id, a, s: s1, s2 }); }); }); }
+  else if (k.x === "lladre") { for (let a = 0; a < n; a++) if (a !== j) e.cos[a].forEach((s, si) => { if (s && s.med.length < 2 && !meu[si]) v.push({ id, a, s: si }); }); }
+  else if (k.x === "contagi") { if (contagis(e, j).length) v.push({ id, a: j, s: 0 }); }
+  else if (k.x === "guant") v.push({ id, a: j, s: 0 });
+  else if (k.x === "error") { for (let a = 0; a < n; a++) if (a !== j) v.push({ id, a, s: 0 }); }
+  return v;
+}
+const igual = (m, x) => m.id === x.id && m.a === x.a && m.s === x.s && (m.s2 | 0) === (x.s2 | 0);
+// Aplica una jugada. sim: només per a l'ordinador (no roba, no escriu, no acaba)
+function juga(e, j, m, sim) {
+  const k = BAR[m.id], nj = (x) => esc(e.noms[x]);
+  e.mans[j] = e.mans[j].filter((x) => x !== m.id);
+  let txt = nj(j) + " juga " + nomCarta(m.id);
+  if (k.t === "org") { e.cos[j][m.s] = { o: m.id, mic: [], med: [] }; }
+  else if (k.t === "mic") {
+    const s = e.cos[m.a][m.s];
+    if (s.med.length === 1) { llenca(e, [m.id, s.med.pop()]); txt += " contra el " + NOMO[m.s] + " de " + nj(m.a) + ": la vacuna l'atura"; }
+    else if (s.mic.length === 1) { llenca(e, [m.id, s.mic.pop(), s.o]); e.cos[m.a][m.s] = null; txt += " i 💀 destrueix el " + NOMO[m.s] + " de " + nj(m.a); }
+    else { s.mic.push(m.id); txt += " i infecta el " + NOMO[m.s] + " de " + nj(m.a); }
+  } else if (k.t === "med") {
+    const s = e.cos[j][m.s];
+    if (s.mic.length) { llenca(e, [m.id, s.mic.pop()]); txt += " i cura el seu " + NOMO[m.s]; }
+    else { s.med.push(m.id); txt += s.med.length === 2 ? " i 🛡️ immunitza el seu " + NOMO[m.s] : " i vacuna el seu " + NOMO[m.s]; }
+  } else {
+    llenca(e, [m.id]);
+    if (k.x === "tras") {
+      const x = e.cos[j][m.s], y = e.cos[m.a][m.s2];
+      e.cos[j][m.s] = null; e.cos[m.a][m.s2] = null; e.cos[m.a][m.s] = x; e.cos[j][m.s2] = y;
+      txt += ": canvia el seu " + NOMO[m.s] + " pel " + NOMO[m.s2] + " de " + nj(m.a);
+    } else if (k.x === "lladre") { e.cos[j][m.s] = e.cos[m.a][m.s]; e.cos[m.a][m.s] = null; txt += " i pren el " + NOMO[m.s] + " a " + nj(m.a); }
+    else if (k.x === "contagi") { contagis(e, j).forEach((c) => { const mid = e.cos[j][c.s].mic.pop(); e.cos[c.a][c.t].mic.push(mid); }); txt += " i encomana els seus microbis"; }
+    else if (k.x === "guant") { for (let a = 0; a < e.noms.length; a++) if (a !== j) { llenca(e, e.mans[a]); e.mans[a] = []; } txt += ": tots els rivals llencen la mà"; }
+    else if (k.x === "error") { const t = e.cos[j]; e.cos[j] = e.cos[m.a]; e.cos[m.a] = t; txt += " i canvia tot el cos amb " + nj(m.a); }
+  }
+  if (sim) return;
+  e.reg.push(txt + ".");
+  final(e, j);
+}
+function descarta(e, j, ids) {
+  ids = ids.filter((x) => e.mans[j].includes(x)); if (!ids.length) return;
+  e.mans[j] = e.mans[j].filter((x) => !ids.includes(x)); llenca(e, ids);
+  e.reg.push(esc(e.noms[j]) + " llença " + ids.length + (ids.length === 1 ? " carta." : " cartes."));
+  final(e, j);
+}
+function final(e, j) {
+  omple(e, j);
+  const n = e.noms.length;
+  for (let d = 0; d < n; d++) { const a = (j + d) % n; if (sans(e.cos[a]) >= 4) { e.fi = a; e.reg.push("🏆 " + esc(e.noms[a]) + " té 4 òrgans sans i guanya!"); return; } }
+  e.torn = (j + 1) % n; omple(e, e.torn);
+}
+// ------------------------------------------------------------------ ordinador (i jugadors absents en línia)
+const valor = (cos) => cos.reduce((t, s) => t + (!s ? 0 : s.mic.length ? 2 : 10 + s.med.length), 0) + (sans(cos) >= 4 ? 1000 : 0);
+function puntua(e, j) { let max = 0; e.cos.forEach((c, a) => { if (a !== j) max = Math.max(max, valor(c)); }); return valor(e.cos[j]) - max * 0.9; }
+const clona = (e) => ({ noms: e.noms, mans: e.mans.map((m) => m.slice()), cos: e.cos.map((c) => c.map((s) => (s ? { o: s.o, mic: s.mic.slice(), med: s.med.slice() } : null))), desc: [] });
+function jugadaAuto(e, j) {
+  const base = puntua(e, j);
+  let millor = null, mp = base + 0.5;
+  e.mans[j].forEach((id) => jugades(e, j, id).forEach((m) => { const c = clona(e); juga(c, j, m, true); let p = puntua(c, j); if (BAR[id].x === "guant") p += 0.6; if (p > mp) { mp = p; millor = m; } }));
+  if (millor) return { tipus: "j", m: millor };
+  const inutils = e.mans[j].filter((id) => !jugades(e, j, id).length);
+  return { tipus: "d", ids: inutils.length ? inutils : [e.mans[j][0]] };
+}
+
+// ------------------------------------------------------------------ dibuix
+const slotHtml = (s, si, attrs) => { if (!s) return '<div class="slot"' + attrs + ">" + ORG[si] + "</div>"; const cl = s.mic.length ? " inf" : s.med.length === 2 ? " imm" : s.med.length === 1 ? " vac" : ""; return '<div class="slot ple k' + si + cl + '"' + attrs + ' title="' + NOMO[si] + '">' + ORG[si] + "</div>"; };
+function cartaHtml(id, attrs) {
+  const k = BAR[id];
+  if (k.t === "trac") return '<button type="button" class="cartam trac"' + attrs + '><span class="em">' + TRAC[k.x][0] + '</span><span class="tt">' + TRAC[k.x][1] + "</span></button>";
+  const em = k.t === "org" ? ORG[k.c] : k.t === "mic" ? "🦠" : "💊", tt = k.t === "org" ? (k.c === 4 ? "Òrgan comodí" : NOMO[k.c][0].toUpperCase() + NOMO[k.c].slice(1)) : (k.t === "mic" ? "Microbi" : "Medicament") + (k.c === 4 ? " comodí" : " " + NOMC[k.c]);
+  return '<button type="button" class="cartam k' + k.c + '"' + attrs + '><span class="em">' + em + '</span><span class="tt">' + tt + "</span></button>";
+}
+// Dianes de la carta triada: { slots: Set("a-s"), jug: Set(a), boto: bool }
+function dianes(e, jo) {
+  const d = { slots: new Set(), jug: new Set(), boto: false };
+  if (sel < 0) return d;
+  const k = BAR[sel], v = jugades(e, jo, sel);
+  if (k.t === "trac" && (k.x === "guant" || k.x === "contagi")) d.boto = v.length > 0;
+  else if (k.x === "error") v.forEach((m) => d.jug.add(m.a));
+  else if (k.x === "tras") { if (selS < 0) v.forEach((m) => d.slots.add(jo + "-" + m.s)); else v.filter((m) => m.s === selS).forEach((m) => d.slots.add(m.a + "-" + m.s2)); }
+  else v.forEach((m) => d.slots.add(m.a + "-" + m.s));
+  return d;
+}
+function dibuixa(e, jo, meu, extra) {
+  const d = meu ? dianes(e, jo) : { slots: new Set(), jug: new Set() };
+  const cosHtml = (a) => e.cos[a].map((s, si) => { const cl = d.slots.has(a + "-" + si) ? " diana" : (a === jo && BAR[sel] && BAR[sel].x === "tras" && selS === si ? " triat" : ""); return slotHtml(s, si, ' data-a="' + a + '" data-s="' + si + '"').replace('class="slot', 'class="slot' + cl); }).join("");
+  $("rivals").innerHTML = e.noms.map((nom, a) => a === jo ? "" : '<div class="jug' + (e.fi < 0 && e.torn === a ? " toca" : "") + (d.jug.has(a) ? " diana" : "") + '" data-ja="' + a + '"><h3>' + esc(nom) + (extra ? extra(a) : "") + " <small>· 🂠 " + e.mans[a].length + " · " + sans(e.cos[a]) + "/4 sans</small></h3><div class=\"cos\">" + cosHtml(a) + "</div></div>").join("");
+  if (jo >= 0) {
+    $("meu").hidden = false;
+    $("meu").className = "jug" + (e.fi < 0 && e.torn === jo ? " toca" : "");
+    $("meu").innerHTML = "<h3>" + esc(e.noms[jo]) + (e.noms[jo] === "Tu" ? "" : " (tu)") + " <small>· " + sans(e.cos[jo]) + "/4 sans</small></h3><div class=\"cos\">" + cosHtml(jo) + "</div>";
+    $("ma").innerHTML = e.mans[jo].map((id) => cartaHtml(id, ' data-id="' + id + '"' + (descMode ? (descSel.includes(id) ? ' aria-pressed="true"' : "") : sel === id ? ' aria-pressed="true"' : "") + (!meu ? " disabled" : "")).replace(descMode && descSel.includes(id) ? 'class="cartam' : "\u0000", 'class="cartam desc')).join("");
+  } else { $("meu").hidden = true; $("ma").innerHTML = ""; }
+  $("bJuga").hidden = !(meu && d.boto);
+  $("bDesc").hidden = !meu || descMode;
+  $("bDescOk").hidden = !(meu && descMode); $("bDescOk").disabled = !descSel.length;
+  $("bCancel").hidden = !(meu && (descMode || sel >= 0));
+  $("registre").innerHTML = e.reg.slice(-30).map((x) => "<p>" + x + "</p>").join(""); $("registre").scrollTop = 1e6;
+  $("novaP").hidden = e.fi < 0;
+}
+function avisTxt(e, jo, meu) {
+  if (e.fi >= 0) return e.fi === jo ? "🏆 Has guanyat!" : "Guanya " + e.noms[e.fi];
+  if (!meu) return null;
+  if (descMode) return "Tria les cartes que vols llençar (d'1 a 3).";
+  if (sel < 0) return "🎯 Et toca: tria una carta per jugar-la o descarta'n.";
+  const k = BAR[sel];
+  if (!jugades(e, jo, sel).length) return "Aquesta carta ara no es pot jugar. Tria'n una altra o descarta-la.";
+  if (k.t === "org") return "Toca el lloc del teu cos on va l'òrgan.";
+  if (k.t === "med") return "Toca l'òrgan teu que vols curar o vacunar.";
+  if (k.t === "mic") return "Toca l'òrgan d'un rival que vols infectar.";
+  if (k.x === "tras") return selS < 0 ? "Toca l'òrgan teu que vols canviar." : "Ara toca l'òrgan del rival que vols a canvi.";
+  if (k.x === "lladre") return "Toca l'òrgan que vols prendre.";
+  if (k.x === "error") return "Toca el rival amb qui vols canviar el cos.";
+  return "Prem «Juga-la».";
+}
+function clicTaula(ev, e, jo, fes) {
+  if (sel < 0) return;
+  const k = BAR[sel], v = jugades(e, jo, sel);
+  const sl = ev.target.closest("[data-s]"), jb = ev.target.closest("[data-ja]");
+  if (k.x === "error") { if (!jb) return; const a = Number(jb.dataset.ja), m = v.find((x) => x.a === a); if (m) fes(m); return; }
+  if (!sl) return;
+  const a = Number(sl.dataset.a), s = Number(sl.dataset.s);
+  if (k.x === "tras") {
+    if (selS < 0 || a === jo) { if (a === jo && v.some((m) => m.s === s)) { selS = s; refresca(); } return; }
+    const m = v.find((x) => x.s === selS && x.a === a && x.s2 === s); if (m) fes(m); return;
+  }
+  const m = v.find((x) => x.a === a && x.s === s); if (m) fes(m);
+}
+const net = () => { sel = -1; selS = -1; descMode = false; descSel = []; };
+const refresca = () => (ONL ? pintaOnl() : pinta());
+
+// ------------------------------------------------------------------ partida local
+function comenca() {
+  if (ONL) return;
+  const noms = ["Tu"].concat(Array.from({ length: nRiv }, (_, i) => "🤖 " + ["Anna", "Biel", "Clara", "Dídac", "Emma"][i]));
+  J = { e: nouEstat(noms, Math.floor(Math.random() * 2147483647)), ocupat: false }; net();
+  seguent();
+}
+function pinta() {
+  const e = J.e, meu = e.fi < 0 && e.torn === 0 && !J.ocupat;
+  dibuixa(e, 0, meu);
+  $("marcador").innerHTML = "Tu <b>" + marc.jo + "</b> · <b>" + marc.ord + "</b> Ordinador";
+  const a = $("avis"), t = avisTxt(e, 0, meu);
+  a.className = "avis" + (e.fi >= 0 ? (e.fi === 0 ? " ok" : " mal") : "");
+  if (t == null) a.textContent = e.noms[e.torn] + " juga…"; else if (e.fi >= 0) a.textContent = t; else a.innerHTML = '<span class="toca-te">' + esc(t) + "</span>";
+}
+function seguent() { const e = J.e; pinta(); if (e.fi < 0 && e.torn !== 0) { J.ocupat = true; setTimeout(ordinador, 900); } }
+function ordinador() {
+  const e = J.e, j = e.torn; J.ocupat = false; if (e.fi >= 0 || j === 0) return pinta();
+  const m = jugadaAuto(e, j);
+  if (m.tipus === "j") juga(e, j, m.m); else descarta(e, j, m.ids);
+  if (e.fi >= 0) return acabaLocal();
+  seguent();
+}
+function acabaLocal() {
+  net(); pinta();
+  const g = J.e.fi === 0; if (g) marc.jo++; else marc.ord++;
+  desa("mic-marc", JSON.stringify(marc)); pinta();
+  E.registra({ joc: "microbis", tema: "Contra l'ordinador · " + (nRiv + 1) + " jugadors", encerts: g ? 1 : 0, total: 1, punts: g ? 100 : sans(J.e.cos[0]) * 20, detall: g ? "Guanyada" : "Perduda (" + sans(J.e.cos[0]) + " òrgans sans)" });
+}
+function fesLocal(m) { const e = J.e; net(); juga(e, 0, m); if (e.fi >= 0) return acabaLocal(); seguent(); }
+function descLocal() { const e = J.e, ids = descSel.slice(); net(); descarta(e, 0, ids); if (e.fi >= 0) return acabaLocal(); seguent(); }
+
+// ------------------------------------------------------------------ esdeveniments (local i en línia)
+const jo_ = () => (ONL ? (ONL.idx[ONL.jo] === undefined ? -1 : ONL.idx[ONL.jo]) : 0);
+const estat_ = () => (ONL ? ONL.e : J && J.e);
+const meu_ = () => (ONL ? ONL.meu : J && J.e.fi < 0 && J.e.torn === 0 && !J.ocupat);
+$("ma").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-id]"); if (!b || b.disabled || !meu_()) return;
+  const id = Number(b.dataset.id);
+  if (descMode) { descSel = descSel.includes(id) ? descSel.filter((x) => x !== id) : descSel.concat(id); }
+  else { sel = sel === id ? -1 : id; selS = -1; }
+  refresca();
+});
+const fes = (m) => (ONL ? jugaOnl(m) : fesLocal(m));
+document.querySelector(".carta").addEventListener("click", (ev) => { if (!meu_() || descMode || ev.target.closest("#ma") || ev.target.closest("button")) return; clicTaula(ev, estat_(), jo_(), fes); });
+$("bJuga").addEventListener("click", () => { const e = estat_(); if (!meu_() || sel < 0) return; const v = jugades(e, jo_(), sel); if (v.length) fes(v[0]); });
+$("bDesc").addEventListener("click", () => { if (!meu_()) return; descMode = true; sel = -1; selS = -1; descSel = []; refresca(); });
+$("bCancel").addEventListener("click", () => { net(); refresca(); });
+$("bDescOk").addEventListener("click", () => { if (!meu_() || !descSel.length) return; if (ONL) descOnl(); else descLocal(); });
+$("bNova").addEventListener("click", comenca);
+$("bNova2").addEventListener("click", () => { if (ONL) { location.href = location.pathname; return; } comenca(); });
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+E.pastilles("nj", String(nRiv), (v) => { nRiv = Number(v); desa("mic-nriv", v); comenca(); });
+comenca();
+
+// ------------------------------------------------------------------ en línia, per torns (2-6 jugadors)
+// Les cartes surten de la llavor. El primer de la llista prem «Comença» («i+»): queden fixats els jugadors.
+// Jugades: «t<carta>-<a>-<s>-<s2>» (juga), «d<carta>-<carta>…» (descarta), «a» (algú juga per qui no hi és),
+// «z» (el servidor ha donat el torn a qui no li toca).
+function refaOnl(t) {
+  const o = t.ordre;
+  let n = 0, e = null;
+  t.jugades.forEach((jg) => {
+    if (!n) { if (/^i/.test(jg.l)) { n = Math.min(MAXJ, o.length); e = nouEstat(o.slice(0, n).map((x) => (x.av ? x.av + " " : "") + x.nom), ONL.llavor); } return; }
+    if (e.fi >= 0) return;
+    const j = e.torn, logic = o[j] && o[j].nom;
+    if (jg.n !== logic) {
+      if (jg.l === "a") { e.reg.push("💤 " + esc(e.noms[j]) + " no hi és: juga sol."); const m = jugadaAuto(e, j); if (m.tipus === "j") juga(e, j, m.m); else descarta(e, j, m.ids); }
+      return;
+    }
+    const l = jg.l.replace("+", "");
+    if (l[0] === "t") { const [id, a, s, s2] = l.slice(1).split("-").map(Number); const m = jugades(e, j, id).find((x) => e.mans[j].includes(id) && igual(x, { id, a, s, s2 })); if (m) juga(e, j, m); }
+    else if (l[0] === "d") descarta(e, j, l.slice(1).split("-").map(Number).slice(0, 3));
+  });
+  ONL.e = e; ONL.n = n; ONL.k = t.jugades.length;
+  ONL.idx = {}; o.slice(0, n).forEach((x, k) => { ONL.idx[x.nom] = k; });
+  ONL.holder = (o[t.torn] || {}).nom === ONL.jo && !ONL.enviat;
+  ONL.meu = !!e && e.fi < 0 && ONL.holder && o[e.torn] && o[e.torn].nom === ONL.jo;
+}
+function pintaOnl() {
+  const e = ONL.e, t = ONL.t, a = $("avis"); a.className = "avis";
+  $("bComenca").hidden = true;
+  if (!e) {
+    $("rivals").innerHTML = t.ordre.map((x) => '<div class="jug"><h3>' + esc((x.av ? x.av + " " : "") + x.nom) + (x.nom === ONL.jo ? " (tu)" : "") + "</h3></div>").join("");
+    $("meu").hidden = true; $("ma").innerHTML = ""; $("registre").innerHTML = ""; ["bJuga", "bDesc", "bDescOk", "bCancel"].forEach((b) => { $(b).hidden = true; });
+    if (t.ordre.length < 2) a.textContent = "Esperant que entrin més jugadors…";
+    else if (ONL.holder) { a.textContent = "Quan hi siguin tots, comença la partida (de 2 a 6 jugadors)."; $("bComenca").hidden = false; }
+    else a.textContent = "Esperant que " + ((t.ordre[t.torn] || {}).nom || "…") + " comenci la partida…";
+    return;
+  }
+  const jo = jo_();
+  if (!ONL.meu) net();
+  dibuixa(e, jo, ONL.meu, (k) => (t.ordre[k] && t.ordre[k].on === false ? " 💤" : ""));
+  const tx = avisTxt(e, jo, ONL.meu);
+  if (e.fi >= 0) { a.className = "avis " + (e.fi === jo ? "ok" : "mal"); a.textContent = tx; return; }
+  if (jo < 0) a.textContent = "👀 Mires la partida · torn de " + e.noms[e.torn];
+  else if (ONL.meu) a.innerHTML = '<span class="toca-te">' + esc(tx) + "</span>";
+  else if (e.torn === jo) a.textContent = "Ara et toca… un moment.";
+  else {
+    const qui = t.ordre[t.torn] || {}, salta = !qui.on || Directe.ara() - t.tornInici > 60000;
+    a.innerHTML = "Torn de " + esc(e.noms[e.torn]) + (salta && qui.nom !== ONL.jo ? ' <button type="button" class="boto clar" id="bSalta">⏭ Passa-li el torn</button>' : "");
+    const bs = $("bSalta"); if (bs) bs.addEventListener("click", () => { bs.disabled = true; Directe.salta(); });
+    ONL.saltaVist = salta;
+  }
+  automatic();
+}
+function automatic() {
+  const e = ONL.e, t = ONL.t;
+  if (!e || e.fi >= 0 || !ONL.holder || ONL.meu || ONL.autoK === ONL.k) return;
+  const logic = t.ordre[e.torn] || {};
+  ONL.autoK = ONL.k;
+  const k = ONL.k, absent = logic.on === false;
+  setTimeout(() => { if (ONL && ONL.k === k && ONL.holder && !ONL.enviat) envia(absent ? "a" : "z"); }, absent ? 2500 : 350);
+}
+function envia(l) { ONL.enviat = true; ONL.meu = false; ONL.holder = false; Directe.jugada(l); }
+function jugaOnl(m) { if (!ONL || !ONL.meu) return; net(); envia("t" + m.id + "-" + m.a + "-" + m.s + "-" + (m.s2 | 0)); pintaOnl(); }
+function descOnl() { if (!ONL || !ONL.meu) return; const ids = descSel.slice(0, 3); net(); envia("d" + ids.join("-")); pintaOnl(); }
+$("bComenca").addEventListener("click", () => { if (ONL && ONL.holder && !ONL.e && ONL.t.ordre.length >= 2) { envia("i+"); $("bComenca").hidden = true; } });
+Directe.configura({
+  joc: "microbis", nom: "Microbis!", temps: 0, opcions: ".cap-opcio",
+  tema: () => "Per torns, de 2 a 6",
+  prepara: async () => ({ torns: true, jugadaLliure: true, repeteix: true, maxJug: MAXJ, saltaMs: 60000, llavor: Math.floor(Math.random() * 2147483647) }),
+  juga: (d) => {
+    ONL = { llavor: d.llavor || 1, jo: "", enviat: false, darrer: "", autoK: -1 };
+    J = null; net(); $("bNova").hidden = true; $("bAmic").hidden = true; $("marcador").hidden = true;
+    setInterval(() => { if (!ONL || !ONL.t || !ONL.e || ONL.meu || ONL.e.fi >= 0) return; const q = ONL.t.ordre[ONL.t.torn] || {}; const s = !q.on || Directe.ara() - ONL.t.tornInici > 60000; if (s !== !!ONL.saltaVist) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!ONL) return;
+    const eraMeu = ONL.meu;
+    ONL.t = t; ONL.jo = jo; ONL.enviat = false;
+    refaOnl(t);
+    if (!(eraMeu && ONL.meu)) net();
+    pintaOnl();
+    const e = ONL.e, j = ONL.idx[jo]; if (!e || j === undefined) return;
+    const fet = e.fi >= 0, guanya = e.fi === j;
+    const punts = guanya ? 100 : sans(e.cos[j]) * 20, clau = punts + "/" + fet;
+    if (clau !== ONL.darrer && !ONL.fet) { ONL.darrer = clau; if (fet) ONL.fet = true; Directe.progres({ punts, encerts: guanya ? 1 : 0, total: 1, fet, detall: guanya ? "Ha guanyat" : sans(e.cos[j]) + " òrgans sans" }); }
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

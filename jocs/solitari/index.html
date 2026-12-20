@@ -1,0 +1,257 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/solitari/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Solitari</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.cont{max-width:1100px}
+@media (max-width:520px){.cont{padding-left:4px;padding-right:4px}}
+.tapet{background:radial-gradient(circle at 50% 30%,#3a8550,#2a6a3d);border-radius:16px;padding:var(--g);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.fila-s{display:grid;grid-template-columns:repeat(7,var(--cw));gap:var(--g);justify-content:center}
+.fila-s + .fila-s{margin-top:calc(var(--g) * 2)}
+.lloc{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .1);border:2px dashed #ffffff55}
+.lloc .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.35}
+.col{position:relative;width:var(--cw)}
+.n{position:absolute;left:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .1);background:#fffdf7;border:1px solid #bdb6a6;box-shadow:0 2px 4px #0003;cursor:pointer;overflow:hidden}
+.n.dors{background:repeating-linear-gradient(45deg,#8b1e12 0 6px,#a8321f 6px 12px);border:3px solid #fffdf7}
+.n.sel{outline:4px solid #f3c64e;outline-offset:-1px;z-index:50}
+.n.pista{box-shadow:0 0 0 4px #7fd1ff}
+.n .num{position:absolute;top:3%;left:6%;font-weight:800;font-size:calc(var(--cw) * .34);line-height:1}
+.n .num2{position:absolute;bottom:3%;right:6%;font-weight:800;font-size:calc(var(--cw) * .22);line-height:1;transform:rotate(180deg)}
+.n .mig{position:absolute;left:8%;right:8%;top:28%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.n .mig svg{width:72%;height:auto;max-height:80%}
+.n .fig{font-size:calc(var(--cw) * .36);line-height:1}
+.n .figt{font-size:calc(var(--cw) * .15);font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin-top:2%}
+.n .pal{position:absolute;top:4%;right:6%;width:26%}
+.o{color:#b8860b}.c{color:#c0392b}.e{color:#2e6fbf}.b{color:#2f8f5b}
+.res{text-align:center;padding:10px;border-radius:12px;margin:8px 0;font-weight:700;background:var(--ok2)}
+.compta{position:absolute;bottom:-1.4em;left:0;right:0;text-align:center;color:#d8efd9;font-size:.8rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🃏 Solitari</h1>
+    <p class="sub">El solitari de tota la vida, amb la baralla espanyola</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="roba"><span class="et">Del munt</span><button type="button" class="pastilla" data-v="1">D'una en una</button><button type="button" class="pastilla" data-v="3">De tres en tres</button></div>
+  </div>
+  <div class="marc">
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar" id="bDesfes" type="button">↶ Desfés</button>
+    <button class="boto clar" id="bPista" type="button">💡 Pista</button>
+    <button class="boto clar" id="bAcaba" type="button" hidden>⚡ Acaba sol</button>
+    <span class="xifra">🏁 <b id="nPiles">0</b><small>/48</small></span>
+    <span class="xifra">↔ <b id="nMov">0</b></span>
+    <span class="xifra">⏱ <b id="rell">0:00</b></span>
+  </div>
+  <div id="res"></div>
+  <div class="tapet" id="tapet">
+    <div class="fila-s" id="dalt"></div>
+    <div class="fila-s" id="baix"></div>
+  </div>
+
+  <footer>Baralla espanyola de 48 cartes (de l'1 al 12 de cada pal: oros, copes, espases i bastos; el 10 és la sota, l'11 el cavall i el 12 el rei). Objectiu: pujar els quatre pals de l'1 al 12 a les piles de dalt a la dreta. A les columnes, les cartes es posen de més gran a més petita i <b>de pal diferent</b> de la que tenen a sobre (sobre un 7 de copes, un 6 que no sigui de copes). A una columna buida només hi va un rei. Toca el munt per girar cartes. Toca una carta per triar-la i després toca on la vols posar; si la toques dues vegades, va sola on pugui.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, llegeix, desa } = E;
+const PALS = ["o", "c", "e", "b"], NOMP = { o: "oros", c: "copes", e: "espases", b: "bastos" };
+const FIG = { 10: ["🧑", "Sota"], 11: ["🏇", "Cavall"], 12: ["🤴", "Rei"] };
+// Dibuix dels pals (SVG propis)
+const SVG = {
+  o: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#e9b949" stroke="#b8860b" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="#b8860b" stroke-width="2.5"/><circle cx="20" cy="20" r="3" fill="#b8860b"/></svg>',
+  c: '<svg viewBox="0 0 40 40"><path d="M7 7h26c0 11-5 17-13 17S7 18 7 7z" fill="#c0392b" stroke="#8b1e12" stroke-width="2"/><rect x="17" y="24" width="6" height="7" fill="#e9b949"/><path d="M11 36h18l-3-5H14z" fill="#e9b949" stroke="#b8860b" stroke-width="1.5"/></svg>',
+  e: '<svg viewBox="0 0 40 40"><path d="M20 2l4 6v20h-8V8z" fill="#cfe0f6" stroke="#2e6fbf" stroke-width="2"/><rect x="10" y="27" width="20" height="4" rx="2" fill="#2e6fbf"/><rect x="18" y="31" width="4" height="6" fill="#e9b949"/><circle cx="20" cy="38" r="2" fill="#2e6fbf"/></svg>',
+  b: '<svg viewBox="0 0 40 40"><path d="M15 38l3-30c0-4 7-4 7 0l-3 30z" fill="#a0612b" stroke="#2f8f5b" stroke-width="2"/><circle cx="21" cy="9" r="3" fill="#2f8f5b"/><circle cx="19" cy="19" r="2.5" fill="#2f8f5b"/><circle cx="18" cy="29" r="2.5" fill="#2f8f5b"/></svg>'
+};
+let roba = Number(llegeix("sol-roba", "1")); if (![1, 3].includes(roba)) roba = 1;
+let S = null, hist = [], sel = null, DIR = null, rellotge = null, ultimToc = { k: "", t: 0 };
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// carta: { p: pal, v: 1-12, up: cara amunt }
+function nova(llavor) {
+  const r = rng(llavor || Math.floor(Math.random() * 2147483647)), b = [];
+  PALS.forEach((p) => { for (let v = 1; v <= 12; v++) b.push({ p, v, up: false }); });
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  const cols = [];
+  for (let c = 0; c < 7; c++) { cols.push(b.splice(0, c + 1)); cols[c][c].up = true; }
+  S = { cols, munt: b, gir: [], fund: { o: [], c: [], e: [], b: [] }, mov: 0, t0: 0, fi: false, roba };
+  hist = []; sel = null; clearInterval(rellotge); $("rell").textContent = "0:00"; $("res").innerHTML = "";
+  dibuixa();
+}
+const copia = () => JSON.stringify(S);
+const desaH = () => { hist.push(copia()); if (hist.length > 200) hist.shift(); };
+function arrenca() { if (S.t0) return; S.t0 = Date.now(); rellotge = setInterval(() => { if (!S.fi) { const s = Math.floor((Date.now() - S.t0) / 1000); $("rell").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } }, 500); }
+const alFund = (k) => { const f = S.fund[k.p]; return f.length + 1 === k.v; };
+const aCol = (k, c) => { const col = S.cols[c], dalt = col[col.length - 1]; return dalt ? dalt.up && dalt.v === k.v + 1 && dalt.p !== k.p : k.v === 12; };
+// origen: { t: "gir" } | { t: "col", c, i } | { t: "fund", p }
+function cartesDe(o) { if (o.t === "gir") return S.gir.slice(-1); if (o.t === "fund") return S.fund[o.p].slice(-1); return S.cols[o.c].slice(o.i); }
+function treu(o) { if (o.t === "gir") S.gir.pop(); else if (o.t === "fund") S.fund[o.p].pop(); else { S.cols[o.c].splice(o.i); const col = S.cols[o.c]; if (col.length && !col[col.length - 1].up) col[col.length - 1].up = true; } }
+function mou(o, desti) {
+  const cs = cartesDe(o); if (!cs.length) return false;
+  if (desti.t === "fund") { if (cs.length !== 1 || !alFund(cs[0]) || (o.t === "fund")) return false; }
+  else { if (o.t === "col" && o.c === desti.c) return false; if (!aCol(cs[0], desti.c)) return false; }
+  arrenca(); desaH(); treu(o);
+  if (desti.t === "fund") S.fund[cs[0].p].push(cs[0]); else S.cols[desti.c].push(...cs);
+  S.mov++; sel = null; despres(); return true;
+}
+function auto(o) {
+  const cs = cartesDe(o); if (!cs.length) return false;
+  if (cs.length === 1 && o.t !== "fund" && alFund(cs[0])) return mou(o, { t: "fund", p: cs[0].p });
+  const ordre = [...Array(7).keys()].sort((a, b) => (S.cols[a].length ? 0 : 1) - (S.cols[b].length ? 0 : 1));
+  for (const c of ordre) if (aCol(cs[0], c) && !(o.t === "col" && o.c === c) && !(o.t === "col" && o.i === 0 && !S.cols[c].length)) return mou(o, { t: "col", c });
+  return false;
+}
+function gira() {
+  arrenca(); desaH(); sel = null;
+  if (!S.munt.length) { S.munt = S.gir.reverse().map((k) => ({ ...k, up: false })); S.gir = []; }
+  else for (let i = 0; i < S.roba && S.munt.length; i++) { const k = S.munt.pop(); k.up = true; S.gir.push(k); }
+  S.mov++; despres();
+}
+const aFund = () => PALS.reduce((s, p) => s + S.fund[p].length, 0);
+function despres() {
+  const n = aFund();
+  if (n === 48 && !S.fi) {
+    S.fi = true; clearInterval(rellotge);
+    const s = Math.round((Date.now() - S.t0) / 1000);
+    const r = E.record("sol-" + S.roba, s, true);
+    $("res").innerHTML = '<div class="res">🎉 Solitari resolt en ' + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " i " + S.mov + " moviments!" + (r.nou ? " 🏆 Nou rècord!" : "") + "</div>";
+  }
+  informa();
+  dibuixa();
+}
+function informa(rendit) {
+  const n = aFund(), s = S.t0 ? Math.round((Date.now() - S.t0) / 1000) : 0;
+  const det = (S.roba === 1 ? "D'una en una" : "De tres en tres") + " · " + n + "/48 cartes" + (S.fi ? " · resolt en " + s + " s" : "");
+  const punts = S.fi ? Math.max(500, 2000 - s) : n * 10;
+  if (DIR) { if (!DIR.fet) { Directe.progres({ punts, encerts: S.fi ? 1 : 0, total: 1, fet: S.fi || !!rendit, detall: det }); if (S.fi || rendit) DIR.fet = true; } return; }
+  if (S.fi || rendit) E.registra({ joc: "solitari", tema: S.roba === 1 ? "D'una en una" : "De tres en tres", encerts: S.fi ? 1 : 0, total: 1, punts, detall: det });
+}
+const potAcabar = () => !S.munt.length && !S.gir.length && S.cols.every((c) => c.every((k) => k.up));
+
+// ------------------------------------------------------------------ dibuix
+function mides() {
+  const amp = Math.min($("tapet").parentElement.clientWidth, 1100);
+  const g = amp < 500 ? 3 : 8;
+  const cw = Math.floor(Math.min(120, (amp - g * 8) / 7));
+  return { cw, ch: Math.round(cw * 1.5), g };
+}
+function cartaHtml(k, attrs, top, left) {
+  const st = ' style="top:' + top + "px" + (left ? ";left:" + left + "px" : "") + '"';
+  if (!k.up) return '<div class="n dors"' + attrs + st + "></div>";
+  let mig;
+  if (FIG[k.v]) mig = '<div class="fig">' + FIG[k.v][0] + '</div><div style="width:46%">' + SVG[k.p] + '</div><div class="figt ' + k.p + '">' + FIG[k.v][1] + "</div>";
+  else mig = SVG[k.p];
+  return '<div class="n"' + attrs + st + ' aria-label="' + k.v + " de " + NOMP[k.p] + '"><span class="num ' + k.p + '">' + k.v + '</span><div class="mig">' + mig + '</div><span class="num2 ' + k.p + '">' + k.v + "</span></div>";
+}
+function dibuixa() {
+  const m = mides(), t = $("tapet");
+  t.style.setProperty("--cw", m.cw + "px"); t.style.setProperty("--ch", m.ch + "px"); t.style.setProperty("--g", m.g + "px");
+  // munt, girades, buit, i les 4 piles
+  let d = '<div class="lloc" data-z="munt">' + (S.munt.length ? cartaHtml({ up: false }, ' data-z="munt"', 0) + '<div class="compta">' + S.munt.length + "</div>" : '<div class="ic" style="font-size:' + m.cw * 0.5 + 'px;opacity:.7">↻</div>') + "</div>";
+  const vis = S.gir.slice(S.roba === 3 ? -3 : -1);
+  d += '<div class="lloc" style="border-color:transparent">' + vis.map((k, i) => cartaHtml(k, i === vis.length - 1 ? ' data-z="gir"' : "", 0, i * m.cw * 0.22)).join("") + "</div>";
+  d += '<div></div>';
+  PALS.forEach((p) => { const f = S.fund[p]; d += '<div class="lloc" data-z="fund" data-p="' + p + '"><div class="ic" style="padding:18%">' + SVG[p] + "</div>" + (f.length ? cartaHtml(f[f.length - 1], ' data-z="fund" data-p="' + p + '"', 0) : "") + "</div>"; });
+  $("dalt").innerHTML = d;
+  let b = "", alt = m.ch;
+  S.cols.forEach((col, c) => {
+    let top = 0, h = "";
+    col.forEach((k, i) => { h += cartaHtml(k, ' data-z="col" data-c="' + c + '" data-i="' + i + '"', top); top += k.up ? m.ch * 0.3 : m.ch * 0.14; });
+    alt = Math.max(alt, top - (col.length ? (col[col.length - 1].up ? m.ch * 0.3 : m.ch * 0.14) : 0) + m.ch);
+    b += '<div class="col" data-z="col" data-c="' + c + '">' + (col.length ? "" : '<div class="lloc" data-z="col" data-c="' + c + '"><div class="ic" style="font-size:' + m.cw * 0.4 + 'px;opacity:.6">🤴</div></div>') + h + "</div>";
+  });
+  $("baix").innerHTML = b;
+  $("baix").querySelectorAll(".col").forEach((el) => { el.style.height = alt + "px"; });
+  // selecció
+  if (sel) {
+    let q = null;
+    if (sel.t === "gir") q = $("dalt").querySelector('[data-z="gir"]');
+    else if (sel.t === "fund") q = $("dalt").querySelector('.n[data-z="fund"][data-p="' + sel.p + '"]');
+    else q = $("baix").querySelectorAll('.n[data-c="' + sel.c + '"]');
+    (q && q.length !== undefined ? [...q].filter((x) => Number(x.dataset.i) >= sel.i) : q ? [q] : []).forEach((x) => x.classList.add("sel"));
+  }
+  $("nPiles").textContent = aFund(); $("nMov").textContent = S.mov;
+  $("bDesfes").disabled = !hist.length || S.fi;
+  $("bAcaba").hidden = S.fi || !potAcabar();
+}
+$("tapet").addEventListener("click", (e) => {
+  if (S.fi) return;
+  const el = e.target.closest("[data-z]"); if (!el) { sel = null; return dibuixa(); }
+  const z = el.dataset.z;
+  if (z === "munt") return gira();
+  let o = null;
+  if (z === "gir") o = { t: "gir" };
+  else if (z === "fund") o = S.fund[el.dataset.p].length && el.classList.contains("n") ? { t: "fund", p: el.dataset.p } : null;
+  else if (z === "col" && el.dataset.i != null) { const c = Number(el.dataset.c), i = Number(el.dataset.i); if (S.cols[c][i].up) o = { t: "col", c, i }; }
+  // destí de la carta triada
+  if (sel) {
+    let desti = null;
+    if (z === "fund") desti = { t: "fund", p: el.dataset.p };
+    else if (z === "col") desti = { t: "col", c: Number(el.dataset.c) };
+    const mateix = o && JSON.stringify(o) === JSON.stringify(sel);
+    if (mateix) { const s = sel; sel = null; if (!auto(s)) dibuixa(); return; }
+    if (desti && mou(sel, desti)) return;
+  }
+  // doble toc ràpid: va sol
+  const clau = JSON.stringify(o), ara = Date.now();
+  if (o && ultimToc.k === clau && ara - ultimToc.t < 400) { ultimToc = { k: "", t: 0 }; sel = null; if (auto(o)) return; }
+  ultimToc = { k: clau, t: ara };
+  sel = o; dibuixa();
+});
+$("tapet").addEventListener("dblclick", (e) => e.preventDefault());
+$("bDesfes").addEventListener("click", () => { if (!hist.length || S.fi) return; S = JSON.parse(hist.pop()); sel = null; dibuixa(); });
+$("bPista").addEventListener("click", () => {
+  if (S.fi) return;
+  const ors = [];
+  if (S.gir.length) ors.push({ t: "gir" });
+  S.cols.forEach((col, c) => { const i = col.findIndex((k) => k.up); if (i >= 0) { ors.push({ t: "col", c, i: col.length - 1 }); if (i < col.length - 1) ors.push({ t: "col", c, i }); } });
+  for (const o of ors) {
+    const cs = cartesDe(o);
+    const ok = (cs.length === 1 && alFund(cs[0])) || [...Array(7).keys()].some((c) => !(o.t === "col" && o.c === c) && aCol(cs[0], c) && !(o.t === "col" && o.i === 0 && !S.cols[c].length));
+    if (ok) { sel = o; dibuixa(); return; }
+  }
+  sel = null; dibuixa();
+  const mu = $("dalt").querySelector('.lloc[data-z="munt"]'); if (mu) { mu.querySelector(".n, .ic").classList.add("pista"); }
+});
+$("bAcaba").addEventListener("click", () => {
+  const pas = () => {
+    for (let c = 0; c < 7; c++) { const col = S.cols[c]; if (col.length && alFund(col[col.length - 1])) { mou({ t: "col", c, i: col.length - 1 }, { t: "fund", p: col[col.length - 1].p }); if (!S.fi) setTimeout(pas, 90); return; } }
+  };
+  pas();
+});
+$("bNova").addEventListener("click", () => { if (DIR) return; if (S.t0 && !S.fi && aFund() > 0) informa(true); nova(); });
+E.pastilles("roba", String(roba), (v) => { roba = Number(v); desa("sol-roba", v); if (!DIR) nova(); });
+window.addEventListener("resize", () => { if (S) dibuixa(); });
+nova();
+
+Directe.configura({
+  joc: "solitari", nom: "Solitari", temps: 0,
+  tema: () => (roba === 1 ? "D'una en una" : "De tres en tres"),
+  prepara: async () => ({ llavor: Math.floor(Math.random() * 2147483647), roba }),
+  juga: (d) => { roba = d.roba === 3 ? 3 : 1; DIR = { fet: false }; $("bNova").hidden = true; nova(d.llavor || 1); }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>

@@ -13,8 +13,9 @@ permalink: /jocs/memory/
 <title>Memory de les Gavarres · Plantes i ocells</title>
 <link rel="stylesheet" href="../estil.css">
 <style>
-.tauler{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));user-select:none;touch-action:manipulation}
-@media (min-width:760px){.tauler{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}}
+.cont{max-width:1200px}
+.tauler{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));user-select:none;touch-action:manipulation}
+@media (min-width:760px){.tauler{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}}
 .mc{all:unset;box-sizing:border-box;position:relative;aspect-ratio:2/3;cursor:pointer;perspective:800px;display:block}
 .mc .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
 .mc.gir .in,.mc.feta .in{transform:rotateY(180deg)}
@@ -38,7 +39,7 @@ permalink: /jocs/memory/
 .apres li{padding:5px 8px;border-radius:8px;background:#f3f1ec;font-size:.9rem}
 .apres li small{color:var(--suau)}
 .apres a{color:inherit}
-body.pissarra .tauler{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.pissarra .tauler{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 body.pissarra .mc .peu{font-size:1rem}
 body.pissarra .mc .text{font-size:1.3rem}
 .marcador-m{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.marcador-m span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}.marcador-m span.toca{background:var(--accent);color:#fff;font-weight:700}.marcador-m span.off{opacity:.5}

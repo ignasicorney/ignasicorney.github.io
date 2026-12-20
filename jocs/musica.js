@@ -84,6 +84,12 @@
                   ritme: "x..x..x---x.x...", baix: "0..0..0.4..4..4.", k: "x.......x.......", s: "", h: "..x...x...x...x.", volum: 0.8 },
     equips:     { bpm: 128, arrel: 62, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "square", baixOna: "triangle", coixi: 0.5,
                   ritme: "x-.x.x.-x.x.x---", baix: "0...0.4.0...0.4.", k: "x.....x.x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 1 },
+    solitari:   { bpm: 76, arrel: 60, escala: "major", pas: 12, acords: [0, 5, 3, 4], ona: "sine", baixOna: "sine", coixi: 1.1, pluck: true,
+                  ritme: "x..x..x.x...", baix: "0.....4.....", k: "", s: "", h: "", volum: 0.75 },
+    pescamines: { bpm: 112, arrel: 57, escala: "doria", pas: 16, acords: [0, 3, 0, 4], ona: "triangle", baixOna: "sine", coixi: 0.4, pluck: true,
+                  ritme: "x.x..x.xx.x..x..", baix: "0.0.0.0.0.0.4.4.", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.8 },
+    microbis:   { bpm: 124, arrel: 62, escala: "mixolidia", pas: 16, acords: [0, 6, 3, 4], ona: "square", baixOna: "triangle", coixi: 0.2, filtre: 2200, pluck: true,
+                  ritme: "x.xx..x.x.xx..x.", baix: "0.0.4...0.0.6...", k: "x...x...x...x...", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", volum: 0.85 },
     general:    { bpm: 100, arrel: 60, escala: "major", pas: 16, acords: [0, 4, 5, 3], ona: "triangle", baixOna: "sine", coixi: 0.8,
                   ritme: "x.x.x-..x.x.x-..", baix: "0...0...4...0...", k: "x.......x.......", s: "....x.......x...", h: "..x...x...x...x.", volum: 0.9 }
   };

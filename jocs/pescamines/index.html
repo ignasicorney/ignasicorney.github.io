@@ -1,0 +1,181 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/pescamines/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>Pescamines</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.camp{display:grid;gap:2px;margin:8px auto;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#cfccc4;padding:3px;border-radius:10px;width:max-content;max-width:100%}
+.cel{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--c) * .58);border-radius:4px;background:linear-gradient(#8fbf6a,#6fa64e);box-shadow:inset 0 -2px 0 #0002;cursor:pointer;line-height:1}
+.cel.ob{background:#f3efe4;box-shadow:none;cursor:default}
+.cel.mina{background:#f3cdc4}
+.cel.boom{background:#c33}
+.cel.mal{background:#fbecc2}
+.n1{color:#2e6fbf}.n2{color:#2f8f5b}.n3{color:#c33}.n4{color:#5b3a9a}.n5{color:#8b1e12}.n6{color:#11807a}.n7{color:#1d1d1b}.n8{color:#6b6b66}
+.mode{font-size:1.25rem}
+.mode[aria-pressed="true"]{background:#fbe9e4;border-color:var(--accent)}
+.res{text-align:center;padding:10px;border-radius:12px;margin:8px 0;font-weight:700}
+.res.ok{background:var(--ok2)}.res.mal{background:var(--mal2)}
+</style>
+<script src="../comu.js"></script>
+<script src="../musica.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>💣 Pescamines</h1>
+    <p class="sub">Destapa tot el camp sense trepitjar cap mina</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="tria">
+    <div class="fila" data-grup="niv"><span class="et">Nivell</span><button type="button" class="pastilla" data-v="f">🐣 Fàcil (9×9)</button><button type="button" class="pastilla" data-v="m">🙂 Mitjà (16×16)</button><button type="button" class="pastilla" data-v="d">🔥 Difícil (16×30)</button></div>
+  </div>
+
+  <div class="marc">
+    <button class="boto" id="bNova" type="button">↻ Nova partida</button>
+    <button class="boto clar mode" id="bMode" type="button" aria-pressed="false" title="Canvia entre destapar i posar banderes">⛏️ Destapa</button>
+    <span class="xifra">💣 <b id="nMines">0</b></span>
+    <span class="xifra">⏱ <b id="rell">0</b><small> s</small></span>
+    <span class="xifra" id="rec"></span>
+  </div>
+  <div id="res"></div>
+  <div class="camp" id="camp"></div>
+
+  <footer>Toca una casella per destapar-la. El número diu quantes mines té al voltant (en les 8 caselles del costat). Marca les mines amb una bandera 🚩: amb el botó ⛏️/🚩, amb el botó dret del ratolí o mantenint el dit premut. Si toques un número que ja té al voltant totes les banderes que li toquen, es destapen soles les altres caselles. La primera casella que toques mai no és una mina.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, llegeix, desa } = E;
+const NIV = { f: { f: 9, c: 9, m: 10, nom: "Fàcil" }, m: { f: 16, c: 16, m: 40, nom: "Mitjà" }, d: { f: 16, c: 30, m: 99, nom: "Difícil" } };
+let niv = llegeix("pm-niv", "f"); if (!NIV[niv]) niv = "f";
+let G = null, bandera = false, rellotge = null, DIR = null;
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function nova(llavor) {
+  const n = NIV[niv];
+  let F = n.f, C = n.c;
+  // Al mòbil, el difícil es gira (30 files × 16 columnes) perquè hi càpiga
+  if (C > F && window.innerWidth < 700) [F, C] = [C, F];
+  G = { F, C, M: n.m, mines: null, ob: new Uint8Array(F * C), ban: new Uint8Array(F * C), fi: 0, t0: 0, llavor: llavor || Math.floor(Math.random() * 2147483647) };
+  clearInterval(rellotge); $("rell").textContent = "0"; $("res").innerHTML = "";
+  const r = Number(llegeix("rec-pm-" + niv, "")); $("rec").innerHTML = r ? "🏆 <b>" + r + "</b><small> s</small>" : "🏆 —";
+  dibuixa();
+}
+const veins = (i) => { const f = Math.floor(i / G.C), c = i % G.C, v = []; for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) { if (!df && !dc) continue; const a = f + df, b = c + dc; if (a >= 0 && a < G.F && b >= 0 && b < G.C) v.push(a * G.C + b); } return v; };
+const compte = (i) => veins(i).filter((v) => G.mines[v]).length;
+function posaMines(i) {
+  const r = rng(G.llavor), lliure = new Set(veins(i).concat(i)), cand = [];
+  for (let k = 0; k < G.F * G.C; k++) if (!lliure.has(k)) cand.push(k);
+  for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
+  G.mines = new Uint8Array(G.F * G.C); cand.slice(0, G.M).forEach((k) => { G.mines[k] = 1; });
+  G.t0 = Date.now();
+  rellotge = setInterval(() => { if (!G.fi) $("rell").textContent = Math.floor((Date.now() - G.t0) / 1000); }, 500);
+}
+function destapa(i) {
+  if (G.fi || G.ban[i]) return;
+  if (!G.mines) posaMines(i);
+  if (G.ob[i]) {                                   // número amb les banderes justes: destapa el voltant
+    const v = veins(i); if (v.filter((x) => G.ban[x]).length !== compte(i)) return;
+    v.forEach((x) => { if (!G.ob[x] && !G.ban[x]) obre(x); });
+  } else obre(i);
+  comprova();
+}
+function obre(i) {
+  if (G.ob[i] || G.ban[i]) return;
+  G.ob[i] = 1;
+  if (G.mines[i]) { G.fi = -1; G.boom = i; return; }
+  if (!compte(i)) { const pila = [i]; while (pila.length) { const k = pila.pop(); veins(k).forEach((x) => { if (!G.ob[x] && !G.ban[x] && !G.mines[x]) { G.ob[x] = 1; if (!compte(x)) pila.push(x); } }); } }
+}
+const destapades = () => { let n = 0; for (let k = 0; k < G.ob.length; k++) if (G.ob[k] && !G.mines[k]) n++; return n; };
+function comprova() {
+  const total = G.F * G.C - G.M, fet = destapades();
+  if (!G.fi && fet === total) G.fi = 1;
+  dibuixa();
+  if (DIR || G.fi) informa(fet, total);
+  if (!G.fi) return;
+  clearInterval(rellotge);
+  const s = Math.max(1, Math.round((Date.now() - G.t0) / 1000));
+  if (G.fi > 0) {
+    const r = E.record("pm-" + niv, s, true);
+    $("res").innerHTML = '<div class="res ok">🎉 Camp net en ' + s + " s!" + (r.nou ? " 🏆 Nou rècord!" : "") + "</div>";
+    $("rec").innerHTML = "🏆 <b>" + r.rec + "</b><small> s</small>";
+  } else $("res").innerHTML = '<div class="res mal">💥 Has trepitjat una mina! Has destapat el ' + Math.floor(fet * 100 / total) + " % del camp.</div>";
+}
+function informa(fet, total) {
+  const s = G.mines ? Math.round((Date.now() - G.t0) / 1000) : 0;
+  const punts = G.fi > 0 ? Math.max(100, 1000 - s) : Math.round(fet * 100 / total);
+  const r = { punts, encerts: G.fi > 0 ? 1 : 0, total: 1, fet: !!G.fi, detall: NIV[niv].nom + " · " + (G.fi > 0 ? "resolt en " + s + " s" : G.fi < 0 ? "mina al " + Math.floor(fet * 100 / total) + " %" : Math.floor(fet * 100 / total) + " % destapat") };
+  if (DIR) { if (!DIR.fet) { Directe.progres(r); if (G.fi) DIR.fet = true; } return; }
+  E.registra({ joc: "pescamines", tema: NIV[niv].nom, encerts: r.encerts, total: 1, punts, detall: r.detall });
+}
+function commutaBandera(i) {
+  if (G.fi || G.ob[i]) return;
+  G.ban[i] = G.ban[i] ? 0 : 1; dibuixa();
+}
+function dibuixa() {
+  const amp = Math.min(document.querySelector(".cont").clientWidth - 8, 1100);
+  const c = Math.max(18, Math.min(40, Math.floor((amp - 6) / G.C) - 2));
+  const camp = $("camp"); camp.style.setProperty("--c", c + "px");
+  camp.style.gridTemplateColumns = "repeat(" + G.C + ", " + c + "px)";
+  let h = "";
+  for (let i = 0; i < G.F * G.C; i++) {
+    let cls = "cel", t = "";
+    if (G.ob[i]) {
+      cls += " ob";
+      if (G.mines && G.mines[i]) { cls += i === G.boom ? " boom" : " mina"; t = "💣"; }
+      else { const n = compte(i); if (n) { t = n; cls += " n" + n; } }
+    } else if (G.fi < 0 && G.mines[i] && !G.ban[i]) { cls += " ob mina"; t = "💣"; }
+    else if (G.ban[i]) { t = "🚩"; if (G.fi < 0 && !G.mines[i]) cls += " mal"; }
+    h += '<div class="' + cls + '" data-i="' + i + '">' + t + "</div>";
+  }
+  camp.innerHTML = h;
+  let b = 0; for (let k = 0; k < G.ban.length; k++) b += G.ban[k];
+  $("nMines").textContent = G.M - b;
+}
+// Toc, clic dret i dit premut
+let premut = null, llarg = false;
+$("camp").addEventListener("contextmenu", (e) => { e.preventDefault(); const d = e.target.closest("[data-i]"); if (d && !llarg) commutaBandera(Number(d.dataset.i)); });
+$("camp").addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  const d = e.target.closest("[data-i]"); if (!d) return;
+  llarg = false; clearTimeout(premut);
+  premut = setTimeout(() => { llarg = true; commutaBandera(Number(d.dataset.i)); try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} }, 450);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => $("camp").addEventListener(ev, () => clearTimeout(premut)));
+$("camp").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-i]"); if (!d) return;
+  if (llarg) { llarg = false; return; }
+  const i = Number(d.dataset.i);
+  if (bandera && !G.ob[i]) commutaBandera(i); else destapa(i);
+});
+$("bMode").addEventListener("click", () => { bandera = !bandera; $("bMode").setAttribute("aria-pressed", String(bandera)); $("bMode").textContent = bandera ? "🚩 Banderes" : "⛏️ Destapa"; });
+$("bNova").addEventListener("click", () => nova(DIR ? DIR.llavor : 0));
+E.pastilles("niv", niv, (v) => { niv = v; desa("pm-niv", v); if (!DIR) nova(); });
+window.addEventListener("resize", () => { if (G) dibuixa(); });
+nova();
+
+Directe.configura({
+  joc: "pescamines", nom: "Pescamines", temps: 0,
+  tema: () => NIV[niv].nom,
+  prepara: async () => ({ llavor: Math.floor(Math.random() * 2147483647), niv }),
+  juga: (d) => { if (NIV[d.niv]) niv = d.niv; DIR = { llavor: d.llavor || 1, fet: false }; $("bNova").hidden = true; nova(DIR.llavor); }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
