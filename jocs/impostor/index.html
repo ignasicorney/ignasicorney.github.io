@@ -1,0 +1,413 @@
+---
+layout: null
+sitemap: false
+permalink: /jocs/impostor/
+---
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light only">
+<title>L'impostor</title>
+<link rel="stylesheet" href="../estil.css">
+<style>
+[hidden]{display:none!important}
+.intro{background:#1d1d1b;color:#f6f5f2;border-radius:14px;padding:14px 18px;margin-bottom:12px;line-height:1.5}
+.intro b{color:#f3c64e}
+.jugadors{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
+.jug{padding:6px 12px;border-radius:12px;background:#fff;border:2px solid var(--linia);font-size:.95rem}
+.jug.toca{border-color:var(--accent);box-shadow:0 4px 14px #b4462c22;font-weight:700}
+.jug.fet{background:#eef6f0}
+.jug.off{opacity:.5}
+.secret{max-width:440px;margin:10px auto;border-radius:18px;border:3px solid #1d1d1b;box-shadow:0 6px 0 #1d1d1b;background:#fff;text-align:center;padding:22px 14px}
+.secret .et{font-size:.85rem;color:var(--suau);text-transform:uppercase;letter-spacing:.04em}
+.secret .par{font-size:2.2rem;font-weight:800;margin:8px 0;word-break:break-word}
+.secret.imp{background:#1d1d1b;color:#f6f5f2}
+.secret.imp .par{color:#f3c64e}
+.secret.imp .et{color:#cfcac0}
+.mini{display:inline-block;padding:6px 14px;border-radius:999px;background:#fff;border:2px solid var(--linia);font-weight:600;margin:0 0 10px}
+.mini.imp{background:#1d1d1b;color:#f3c64e;border-color:#1d1d1b}
+.mini.amaga{filter:blur(6px);cursor:pointer}
+.botons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 0}
+.botons .boto{font-size:1.1rem;padding:12px 20px}
+.boto.verd{background:var(--ok);border-color:var(--ok)}
+.boto.verm{background:var(--mal);border-color:var(--mal)}
+.centre{text-align:center}
+.passos{max-width:560px;margin:10px auto;text-align:left;line-height:1.55}
+.vots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.vots button{font:inherit;font-size:1rem;padding:12px 10px;border-radius:12px;border:2px solid var(--linia);background:#fff;cursor:pointer;color:inherit}
+.vots button:hover{border-color:var(--accent)}
+.vots button[disabled]{opacity:.45;cursor:default}
+.pistes{background:#f6f5f2;border-radius:12px;padding:8px 12px;margin:10px 0}
+.pistes p{margin:4px 0}
+.pistes .pista{display:inline-block;padding:2px 10px;margin:2px 4px;border-radius:999px;background:#fff;border:1px solid var(--linia);font-weight:600}
+.entra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.entra input{font:inherit;font-size:1.1rem;padding:10px 12px;border-radius:10px;border:2px solid var(--linia);min-width:220px}
+.toca-te{font-weight:700;color:var(--ok)}
+.marcador{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 0}
+.marcador span{padding:4px 12px;border-radius:999px;background:#f1efea;font-size:.92rem}
+.marcador span b{font-variant-numeric:tabular-nums}
+.res{padding:14px;border-radius:14px;margin:10px 0;text-align:center}
+.res.ok{background:var(--ok2)} .res.mal{background:var(--mal2)}
+.res .gran{font-size:1.5rem;font-weight:800}
+textarea.noms{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--linia)}
+body.dr-alumne #local,body.dr-alumne #nomCat{display:none!important}
+body.pissarra .secret .par{font-size:3.2rem}
+</style>
+<script src="../comu.js"></script>
+<script src="../eines.js"></script>
+<script src="../progres.js?v=20261215"></script>
+<script src="../directe.js"></script>
+<script src="../dades/impostor.js?v=20261220"></script>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🕵️‍♀️ L'impostor</h1>
+    <p class="sub">Tothom té la mateixa paraula secreta… menys l'impostor. Trobeu-lo!</p>
+    <a class="tornar" href="../" target="_top">← Jocs</a>
+  </header>
+  <div id="jocs-jo"></div>
+
+  <div class="intro">🤫 <b>Com es juga.</b> Cada jugador mira en secret la seva carta: tots hi tenen la mateixa paraula (per exemple, <i>platja</i>), menys <b>l'impostor</b>, que no la sap. Per torns, cadascú diu <b>una sola paraula</b> relacionada amb la secreta (<i>sorra</i>, <i>estiu</i>…): prou clara perquè els companys vegin que la saps, però no tan clara que l'impostor l'endevini. L'impostor ha d'improvisar i fer veure que la sap. Després d'una o dues voltes, <b>voteu qui és l'impostor</b>. Si l'enxampeu, té una última oportunitat: si endevina la paraula, guanya igualment.</div>
+
+  <div class="tria">
+    <div class="fila" data-grup="ll"><span class="et">Llengua</span><button type="button" class="pastilla" data-v="ca">Català</button><button type="button" class="pastilla" data-v="es">Castellano</button></div>
+    <div class="fila" data-grup="cat"><span class="et">Paraules</span><button type="button" class="pastilla" data-v="tot">🎲 De tot</button><button type="button" class="pastilla" data-v="menjar">🍎</button><button type="button" class="pastilla" data-v="animals">🐾</button><button type="button" class="pastilla" data-v="llocs">📍</button><button type="button" class="pastilla" data-v="objectes">🧰</button><button type="button" class="pastilla" data-v="oficis">👷</button><button type="button" class="pastilla" data-v="lleure">⚽</button><button type="button" class="pastilla" data-v="institut">🏫</button><button type="button" class="pastilla" data-v="natura">🌳</button><button type="button" class="pastilla" data-v="emporda">🌊</button></div>
+    <div class="fila" data-grup="nimp"><span class="et">Impostors</span><button type="button" class="pastilla" data-v="0">Segons els jugadors</button><button type="button" class="pastilla" data-v="1">1</button><button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button></div>
+    <div class="fila" data-grup="pista"><span class="et">Pista a l'impostor</span><button type="button" class="pastilla" data-v="1">Sap la categoria</button><button type="button" class="pastilla" data-v="0">Res de res</button></div>
+    <div class="fila" data-grup="voltes"><span class="et">Voltes de paraules</span><button type="button" class="pastilla" data-v="1">1</button><button type="button" class="pastilla" data-v="2">2</button><button type="button" class="pastilla" data-v="3">3</button></div>
+  </div>
+  <p class="sub" id="nomCat" style="text-align:center;margin:-4px 0 10px"></p>
+
+  <!-- A la mateixa pantalla: es passen l'ordinador -->
+  <div id="local">
+    <div id="lConfig">
+      <div class="carta">
+        <p><b>📱 A la mateixa pantalla</b> (us passeu l'ordinador o el mòbil). Escriviu els noms dels jugadors, un per línia (de 3 a 12):</p>
+        <textarea class="noms" id="lNoms" rows="5" placeholder="Anna&#10;Biel&#10;Carla&#10;David"></textarea>
+        <div class="botons"><button class="boto" id="lComenca" type="button">▶ Comença</button><button class="boto clar" id="bAmic" type="button">👫 Cadascú al seu ordinador</button><button class="boto clar" id="bPissarra" type="button">⛶ Pantalla completa</button></div>
+        <p class="sub" id="lAvis" style="text-align:center"></p>
+      </div>
+    </div>
+    <div id="lJoc" hidden>
+      <div class="carta" id="lCarta"></div>
+      <div class="marcador" id="lMarc"></div>
+      <div class="marc" style="margin-top:10px"><button class="boto clar" id="lPlega" type="button">✖ Acaba</button></div>
+    </div>
+  </div>
+
+  <!-- En directe o amb companys: cadascú al seu ordinador -->
+  <div id="onl" hidden>
+    <div class="carta">
+      <div class="jugadors" id="oJug"></div>
+      <div class="centre" id="oMeu"></div>
+      <p class="avis centre" id="oAvis"></p>
+      <div id="oAccio"></div>
+      <div class="pistes" id="oPistes" hidden></div>
+      <div id="oFi"></div>
+    </div>
+  </div>
+
+  <footer>Punts: si el grup expulsa un impostor (i no endevina la paraula), cada jugador que no és impostor guanya 1 punt, i 1 més si l'ha votat. Si l'impostor s'escapa (el grup expulsa un innocent o hi ha empat), guanya 3 punts; si l'enxampen però endevina la paraula, en guanya 2. No es pot dir la paraula secreta ni un tros, ni traduir-la. Amb molts jugadors (més de 8), millor 2 impostors: no saben qui és l'altre.</footer>
+</div>
+
+<script>
+"use strict";
+const { $, esc, barreja, llegeix, desa } = E;
+const D = window.IMPOSTOR;
+const CATS = Object.keys(D.cats.ca);
+const BANC = {};
+["ca", "es"].forEach((l) => { BANC[l] = {}; CATS.forEach((c) => { BANC[l][c] = D[l][c].split(",").map((x) => x.trim()).filter(Boolean); }); });
+let ll = llegeix("imp-ll", "ca"); if (!BANC[ll]) ll = "ca";
+let cat = llegeix("imp-cat", "tot"); if (cat !== "tot" && !CATS.includes(cat)) cat = "tot";
+let nimp = Number(llegeix("imp-nimp", "0")); if (![0, 1, 2, 3].includes(nimp)) nimp = 0;
+let pista = llegeix("imp-pista", "1") === "1";
+let voltes = Number(llegeix("imp-voltes", "2")); if (![1, 2, 3].includes(voltes)) voltes = 2;
+const nomCat = () => (cat === "tot" ? (ll === "es" ? "🎲 De todo" : "🎲 De tot") : D.cats[ll][cat]);
+const pintaCat = () => { $("nomCat").textContent = nomCat(); };
+E.pastilles("ll", ll, (v) => { ll = v; desa("imp-ll", v); pintaCat(); });
+E.pastilles("cat", cat, (v) => { cat = v; desa("imp-cat", v); pintaCat(); });
+E.pastilles("nimp", String(nimp), (v) => { nimp = Number(v); desa("imp-nimp", v); });
+E.pastilles("pista", pista ? "1" : "0", (v) => { pista = v === "1"; desa("imp-pista", v); });
+E.pastilles("voltes", String(voltes), (v) => { voltes = Number(v); desa("imp-voltes", v); });
+E.pissarra($("bPissarra"));
+pintaCat();
+
+const TX = {
+  ca: { imp: "Ets l'impostor", parSec: "La paraula secreta", catEs: "Categoria: ", senseP: "No saps res de la paraula: escolta bé els altres!", meva: "La teva paraula" },
+  es: { imp: "Eres el impostor", parSec: "La palabra secreta", catEs: "Categoría: ", senseP: "No sabes nada de la palabra: ¡escucha bien a los demás!", meva: "Tu palabra" }
+};
+function rng(llavor) { let s = llavor >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const quantsImp = (n, demanats) => Math.max(1, Math.min(demanats || (n >= 15 ? 3 : n >= 9 ? 2 : 1), Math.floor((n - 1) / 2)));
+// Reparteix la partida a partir de la llavor: tothom la calcula igual.
+function reparteix(n, o) {
+  const r = rng(o.llavor);
+  const c = o.cat === "tot" ? CATS[Math.floor(r() * CATS.length)] : o.cat;
+  const v = BANC[o.ll][c], paraula = v[Math.floor(r() * v.length)];
+  const idx = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { cat: c, paraula, imp: new Set(idx.slice(0, quantsImp(n, o.nimp))), comenca: Math.floor(r() * n) };
+}
+const norm = (s) => E.norm(s);
+// La pista no pot ser la paraula secreta ni contenir-ne cap mot llarg.
+function pistaValida(p, paraula) {
+  const a = norm(p), b = norm(paraula);
+  if (!a) return false;
+  if (a === b) return false;
+  return !b.split(" ").filter((w) => w.length >= 4).some((w) => a.includes(w) || (a.length >= 4 && w.includes(a)));
+}
+function targetaHtml(esImp, paraula, c, ambPista, l) {
+  const t = TX[l];
+  if (esImp) return '<div class="secret imp"><div class="et">🤫</div><div class="par">' + t.imp + "</div><div>" + (ambPista ? esc(t.catEs + D.cats[l][c]) : esc(t.senseP)) + "</div></div>";
+  return '<div class="secret"><div class="et">' + t.parSec + '</div><div class="par">' + esc(paraula) + '</div><div class="et">' + esc(D.cats[l][c]) + "</div></div>";
+}
+
+// ======================================================= a la mateixa pantalla
+let L = null;
+$("lNoms").value = llegeix("imp-noms", "");
+$("lComenca").addEventListener("click", () => {
+  const noms = [...new Set($("lNoms").value.split("\n").map((x) => x.trim()).filter(Boolean))].slice(0, 12);
+  if (noms.length < 3) { $("lAvis").textContent = "Calen 3 jugadors com a mínim."; return; }
+  $("lAvis").textContent = "";
+  desa("imp-noms", noms.join("\n"));
+  const punts = L && L.noms.join("|") === noms.join("|") ? L.punts : noms.map(() => 0);
+  L = { noms, punts };
+  ronda();
+});
+$("bAmic").addEventListener("click", () => { const b = $("drAmics"); if (b) b.click(); });
+$("lPlega").addEventListener("click", () => { if (confirm("Vols acabar el joc?")) { $("lJoc").hidden = true; $("lConfig").hidden = false; } });
+function ronda() {
+  Object.assign(L, reparteix(L.noms.length, { llavor: Math.floor(Math.random() * 2147483647), ll, cat, nimp }), { k: 0, ll, pista, voltes });
+  $("lConfig").hidden = true; $("lJoc").hidden = false;
+  marcLocal(); passa();
+}
+function marcLocal() { $("lMarc").innerHTML = L.noms.map((n, i) => "<span>" + esc(n) + " <b>" + L.punts[i] + "</b></span>").join(""); }
+function passa() {
+  const n = L.noms[L.k];
+  $("lCarta").innerHTML = '<div class="centre"><p class="sub">Jugador ' + (L.k + 1) + " de " + L.noms.length + '</p><h2>Passa l\'ordinador a <span style="color:var(--accent)">' + esc(n) + '</span></h2><p>Que no miri ningú més!</p><div class="botons"><button class="boto" id="lMira" type="button">👁 Sóc ' + esc(n) + ": mostra'm la carta</button></div></div>";
+  $("lMira").addEventListener("click", () => {
+    $("lCarta").innerHTML = targetaHtml(L.imp.has(L.k), L.paraula, L.cat, L.pista, L.ll) + '<div class="botons"><button class="boto" id="lAmaga" type="button">🙈 Ja està: amaga-la</button></div>';
+    $("lAmaga").addEventListener("click", () => { L.k++; if (L.k < L.noms.length) passa(); else parlen(); });
+  });
+}
+function parlen() {
+  const ordre = L.noms.slice(L.comenca).concat(L.noms.slice(0, L.comenca));
+  $("lCarta").innerHTML = '<div class="centre"><h2>🗣️ Ara parleu</h2></div><div class="passos"><p>Comença <b>' + esc(L.noms[L.comenca]) + "</b>. Per torns (" + ordre.map(esc).join(" → ") + "), cadascú diu en veu alta <b>una sola paraula</b> relacionada amb la paraula secreta.</p><p>Feu <b>" + L.voltes + (L.voltes === 1 ? " volta" : " voltes") + "</b>. Després discutiu una mica: qui us ha semblat que no la sabia?</p>" +
+    (L.imp.size > 1 ? "<p>Atenció: aquesta ronda hi ha <b>" + L.imp.size + " impostors</b>.</p>" : "") + '</div><div class="botons"><button class="boto" id="lVota" type="button">🗳️ Votem</button></div>';
+  $("lVota").addEventListener("click", vota);
+}
+function vota() {
+  $("lCarta").innerHTML = '<div class="centre"><h2>🗳️ Qui expulseu?</h2><p>Voteu a mà alçada i toqueu el més votat.</p></div><div class="vots">' + L.noms.map((n, i) => '<button type="button" data-i="' + i + '">' + esc(n) + "</button>").join("") + '</div><div class="botons"><button class="boto clar" id="lEmpat" type="button">🤝 Empat: no expulsem ningú</button></div>';
+  $("lCarta").querySelectorAll(".vots button").forEach((b) => b.addEventListener("click", () => expulsa(Number(b.dataset.i))));
+  $("lEmpat").addEventListener("click", () => fiLocal(-1, false));
+}
+function expulsa(i) {
+  if (!L.imp.has(i)) return fiLocal(i, false);
+  $("lCarta").innerHTML = '<div class="res ok"><div class="gran">🎯 ' + esc(L.noms[i]) + " era impostor!</div></div><div class=\"centre\"><p>Última oportunitat: <b>" + esc(L.noms[i]) + "</b>, digues en veu alta quina creus que era la paraula secreta.</p><p class=\"sub\">(Toqueu el botó per veure si l'ha encertada.)</p></div><div class=\"botons\"><button class=\"boto\" id=\"lMostra\" type=\"button\">👁 Mostra la paraula</button></div>";
+  $("lMostra").addEventListener("click", () => {
+    $("lCarta").innerHTML = '<div class="centre"><p>La paraula era:</p><p class="par" style="font-size:2.2rem;font-weight:800">' + esc(L.paraula) + '</p><p>L\'ha encertada?</p></div><div class="botons"><button class="boto verd" id="lSi" type="button">✔ Sí</button><button class="boto verm" id="lNo" type="button">✘ No</button></div>';
+    $("lSi").addEventListener("click", () => fiLocal(i, true));
+    $("lNo").addEventListener("click", () => fiLocal(i, false));
+  });
+}
+function fiLocal(exp, endevina) {
+  const r = resultat(L.noms.length, L.imp, exp, endevina, null);
+  r.punts.forEach((p, i) => { L.punts[i] += p; });
+  marcLocal();
+  $("lCarta").innerHTML = resultatHtml(r, L.noms, L.imp, L.paraula, -1) + '<div class="botons"><button class="boto" id="lAltra" type="button">↻ Una altra ronda</button><button class="boto clar" id="lOpc" type="button">⚙ Jugadors i opcions</button></div>';
+  $("lAltra").addEventListener("click", ronda);
+  $("lOpc").addEventListener("click", () => { $("lJoc").hidden = true; $("lConfig").hidden = false; });
+}
+// punts de la ronda. vots: null (a la mateixa pantalla) o [vot de cada jugador]
+function resultat(n, imp, exp, endevina, vots) {
+  const enxampat = exp >= 0 && imp.has(exp);
+  const guanyenInn = enxampat && !endevina;
+  const punts = Array.from({ length: n }, (_, i) => {
+    if (imp.has(i)) return guanyenInn ? 0 : (enxampat ? (i === exp ? 2 : 0) : 3);
+    return (guanyenInn ? 1 : 0) + (vots && vots[i] >= 0 && imp.has(vots[i]) ? 1 : 0);
+  });
+  return { exp, enxampat, endevina, guanyenInn, punts };
+}
+function resultatHtml(r, noms, imp, paraula, jo) {
+  const qui = [...imp].map((i) => esc(noms[i])).join(" i ");
+  let cap;
+  if (r.guanyenInn) cap = "🎉 Heu enxampat l'impostor!";
+  else if (r.enxampat) cap = "😮 L'han enxampat… però ha endevinat la paraula!";
+  else if (r.exp >= 0) cap = "😈 Heu expulsat un innocent: " + esc(noms[r.exp]);
+  else cap = "😈 Empat: l'impostor s'escapa!";
+  const bo = jo < 0 ? r.guanyenInn : (imp.has(jo) ? !r.guanyenInn : r.guanyenInn);
+  return '<div class="res ' + (bo ? "ok" : "mal") + '"><div class="gran">' + cap + "</div><p>" + (imp.size > 1 ? "Els impostors eren: " : "L'impostor era: ") + "<b>" + qui + "</b> · Paraula: <b>" + esc(paraula) + "</b></p>" +
+    (jo >= 0 ? "<p><b>Tu: +" + r.punts[jo] + " punts</b></p>" : "") + "</div>";
+}
+
+// ======================================================= cadascú al seu ordinador (en directe o amb companys)
+// Partida per torns. La llavor reparteix la paraula i els impostors; l'ordre de torns és el de la sala.
+// Jugades: «i+» comença (fixa els jugadors) · «c-<pista>» · «v<n>» vota · «g-<paraula>» l'impostor enxampat prova sort ·
+// «y+» qui té el torn salta el jugador que tocava (no hi és o ha esgotat el temps) · «z» passa el torn (no li toca).
+const MAXJ = 30, SALTA = 60000;
+let O = null;
+const fesL = (s) => String(s || "").toLowerCase().replace(/[’'\s]+/g, "-").replace(/[^a-z0-9ñçàáèéíïòóúü·-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+const deL = (s) => String(s || "").replace(/-/g, " ");
+const nomJ = (x) => (x.av ? x.av + " " : "") + x.nom;
+function nouOnl(jug) {
+  const n = jug.length, r = reparteix(n, O.d);
+  return { jug, n, cat: r.cat, paraula: r.paraula, imp: r.imp, pistes: [], vots: Array(n).fill(-2), pas: 0, fase: "pistes", exp: -1, endevina: false, prova: "", fi: false };
+}
+const logic = (e) => (e.fase === "pistes" ? e.pas % e.n : e.fase === "vots" ? e.pas : e.fase === "endevina" ? e.exp : -1);
+function avanca(e) {
+  e.pas++;
+  if (e.fase === "pistes" && e.pas >= (O.d.voltes || 2) * e.n) { e.fase = "vots"; e.pas = 0; return; }
+  if (e.fase === "vots" && e.pas >= e.n) {
+    const c = Array(e.n).fill(0); e.vots.forEach((v) => { if (v >= 0) c[v]++; });
+    const max = Math.max(...c), top = c.map((x, i) => (x === max ? i : -1)).filter((i) => i >= 0);
+    e.exp = max > 0 && top.length === 1 ? top[0] : -1;
+    if (e.exp >= 0 && e.imp.has(e.exp)) e.fase = "endevina"; else { e.fase = "fi"; e.fi = true; }
+  }
+}
+function refaOnl(t) {
+  const o = t.ordre; let e = null;
+  t.jugades.forEach((jg) => {
+    if (!e) { if (/^i/.test(jg.l)) e = nouOnl(o.slice(0, Math.min(MAXJ, o.length))); return; }
+    if (e.fi || jg.l === "z") return;
+    const j = logic(e), qui = e.jug.findIndex((x) => x.nom === jg.n);
+    if (jg.l.startsWith("y")) {               // salta qui tocava
+      if (qui < 0 || qui === j) return;
+      if (e.fase === "pistes") e.pistes.push({ j, p: null });
+      else if (e.fase === "vots") e.vots[j] = -1;
+      else if (e.fase === "endevina") { e.fase = "fi"; e.fi = true; return; }
+      avanca(e); return;
+    }
+    if (qui !== j) return;
+    if (e.fase === "pistes" && jg.l.startsWith("c-")) { e.pistes.push({ j, p: deL(jg.l.slice(2)) }); avanca(e); }
+    else if (e.fase === "vots" && /^v\d+$/.test(jg.l)) { const v = Number(jg.l.slice(1)); if (v < e.n && v !== j) { e.vots[j] = v; avanca(e); } }
+    else if (e.fase === "endevina" && jg.l.startsWith("g-")) {
+      e.prova = deL(jg.l.slice(2));
+      const a = norm(e.prova).replace(/^(el|la|l|els|les|los|las|un|una) /, ""), b = norm(e.paraula).replace(/^(el|la|l|els|les|los|las|un|una) /, "");
+      e.endevina = a === b || a.replace(/ /g, "") === b.replace(/ /g, "");
+      e.fase = "fi"; e.fi = true;
+    }
+  });
+  O.e = e; O.k = t.jugades.length;
+  O.holder = (o[t.torn] || {}).nom === O.jo && !O.enviat;
+  O.idx = e ? e.jug.findIndex((x) => x.nom === O.jo) : -1;
+}
+function envia(l) { O.enviat = true; O.holder = false; Directe.jugada(l); }
+function pintaOnl() {
+  const e = O.e, t = O.t, a = $("oAvis"), ac = $("oAccio");
+  a.className = "avis centre"; ac.innerHTML = ""; $("oFi").innerHTML = "";
+  if (!e) {
+    $("oJug").innerHTML = t.ordre.map((x) => '<div class="jug' + (x.on === false ? " off" : "") + '">' + esc(nomJ(x)) + (x.nom === O.jo ? " (tu)" : "") + "</div>").join("");
+    $("oMeu").innerHTML = ""; $("oPistes").hidden = true;
+    if (t.ordre.length < 3) a.textContent = "Esperant que entrin més jugadors (calen 3 com a mínim)…";
+    else if (O.holder) { a.textContent = "Quan hi siguin tots, comença la partida (de 3 a " + MAXJ + " jugadors)."; ac.innerHTML = '<div class="botons"><button class="boto" id="oCom" type="button">▶ Comença la partida</button></div>'; $("oCom").addEventListener("click", () => { if (O.holder && !O.e) envia("i+"); }); }
+    else a.textContent = "Esperant que " + ((t.ordre[t.torn] || {}).nom || "…") + " comenci la partida…";
+    return;
+  }
+  const jo = O.idx, j = logic(e), onDe = (k) => { const x = t.ordre.find((y) => y.nom === e.jug[k].nom); return !x || x.on !== false; };
+  $("oJug").innerHTML = e.jug.map((x, k) => '<div class="jug' + (!e.fi && k === j ? " toca" : "") + (e.fase === "vots" && e.vots[k] !== -2 ? " fet" : "") + (onDe(k) ? "" : " off") + '">' + esc(nomJ(x)) + (k === jo ? " (tu)" : "") + (e.fase === "vots" && e.vots[k] >= 0 ? " ✔" : "") + "</div>").join("");
+  // la meva carta (es pot amagar perquè no la vegi el del costat)
+  if (jo >= 0 && !e.fi) {
+    const esImp = e.imp.has(jo), txt = esImp ? "🤫 " + TX[O.d.ll].imp + (O.d.pista ? " · " + D.cats[O.d.ll][e.cat] : "") : TX[O.d.ll].meva + ": " + e.paraula;
+    $("oMeu").innerHTML = '<span class="mini' + (esImp ? " imp" : "") + (O.amaga ? " amaga" : "") + '" id="oMini" title="Toca per amagar-la o mostrar-la">' + esc(txt) + "</span>" + (O.vista ? "" : targetaHtml(esImp, e.paraula, e.cat, O.d.pista, O.d.ll) + '<div class="botons"><button class="boto" id="oVista" type="button">🙈 Entesos: amaga-la</button></div>');
+    $("oMini").addEventListener("click", () => { O.amaga = !O.amaga; pintaOnl(); });
+    if ($("oVista")) $("oVista").addEventListener("click", () => { O.vista = true; O.amaga = true; pintaOnl(); });
+  } else $("oMeu").innerHTML = "";
+  // pistes dites
+  const pv = $("oPistes"), voltes = O.d.voltes || 2;
+  if (e.pistes.length) {
+    pv.hidden = false;
+    let h = "";
+    for (let v = 0; v < voltes; v++) {
+      const tr = e.pistes.slice(v * e.n, (v + 1) * e.n); if (!tr.length) break;
+      h += "<p><b>" + (v + 1) + "a volta:</b> " + tr.map((x) => '<span class="pista">' + esc(nomJ(e.jug[x.j])) + ": " + (x.p == null ? "—" : esc(x.p)) + "</span>").join("") + "</p>";
+    }
+    pv.innerHTML = h;
+  } else pv.hidden = true;
+  if (e.fi) return final();
+  const meu = jo >= 0 && j === jo && O.holder;
+  if (meu && e.fase === "pistes") {
+    a.innerHTML = '<span class="toca-te">🎯 Et toca! Escriu una sola paraula relacionada amb la paraula secreta.</span>';
+    ac.innerHTML = '<div class="entra"><input id="oIn" maxlength="30" autocomplete="off" placeholder="La teva paraula…"><button class="boto" id="oOk" type="button">Envia</button></div><p class="sub centre" id="oErr"></p>';
+    const ok = () => {
+      const l = fesL($("oIn").value);
+      if (!l) { $("oErr").textContent = "Escriu una paraula."; return; }
+      if (!e.imp.has(jo) && !pistaValida(deL(l), e.paraula)) { $("oErr").textContent = "No pots dir la paraula secreta (ni un tros)!"; return; }
+      envia("c-" + l); pintaOnl();
+    };
+    $("oOk").addEventListener("click", ok); $("oIn").addEventListener("keydown", (ev) => { if (ev.key === "Enter") ok(); }); $("oIn").focus();
+  } else if (meu && e.fase === "vots") {
+    a.innerHTML = '<span class="toca-te">🗳️ Et toca votar: qui creus que és l\'impostor?</span>';
+    ac.innerHTML = '<div class="vots">' + e.jug.map((x, k) => '<button type="button" data-k="' + k + '"' + (k === jo ? " disabled" : "") + ">" + esc(nomJ(x)) + "</button>").join("") + "</div>";
+    ac.querySelectorAll(".vots button").forEach((b) => b.addEventListener("click", () => { envia("v" + b.dataset.k); pintaOnl(); }));
+  } else if (meu && e.fase === "endevina") {
+    a.innerHTML = '<span class="toca-te">😬 T\'han enxampat! Última oportunitat: quina era la paraula secreta?</span>';
+    ac.innerHTML = '<div class="entra"><input id="oIn" maxlength="30" autocomplete="off" placeholder="La paraula secreta…"><button class="boto" id="oOk" type="button">Prova sort</button></div>';
+    const ok = () => { const l = fesL($("oIn").value); if (l) { envia("g-" + l); pintaOnl(); } };
+    $("oOk").addEventListener("click", ok); $("oIn").addEventListener("keydown", (ev) => { if (ev.key === "Enter") ok(); }); $("oIn").focus();
+  } else {
+    const nj = esc(nomJ(e.jug[j]));
+    if (e.fase === "pistes") a.innerHTML = "🗣️ Pensa la teva paraula · ara escriu " + nj;
+    else if (e.fase === "vots") a.innerHTML = "🗳️ Votació · ara vota " + nj + (e.vots[jo] >= 0 ? " · tu ja has votat" : "");
+    else a.innerHTML = "🎯 Heu enxampat " + nj + "! Ara intenta endevinar la paraula…";
+    const qui = t.ordre[t.torn] || {}, llarg = Directe.ara() - t.tornInici > SALTA;
+    O.saltaVist = llarg;
+    if (e.fase !== "endevina" && qui.nom === e.jug[j].nom && qui.nom !== O.jo && llarg) {
+      a.innerHTML += ' <button type="button" class="boto clar" id="oSalta">⏭ Passa-li el torn</button>';
+      $("oSalta").addEventListener("click", (ev) => { ev.target.disabled = true; Directe.salta(); });
+    }
+  }
+  automatic();
+}
+// Quan el servidor dona el torn a qui no li toca: si és un jugador i tocava a un altre que no hi és (o que ha
+// esgotat el temps), el salta («y+», i es queda el torn); si no, passa el torn («z»).
+function automatic() {
+  const e = O.e, t = O.t;
+  if (!e || e.fi || !O.holder || O.autoK === O.k) return;
+  const j = logic(e); if (O.idx === j) return;
+  O.autoK = O.k;
+  const x = t.ordre.find((y) => y.nom === e.jug[j].nom), absent = !x || x.on === false;
+  const l = O.idx < 0 ? "z" : e.fase === "endevina" ? (absent ? "y+" : "z") : "y+";
+  const k = O.k;
+  setTimeout(() => { if (O && O.k === k && O.holder && !O.enviat) envia(l); }, absent ? 2500 : 400);
+}
+function final() {
+  const e = O.e, jo = O.idx;
+  const r = resultat(e.n, e.imp, e.exp, e.endevina, e.vots), noms = e.jug.map(nomJ);
+  let h = resultatHtml(r, noms, e.imp, e.paraula, jo);
+  if (e.exp >= 0 && e.imp.has(e.exp)) h += '<p class="centre">Ha provat: <b>' + esc(e.prova || "—") + "</b> " + (e.endevina ? "✔" : "✘") + "</p>";
+  h += '<p class="centre sub">Vots: ' + e.jug.map((x, k) => esc(nomJ(x)) + " → " + (e.vots[k] >= 0 ? esc(nomJ(e.jug[e.vots[k]])) : "—")).join(" · ") + "</p>";
+  h += '<div class="marcador">' + e.jug.map((x, k) => "<span>" + esc(nomJ(x)) + " <b>+" + r.punts[k] + "</b></span>").join("") + "</div>";
+  $("oFi").innerHTML = h;
+  $("oAvis").textContent = "🏁 Partida acabada";
+  if (jo >= 0 && !O.fet) {
+    O.fet = true;
+    const bo = e.imp.has(jo) ? !r.guanyenInn : r.guanyenInn;
+    Directe.progres({ punts: r.punts[jo] * 10, encerts: bo ? 1 : 0, total: 1, fet: true, detall: (e.imp.has(jo) ? "Impostor" : "Innocent") + " · " + (bo ? "ha guanyat" : "ha perdut") + " · " + e.paraula });
+  }
+}
+Directe.configura({
+  joc: "impostor", nom: "L'impostor", temps: 0,
+  tema: () => "Per torns · " + nomCat(),
+  prepara: async () => ({ torns: true, jugadaLliure: true, repeteix: true, maxJug: MAXJ, saltaMs: SALTA, llavor: Math.floor(Math.random() * 2147483647), ll, cat, nimp, pista, voltes }),
+  juga: (d) => {
+    O = { d: { llavor: d.llavor || 1, ll: BANC[d.ll] ? d.ll : "ca", cat: d.cat === "tot" || CATS.includes(d.cat) ? d.cat : "tot", nimp: [0, 1, 2, 3].includes(d.nimp) ? d.nimp : 0, pista: d.pista !== false, voltes: [1, 2, 3].includes(d.voltes) ? d.voltes : 2 }, jo: "", enviat: false, autoK: -1, vista: false, amaga: false, fet: false };
+    $("local").hidden = true; $("onl").hidden = false;
+    setInterval(() => { if (!O || !O.t || !O.e || O.e.fi) return; const s = Directe.ara() - O.t.tornInici > SALTA; if (s !== !!O.saltaVist && !$("oIn")) pintaOnl(); }, 1000);
+  },
+  torns: (t, jo) => {
+    if (!O) return;
+    O.t = t; O.jo = jo; O.enviat = false;
+    const teIn = $("oIn"), val = teIn ? teIn.value : "", kAnt = O.k;
+    refaOnl(t);
+    if (teIn && O.k === kAnt) return;           // no esborris el que està escrivint si no ha canviat res
+    pintaOnl();
+    if (val && $("oIn")) $("oIn").value = val;
+  }
+});
+</script>
+<script src="../violentometre.js"></script>
+</body>
+</html>
