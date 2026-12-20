@@ -16,6 +16,26 @@
   }
   document.head.appendChild(st);
   document.body.insertAdjacentHTML("beforeend", "<button type=\"button\" class=\"vm-regle\" id=\"vmRegle\" aria-label=\"Obre el Violentòmetre\" title=\"Violentòmetre: la violència també es mesura\">\n  <span class=\"vm-nom\">VIOLENTÒMETRE <small>2.0</small></span>\n  <span class=\"vm-barra\" id=\"vmBarra\" aria-hidden=\"true\"></span>\n</button>\n<button type=\"button\" class=\"vm-pestanya\" id=\"vmPestanya\" aria-label=\"Obre el Violentòmetre\">VIOLENTÒMETRE</button>\n<div class=\"vm-fons\" id=\"vmFons\"></div>\n<aside class=\"vm-plafo\" id=\"vmPlafo\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"vmTitol\" aria-hidden=\"true\">\n  <button type=\"button\" class=\"vm-tanca\" id=\"vmTanca\" aria-label=\"Tanca\">✕</button>\n  <h2 id=\"vmTitol\">VIOLENTÒMETRE 2.0</h2>\n  <p class=\"vm-lema\">…Sí, la violència també es mesura</p>\n  <p class=\"vm-lema2\">El control i allò virtual també són reals</p>\n  <p class=\"vm-credits\" style=\"margin:0 0 10px\">Toca cada mesura per veure'n l'explicació.</p>\n  <div class=\"vm-taula\" id=\"vmTaula\"></div>\n  <div class=\"vm-ajuda\">\n    <h3>On demanar ajuda</h3>\n    <ul>\n      <li><a class=\"tel\" href=\"tel:900900120\">900 900 120</a> Línia d'atenció contra la violència masclista (Generalitat). 24 hores, gratuïta, confidencial i no queda registrada al mòbil.</li>\n      <li><a class=\"tel\" href=\"tel:016\">016</a> Atenció a totes les formes de violència contra les dones (Govern d'Espanya).</li>\n      <li><a class=\"tel\" href=\"tel:112\">112</a> Emergències. Si hi ha perill imminent, truca-hi.</li>\n    </ul>\n  </div>\n  <p class=\"vm-mes\"><a href=\"https://gradienteviolencia.app/ca\" target=\"_blank\" rel=\"noopener\">Consulta les 64 fitxes d'Els Graus de la Violència →</a></p>\n  <p class=\"vm-credits\">Violentòmetre 2.0 © Instituto Politécnico Nacional (Mèxic).<br>Explicacions: <a href=\"https://gradienteviolencia.app/ca\" target=\"_blank\" rel=\"noopener\">Els Graus de la Violència</a>, d'Anna Paretas-Artacho.</p>\n</aside>");
+  // 20.12.2026: el regle no pot tapar el contingut. Els jocs amb el contingut més ample de 1.100 px
+  // (Memory, mode Pissarra…) el feien solapar; ara es mesura on comença el contingut i s'hi aparta.
+  st.textContent += "\nhtml.vm-estret{padding-left:100px}html.vm-estret .vm-regle{left:10px!important}";
+  var html = document.documentElement, regleEl = document.getElementById("vmRegle"), esperant = false;
+  function ajusta() {
+    esperant = false;
+    html.classList.remove("vm-estret"); regleEl.style.left = "";
+    if (window.innerWidth < 900) return;
+    var c = document.querySelector("body > .cont") || document.querySelector(".cont");
+    if (!c) return;
+    var l = c.getBoundingClientRect().left, r = regleEl.getBoundingClientRect();
+    if (r.right + 8 <= l) return;            // hi cap sense tocar res
+    if (l >= 98) regleEl.style.left = (l - 90) + "px"; // s'aparta cap a l'esquerra
+    else html.classList.add("vm-estret");     // no hi ha marge: es fa lloc al contingut
+  }
+  function demana() { if (!esperant) { esperant = true; requestAnimationFrame(ajusta); } }
+  window.addEventListener("resize", demana);
+  window.addEventListener("load", demana);
+  new MutationObserver(demana).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  demana();
 })();
 (function(){
   if (window.self !== window.top || !document.getElementById("vmBarra")) return;
