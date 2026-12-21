@@ -31,7 +31,7 @@
       const j = await r.json();
       return j.episodis || [];
     } catch (e) {
-      const r = await fetch(RSS);
+      const r = await fetch(RSS + "?nc=" + Date.now(), { cache: "no-store" });
       const x = new DOMParser().parseFromString(await r.text(), "text/xml");
       const IT = "http://www.itunes.com/dtds/podcast-1.0.dtd";
       return [...x.querySelectorAll("item")].map(it => {

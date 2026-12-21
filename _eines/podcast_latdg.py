@@ -34,7 +34,9 @@ def durada(v):
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-req = urllib.request.Request(RSS, headers={"User-Agent": "Mozilla/5.0 (LaTdG reproductor)"})
+# El paràmetre «nc» salta la memòria cau de l'RSS (sense ell, s'hi pot quedar hores la versió antiga)
+req = urllib.request.Request(RSS + "?nc=" + str(int(datetime.now(timezone.utc).timestamp())),
+                             headers={"User-Agent": "Mozilla/5.0 (LaTdG reproductor)", "Cache-Control": "no-cache", "Pragma": "no-cache"})
 arrel = ET.fromstring(urllib.request.urlopen(req, timeout=60).read())
 canal = arrel.find("channel")
 img = canal.find(IT + "image")
