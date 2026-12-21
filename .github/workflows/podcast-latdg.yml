@@ -1,54 +1,29 @@
 name: Episodis del pòdcast La Torre de Guaita
+# 21.12.2026: l'horari de GitHub no arriba (o arriba hores tard). Com latdg/bots,
+# el workflow fa un bucle de 5 h 50 min (_eines/bucle_podcast.sh) i es torna a
+# llançar ell mateix. L'horari queda com a reserva per reprendre la cadena si s'atura.
 on:
   workflow_dispatch:
   push:
-    paths: ['_eines/podcast_latdg.py', '.github/workflows/podcast-latdg.yml']
+    paths: ['_eines/podcast_latdg.py', '_eines/bucle_podcast.sh', '.github/workflows/podcast-latdg.yml']
   schedule:
-    # Cada 5 minuts de 06 a 10 h UTC; el pas «Cal mirar?» només deixa passar
-    # de 08.00 a 11.15 (hora de la Bisbal, a l'hivern i a l'estiu) i mentre l'episodi del dia no hi sigui.
-    - cron: '*/5 6-10 * * *'
+    - cron: '23 */3 * * *'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: podcast-latdg
   cancel-in-progress: false
 jobs:
   rss:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
-      - name: Cal mirar?
-        id: mira
-        run: |
-          python3 - <<'PY'
-          import json, os
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-          bcn = ZoneInfo("Europe/Madrid")
-          ara = datetime.now(bcn)
-          if os.environ["GITHUB_EVENT_NAME"] != "schedule":
-              cal = True
-          elif not (8 <= ara.hour < 11 or (ara.hour == 11 and ara.minute < 15)):
-              cal = False
-          else:
-              try:
-                  d = json.load(open("latdg/episodis.json", encoding="utf-8"))["episodis"][0]["d"]
-                  cal = datetime.fromisoformat(d).astimezone(bcn).date() != ara.date()
-              except Exception:
-                  cal = True
-          print("Cal mirar l'RSS:", cal)
-          open(os.environ["GITHUB_OUTPUT"], "a").write("cal=" + ("si" if cal else "no") + "\n")
-          PY
-      - name: Llegir l'RSS
-        if: steps.mira.outputs.cal == 'si'
-        run: python3 _eines/podcast_latdg.py latdg/episodis.json
-      - name: Desar al repositori
-        if: steps.mira.outputs.cal == 'si'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add latdg/episodis.json
-          if git diff --cached --quiet; then echo "Sense episodis nous"; exit 0; fi
-          git commit -m "Pòdcast La TdG: episodis actualitzats"
-          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: Bucle (cada 5 minuts, de 08.00 a 11.15)
+        run: ./_eines/bucle_podcast.sh
+      - name: Tornar-se a llançar
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run podcast-latdg.yml -R "${{ github.repository }}"
