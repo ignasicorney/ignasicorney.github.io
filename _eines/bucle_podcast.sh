@@ -4,9 +4,9 @@
 # L'horari de GitHub («schedule») no arriba o arriba hores tard (el 21.12.2026
 # no va arrencar cap vegada). Com fa latdg/bots, el workflow es queda en marxa
 # unes 5 h 50 min i es torna a llançar ell mateix. Cada 5 minuts, de 08.00 a
-# 11.15 (hora de la Bisbal) i mentre l'episodi del dia no hi sigui, llegeix
-# l'RSS i, si hi ha episodi nou, el desa a latdg/episodis.json. També desa el
-# text dels guions del disc dur (latdg/guions.json) per a la cerca.
+# 11.15 (hora de la Bisbal), llegeix l'RSS i, si hi ha episodi nou, el desa a
+# latdg/episodis.json. També desa el text dels guions del disc dur
+# (latdg/guions.json) per a la cerca: només es baixa un guió si és nou o ha canviat.
 # =============================================================================
 set -u
 DURADA=${DURADA:-21000}   # 5 h 50 min
@@ -21,15 +21,9 @@ from zoneinfo import ZoneInfo
 ara = datetime.now(ZoneInfo("Europe/Madrid"))
 if not (8 <= ara.hour < 11 or (ara.hour == 11 and ara.minute < 15)):
     sys.exit(1)
-try:
-    d = json.load(open("latdg/episodis.json", encoding="utf-8"))["episodis"][0]["d"]
-    if datetime.fromisoformat(d).astimezone(ara.tzinfo).date() != ara.date():
-        sys.exit(0)
-    # 21.12.2026: l'episodi ja hi és; es continua mirant mentre falti el text del dia a la cerca
-    g = json.load(open("latdg/guions.json", encoding="utf-8"))
-    sys.exit(1 if ara.strftime("%Y-%m-%d") in g else 0)
-except Exception:
-    sys.exit(0)
+# 21.12.2026: dins la franja es mira sempre (l'RSS i els guions del disc), perquè si el guió
+# del dia es retoca al disc després d'haver-lo llegit, també es reculli el canvi.
+sys.exit(0)
 PY
 }
 
