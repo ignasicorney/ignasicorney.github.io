@@ -20,6 +20,22 @@
     const v = t => (p.find(x => x.type === t) || {}).value;
     return v("day") + "." + v("month") + "." + v("year");
   };
+  // 21.12.2026: hora de publicació de l'RSS (pubDate), en hora d'aquí: «8.53 h»
+  const horaCat = iso => {
+    if (!iso) return "";
+    const p = new Intl.DateTimeFormat("ca-ES", { timeZone: "Europe/Madrid", hour: "numeric", minute: "2-digit", hour12: false }).formatToParts(new Date(iso));
+    const v = t => (p.find(x => x.type === t) || {}).value;
+    return +v("hour") + "." + v("minute") + " h";
+  };
+  // La durada, escrita perquè no es confongui amb una hora: «8 min 34 s», «1 h 02 min»
+  const duradaCat = t => {
+    const p = String(t || "").split(":").map(Number);
+    if (!p.length || p.some(isNaN)) return "";
+    while (p.length < 3) p.unshift(0);
+    const [h, m, s] = p;
+    return h ? h + " h " + String(m).padStart(2, "0") + " min" : m + " min " + String(s).padStart(2, "0") + " s";
+  };
+  const metaCat = e => dataCat(e.d) + (e.d ? " · " + horaCat(e.d) : "") + (e.dur && duradaCat(e.dur) ? " · " + duradaCat(e.dur) : "");
   const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
   const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
@@ -77,7 +93,7 @@
       const e = EP[i];
       return '<li data-i="' + i + '"' + (i === actual ? ' aria-current="true"' : "") + '><button type="button" class="pod-ep">' +
         '<span class="ico" aria-hidden="true">' + (i === actual && !audio.paused ? "❚❚" : "▶") + "</span>" +
-        '<span class="tx"><span class="t">' + esc(e.t) + '</span><span class="m">' + dataCat(e.d) + (e.dur ? " · " + esc(e.dur) : "") + "</span>" +
+        '<span class="tx"><span class="t">' + esc(e.t) + '</span><span class="m">' + esc(metaCat(e)) + "</span>" +
         (q && fragment(sinDe(e), q) ? '<span class="ds">' + fragment(sinDe(e), q) + "</span>" : e.desc ? '<span class="ds">' + esc(e.desc) + "</span>" : "") + "</span></button></li>";
     }).join("") : '<li class="pod-buit">Cap episodi no coincideix amb la cerca.</li>';
     mes.hidden = visibles.length <= mostrats;
@@ -88,7 +104,7 @@
     const e = EP[actual];
     $("podAra").textContent = (audio.paused ? "Episodi seleccionat" : "Ara sona") + (actual === 0 ? " · el més recent" : "");
     $("podTitol").textContent = e.t;
-    $("podData").innerHTML = esc(dataCat(e.d) + (e.dur ? " · " + e.dur : "")) +
+    $("podData").innerHTML = esc(metaCat(e)) +
       (e.link ? ' · <a href="' + esc(e.link) + '" target="_blank" rel="noopener">Sinopsi a L\'aguait</a>' : "") +
       ' · <a href="' + esc(e.a) + '" target="_blank" rel="noopener" download>Descarrega l\'MP3</a>';
     $("podNou").disabled = actual <= 0;
