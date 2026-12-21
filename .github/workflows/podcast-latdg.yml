@@ -5,7 +5,7 @@ name: Episodis del pòdcast La Torre de Guaita
 on:
   workflow_dispatch:
   push:
-    paths: ['_eines/podcast_latdg.py', '_eines/bucle_podcast.sh', '_eines/sinopsis_latdg.py', '_eines/guions_latdg.py', '.github/workflows/podcast-latdg.yml']
+    paths: ['_eines/podcast_latdg.py', '_eines/bucle_podcast.sh', '_eines/guions_disc.py', '.github/workflows/podcast-latdg.yml']
   schedule:
     - cron: '23 */3 * * *'
 permissions:
@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Bucle (cada 5 minuts, de 08.00 a 11.15)
+        env:
+          MEDIA_SERVER_USER: ${{ secrets.MEDIA_SERVER_USER }}
+          MEDIA_SERVER_PASSWORD: ${{ secrets.MEDIA_SERVER_PASSWORD }}
         run: ./_eines/bucle_podcast.sh
       - name: Tornar-se a llançar
         if: always()

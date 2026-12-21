@@ -40,17 +40,15 @@
   const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
   const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
 
-  // 21.12.2026: text de les sinopsis de L'aguait (latdg/sinopsis.json), per cercar dins dels continguts.
   // Es carrega només quan es fa servir la cerca.
-  // 21.12.2026: també el text del guió de cada dia (latdg/guions.json, per data), amb notícies i declaracions.
-  let SIN = null, GUI = null, carregantSin = false;
+  // 21.12.2026: la cerca mira el text del guió definitiu de cada dia (latdg/guions.json, per data),
+  // tret del disc dur; els dies sense guió, la transcripció de l'àudio. Es carrega només quan es cerca.
+  let GUI = null, carregantGui = false;
   function carregaSin() {
-    if (SIN || carregantSin) return;
-    carregantSin = true;
-    const h = "?h=" + Math.floor(Date.now() / 120000);
-    const llegeix = u => fetch(u + h).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    Promise.all([llegeix("/latdg/sinopsis.json"), llegeix("/latdg/guions.json")])
-      .then(([s, g]) => { SIN = s || {}; GUI = g || {}; if (cerca.value.trim()) pinta(); });
+    if (GUI || carregantGui) return;
+    carregantGui = true;
+    fetch("/latdg/guions.json?h=" + Math.floor(Date.now() / 120000)).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+      .then(g => { GUI = g || {}; if (cerca.value.trim()) pinta(); });
   }
   // Cerca sense accents ni majúscules («geriatric» troba «geriàtric»); treure els accents no canvia la llargada
   const sense = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -86,7 +84,7 @@
   function pinta() {
     const q = sense(cerca.value.trim());
     if (q) carregaSin();
-    const sinDe = e => ((SIN && e.slug && SIN[e.slug]) || "") + "\n" + ((GUI && e.d && GUI[e.d.slice(0, 10)]) || "");
+    const sinDe = e => (GUI && e.d && GUI[e.d.slice(0, 10)]) || "";
     visibles = EP.map((e, i) => i).filter(i => !q || sense(EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).includes(q));
     const tros = visibles.slice(0, mostrats);
     llista.innerHTML = tros.length ? tros.map(i => {

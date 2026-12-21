@@ -6,7 +6,7 @@
 # unes 5 h 50 min i es torna a llançar ell mateix. Cada 5 minuts, de 08.00 a
 # 11.15 (hora de la Bisbal) i mentre l'episodi del dia no hi sigui, llegeix
 # l'RSS i, si hi ha episodi nou, el desa a latdg/episodis.json. També desa el
-# text de les sinopsis de L'aguait (latdg/sinopsis.json) per a la cerca.
+# text dels guions del disc dur (latdg/guions.json) per a la cerca.
 # =============================================================================
 set -u
 DURADA=${DURADA:-21000}   # 5 h 50 min
@@ -25,9 +25,9 @@ try:
     d = json.load(open("latdg/episodis.json", encoding="utf-8"))["episodis"][0]["d"]
     if datetime.fromisoformat(d).astimezone(ara.tzinfo).date() != ara.date():
         sys.exit(0)
-    # 21.12.2026: l'episodi ja hi és; es continua mirant mentre falti la sinopsi del dia
-    sin = json.load(open("latdg/sinopsis.json", encoding="utf-8"))
-    sys.exit(1 if ara.strftime("la-tdg-%d-%m-%Y") in sin else 0)
+    # 21.12.2026: l'episodi ja hi és; es continua mirant mentre falti el text del dia a la cerca
+    g = json.load(open("latdg/guions.json", encoding="utf-8"))
+    sys.exit(1 if ara.strftime("%Y-%m-%d") in g else 0)
 except Exception:
     sys.exit(0)
 PY
@@ -38,21 +38,31 @@ mira() {
   cal_mirar || return 0
   echo "$(date '+%H.%M') · es llegeix l'RSS"
   python3 _eines/podcast_latdg.py latdg/episodis.json || return 0
-  python3 _eines/sinopsis_latdg.py latdg/episodis.json latdg/sinopsis.json || true
-  python3 _eines/guions_latdg.py latdg/episodis.json latdg/guions.json || true
-  git add latdg/episodis.json latdg/sinopsis.json latdg/guions.json
+  guions
+  git add latdg/episodis.json latdg/guions.json
   git diff --cached --quiet && return 0
   git commit -qm "Pòdcast La TdG: episodis actualitzats"
   for i in 1 2 3; do git pull -q --rebase && git push -q && { echo "🎙️ Episodi nou desat."; return 0; }; sleep 5; done
 }
 
-# En arrencar, una vegada: les sinopsis que faltin (només demana les que no hi són).
+# 21.12.2026: el text de cada episodi per a la cerca és el guió definitiu del disc dur
+# (laTdG/guions); si un dia no n'hi ha, es transcriu l'àudio (cal validar-lo).
+guions() {
+  [ -n "${MEDIA_SERVER_USER:-}" ] || { echo "⚠️ Falten els secrets del disc dur: no es llegeixen els guions."; return 0; }
+  python3 -c "import docx" 2>/dev/null || pip install -q python-docx
+  if ! python3 _eines/guions_disc.py latdg/episodis.json latdg/guions.json --nomes-falten 2>/dev/null | grep -q '^0$'; then
+    python3 -c "import faster_whisper" 2>/dev/null || pip install -q faster-whisper
+    command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+  fi
+  python3 _eines/guions_disc.py latdg/episodis.json latdg/guions.json || true
+}
+
+# En arrencar, una vegada: els guions que hagin canviat o faltin.
 sinopsis_inicial() {
-  python3 _eines/sinopsis_latdg.py latdg/episodis.json latdg/sinopsis.json || true
-  python3 _eines/guions_latdg.py latdg/episodis.json latdg/guions.json || true
-  git add latdg/sinopsis.json latdg/guions.json
+  guions
+  git add latdg/guions.json
   git diff --cached --quiet && return 0
-  git commit -qm "Pòdcast La TdG: sinopsis i guions per a la cerca"
+  git commit -qm "Pòdcast La TdG: guions per a la cerca"
   for i in 1 2 3; do git pull -q --rebase && git push -q && return 0; sleep 5; done
 }
 
