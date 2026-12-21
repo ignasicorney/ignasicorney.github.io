@@ -4,6 +4,11 @@ name: Episodis del pòdcast La Torre de Guaita
 # llançar ell mateix. L'horari queda com a reserva per reprendre la cadena si s'atura.
 on:
   workflow_dispatch:
+    inputs:
+      prova:
+        description: "Només comprova l'accés al disc dur i llegeix els guions una vegada (sense bucle)"
+        type: boolean
+        default: false
   push:
     paths: ['_eines/podcast_latdg.py', '_eines/bucle_podcast.sh', '_eines/guions_disc.py', '.github/workflows/podcast-latdg.yml']
   schedule:
@@ -20,13 +25,25 @@ jobs:
     timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
+      - name: Prova d'accés al disc dur (una vegada)
+        if: inputs.prova
+        env:
+          MEDIA_SERVER_USER: ${{ secrets.MEDIA_SERVER_USER }}
+          MEDIA_SERVER_PASSWORD: ${{ secrets.MEDIA_SERVER_PASSWORD }}
+        run: |
+          [ -n "$MEDIA_SERVER_USER" ] && echo "✅ Hi ha l'usuari del disc dur" || echo "❌ Falta MEDIA_SERVER_USER"
+          [ -n "$MEDIA_SERVER_PASSWORD" ] && echo "✅ Hi ha la contrasenya del disc dur" || echo "❌ Falta MEDIA_SERVER_PASSWORD"
+          pip install -q python-docx
+          cp latdg/guions.json /tmp/guions.json
+          python3 _eines/guions_disc.py latdg/episodis.json /tmp/guions.json
       - name: Bucle (cada 5 minuts, de 08.00 a 11.15)
+        if: ${{ !inputs.prova }}
         env:
           MEDIA_SERVER_USER: ${{ secrets.MEDIA_SERVER_USER }}
           MEDIA_SERVER_PASSWORD: ${{ secrets.MEDIA_SERVER_PASSWORD }}
         run: ./_eines/bucle_podcast.sh
       - name: Tornar-se a llançar
-        if: always()
+        if: always() && !inputs.prova
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run podcast-latdg.yml -R "${{ github.repository }}"
