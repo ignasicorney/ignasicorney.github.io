@@ -7,7 +7,7 @@ import html, json, re, sys, urllib.parse, urllib.request
 
 EPISODIS = sys.argv[1] if len(sys.argv) > 1 else "latdg/episodis.json"
 SORTIDA = sys.argv[2] if len(sys.argv) > 2 else "latdg/sinopsis.json"
-API = "https://laguait.cat/wp-json/wp/v2/podcast?per_page=100&_fields=slug,content&page="
+API = "https://laguait.cat/wp-json/wp/v2/podcast?per_page=100&_fields=slug,date,content&page="
 LECTOR = "https://latdg-lector.ignasicorney.workers.dev/?url="
 
 
@@ -44,6 +44,8 @@ try:
 except Exception:
     sin = {}
 falten = {s for s in (slug(e) for e in episodis) if s and s not in sin}
+# Si l'adreça de L'aguait té una errada (p. ex. el 07.09.2026 és «la-tdg-05-09-2026»), s'aparella per la data
+per_data = {e["d"][:10]: slug(e) for e in episodis if slug(e) in falten and e.get("d")}
 if not falten:
     print("Totes les sinopsis ja hi són")
     sys.exit(0)
@@ -52,11 +54,12 @@ for pagina in range(1, 6):
     if not llista:
         break
     for p in llista:
-        if p.get("slug") in falten:
+        clau = p.get("slug") if p.get("slug") in falten else per_data.get((p.get("date") or "")[:10])
+        if clau in falten:
             t = text((p.get("content") or {}).get("rendered", ""))
             if t:
-                sin[p["slug"]] = t
-                falten.discard(p["slug"])
+                sin[clau] = t
+                falten.discard(clau)
     if not falten or len(llista) < 100:
         break
 with open(SORTIDA, "w", encoding="utf-8") as f:

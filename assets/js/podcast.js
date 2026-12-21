@@ -33,8 +33,11 @@
     fetch("/latdg/sinopsis.json?h=" + Math.floor(Date.now() / 120000)).then(r => r.ok ? r.json() : {}).catch(() => ({}))
       .then(j => { SIN = j || {}; if (cerca.value.trim()) pinta(); });
   }
+  // Cerca sense accents ni majúscules («geriatric» troba «geriàtric»); treure els accents no canvia la llargada
+  const sense = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const fragment = (t, q) => {
-    const i = t.toLowerCase().indexOf(q);
+    t = t.normalize("NFC");
+    const i = sense(t).indexOf(q);
     if (i < 0) return "";
     const a = Math.max(0, i - 60), b = Math.min(t.length, i + q.length + 80);
     return (a ? "…" : "") + esc(t.slice(a, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length, b)) + (b < t.length ? "…" : "");
@@ -62,10 +65,10 @@
   }
 
   function pinta() {
-    const q = cerca.value.trim().toLowerCase();
+    const q = sense(cerca.value.trim());
     if (q) carregaSin();
     const sinDe = e => (SIN && e.slug && SIN[e.slug]) || "";
-    visibles = EP.map((e, i) => i).filter(i => !q || (EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).toLowerCase().includes(q));
+    visibles = EP.map((e, i) => i).filter(i => !q || sense(EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).includes(q));
     const tros = visibles.slice(0, mostrats);
     llista.innerHTML = tros.length ? tros.map(i => {
       const e = EP[i];
