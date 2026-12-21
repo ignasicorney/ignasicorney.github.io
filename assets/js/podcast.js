@@ -26,12 +26,15 @@
 
   // 21.12.2026: text de les sinopsis de L'aguait (latdg/sinopsis.json), per cercar dins dels continguts.
   // Es carrega només quan es fa servir la cerca.
-  let SIN = null, carregantSin = false;
+  // 21.12.2026: també el text del guió de cada dia (latdg/guions.json, per data), amb notícies i declaracions.
+  let SIN = null, GUI = null, carregantSin = false;
   function carregaSin() {
     if (SIN || carregantSin) return;
     carregantSin = true;
-    fetch("/latdg/sinopsis.json?h=" + Math.floor(Date.now() / 120000)).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-      .then(j => { SIN = j || {}; if (cerca.value.trim()) pinta(); });
+    const h = "?h=" + Math.floor(Date.now() / 120000);
+    const llegeix = u => fetch(u + h).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    Promise.all([llegeix("/latdg/sinopsis.json"), llegeix("/latdg/guions.json")])
+      .then(([s, g]) => { SIN = s || {}; GUI = g || {}; if (cerca.value.trim()) pinta(); });
   }
   // Cerca sense accents ni majúscules («geriatric» troba «geriàtric»); treure els accents no canvia la llargada
   const sense = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -67,7 +70,7 @@
   function pinta() {
     const q = sense(cerca.value.trim());
     if (q) carregaSin();
-    const sinDe = e => (SIN && e.slug && SIN[e.slug]) || "";
+    const sinDe = e => ((SIN && e.slug && SIN[e.slug]) || "") + "\n" + ((GUI && e.d && GUI[e.d.slice(0, 10)]) || "");
     visibles = EP.map((e, i) => i).filter(i => !q || sense(EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).includes(q));
     const tros = visibles.slice(0, mostrats);
     llista.innerHTML = tros.length ? tros.map(i => {

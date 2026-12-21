@@ -39,7 +39,8 @@ mira() {
   echo "$(date '+%H.%M') · es llegeix l'RSS"
   python3 _eines/podcast_latdg.py latdg/episodis.json || return 0
   python3 _eines/sinopsis_latdg.py latdg/episodis.json latdg/sinopsis.json || true
-  git add latdg/episodis.json latdg/sinopsis.json
+  python3 _eines/guions_latdg.py latdg/episodis.json latdg/guions.json || true
+  git add latdg/episodis.json latdg/sinopsis.json latdg/guions.json
   git diff --cached --quiet && return 0
   git commit -qm "Pòdcast La TdG: episodis actualitzats"
   for i in 1 2 3; do git pull -q --rebase && git push -q && { echo "🎙️ Episodi nou desat."; return 0; }; sleep 5; done
@@ -47,10 +48,11 @@ mira() {
 
 # En arrencar, una vegada: les sinopsis que faltin (només demana les que no hi són).
 sinopsis_inicial() {
-  python3 _eines/sinopsis_latdg.py latdg/episodis.json latdg/sinopsis.json || return 0
-  git add latdg/sinopsis.json
+  python3 _eines/sinopsis_latdg.py latdg/episodis.json latdg/sinopsis.json || true
+  python3 _eines/guions_latdg.py latdg/episodis.json latdg/guions.json || true
+  git add latdg/sinopsis.json latdg/guions.json
   git diff --cached --quiet && return 0
-  git commit -qm "Pòdcast La TdG: sinopsis per a la cerca"
+  git commit -qm "Pòdcast La TdG: sinopsis i guions per a la cerca"
   for i in 1 2 3; do git pull -q --rebase && git push -q && return 0; sleep 5; done
 }
 
