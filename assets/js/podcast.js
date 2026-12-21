@@ -151,6 +151,8 @@
     e.link = m ? m[0].replace(/[.,;)]+$/, "") : "";
     const sl = e.link.match(/laguait\.cat\/podcast\/([^/?#]+)/);
     e.slug = sl ? sl[1] : (e.d ? "la-tdg-" + e.d.slice(8, 10) + "-" + e.d.slice(5, 7) + "-" + e.d.slice(0, 4) : "");
+    // Els primers episodis (T1 E001-E009) duien la sinopsi sencera a Anchor: es tracten com la resta (sense text i amb l'enllaç)
+    if (!e.link && e.slug && /^Resum de l.episodi/i.test(e.desc || "")) { e.link = "https://laguait.cat/podcast/" + e.slug + "/"; e.desc = ""; }
     if (/^Aquest espai es troba limitat/i.test(e.desc || "")) e.desc = "";
     return e;
   };
