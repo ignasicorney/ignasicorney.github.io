@@ -24,6 +24,22 @@
   const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
   const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
 
+  // 21.12.2026: text de les sinopsis de L'aguait (latdg/sinopsis.json), per cercar dins dels continguts.
+  // Es carrega només quan es fa servir la cerca.
+  let SIN = null, carregantSin = false;
+  function carregaSin() {
+    if (SIN || carregantSin) return;
+    carregantSin = true;
+    fetch("/latdg/sinopsis.json?h=" + Math.floor(Date.now() / 120000)).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+      .then(j => { SIN = j || {}; if (cerca.value.trim()) pinta(); });
+  }
+  const fragment = (t, q) => {
+    const i = t.toLowerCase().indexOf(q);
+    if (i < 0) return "";
+    const a = Math.max(0, i - 60), b = Math.min(t.length, i + q.length + 80);
+    return (a ? "…" : "") + esc(t.slice(a, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length, b)) + (b < t.length ? "…" : "");
+  };
+
   async function carrega() {
     try {
       const r = await fetch("/latdg/episodis.json?h=" + Math.floor(Date.now() / 120000));
@@ -47,14 +63,16 @@
 
   function pinta() {
     const q = cerca.value.trim().toLowerCase();
-    visibles = EP.map((e, i) => i).filter(i => !q || (EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc).toLowerCase().includes(q));
+    if (q) carregaSin();
+    const sinDe = e => (SIN && e.slug && SIN[e.slug]) || "";
+    visibles = EP.map((e, i) => i).filter(i => !q || (EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).toLowerCase().includes(q));
     const tros = visibles.slice(0, mostrats);
     llista.innerHTML = tros.length ? tros.map(i => {
       const e = EP[i];
       return '<li data-i="' + i + '"' + (i === actual ? ' aria-current="true"' : "") + '><button type="button" class="pod-ep">' +
         '<span class="ico" aria-hidden="true">' + (i === actual && !audio.paused ? "❚❚" : "▶") + "</span>" +
         '<span class="tx"><span class="t">' + esc(e.t) + '</span><span class="m">' + dataCat(e.d) + (e.dur ? " · " + esc(e.dur) : "") + "</span>" +
-        (e.desc ? '<span class="ds">' + esc(e.desc) + "</span>" : "") + "</span></button></li>";
+        (q && fragment(sinDe(e), q) ? '<span class="ds">' + fragment(sinDe(e), q) + "</span>" : e.desc ? '<span class="ds">' + esc(e.desc) + "</span>" : "") + "</span></button></li>";
     }).join("") : '<li class="pod-buit">Cap episodi no coincideix amb la cerca.</li>';
     mes.hidden = visibles.length <= mostrats;
     mes.textContent = "Mostra'n més (" + (visibles.length - mostrats) + ")";
@@ -112,6 +130,8 @@
   const prepara = e => {
     const m = (e.desc || "").match(/https?:\/\/[^\s<>"]+/);
     e.link = m ? m[0].replace(/[.,;)]+$/, "") : "";
+    const sl = e.link.match(/laguait\.cat\/podcast\/([^/?#]+)/);
+    e.slug = sl ? sl[1] : (e.d ? "la-tdg-" + e.d.slice(8, 10) + "-" + e.d.slice(5, 7) + "-" + e.d.slice(0, 4) : "");
     if (/^Aquest espai es troba limitat/i.test(e.desc || "")) e.desc = "";
     return e;
   };

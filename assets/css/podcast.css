@@ -33,3 +33,4 @@
   .pod-reprod img { width: 64px; height: 64px; }
   .pod-titol { font-size: 1.05rem; }
 }
+.pod-ep .ds mark { background: #b0141c; color: #fff; padding: 0 .15em; border-radius: 2px; }
