@@ -1,0 +1,29 @@
+name: Transcriure episodis del pòdcast (dies sense guió)
+# 21.12.2026: per als dies que no tenen guió a l'hemeroteca, el text per a la cerca
+# surt de la transcripció de l'àudio de l'episodi. Es llança a mà amb les dates.
+on:
+  workflow_dispatch:
+    inputs:
+      dies:
+        description: "Dates AAAA-MM-DD separades per espais"
+        required: true
+        default: "2026-09-01 2026-10-21"
+permissions:
+  contents: write
+jobs:
+  transcriure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper
+      - name: Transcriure
+        run: python3 _eines/transcriu_episodis.py "${{ inputs.dies }}"
+      - name: Desar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add latdg/guions.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Pòdcast La TdG: transcripció dels episodis sense guió"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
