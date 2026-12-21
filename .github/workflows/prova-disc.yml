@@ -1,0 +1,21 @@
+name: Prova d'accés al disc dur (guions)
+# 21.12.2026: comprova que els secrets del disc dur hi són i que es poden llegir els guions.
+# No desa res. Es llança a mà.
+on:
+  workflow_dispatch:
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets i lectura dels guions
+        env:
+          MEDIA_SERVER_USER: ${{ secrets.MEDIA_SERVER_USER }}
+          MEDIA_SERVER_PASSWORD: ${{ secrets.MEDIA_SERVER_PASSWORD }}
+        run: |
+          [ -n "$MEDIA_SERVER_USER" ] && echo "✅ Hi ha l'usuari del disc dur" || echo "❌ Falta MEDIA_SERVER_USER"
+          [ -n "$MEDIA_SERVER_PASSWORD" ] && echo "✅ Hi ha la contrasenya del disc dur" || echo "❌ Falta MEDIA_SERVER_PASSWORD"
+          pip install -q python-docx
+          cp latdg/guions.json /tmp/guions.json
+          python3 _eines/guions_disc.py latdg/episodis.json /tmp/guions.json
