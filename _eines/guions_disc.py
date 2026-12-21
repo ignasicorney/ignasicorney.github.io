@@ -3,9 +3,9 @@
 Llegeix la carpeta laTdG/guions del disc dur (WebDAV) i desa el text a latdg/guions.json
 ({"AAAA-MM-DD": text}). Si un dia té més d'un guió, s'agafa el darrer desat al disc.
 Només torna a baixar un guió si ha canviat (mateix fitxer i mateixa data de desat = no es toca).
-Els dies d'episodi sense guió al disc es transcriuen de l'àudio (laTdG/programes/MM.AAAA/AAAAMMDD.mp3)
-i queden a «_pendents» (la cerca encara no els fa servir) fins que l'Ignasi els valida; un cop
-validats passen a la clau del dia i a «_transcrits».
+Els dies sense guió al disc no es toquen: si algun dia el guió s'oblida, se'n transcriu l'àudio a mà
+(latdg/noticies, «Guions per a la cerca del pòdcast») i, un cop validat, es posa a la clau del dia.
+«_pendents» guarda les transcripcions que encara s'han de validar (la cerca no les fa servir).
 Necessita els secrets MEDIA_SERVER_USER i MEDIA_SERVER_PASSWORD (els del disc dur)."""
 import base64, email.utils, io, json, os, re, sys, unicodedata, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 BASE = "http://egfb567.glddns.com:8081/disk1_part1"
 USUARI, CONTRA = os.environ.get("MEDIA_SERVER_USER", ""), os.environ.get("MEDIA_SERVER_PASSWORD", "")
 EPISODIS = sys.argv[1] if len(sys.argv) > 1 else "latdg/episodis.json"
-SORTIDA = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else "latdg/guions.json"
+SORTIDA = sys.argv[2] if len(sys.argv) > 2 else "latdg/guions.json"
 AUTH = "Basic " + base64.b64encode((USUARI + ":" + CONTRA).encode()).decode()
 NOM = re.compile(r"^Guió de(?:l |\s*l')(\d\d)\.(\d\d)\.(\d{4})(?:-\d+)?\.docx$")
 D = "{DAV:}"
@@ -85,10 +85,6 @@ except Exception:
     g = {}
 fets = g.pop("_fitxers", {})
 g.pop("_provisional", None)
-if "--nomes-falten" in sys.argv:  # quants dies caldria transcriure (per saber si cal instal·lar Whisper)
-    pend = g.get("_pendents", {})
-    print(len([d for d in dies - set(tria) if d not in g and d not in pend]))
-    sys.exit(0)
 nous = 0
 for dia, (t, cami) in sorted(tria.items()):
     clau = f"{cami}|{t}"
@@ -103,37 +99,12 @@ for dia, (t, cami) in sorted(tria.items()):
     if text:
         g[dia], fets[dia] = text, clau
         nous += 1
-# Dies d'episodi sense guió al disc ni text: transcripció de l'àudio de l'episodi
 pendents = g.pop("_pendents", {})
-falten = sorted(d for d in dies - set(tria) if d not in g and d not in pendents)
 transcrits = set(g.pop("_transcrits", []))
-if falten:
-    import subprocess
-    import numpy as np
-    from faster_whisper import WhisperModel
-    model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
-    for dia in falten:
-        a, m, d = dia.split("-")
-        cami = f"laTdG/programes/{m}.{a}/{a}{m}{d}.mp3"
-        try:
-            req = urllib.request.Request(url(cami), headers={"Authorization": AUTH})
-            open("/tmp/ep.mp3", "wb").write(urllib.request.urlopen(req, timeout=600).read())
-            pcm = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", "/tmp/ep.mp3", "-ac", "1", "-ar", "16000",
-                                  "-f", "s16le", "-"], check=True, capture_output=True).stdout
-            segs, _ = model.transcribe(np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0,
-                                       language="ca", vad_filter=True, beam_size=5)
-            text = "\n".join(x.text.strip() for x in segs if x.text.strip())
-        except Exception as e:
-            print("⚠️", cami, e)
-            continue
-        if text:
-            pendents[dia] = text
-            print(f"🎙️ {cami} transcrit ({len(text)} caràcters): pendent de validar")
 for d in tria:  # si després hi posen el guió, mana el guió
     transcrits.discard(d)
     pendents.pop(d, None)
-g["_transcrits"] = sorted(transcrits)
-g["_pendents"] = pendents
+g["_pendents"], g["_transcrits"] = pendents, sorted(transcrits)
 g["_fitxers"] = fets
 with open(SORTIDA, "w", encoding="utf-8") as f:
     json.dump(dict(sorted(g.items())), f, ensure_ascii=False, separators=(",", ":"))

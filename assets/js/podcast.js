@@ -40,9 +40,8 @@
   const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
   const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
 
-  // Es carrega només quan es fa servir la cerca.
   // 21.12.2026: la cerca mira el text del guió definitiu de cada dia (latdg/guions.json, per data),
-  // tret del disc dur; els dies sense guió, la transcripció de l'àudio. Es carrega només quan es cerca.
+  // tret del disc dur (o la transcripció validada de l'àudio si aquell dia no n'hi havia). Es carrega només quan es cerca.
   let GUI = null, carregantGui = false;
   function carregaSin() {
     if (GUI || carregantGui) return;

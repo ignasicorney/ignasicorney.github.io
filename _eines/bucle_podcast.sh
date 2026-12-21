@@ -46,14 +46,10 @@ mira() {
 }
 
 # 21.12.2026: el text de cada episodi per a la cerca és el guió definitiu del disc dur
-# (laTdG/guions); si un dia no n'hi ha, es transcriu l'àudio (cal validar-lo).
+# (laTdG/guions). Si algun dia no n'hi ha, es transcriu l'àudio a mà.
 guions() {
   [ -n "${MEDIA_SERVER_USER:-}" ] || { echo "⚠️ Falten els secrets del disc dur: no es llegeixen els guions."; return 0; }
   python3 -c "import docx" 2>/dev/null || pip install -q python-docx
-  if ! python3 _eines/guions_disc.py latdg/episodis.json latdg/guions.json --nomes-falten 2>/dev/null | grep -q '^0$'; then
-    python3 -c "import faster_whisper" 2>/dev/null || pip install -q faster-whisper
-    command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
-  fi
   python3 _eines/guions_disc.py latdg/episodis.json latdg/guions.json || true
 }
 
