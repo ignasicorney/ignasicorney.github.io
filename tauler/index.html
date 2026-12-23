@@ -215,6 +215,20 @@ ul.tasques button{background:none;border:0;color:var(--suau);padding:0 2px}
 .ag-blocs .lluna{font-size:.85rem;margin-left:3px}
 .ag-any .dn .lluna{font-size:.7rem;margin-left:2px}
 .diavista .dia-sants{margin:0 0 4px;color:#8a6a2f}
+/* 23.12.2026: mercats, fires i festes majors del Baix Empordà (pagesos.js) */
+.festa-m{display:block;font-size:.65rem;line-height:1.3;color:#7a2f8a;font-weight:600;overflow-wrap:anywhere}
+.mercat-m{display:block;font-size:.65rem;line-height:1.3;color:#2e6b3a;overflow-wrap:anywhere}
+.ag-any .dn .festa-i{font-size:.65rem;margin-left:1px}
+.efem-m{display:block;font-size:.65rem;line-height:1.3;color:#1f5f8b;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.hort{border:1px solid #cfdcc6;background:#f6faf2;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.5}
+.hort summary{cursor:pointer;font-weight:600;color:#2e6b3a}
+.hort p{margin:6px 0 0}
+.hort .hort-t{display:block;font-weight:600;color:#6b4e1e}
+.hort-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+@media (max-width:700px){.hort-g{grid-template-columns:minmax(0,1fr)}}
+.comarca{font-size:.85rem;line-height:1.5;margin:8px 0 0}
+.diavista .dia-com{margin:0 0 4px}
+.diavista .dia-com.ult{margin-bottom:10px}
 .diavista .dia-lluna{margin:0 0 10px;color:var(--suau);font-size:.9rem}
 .ag-blocs .marca{display:block;font-size:.65rem;color:var(--suau);white-space:normal}
 .ag-mes .dn i{font-style:normal;color:var(--accent);font-weight:400}
@@ -784,7 +798,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     </div>
     <div id="calCos"></div>
     <div class="llegenda" id="calLlegenda"></div>
-    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027 (de gener a juny, el calendari nou del centre), amb les festes locals de 2027. Els dies de lliure disposició es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius. Santoral: Arquebisbat de Tarragona, amb algun afegit popular. Fases de la lluna en hora d'aquí.</p>
+    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027 (de gener a juny, el calendari nou del centre), amb les festes locals de 2027. Els dies de lliure disposició es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius. Santoral: Arquebisbat de Tarragona i Calendari dels pagesos 2027, d'on surten també les sembres, els mercats, les fires i les festes majors del Baix Empordà (dates tradicionals: el programa de cada any pot variar). Fases de la lluna en hora d'aquí.</p>
   </div>
     <div class="bloc" id="alumnes">
       <h3 class="bt">🎓 Alumnes i qualificacions</h3>
@@ -937,6 +951,8 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 <script src="correu.js?v=12"></script>
 <script src="fitxers.js?v=2"></script>
 <script src="sants.js?v=1"></script>
+<script src="pagesos.js?v=1"></script>
+<script src="hort.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -2046,7 +2062,37 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 
   // 23.12.2026: santoral i fases de la lluna (sants.js); si no s'ha pogut carregar, el calendari surt igual, sense
   const SL = window.SantsLluna || { sants: () => [], fase: () => null, lluna: () => null };
-  const santHTML = iso => { const l = SL.sants(iso); return l.length ? '<span class="sant" title="' + esc(l.join(" · ")) + '">' + esc(l.join(" · ")) + "</span>" : ""; };
+  const santHTML = iso => { const l = SL.sants(iso); return l.length ? '<span class="sant" title="' + esc(totsSants(iso).join(" · ")) + '">' + esc(l.join(" · ")) + "</span>" : ""; };
+  // 23.12.2026: mercats, fires i festes majors de la comarca, i més sants (pagesos.js). A les vistes de mes i setmana,
+  // els sants principals; la llista sencera, a la vista del dia i passant-hi el ratolí
+  const PG = window.Pagesos || { mercats: () => [], actes: () => ({ festes: [], fires: [] }), mesSants: () => [], efemerides: () => [] };
+  const totsSants = iso => SL.sants(iso).concat(PG.mesSants(iso));
+  const enllista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " i " + l[l.length - 1];
+  const actesText = iso => { const x = PG.actes(iso); return [x.festes.length ? "🎉 Festa major: " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean); };
+  const festesHTML = iso => { const x = PG.actes(iso), t = actesText(iso); return t.length ? '<span class="festa-m" title="' + esc(t.join(" · ")) + '">' + esc([x.festes.length ? "🎉 " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean).join(" ")) + "</span>" : ""; };
+  const efemHTML = iso => { const l = PG.efemerides(iso); return l.length ? '<span class="efem-m" title="' + esc(l.join(" · ")) + '">✨ ' + esc(l.join(" · ")) + "</span>" : ""; };
+  // Què sembrar i plantar aquell mes, i què és de temporada (hort.js). Recorda si està obert o plegat
+  const hortHTML = iso => {
+    const m = Number(iso.slice(5, 7)), H = window.Hort && window.Hort[m]; if (!H) return "";
+    const nom = NOMS_MES[m - 1].toLowerCase(), al = /^[aeiou]/.test(nom) ? "a l'" : "al ";
+    const bloc = (t, x) => "<p><span class=\"hort-t\">" + t + "</span>" + [["sp", "Sembrar i plantar"], ["s", "Sembrar"], ["p", "Plantar"], ["c", "Collir"], ["f", "Feines"]].filter(k => x[k[0]]).map(k => "<b>" + k[1] + ":</b> " + esc(x[k[0]]) + ".").join("<br>") + "</p>";
+    return '<details class="hort"' + (lsLlegeix("tauler.hort") === "1" ? " open" : "") + "><summary>🌱 Què sembrar i plantar " + al + nom + '</summary><div class="hort-g">' +
+      bloc("🥬 Horta", H.horta) + bloc("🌾 Camp", H.camp) + bloc("🍎 Fruiters", H.fruiters) + bloc("🌼 Jardí i aromàtiques", H.jardi) + "</div>" +
+      '<p><span class="hort-t">🧺 De temporada</span><b>Verdura:</b> ' + esc(H.v) + ". <b>Tot l'any:</b> " + esc(window.Hort.totAny) + ".<br><b>Fruita:</b> " + esc(H.fr) + '.</p><p class="font">Orientatiu per a tot Catalunya: pot variar segons la zona i el temps que faci.</p></details>';
+  };
+  $("calCos").addEventListener("toggle", ev => { if (ev.target.classList.contains("hort")) lsEscriu("tauler.hort", ev.target.open ? "1" : "0"); }, true);
+  const mercatsHTML = iso => { const l = PG.mercats(iso); return l.length ? '<span class="mercat-m" title="Mercat setmanal">🧺 ' + esc(enllista(l)) + "</span>" : ""; };
+  // Resum de sota: festes del període (també les de cap de setmana, que a la graella no hi surten)
+  const comarcaHTML = (de, fins, ambMercats) => {
+    const f = [], vist = {};
+    for (let iso = de; iso <= fins; iso = suma(iso, 1)) {
+      const x = PG.actes(iso);
+      x.festes.map(n => [n, "🎉 "]).concat(x.fires.map(n => [n + " (fira)", "🎪 "])).forEach(([n]) => { if (vist[n]) vist[n].fi = iso; else f.push(vist[n] = { n, de: iso, fi: iso }); });
+    }
+    const caps = ambMercats ? [5, 6].map(i => suma(de, i)).filter(iso => PG.mercats(iso).length) : [];
+    return (f.length ? '<p class="comarca">🎉 <b>Festes majors i fires de la comarca:</b> ' + f.map(x => esc(x.n) + " (" + dm(x.de) + (x.fi > x.de ? " – " + dm(x.fi) : "") + ")").join(" · ") + "</p>" : "") +
+      (caps.length ? '<p class="comarca">🧺 <b>Mercats del cap de setmana:</b> ' + caps.map(iso => NOMS_DIA[dsem(iso)] + ", " + esc(enllista(PG.mercats(iso)))).join(" · ") + "</p>" : "");
+  };
   const llunaHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna" role="img" aria-label="' + f.n + '" title="' + f.n + " (" + f.hora + ')">' + f.i + "</span>" : ""; };
   function agendaHTML(agVista) {
     const agFocus = focus;
@@ -2066,7 +2112,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
           const existeix = deUTC(aUTC(iso)) === iso;
           if (!existeix) { h += '<td class="buida"></td>'; continue; }
           const cl = [dsem(iso) >= 5 ? "cap-setmana" : "", esNoLectiu(iso) && dsem(iso) < 5 ? "nolectiu" : "", iso === avui ? "avui" : "", iso < avui ? "passat" : ""].join(" ").trim();
-          h += '<td class="' + cl + '" title="' + esc(SL.sants(iso).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
+          h += '<td class="' + cl + '" title="' + esc(actesText(iso).concat(PG.efemerides(iso), totsSants(iso)).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + (actesText(iso).length ? '<span class="festa-i">🎉</span>' : "") + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
         }
         h += "</tr>";
       }
@@ -2077,13 +2123,13 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       const darrer = deUTC(Date.UTC(y, m, 0)), fi = suma(darrer, 6 - dsem(darrer));
       const mapa = esdeveniments(ini, fi);
       $("calTitol").textContent = majus(NOMS_MES[m - 1]) + " " + y;
-      h = '<div class="ag-mes"><div class="cap">Dl</div><div class="cap">Dt</div><div class="cap">Dc</div><div class="cap">Dj</div><div class="cap">Dv</div><div class="cap obj">Objectius setmanals</div>';
+      h = hortHTML(primer) + '<div class="ag-mes"><div class="cap">Dl</div><div class="cap">Dt</div><div class="cap">Dc</div><div class="cap">Dj</div><div class="cap">Dv</div><div class="cap obj">Objectius setmanals</div>';
       for (let dl = ini; dl <= fi; dl = suma(dl, 7)) {
         if (suma(dl, 4).slice(5, 7) !== z(m) && dl.slice(5, 7) !== z(m)) continue;   // setmana sense cap dia feiner del mes
         for (let i = 0; i < 5; i++) {
           const iso = suma(dl, i), fora = iso.slice(5, 7) !== z(m);
           const llista = mapa[iso] || [], marca = marquesDia(iso)[0];
-          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 || esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia">' + Number(iso.slice(8)) + "</span>" + llunaHTML(iso) + santHTML(iso) +
+          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 || esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia">' + Number(iso.slice(8)) + "</span>" + llunaHTML(iso) + santHTML(iso) + efemHTML(iso) + festesHTML(iso) +
             (marca && !fora ? '<span class="marca">' + esc(marca) + "</span>" : "") +
             llista.map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc((e.hora ? e.hora + (e.horaFi ? "–" + e.horaFi : "") + " " : "") + e.titol + (e.lloc ? " · " + e.lloc : "")) + '">' + esc((e.hora ? e.hora + " " : "") + e.titol) + "</span>").join("") +
             // 21.11.2026: també es pot escriure als dies del mes del costat que surten a la graella (p. ex. de l'01.12 al 04.12 a la vista de novembre)
@@ -2091,7 +2137,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         }
         h += '<div class="cel obj"><textarea rows="3" maxlength="1000" data-agc="objectius" data-k="' + dl + '" aria-label="Objectius de la setmana del ' + dm(dl) + '" placeholder="Objectius…">' + esc(a.objectius[dl] || "") + "</textarea></div>";
       }
-      h += "</div><p class=\"font\">Dues paraules per dia que resumeixin el rumb del matí i de la tarda, i els objectius de cada setmana.</p>";
+      h += "</div>" + comarcaHTML(primer, darrer) + "<p class=\"font\">Dues paraules per dia que resumeixin el rumb del matí i de la tarda, i els objectius de cada setmana.</p>";
     } else if (agVista === "setmana") {
       const dl = dillunsDe(agFocus), dg = suma(dl, 4), s = setmana(dl);
       const mapa = esdeveniments(dl, dg);
@@ -2107,7 +2153,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         '<h4>📝 Notes</h4><textarea rows="4" data-agc="notes" placeholder="Notes de la setmana…">' + esc(s.notes) + "</textarea></div>";
       // Blocs horaris
       h += '<div class="ag-blocs"><table><thead><tr><th></th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); return '<th class="' + (iso === avui ? "avui" : "") + (esNoLectiu(iso) ? " nolectiu" : "") + '" data-dia="' + iso + '" title="Obre el dia" style="cursor:pointer">' + inicialDia(i) + " " + Number(iso.slice(8)) + llunaHTML(iso) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        '<tr><th class="hora" title="Tot el dia">Dia</th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); const marca = marquesDia(iso); return '<td class="' + (esNoLectiu(iso) ? "nolectiu" : "") + '">' + santHTML(iso) + marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("") + (mapa[iso] || []).filter(e => !e.hora).map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc(e.titol) + '">' + esc(e.titol) + "</span>").join("") + "</td>"; }).join("") + "</tr>";
+        '<tr><th class="hora" title="Tot el dia">Dia</th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); const marca = marquesDia(iso); return '<td class="' + (esNoLectiu(iso) ? "nolectiu" : "") + '">' + santHTML(iso) + efemHTML(iso) + festesHTML(iso) + mercatsHTML(iso) + marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("") + (mapa[iso] || []).filter(e => !e.hora).map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc(e.titol) + '">' + esc(e.titol) + "</span>").join("") + "</td>"; }).join("") + "</tr>";
       HORES.forEach(hh => {
         h += '<tr><th class="hora">' + hh + ":00</th>";
         for (let i = 0; i < 5; i++) {
@@ -2118,7 +2164,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         }
         h += "</tr>";
       });
-      h += "</tbody></table></div></div><p class=\"font\">Cada hora, una tasca concreta. Les classes i els actes del calendari hi surten sols; a sota hi escrius el que faràs.</p>";
+      h += "</tbody></table></div></div>" + comarcaHTML(dl, suma(dl, 6), true) + "<p class=\"font\">Cada hora, una tasca concreta. Les classes i els actes del calendari hi surten sols; a sota hi escrius el que faràs.</p>";
     } else {
       $("calTitol").textContent = "Sistema de repassos";
       const ord = a.repassos.slice().sort((x, y) => (x.memoritzat || "").localeCompare(y.memoritzat || ""));
@@ -7311,10 +7357,12 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       const mapa = esdeveniments(focus, focus);
       $("calTitol").textContent = majus(NOMS_DIA[dsem(focus)]) + ", " + dma(focus);
       const marca = marquesDia(focus);
-      const sts = SL.sants(focus), ll = SL.lluna(focus);
-      cos.innerHTML = '<div class="diavista">' +
+      const sts = totsSants(focus), com = actesText(focus).concat(PG.mercats(focus).length ? ["🧺 Mercat: " + enllista(PG.mercats(focus))] : []), ll = SL.lluna(focus);
+      cos.innerHTML = hortHTML(focus) + '<div class="diavista">' +
         (sts.length ? '<p class="dia-sants">😇 <b>' + esc(sts[0]) + "</b>" + (sts.length > 1 ? " · " + esc(sts.slice(1).join(" · ")) : "") + "</p>" : "") +
         (ll ? '<p class="dia-lluna">' + ll.i + " " + ll.n + (ll.hora ? " (" + ll.hora + ")" : "") + (ll.seg ? " · Pròxima fase: " + ll.seg.i + " " + ll.seg.n.toLowerCase() + ", " + dma(ll.seg.iso) : "") + "</p>" : "") +
+        PG.efemerides(focus).map(t => '<p class="dia-com">✨ ' + esc(t) + "</p>").join("") +
+        com.map((t, i) => '<p class="dia-com' + (i === com.length - 1 ? " ult" : "") + '">' + esc(t) + "</p>").join("") +
         (marca.length ? '<p class="marca-dia">' + esc(marca.join(" · ")) + "</p>" : "") +
         ((mapa[focus] || []).map(e => filaEsdev(e, true)).join("") || '<p class="buit">No hi ha res previst aquest dia.</p>') +
         '<p style="margin-top:12px"><button type="button" class="boto clar" id="calNouDia">+ Activitat aquest dia</button> <button type="button" class="boto clar" id="calReuDia">+ Reunió aquest dia</button></p></div>';
