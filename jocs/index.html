@@ -23,6 +23,8 @@ h1{margin:0;font-size:1.7rem}
 @media (min-width:640px){.jocs{grid-template-columns:1fr 1fr}}
 a.joc{display:block;text-decoration:none;color:inherit;background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:16px 18px;transition:border-color .15s,transform .15s}
 a.joc:hover,a.joc:focus-visible{border-color:var(--accent);transform:translateY(-2px);outline:none}
+.joc-ll{background:var(--targeta);border:1px solid var(--linia);border-radius:14px;padding:16px 18px}
+.tria-ll{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tria-ll a{flex:1;text-align:center;text-decoration:none;font-weight:700;color:#fff;background:var(--accent);border:2px solid var(--accent);border-radius:10px;padding:8px 14px}.tria-ll a:hover,.tria-ll a:focus-visible{background:var(--targeta);color:var(--accent);outline:none}
 .joc .ic{font-size:2rem;line-height:1}
 .joc h2{margin:8px 0 4px;font-size:1.2rem;color:var(--accent)}
 .joc p{margin:0;color:var(--suau);font-size:.95rem}
@@ -38,6 +40,7 @@ h2.grup:first-of-type{margin-top:4px}
   .joc h2{margin:0 0 2px;font-size:1.05rem}
   .joc p{font-size:.88rem;line-height:1.35}
   a.joc:hover{transform:none}
+  .joc-ll{display:grid;grid-template-columns:2.4rem 1fr;column-gap:10px;padding:11px 12px;border-radius:12px}.joc-ll .tria-ll{grid-column:2}
 }
 footer{margin-top:22px;font-size:.8rem;color:var(--suau)}
 .cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -134,11 +137,12 @@ footer a{color:var(--accent)}
   </div>
   <h2 class="grup">✍️ Llengua<small>Dictats, ortografia, expressions i vocabulari</small></h2>
   <div class="jocs">
-    <a class="joc" href="dictats/">
+    <div class="joc joc-ll">
       <div class="ic">✒️</div>
       <h2>Dictats</h2>
-      <p>412 dictats autocorrectius per cursos, de l'aula d'acollida (A1) al batxillerat: els propis i els 379 de la Generalitat, amb el seu àudio i el «Fem memòria». Amb el format dels dictats en línia de la Generalitat: lectura pausada o seguida amb la veu d'AINA, correcció paraula per paraula i llista de faltes. També en directe.</p>
-    </a>
+      <p>Tria la llengua. Escoltes el dictat, l'escrius i es corregeix sol, paraula per paraula. Per cursos, de 1r d'ESO al batxillerat (en català, també per a l'aula d'acollida). També en directe.</p>
+      <div class="tria-ll"><a href="dictats/">Català</a><a href="dictados/">Castellano</a></div>
+    </div>
     <a class="joc" href="errors/">
       <div class="ic">🔍</div>
       <h2>Caçador d'errors</h2>
@@ -335,7 +339,7 @@ footer a{color:var(--accent)}
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const lleg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const des = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  const CARPETES = new Set([...document.querySelectorAll("a.joc")].map((a) => (a.getAttribute("href") || "").replace(/\/.*$/, "")).concat(["ortografia", "ortografia-1", "dictados"]));   // aquests s'obren des de «Castellà, per temes»
+  const CARPETES = new Set([...document.querySelectorAll("a.joc")].map((a) => (a.getAttribute("href") || "").replace(/\/.*$/, "")).concat(["ortografia", "ortografia-1", "dictados", "dictats"]));   // aquests s'obren des de «Castellà, per temes»
   let CLASSES = [], RES = [], CONS = [], joc = "", vista = lleg("jocs-pg-vista", "jocs");
   const NOMS = () => (window.Progres && typeof Progres.noms === "function" ? Progres.noms() : {});   // si el navegador encara té el progres.js antic, no peta
   const nomJoc = (id) => NOMS()[id] || id;
