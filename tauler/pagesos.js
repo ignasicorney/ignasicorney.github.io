@@ -71,6 +71,27 @@
     "2027-05-01": ["Mare de Déu dels Desemparats"], "2027-08-22": ["Mare de Déu de la Font de la Salut"], "2027-08-29": ["Mare de Déu del Far"],
     "2027-09-04": ["Mare de Déu de la Cinta"], "2027-10-10": ["Mare de Déu del Remei"], "2027-10-17": ["Mare de Déu de la Bonanova"]
   };
+  // Festes jueves i musulmanes: es calculen cada any amb els calendaris hebreu i islàmic (Umm al-Qura) del navegador.
+  // Les jueves comencen la vigília al vespre (dates de la diàspora); les musulmanes poden variar un dia segons la lluna.
+  const VIGILIA = " (comença la vigília, en pondre's el sol)", APROX = " (data prevista: pot variar un dia segons l'observació de la lluna)";
+  const JUEVES = [[/^Tish/, 1, "Roix ha-Xanà, any nou jueu"], [/^Tish/, 10, "Iom Kippur, dia de l'Expiació"], [/^Tish/, 15, "Comença Sukkot, festa de les Cabanyes"],
+    [/^Tish/, 23, "Simkhat Torà"], [/^Kislev/, 25, "Comença Hanukkà, festa de les Llums"], [/^Adar( II)?$/, 14, "Purim"],
+    [/^Nisan/, 15, "Comença Péssah, la Pasqua jueva"], [/^Nisan/, 22, "Últim dia de Péssah"], [/^Sivan/, 6, "Xavuot, Pentecosta jueva"]];
+  const MUSULMANES = [[9, 1, "Comença el Ramadà"], [10, 1, "Eid al-Fitr, final del Ramadà"], [12, 10, "Eid al-Adha, festa del Sacrifici"],
+    [1, 1, "Any nou islàmic"], [1, 10, "Aixura"], [3, 12, "Màwlid, naixement del profeta Mahoma"]];
+  function religions(y, posa) {
+    try {
+      const F = (cal, month) => new Intl.DateTimeFormat("en-u-ca-" + cal + "-nu-latn", { timeZone: "UTC", day: "numeric", month });
+      const H = F("hebrew", "long"), I = F("islamic-umalqura", "numeric");
+      if (H.resolvedOptions().calendar !== "hebrew" || I.resolvedOptions().calendar !== "islamic-umalqura") return;
+      const parts = (f, t) => { const p = {}; f.formatToParts(t).forEach(x => { p[x.type] = x.value; }); return p; };
+      for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += DIA) {
+        const h = parts(H, t), i = parts(I, t);
+        JUEVES.forEach(([m, d, n]) => { if (+h.day === d && m.test(h.month)) posa(t, "✡️ " + n + VIGILIA); });
+        MUSULMANES.forEach(([m, d, n]) => { if (+i.day === d && +i.month === m) posa(t, "☪️ " + n + APROX); });
+      }
+    } catch (e) { /* navegador sense aquests calendaris: la resta surt igual */ }
+  }
   const memEf = {};
   function efAny(y) {
     if (memEf[y]) return memEf[y];
@@ -82,6 +103,7 @@
     posa(adv4 - 28 * DIA, "Crist Rei"); posa(adv4 - 21 * DIA, "Primer diumenge d'Advent");
     posa(setm(nadal) === 6 ? nadal + 5 * DIA : nadal + (6 - setm(nadal)) * DIA, "Sagrada Família");
     Object.keys(UN_ANY).filter(k => k.startsWith(y + "-")).forEach(k => UN_ANY[k].forEach(n => posa(Date.parse(k + "T00:00:00Z"), n)));
+    religions(y, posa);
     return (memEf[y] = o);
   }
   const efemerides = iso => efAny(Number(iso.slice(0, 4)))[iso] || [];
