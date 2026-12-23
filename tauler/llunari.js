@@ -97,6 +97,7 @@
     if (caiguda(c, S2)) cab.push("bon dia per <b>retardar-ne la caiguda</b>");
     if (c === "creixent" && PENTINA.includes(S2)) cab.push("bon dia perquè quedin <b>fàcils de pentinar</b>");
     if (min && PERMAN.includes(S2)) cab.push("bon dia per fer-se la <b>permanent</b>");
+    if (!up && CONST[constel(M)][2] === 0) cab.push("bon dia per <b>enfortir-los</b>, segons Maria Thun");
     const cabT = (cab.length ? cab.join("; ") : "cap indicació especial") + (d.evita.length ? ". Aquest dia, però, hi ha hores que val més evitar (perigeu o node)" : "");
     const dep = "<b>Depilació:</b> " + (up ? "millor esperar la lluna descendent." : min ? "molt bon dia (descendent i minvant): el pèl triga més a sortir." : "bon dia (descendent).");
     const ung = "<b>Ungles:</b> " + (min && UNGLA.includes(S2) && !d.evita.length ? "bon dia per tallar-les i que quedin fortes." : "no és dels dies indicats (minvant, amb la Lluna en signe de terra o d'aire).") +
@@ -137,7 +138,7 @@
       P("🌿 Hort: què sembrar", TIPUS.map((t, k) => t.i + " <b>" + t.n[0].toUpperCase() + t.n.slice(1) + ":</b> " + tip(k) + ".").join("<br>")) +
       P("✂️ Cabells", "<b>Creixement ràpid i tenyir</b> (creixent i ascendent): " + qui("creixent", true) + ".<br><b>Creixement lent i puntes obertes</b> (minvant i descendent): " + qui("minvant", false) +
         ".<br><b>Més gruixuts i forts</b> (minvant): " + sg(GRUIX, "minvant") + ".<br><b>Retardar-ne la caiguda:</b> " + trams(dies, d => caiguda(creix(d), signe(mig(d)))) +
-        ".<br><b>Fàcils de pentinar</b> (creixent): " + sg(PENTINA, "creixent") + ".<br><b>Permanent</b> (minvant): " + sg(PERMAN, "minvant") + ".") +
+        ".<br><b>Fàcils de pentinar</b> (creixent): " + sg(PENTINA, "creixent") + ".<br><b>Permanent</b> (minvant): " + sg(PERMAN, "minvant") + ".<br><b>Enfortir-los, segons Maria Thun</b> (arrel i descendent): " + qui("", false, 0) + ".") +
       P("💅 Ungles i depilació", "<b>Depilació, els millors dies</b> (minvant i descendent): " + qui("minvant", false) + ".<br><b>Depilació, dies bons</b> (creixent i descendent): " + qui("creixent", false) +
         ".<br><b>Ungles fortes</b> (minvant, signes de terra o d'aire): " + trams(dies, d => creix(d) === "minvant" && UNGLA.includes(signe(mig(d))) && !dia(d).evita.length) + ".<br><b>Durícies i ulls de poll</b> (minvant, Taure o Capricorn): " + sg([1, 9], "minvant") + ".") +
       P("🦷 Dentista", "<b>Treure dents o matar el nervi:</b> " + sg(EXTR) + ".<br><b>Només a dalt:</b> " + sg([1]) + ".<br><b>Implants i corones:</b> " + sg(IMPL) + "; els millors, i també per als <b>empastaments</b>, " + sg([5, 6]) + ".<br><b>Neteja de la tosca:</b> " + trams(dies, d => finalMin(d) && UNGLA.includes(signe(mig(d)))) + ".<br><b>Més val evitar:</b> " + sg(DENT_NO) + ".") +
