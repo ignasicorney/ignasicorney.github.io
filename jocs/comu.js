@@ -21,9 +21,12 @@
     let dades = null;
     try { dades = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error((dades && dades.error) || ("Error " + r.status));
+    // 23.12.2026: les consultes de teoria, mapes i fitxes es desen com a resultats del «joc» consulta; no són partides i no compten enlloc més
+    if (!opcions.consultes && Array.isArray(dades) && /^\/api\/(meus-)?resultats(\?|$)/.test(cami)) dades = dades.filter((x) => x.joc !== "consulta");
     return dades;
   }
 
+  let mirant = null;   // material de consulta obert ara
   const Jocs = {
     SERVIDOR,
     api,
@@ -60,6 +63,25 @@
         desa("jocs-cua", cua.slice(-50));
         return { enviat: false, error: e.message };
       }
+    },
+    // 23.12.2026: consulta de material (mapes, teoria, fitxes). Jocs.mira(tema) en obrir-lo i Jocs.deixaDeMirar() en sortir-ne:
+    // s'envia quan se'n surt, amb els segons que ha estat a la vista (mínim 5). Només si l'alumne s'ha identificat.
+    visita(tema, segons, detall) {
+      const jo = Jocs.jo(); if (!jo || !jo.classe || !jo.alumne) return;
+      const cos = Jocs.cosResultat({ joc: "consulta", tema: String(tema).slice(0, 80), encerts: 0, total: 0, punts: Math.min(1800, Math.round(segons || 0)), detall: detall || "" });
+      const cua = () => { const q = llegeix("jocs-cua") || []; q.push(cos); desa("jocs-cua", q.slice(-50)); };
+      try { fetch(SERVIDOR + "/api/resultat", { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cos) }).catch(cua); } catch (e) { cua(); }
+    },
+    mira(tema) {
+      if (mirant && mirant.tema === tema) return;
+      Jocs.deixaDeMirar();
+      mirant = { tema, ms: 0, ini: document.hidden ? 0 : Date.now() };
+    },
+    deixaDeMirar(segueix) {
+      const m = mirant; if (!m) return;
+      if (m.ini) m.ms += Date.now() - m.ini;
+      if (m.ms >= 5000) { Jocs.visita(m.tema, m.ms / 1000); m.ms = 0; }
+      m.ini = 0; if (!segueix) mirant = null;
     },
     async buidaCua() {
       const cua = llegeix("jocs-cua") || [];
@@ -246,7 +268,9 @@
   // Una partida a mitges de la vegada anterior (pestanya tancada de cop) s'envia en obrir qualsevol joc;
   // la d'ara, quan se surt de la pàgina.
   setTimeout(() => Jocs.abandona(), 1500);
-  window.addEventListener("pagehide", () => Jocs.abandona());
+  window.addEventListener("pagehide", () => { Jocs.deixaDeMirar(true); Jocs.abandona(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Jocs.deixaDeMirar(true); else if (mirant && !mirant.ini) mirant.ini = Date.now(); });
+  window.addEventListener("pageshow", () => { if (mirant && !mirant.ini && !document.hidden) mirant.ini = Date.now(); });
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
   const estil = document.createElement("style");

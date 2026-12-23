@@ -2749,6 +2749,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     const r = await fetch(JN_SRV() + cami, { headers: { "X-Profe": jnClau() } });
     let d = null; try { d = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error((d && d.error) || ("Error " + r.status));
+    if (Array.isArray(d) && cami.startsWith("/api/resultats")) return d.filter(x => x.joc !== "consulta");   // 23.12.2026: les consultes de mapes i teoria no són partides
     return d;
   }
   const jnEnll = () => Array.isArray(dades.jocsEnllacos) ? dades.jocsEnllacos : (dades.jocsEnllacos = []);

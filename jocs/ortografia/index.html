@@ -95,7 +95,7 @@ body.pissarra .frase{font-size:2.2rem}
 body.pissarra .paraula-gran{font-size:3.2rem}
 @media (max-width:600px){.frase{font-size:1.15rem;line-height:1.9}.paraula-gran{font-size:1.6rem}.llista-f{columns:1}}
 .carta.treball{border-left:5px solid #b4462c;margin:0 0 12px}.carta.treball summary{cursor:pointer}.carta.treball .boto{white-space:normal;max-width:100%;text-align:left}</style>
-<script src="../comu.js"></script>
+<script src="../comu.js?v=20261223"></script>
 <script src="../musica.js"></script>
 <script src="../eines.js"></script>
 <script src="../progres.js?v=20261215"></script>
@@ -120,7 +120,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
     <button type="button" class="pastilla" data-v="prova">🎯 Prueba de nivel</button>
     <button type="button" class="pastilla" data-v="errors">🔁 Mis errores</button>
     <button type="button" class="pastilla" data-v="progres">📈 Mi progreso</button>
-    <a class="pastilla" href="../repaso/" style="text-decoration:none">🗺️ Mapas y fichas</a>
+    <a class="pastilla" href="../repaso/?curso=4" style="text-decoration:none">📚 Todo el material</a>
     <button type="button" class="pastilla" data-v="seg" id="navSeg" hidden>👩‍🏫 Seguimiento</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa y letra grande" style="margin-left:auto">⛶ Pizarra</button>
   </div>
@@ -323,6 +323,7 @@ function domini(id) {
 function errorsPendents() { return totsItems().filter((it) => { const e = EST.it[it.k]; return e && e[1] > 0 && e[2] < 3; }); }
 
 function pinta() {
+  if (window.Jocs && Jocs.mira) { if (V.vista === "unitat" && uDe(V.u)) Jocs.mira("Teoría 4.º · " + uDe(V.u).t); else Jocs.deixaDeMirar(); }
   marcaNav(); mostraSeg();
   const v = $("vista");
   if (V.vista === "inici") return pintaInici(v);

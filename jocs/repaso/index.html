@@ -10,7 +10,7 @@ permalink: /jocs/repaso/
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light only">
-<title>Mapas mentales y repaso · Castellano</title>
+<title>Castellano: teoría, mapas y práctica</title>
 <link rel="stylesheet" href="../estil.css">
 <style>
 .nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
@@ -46,8 +46,16 @@ permalink: /jocs/repaso/
   .p-mapa .mm{font-size:13pt;grid-template-columns:1fr 14rem 1fr}.p-mapa .mm-col{gap:14px}.mm-r,.mm-o{break-inside:avoid}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+.cursos{display:flex;gap:8px;margin:4px 0 10px}.cursos button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;font-weight:700;font-size:1.1rem;padding:10px;border:2px solid var(--linia);border-radius:12px;background:#fff}
+.cursos button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.cursos button:focus-visible{outline:2px solid var(--blau);outline-offset:2px}
+.passos{margin:0 0 12px;padding-left:22px}.passos li{margin:3px 0}
+.bloc{background:#fff;border:1px solid var(--linia);border-radius:14px;margin:0 0 10px;padding:0 14px}.bloc>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:1.1rem}.bloc>summary .petit{font-weight:400}
+.sub-b{margin:8px 0 2px;color:var(--accent);font-size:.95rem}
+.tema-f{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--linia)}
+.tema-f b{font-weight:600}.acc{display:flex;gap:6px;flex-wrap:wrap}.acc a,.acc button{font:inherit;font-size:.92rem;text-decoration:none;color:var(--accent);background:#fff;border:1px solid var(--linia);border-radius:999px;padding:5px 11px;cursor:pointer}.acc a:hover,.acc button:hover{border-color:var(--accent)}.acc .pr{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.tema-f{grid-template-columns:1fr}}
 </style>
-<script src="../comu.js"></script>
+<script src="../comu.js?v=20261223"></script>
 <script src="../eines.js"></script>
 <script src="../ortografia/dades-1.js"></script>
 <script src="../ortografia/dades-2.js"></script>
@@ -58,18 +66,18 @@ permalink: /jocs/repaso/
 <body>
 <div class="cont">
   <header>
-    <h1>🗺️ Mapas mentales y repaso</h1>
-    <p class="sub">Castellano · 4.º y 1.º ESO</p>
+    <h1>📚 Castellano</h1>
+    <p class="sub">Teoría, mapas y práctica, por temas</p>
     <a class="tornar" href="../" target="_top">← Jocs</a>
   </header>
   <div class="nav">
-    <button type="button" class="pastilla" data-v="mapas">🗺️ Mapas</button>
+    <button type="button" class="pastilla" data-v="mapas">📚 Temas</button>
     <button type="button" class="pastilla" data-v="fichas">📝 Fichas para imprimir</button>
-    <a class="pastilla" href="../preguntes/?tema=es-repaso4" style="text-decoration:none">🎓 Preguntas de 4.º</a>
+    <a class="pastilla" id="aProfe" href="../?profe=material" target="_top" style="text-decoration:none">👩‍🏫 Mode professor</a>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa y letra grande" style="margin-left:auto">⛶ Pizarra</button>
   </div>
   <div id="vista"></div>
-  <footer>Mapas y ejercicios de elaboración propia. Norma: <i>Ortografía de la lengua española</i> (RAE y ASALE, 2010).</footer>
+  <footer>Si te identificas con el correo del instituto, el profesor verá qué mapas y fichas abres y lo que practicas. Mapas y ejercicios de elaboración propia. Norma: <i>Ortografía de la lengua española</i> (RAE y ASALE, 2010).</footer>
 </div>
 <div id="paper"></div>
 <script>
@@ -87,24 +95,50 @@ async function imprimeix(html) {
 }
 const pMapa = (m) => '<div class="p-mapa">' + cap(false) + Mapas.html(m) + "</div>";
 
-function pinta() {
+const BLOCS_O = {
+  4: [["Acentuación", ["tilde", "ia", "hia", "grave", "diac", "comp"]], ["Letras", ["bv", "h", "gj", "lly", "dzc", "mnx", "cat"]], ["Palabras", ["junt", "ye", "encl", "verb", "hom", "par"]], ["Mayúsculas y puntuación", ["may", "punt"]]],
+  1: [["Acentuación", ["tilde", "pas", "ia", "grave"]], ["Letras", ["bv", "h", "cz", "gj", "cat"]], ["Palabras", ["encl"]]]
+};
+const IC_G = { Textos: "📰", Lengua: "🌳", "Léxico y morfología": "🧬", Literatura: "📖" };
+const taller = () => (F.curs === "4" ? "../ortografia/" : "../ortografia-1/");
+function filaTema(ic, t, mapes, prac, fitxa) {
+  return '<div class="tema-f"><b>' + ic + " " + esc(t) + '</b><div class="acc">' + mapes.map((m) => '<a href="#' + m.id + '">🗺️ ' + (mapes.length > 1 ? esc(m.t) : "Mapa") + "</a>").join("") + '<a class="pr" href="' + prac + '">✍️ Practicar</a><button type="button" data-fitxa="' + fitxa + '">📝 Ficha</button></div></div>';
+}
+async function pinta() {
   document.querySelectorAll(".nav [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === vista)));
+  if (vista === "mapas" && mapa) Jocs.mira("Mapa · " + mapa.t); else Jocs.deixaDeMirar();
   if (vista === "fichas") return pintaFichas();
   if (mapa) return pintaMapa();
-  $("vista").innerHTML = '<div class="grups">' + GRUPS.map((g) => "<h3>" + esc(g) + '</h3><div class="xips">' + Mapas.llista.filter((m) => m.g === g).map((m) => '<a class="pastilla" href="#' + m.id + '">' + m.ic + " " + esc(m.t) + "</a>").join("") + '</div><div class="eines" style="margin-top:8px"><button type="button" class="boto clar" data-pg="' + esc(g) + '">🖨️ Imprimir los de ' + esc(g) + "</button></div>").join("") + "</div>";
-  document.querySelectorAll("[data-pg]").forEach((b) => b.addEventListener("click", () => imprimeix(Mapas.llista.filter((m) => m.g === b.dataset.pg).map(pMapa).join(""))));
+  const c = F.curs, O = c === "4" ? ORTO : ORTO1;
+  let h = '<div class="cursos" role="group" aria-label="Curso"><button type="button" data-c="1" aria-pressed="' + (c === "1") + '">1.º ESO</button><button type="button" data-c="4" aria-pressed="' + (c === "4") + '">4.º ESO</button></div>' +
+    '<ol class="passos"><li>Haz la <a href="' + taller() + '">prueba de nivel</a> de ortografía: te dirá qué temas necesitas.</li><li>En cada tema, mira el <b>mapa</b> y después <b>practica</b>.</li><li>Repasa en papel con la <b>ficha</b>, y repite la prueba.</li></ol>';
+  h += '<details class="bloc" open><summary>✍️ Ortografía <span class="petit">· ' + O.unidades.length + ' temas</span></summary>' + BLOCS_O[c].map(([t, us]) => '<h3 class="sub-b">' + t + "</h3>" + us.map((id) => { const u = O.unidades.find((x) => x.id === id); return filaTema(u.ic, u.t, Mapas.per(c, id), taller() + "#unidad-" + id, "o:" + id); }).join("")).join("") + "</details>";
+  h += '<div id="blocs4"></div><details class="bloc"><summary>🎧 Más práctica <span class="petit">· dictados, sintaxis y verbos</span></summary>' +
+    [["✒️", "Dictados por cursos", "../dictados/"], ["🌳", "Analiza la oración", "../sintaxi/"], ["🔁", "Verbos: conjugador, teoría y ejercicios", "../verbs/?ll=es"], ["🎲", "Preguntas de todos los temas", "../preguntes/" + (c === "4" ? "?tema=es-repaso4" : "?tema=es-ortografia")]].map((x) => '<div class="tema-f"><b>' + x[0] + " " + x[1] + '</b><div class="acc"><a class="pr" href="' + x[2] + '">Abrir</a></div></div>').join("") + "</details>";
+  h += '<details class="bloc"><summary>🖨️ Imprimir mapas <span class="petit">· uno por página</span></summary><div class="acc" style="padding:0 0 12px">' + (c === "4" ? GRUPS.map((g) => '<button type="button" data-pg="' + esc(g) + '">' + esc(g) + "</button>").join("") : '<button type="button" data-pg="1">Los mapas de 1.º</button>') + "</div></details>";
+  $("vista").innerHTML = h;
+  const liga = () => document.querySelectorAll("[data-fitxa]").forEach((b) => { b.onclick = () => { F.marc = new Set([b.dataset.fitxa]); FICHA = null; location.hash = "#fichas"; }; });
+  document.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => { F.curs = b.dataset.c; F.marc = null; FICHA = null; E.desa("rep-curs", F.curs); pinta(); }));
+  document.querySelectorAll("[data-pg]").forEach((b) => b.addEventListener("click", () => imprimeix(Mapas.llista.filter((m) => (b.dataset.pg === "1" ? m.un.some((x) => x[0] === "1") : m.g === b.dataset.pg && (m.g !== "Ortografía" || m.un.some((x) => x[0] === "4")))).map(pMapa).join(""))));
+  liga();
+  if (c !== "4") return;
+  let B; try { B = await banc(); } catch (e) { if ($("blocs4")) $("blocs4").innerHTML = '<div class="carta">No se han podido cargar los demás temas. Recarga la página.</div>'; return; }
+  if (!$("blocs4") || F.curs !== "4") return;
+  $("blocs4").innerHTML = [...new Set(B.map((n) => n[2]))].map((g) => '<details class="bloc"><summary>' + (IC_G[g] || "📘") + " " + esc(g) + ' <span class="petit">· ' + B.filter((n) => n[2] === g).length + " temas</span></summary>" + B.map((n, i) => (n[2] === g ? filaTema("", n[0], Mapas.llista.filter((m) => m.niv === i), "../preguntes/?tema=es-repaso4&niv=" + i, "b:" + i) : "")).join("") + "</details>").join("");
+  liga();
 }
 function pintaMapa() {
   const L = Mapas.llista, i = L.indexOf(mapa), a = L[(i + L.length - 1) % L.length], s = L[(i + 1) % L.length];
   const noms = { 4: ["../ortografia/", "4.º"], 1: ["../ortografia-1/", "1.º"] };
-  const pr = mapa.un.map((x) => { const [c, u] = x.split(":"), U = (c === "4" ? ORTO : ORTO1).unidades.find((y) => y.id === u); return '<a class="boto" href="' + noms[c][0] + "#unidad-" + u + '">✍️ Practicar (' + noms[c][1] + ")" + (mapa.un.filter((y) => y[0] === c).length > 1 ? ": " + esc(U.t.split(/[:(]/)[0].trim()) : "") + "</a>"; }).join("") + (mapa.niv !== null ? '<a class="boto" href="../preguntes/?tema=es-repaso4">🎓 Practicar en Preguntas</a>' : "");
-  $("vista").innerHTML = '<div class="eines" style="margin:0 0 6px"><a class="boto clar" href="#">☰ Todos</a><a class="boto clar" href="#' + a.id + '" aria-label="Mapa anterior">←</a><a class="boto clar" href="#' + s.id + '" aria-label="Mapa siguiente">→</a></div>' + Mapas.html(mapa) + '<div class="eines">' + pr + '<button type="button" class="boto clar" id="bImp">🖨️ Imprimir</button></div>';
+  const pr = mapa.un.map((x) => { const [c, u] = x.split(":"), U = (c === "4" ? ORTO : ORTO1).unidades.find((y) => y.id === u); return '<a class="boto" href="' + noms[c][0] + "#unidad-" + u + '">✍️ Practicar (' + noms[c][1] + ")" + (mapa.un.filter((y) => y[0] === c).length > 1 ? ": " + esc(U.t.split(/[:(]/)[0].trim()) : "") + "</a>"; }).join("") + (mapa.niv !== null ? '<a class="boto" href="../preguntes/?tema=es-repaso4&niv=' + mapa.niv + '">✍️ Practicar</a>' : "");
+  $("vista").innerHTML = '<div class="eines" style="margin:0 0 6px"><a class="boto clar" href="#">← Temas</a><a class="boto clar" href="#' + a.id + '" aria-label="Mapa anterior">←</a><a class="boto clar" href="#' + s.id + '" aria-label="Mapa siguiente">→</a></div>' + Mapas.html(mapa) + '<div class="eines">' + pr + '<button type="button" class="boto clar" id="bImp">🖨️ Imprimir</button></div>';
   $("bImp").addEventListener("click", () => imprimeix(pMapa(mapa)));
 }
 
 // ------------------------------------------------------------------- fitxes en paper
 async function banc() { if (!BANC) BANC = (await (await fetch("../preguntes/bancs.json", { cache: "no-cache" })).json()).find((b) => b.id === "es-repaso4").nivells; return BANC; }
-let F = { curs: E.llegeix("rep-curs", "4"), n: 10, marc: null };
+const qC = new URLSearchParams(location.search).get("curso");
+let F = { curs: qC === "1" || qC === "4" ? qC : E.llegeix("rep-curs", "4"), n: 10, marc: null };
 async function pintaFichas() {
   $("vista").innerHTML = '<p class="petit">Cargando…</p>';
   let B; try { B = await banc(); } catch (e) { $("vista").innerHTML = '<div class="carta">No se han podido cargar las preguntas. Recarga la página.</div>'; return; }
@@ -118,7 +152,7 @@ async function pintaFichas() {
   $("vista").innerHTML = h; $("fC").value = F.curs; $("fN").value = String(F.n);
   const llegeixMarc = () => { F.marc = new Set([...document.querySelectorAll("[data-t]:checked")].map((x) => x.dataset.t)); F.n = Number($("fN").value); };
   $("fC").addEventListener("change", () => { F.curs = $("fC").value; F.marc = null; FICHA = null; E.desa("rep-curs", F.curs); pintaFichas(); });
-  $("bFes").addEventListener("click", () => { llegeixMarc(); if (!F.marc.size) { $("avF").textContent = "Marca al menos un tema."; return; } $("avF").textContent = ""; FICHA = fesFicha(O, B); mostraFicha(); });
+  $("bFes").addEventListener("click", () => { llegeixMarc(); if (!F.marc.size) { $("avF").textContent = "Marca al menos un tema."; return; } $("avF").textContent = ""; FICHA = fesFicha(O, B); mostraFicha(); Jocs.visita("Ficha " + F.curs + ".º ESO", 0, [...F.marc].map((x) => (x === "o:txt" ? "Texto para corregir" : x[0] === "o" ? O.unidades.find((u) => "o:" + u.id === x).t : B[Number(x.slice(2))][0])).join(", ")); });
   if (FICHA) mostraFicha();
 }
 function mostraFicha() {

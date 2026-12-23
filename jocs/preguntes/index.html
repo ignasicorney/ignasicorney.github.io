@@ -1114,6 +1114,7 @@ carregaTemes().then(() => {
   if (params.get("sala")) entraSala(params.get("sala"));
   else if (params.get("tasca")) obreTasca(params.get("tasca"));
   else if (params.has("profe")) profe();
+  else if (params.has("niv") && tema(params.get("tema")) && tema(params.get("tema")).nivells[Number(params.get("niv"))]) { const t = tema(params.get("tema")); filtreLl = t.ll; temaDestacat = ""; practica({ tema: t.id, nivell: Number(params.get("niv")), n: Number(llegeix("pq-n", "10")) || 10, temps: Number(llegeix("pq-tsel", "20")) }); }   // 23.12.2026: ?tema=…&niv=… comença directament
   else { const td = temaDestacat && tema(temaDestacat); if (td) filtreLl = td.ll; else temaDestacat = ""; inici(); }
 }).catch(() => { app().innerHTML = '<p class="avis-err">No s\'han pogut carregar les preguntes. Torna-ho a provar.</p>'; });
 </script>

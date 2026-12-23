@@ -193,10 +193,31 @@
       ".dr-bev{display:block}.dr-btr{position:relative;display:block;height:12px;background:#f0eee9;border-radius:6px}.dr-bfill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.dr-bseg{position:absolute;top:3px;height:6px;border-radius:3px}" +
       ".dr-bpt{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 1px #0002}.dr-bnum{text-align:right;white-space:nowrap}" +
       "@media(max-width:760px){.dr-bfila{grid-template-columns:1fr auto}.dr-bev{grid-column:1/-1;grid-row:2}}" +
+      ".dr-cons{border-bottom:1px solid #eeece6;padding:7px 4px;margin:0!important}.dr-cons summary{cursor:pointer;font-weight:700}.dr-cons summary .dr-suau{font-weight:400}" +
       ".dr-gclic{cursor:pointer}.dr-gclic:hover{background:#f6f5f2}.dr-gveu{font-size:.8em;opacity:.55}.dr-aresum{background:#f6f5f2;border-radius:12px;padding:10px 14px;line-height:1.45;margin:4px 0 8px}" +
       ".dr-alleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:#6b6b66;margin:10px 0 4px}.dr-alst{margin:4px 0 12px}.dr-afila{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #eeece6}.dr-aest{font-size:1.1rem;text-align:center}.dr-adet{padding-left:18px;font-size:.92rem}.dr-adet li{margin:4px 0}" +
       "@media(max-width:760px){.dr-afila{grid-template-columns:24px 1fr}.dr-afila>span:last-child{grid-column:2}}" +
       "@media(max-width:760px){.dr-kpis{grid-template-columns:1fr 1fr}.dr-gcap{display:none}.dr-gfila{grid-template-columns:1fr auto;gap:4px 10px}.dr-gnom{font-weight:700}.dr-gmitj{grid-column:1/-1}.dr-gevol{grid-column:1}.dr-gdata{text-align:right}.dr-gpart{justify-content:flex-end}.dr-gpart i{display:none}.dr-gpu{display:inline!important}}";
   document.head.appendChild(estil);
-  window.Progres = { pinta, temesDe, noms: () => NOMS_DEF, reinicia() { AL = null; JOC = null; } };
+  // 23.12.2026: qui entra al material de consulta (mapes, teoria i fitxes), quant de temps i si després practica
+  const durada = (s) => (s < 60 ? s + " s" : Math.round(s / 60) + " min");
+  function consultes(el, o) {
+    if (!el) return;
+    const per = {}, mat = {}; (o.alumnes || []).forEach((a) => { per[a] = { v: [], pr: 0 }; });
+    (o.res || []).slice().sort((a, b) => a.quan - b.quan).forEach((r) => {
+      const p = per[r.alumne] = per[r.alumne] || { v: [], pr: 0 }, u = p.v[p.v.length - 1], s = r.punts | 0;
+      if (u && u.tema === r.tema && r.quan - u.quan < 600000 + s * 1000 && !/^Ficha/.test(r.tema)) { u.s += s; u.quan = r.quan; }   // la mateixa consulta, amb una pausa curta
+      else p.v.push({ tema: r.tema || "", s, quan: r.quan, detall: r.detall || "" });
+    });
+    (o.partides || []).forEach((r) => { if (per[r.alumne] && (r.joc === "ortografia" || /^Repaso de 4\.º/.test(r.tema || ""))) per[r.alumne].pr++; });
+    Object.entries(per).forEach(([a, p]) => p.v.forEach((v) => { const m = mat[v.tema] = mat[v.tema] || { al: new Set(), n: 0, s: 0 }; m.al.add(a); m.n++; m.s += v.s; }));
+    const noms = Object.keys(per), han = noms.filter((a) => per[a].v.length), no = noms.filter((a) => !per[a].v.length), tot = han.reduce((s, a) => s + per[a].v.reduce((x, v) => x + v.s, 0), 0), nv = han.reduce((s, a) => s + per[a].v.length, 0);
+    const suma = (v) => v.reduce((x, y) => x + y.s, 0);
+    el.innerHTML = '<div class="dr-kpis"><div class="dr-kpi"><span>Hi han entrat</span><b>' + han.length + " <small>de " + noms.length + '</small></b></div><div class="dr-kpi"><span>Consultes</span><b>' + nv + '</b></div><div class="dr-kpi"><span>Temps total</span><b>' + durada(tot) + '</b></div><div class="dr-kpi"><span>Sense entrar-hi</span><b class="' + (no.length ? "dr-mal" : "") + '">' + no.length + "</b></div></div>" +
+      '<p class="dr-suau">Compta quan un alumne identificat obre un mapa o la teoria d\'una unitat (5 segons o més) o prepara una fitxa. «Pràctica» són les partides al Taller de ortografía i al Repaso de 4.º.</p>' +
+      (no.length ? '<p><b>No hi han entrat:</b> ' + esc(no.join(", ")) + ".</p>" : "") +
+      "<h3>Per alumne</h3>" + (han.length ? han.sort((a, b) => per[b].v.length - per[a].v.length).map((a) => { const v = per[a].v; return '<details class="dr-cons"><summary>' + esc(a) + ' <span class="dr-suau">' + v.length + (v.length === 1 ? " consulta" : " consultes") + " · " + durada(suma(v)) + " · pràctica: " + per[a].pr + (per[a].pr ? "" : " ⚠️") + " · " + dataHora(v[v.length - 1].quan) + '</span></summary><div class="dr-tcont"><table class="dr-t2"><tr><th>Quan</th><th>Material</th><th>Temps</th></tr>' + v.slice().reverse().map((x) => "<tr><td>" + dataHora(x.quan) + "</td><td>" + esc(x.tema) + (x.detall ? '<br><span class="dr-suau">' + esc(x.detall) + "</span>" : "") + "</td><td>" + (x.s ? durada(x.s) : "—") + "</td></tr>").join("") + "</table></div></details>"; }).join("") : '<p class="dr-suau">Encara no hi ha entrat ningú.</p>') +
+      (nv ? '<h3>Per material</h3><div class="dr-tcont"><table class="dr-t2"><tr><th>Material</th><th>Alumnes</th><th>Consultes</th><th>Temps</th></tr>' + Object.entries(mat).sort((a, b) => b[1].al.size - a[1].al.size || b[1].n - a[1].n).map(([k, m]) => "<tr><td>" + esc(k) + "</td><td>" + m.al.size + "</td><td>" + m.n + "</td><td>" + (m.s ? durada(m.s) : "—") + "</td></tr>").join("") + "</table></div>" : "");
+  }
+  window.Progres = { consultes, pinta, temesDe, noms: () => NOMS_DEF, reinicia() { AL = null; JOC = null; } };
 })();
