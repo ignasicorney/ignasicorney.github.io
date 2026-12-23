@@ -284,11 +284,14 @@ async function carregaTemes() {
 }
 const tema = (id) => TEMES.find((t) => t.id === id);
 // Botons dels nivells; si el tema té grups (cursos), cada grup va amb el seu subtítol
+// 23.12.2026: per a l'alumnat, el que ja és a «Castellano, por temas» (els Tallers i el repàs de 4t) no es repeteix aquí.
+// Continua disponible per a les tasques, les partides en directe i els enllaços directes.
+const REPETIT = (t, i) => t.id === "es-repaso4" || (t.id === "es-ortografia" && /errores de clase/.test((t.grups || [])[i] || ""));
 function nivellsTema(t) {
   const boto = (i) => '<button type="button" data-t="' + t.id + '" data-n="' + i + '">' + esc((t.curts || t.nivells)[i]) + "</button>";
   if (!t.grups || !t.grups.some(Boolean)) return '<div class="niv">' + t.nivells.map((_, i) => boto(i)).join("") + "</div>";
   const ordre = [];
-  t.grups.forEach((g) => { if (!ordre.includes(g)) ordre.push(g); });
+  t.grups.forEach((g, i) => { if (REPETIT(t, i)) return; if (!ordre.includes(g)) ordre.push(g); });
   return ordre.map((g) => (g ? '<div class="grup">' + esc(g) + "</div>" : "") + '<div class="niv">' + t.grups.map((x, i) => (x === g ? boto(i) : "")).join("") + "</div>").join("");
 }
 
@@ -537,13 +540,16 @@ async function preguntesOracions(ll, niv, n) {
 // =============================================================================
 let filtreLl = llegeix("pq-ll", "es");
 let temaDestacat = params.get("tema") || "";   // ?tema=… obre la llengua del tema i el marca (des de «Consulta i pràctica»)
+let tornaA = params.has("niv") ? "../repaso/" : "";   // si venia de «Castellano, por temas», en sortir hi torna
 function inici() {
+  if (tornaA) { const u = tornaA; tornaA = ""; aturaRellotge(); Musica.atura(); location.href = u; return; }
   aturaRellotge(); Musica.atura();
   $("jocs-jo").style.display = "";
   const h = [];
   h.push('<div class="carta"><b>🎮 Uneix-te a una partida en directe</b><div class="unir" style="margin-top:8px"><input type="text" id="codiSala" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Codi de la partida"><button class="boto" id="bUnir" type="button">Entra</button><span id="avisUnir" class="avis-err"></span></div></div>');
   h.push('<h2>Practica</h2><div class="fila" style="margin-bottom:10px"><button class="pastilla" data-ll="es">Castellano</button><button class="pastilla" data-ll="ca">Català</button><span style="flex:1"></span><label class="petit">Preguntes <select id="selN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="60">Totes</option></select></label><label class="petit">Temps per pregunta <select id="selT"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="0">Sense límit</option></select></label><button type="button" class="pastilla" id="bMusP"></button></div><p class="petit" style="margin:-4px 0 10px">Com més de pressa encertes, més punts: fins a 1.000 per pregunta (la meitat si respons al darrer segon).</p>');
-  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl && !t.amagat).map((t) => '<div class="tema' + (t.id === temaDestacat || (tema(temaDestacat) || {}).nou === t.id ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3>' + (t.eines ? '<div class="eines">' + t.eines.map((e) => '<a href="' + e[1] + '">' + esc(e[0]) + '</a>').join("") + '</div>' : '') + nivellsTema(t) + "</div>").join("") + "</div>");
+  if (filtreLl === "es") h.push('<div class="carta" style="margin-bottom:12px"><b>📚 ¿Quieres estudiar castellano?</b> Los talleres de ortografía, los mapas, las fichas y el repaso de 1.º y 4.º están en <a href="../repaso/"><b>Castellano, por temas</b></a>.</div>');
+  h.push('<div class="temes">' + TEMES.filter((t) => t.ll === filtreLl && !t.amagat && t.id !== "es-repaso4").map((t) => '<div class="tema' + (t.id === temaDestacat || (tema(temaDestacat) || {}).nou === t.id ? ' destacat" id="temaDestacat' : '') + '"><h3>' + t.ic + " " + esc(t.titol) + '</h3>' + (t.eines ? '<div class="eines">' + t.eines.map((e) => '<a href="' + e[1] + '">' + esc(e[0]) + '</a>').join("") + '</div>' : '') + nivellsTema(t) + "</div>").join("") + "</div>");
   h.push('<p class="petit">🔁 ' + (filtreLl === "ca" ? 'Conjugador i teoria dels verbs: <a href="../verbs/?ll=ca">Els verbs</a>' : 'Conjugador y teoría de los verbos: <a href="../verbs/?ll=es">Los verbos</a>') + '.</p>');
   h.push(filtreLl === "ca" ? '<p class="petit">Les formes verbals surten del diccionari de Softcatalà (català central, amb les variants normatives com a alternatives) i les oracions, del joc «Els verbs».</p>' : '<p class="petit">Les formes verbals surten de la base de dades de verbs conjugats de Fred Jehle (llicència CC BY-NC-SA); les oraciones, del joc «Los verbos» (spanish-dict-tools).</p>');
   app().innerHTML = h.join("");
@@ -1115,7 +1121,8 @@ carregaTemes().then(() => {
   else if (params.get("tasca")) obreTasca(params.get("tasca"));
   else if (params.has("profe")) profe();
   else if (params.has("niv") && tema(params.get("tema")) && tema(params.get("tema")).nivells[Number(params.get("niv"))]) { const t = tema(params.get("tema")); filtreLl = t.ll; temaDestacat = ""; practica({ tema: t.id, nivell: Number(params.get("niv")), n: Number(llegeix("pq-n", "10")) || 10, temps: Number(llegeix("pq-tsel", "20")) }); }   // 23.12.2026: ?tema=…&niv=… comença directament
-  else { const td = temaDestacat && tema(temaDestacat); if (td) filtreLl = td.ll; else temaDestacat = ""; inici(); }
+  else if (params.get("tema") === "es-repaso4") location.replace("../repaso/?curso=4");
+  else { tornaA = ""; const td = temaDestacat && tema(temaDestacat); if (td) filtreLl = td.ll; else temaDestacat = ""; inici(); }
 }).catch(() => { app().innerHTML = '<p class="avis-err">No s\'han pogut carregar les preguntes. Torna-ho a provar.</p>'; });
 </script>
 <script src="../violentometre.js"></script>
