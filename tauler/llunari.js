@@ -27,7 +27,7 @@
     return { lon, lat, dist: 385000.56 + r / 1000, dec: Math.asin(sin(lat) * cos(ob) + cos(lat) * sin(ob) * sin(lon)) / R, j2000: n360(lon - 1.39697 * T) };
   }
   // Saturn vist des de la Terra (elements de Kepler del JPL, 1800-2050). La seva quadratura (90°) amb la Lluna és l'únic
-  // aspecte planetari que explica dies desfavorables tant al Lunario 2013 com al 2019; dura unes quatre hores per banda.
+  // aspecte planetari que explica dies desfavorables tant al Lunario 2013 com al 2019 i al 2025; dura unes quatre hores per banda.
   function orbita(a, e, L, w, O, I) {
     const M = n360(L - w); let E = M; for (let i = 0; i < 6; i++) E = M + e / R * sin(E);
     const x = a * (cos(E) - e), y = a * Math.sqrt(1 - e * e) * sin(E), u = w - O;
@@ -92,8 +92,9 @@
 
   // Dents i cabells (deduït dels quadres del Lunario 2013 i 2019, comprovats dia per dia) · ungles, durícies i operacions (text del mateix llibre)
   const EXTR = [5, 6, 9, 10], treu = (t, k) => EXTR.includes(k) && (k !== 9 || puja(t)), IMPL = [4, 5, 6, 8], DENT_NO = [7, 11], UNGLA = [1, 2, 5, 6, 9, 10];
-  const OPERA = [1, 2, 5, 6, 9, 10], PENTINA = [1, 4, 5], PERMAN = [0, 1, 4, 5, 8, 9], GRUIX = [1, 4, 5, 8];
-  const caiguda = (c, k) => k === 4 || k === 5 || (k === 1 && c === "creixent");
+  const OPERA = [1, 2, 5, 6, 9, 10], PENTINA = [1, 4, 5, 8], PERMAN = [0, 1, 4, 5, 8, 9], GRUIX = [1, 4, 5, 8];
+  // Sagitari (8) hi entra al Lunario 2025; al 2013 i al 2019 encara no hi era: mana l'edició més recent
+  const caiguda = (c, k) => k === 4 || k === 5 || k === 8 || (k === 1 && c === "creixent");
   // Dies que el Lunario evita per operar: la lluna plena, la nova i els dies del costat
   const evitaOp = iso => [-1, 0, 1].some(n => ["plena", "nova"].includes(creix(sum(iso, n))));
   // Entre el quart minvant i la lluna nova (tosca i amalgames)
