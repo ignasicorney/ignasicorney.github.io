@@ -153,11 +153,12 @@
     const sg = (l, f) => trams(dies, d => foraSat(mig(d)) && l.includes(signe(mig(d))) && (!f || creix(d) === f));
     const T2 = d => CONST[constel(mig(d))][2], qui = (f, u, k, cab) => trams(dies, d => (!f || creix(d) === f) && (!f || !cab || foraSat(mig(d))) && puja(mig(d)) === u && (k === undefined || T2(d) === k));
     // Operacions: trams de dies seguits amb la Lluna al mateix signe, en ordre de data
+    const hores = d => dia(d).evita.length > 0 || !!dia(d).sat;
     const opera = f => {
       const o = [];
       dies.forEach(d => {
-        const k = signe(mig(d)), x = dia(d);
-        if (creix(d) !== f || !OPERA.includes(k) || evitaOp(d) || x.evita.length || x.sat) return;
+        const k = signe(mig(d));
+        if (creix(d) !== f || !OPERA.includes(k) || evitaOp(d) || hores(d)) return;
         const u = o[o.length - 1];
         if (u && u.k === k && sum(u.y, 1) === d) u.y = d; else o.push({ k, x: d, y: d });
       });
@@ -174,7 +175,9 @@
         ".<br><b>Ungles fortes</b> (minvant, signes de terra o d'aire): " + trams(dies, d => creix(d) === "minvant" && UNGLA.includes(signe(mig(d))) && !dia(d).evita.length) + ".<br><b>Durícies i ulls de poll</b> (minvant, Taure o Capricorn): " + trams(dies, d => creix(d) === "minvant" && [1, 9].includes(signe(mig(d)))) + ".") +
       P("🦷 Dentista", "<b>Treure dents o matar el nervi:</b> " + trams(dies, d => foraSat(mig(d)) && treu(mig(d), signe(mig(d)))) + ".<br><b>Només a dalt:</b> " + sg([1]) + ".<br><b>Implants i corones:</b> " + sg(IMPL) + "; els millors, i també per als <b>empastaments</b>, " + sg([5, 6]) + ".<br><b>Neteja de la tosca:</b> " + trams(dies, d => finalMin(d) && UNGLA.includes(signe(mig(d)))) + ".<br><b>Més val evitar:</b> " + trams(dies, d => DENT_NO.includes(signe(mig(d)))) + ".") +
       P("🧴 Pell i massatges", "<b>Neteja de la pell</b> (descendent): " + trams(dies, d => !puja(mig(d))) + ".<br><b>Massatge vigoritzant</b> (creixent i ascendent): " + qui("creixent", true) + ".<br><b>Massatge relaxant</b> (minvant i descendent): " + qui("minvant", false) + ".") +
-      P("🏥 Operacions", "<b>Els millors dies</b> (minvant): " + opera("minvant") + ".<br><b>Dies favorables</b> (creixent): " + opera("creixent") + ".<br>Entre parèntesis, el signe de la Lluna i la part del cos que aquells dies no s'opera. Ja en queden fora la lluna plena, la nova i els dies del costat, i els dies amb perigeu, node o quadratura amb Saturn.") +
+      P("🏥 Operacions", "<b>Els millors dies</b> (minvant): " + opera("minvant") + ".<br><b>Dies favorables</b> (creixent): " + opera("creixent") + ".<br>Entre parèntesis, el signe de la Lluna i la part del cos que aquells dies no s'opera.<br>⚠️ <b>Dies a evitar</b><br><b>Lluna plena, nova i dies del costat:</b> " + trams(dies, evitaOp) +
+        ".<br><b>Perigeu, node o quadratura amb Saturn</b> (unes hores; l'hora surt a la vista del dia): " + trams(dies, d => !evitaOp(d) && hores(d)) +
+        ".<br><b>Signe no recomanat</b> (Àries, Cranc, Lleó, Escorpió, Sagitari o Peixos): " + trams(dies, d => !evitaOp(d) && !hores(d) && !OPERA.includes(signe(mig(d)))) + ".") +
       "</div>" + NOTA;
   }
   window.Llunari = { diaHTML, mesHTML, dia, pos, saturn, constel, puja, regles: { treu, foraSat, creix, signe, evitaOp, caiguda, EXTR, IMPL, UNGLA, OPERA, PENTINA, PERMAN, GRUIX } };
