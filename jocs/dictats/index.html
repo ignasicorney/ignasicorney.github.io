@@ -47,6 +47,7 @@ textarea#escrit:focus{outline:none;border-color:var(--accent)}
 body.pissarra textarea#escrit,body.pissarra .resultat{font-size:1.6rem}
 body.pissarra .lector .boto{font-size:1.3rem}
 @media (max-width:639px){textarea#escrit{min-height:9em;font-size:1rem}.resultat{font-size:1rem}}
+#triaLl a{text-decoration:none}#triaLl a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
@@ -67,6 +68,10 @@ body.pissarra .lector .boto{font-size:1.3rem}
 
 
   <div class="tria">
+    <div class="fila" id="triaLl"><span class="et">Llengua</span>
+      <a class="pastilla" href="../dictats/" lang="ca" aria-current="page">Català</a>
+      <a class="pastilla" href="../dictados/" lang="es">Castellano</a>
+    </div>
     <div class="fila" data-grup="niv"><span class="et">Curs</span></div>
     <div class="fila"><span class="et">Dictat</span><select id="selDictat" class="tema-sel" aria-label="Dictat"></select></div>
     <div class="fila" data-grup="lect"><span class="et">Lectura</span>
@@ -103,6 +108,8 @@ body.pissarra .lector .boto{font-size:1.3rem}
 <script>
 "use strict";
 const { $, esc, llegeix, desa } = E;
+// 23.12.2026: selector català / castellà. Recorda l'última llengua triada, i «← Jocs» o «Enrere» no passen per l'altra pàgina
+document.querySelectorAll("#triaLl a").forEach((x) => x.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); desa("dict-ll", x.lang); if (!x.hasAttribute("aria-current")) location.replace(x.href); }));
 const D = window.DICTATS;
 // Dictats propis + els 379 de la Generalitat (amb el seu àudio i el «Fem memòria»)
 const G = window.DICTATS_GENCAT || { textos: [], memoria: {}, base: "" };

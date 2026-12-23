@@ -48,6 +48,7 @@ body.pissarra .lector .boto{font-size:1.3rem}
 .practica a{font-size:.9rem;color:var(--accent);text-decoration:none;border:1px solid var(--linia);border-radius:999px;padding:4px 12px;background:#fff}
 .practica a:hover{border-color:var(--accent)}
 .practica a b{color:var(--mal)}
+#triaLl a{text-decoration:none}#triaLl a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 </style>
 <script src="../comu.js"></script>
 <script src="../eines.js"></script>
@@ -69,6 +70,10 @@ body.pissarra .lector .boto{font-size:1.3rem}
   <div id="jocs-jo"></div>
 
   <div class="tria">
+    <div class="fila" id="triaLl"><span class="et">Lengua</span>
+      <a class="pastilla" href="../dictats/" lang="ca">Català</a>
+      <a class="pastilla" href="../dictados/" lang="es" aria-current="page">Castellano</a>
+    </div>
     <div class="fila" data-grup="niv"><span class="et">Curso</span></div>
     <div class="fila"><span class="et">Dictado</span><select id="selDictat" class="tema-sel" aria-label="Dictado"></select></div>
     <div class="fila" data-grup="lect"><span class="et">Lectura</span>
@@ -104,6 +109,8 @@ body.pissarra .lector .boto{font-size:1.3rem}
 <script>
 "use strict";
 const { $, esc, llegeix, desa } = E;
+// 23.12.2026: selector català / castellà. Recorda l'última llengua triada, i «← Jocs» o «Enrere» no passen per l'altra pàgina
+document.querySelectorAll("#triaLl a").forEach((x) => x.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); desa("dict-ll", x.lang); if (!x.hasAttribute("aria-current")) location.replace(x.href); }));
 const D = window.DICTADOS;
 // Els dictats de 1r (1.º ESO i «Tus faltas 1.º») van al Taller de 1r; la resta, al de 4t
 const UNIS4 = (window.ORTO && ORTO.unidades) || [], UNIS1 = (window.ORTO1 && ORTO1.unidades) || [];
