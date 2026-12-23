@@ -210,7 +210,11 @@ ul.tasques button{background:none;border:0;color:var(--suau);padding:0 2px}
 .ag-mes .xip{font-size:.68rem;line-height:1.25;margin-top:1px}
 /* 23.12.2026: santoral i fases de la lluna (sants.js) */
 .ag-mes .sant{display:block;font-size:.76rem;line-height:1.3;color:#6b4e1e;overflow-wrap:break-word}
-.ag-mes .lluna{float:right;font-size:1.25rem;line-height:1.1;margin-left:4px;cursor:help}
+.lluna-h{white-space:nowrap}
+.lluna-h small{font-size:.74rem;font-weight:400}
+.ag-mes .lluna-h{float:right;display:flex;align-items:center;margin-left:4px;color:#4a4a45}
+.ag-blocs .lluna-h{margin-left:6px}
+.ag-mes .lluna{font-size:1.25rem;line-height:1.1;margin-left:4px;cursor:help}
 .ag-blocs .sant{display:block;font-size:.76rem;line-height:1.3;color:#6b4e1e;font-weight:400;white-space:normal}
 .ag-blocs .lluna{font-size:1.2rem;line-height:1;margin-left:4px;vertical-align:-2px}
 .ag-any .dn .lluna{font-size:.9rem;line-height:1;margin-left:2px}
@@ -238,7 +242,7 @@ ul.tasques button{background:none;border:0;color:var(--suau);padding:0 2px}
 /* Amplada mitjana (Notícies del guió a l'ordinador): els objectius, a sota de cada setmana, i més espai per als dies */
 @media (max-width:1000px){.ag-mes{grid-template-columns:repeat(5,minmax(0,1fr))}.ag-mes .obj{grid-column:1 / -1;min-height:0}.ag-mes .cap.obj{display:none}}
 /* Pantalla estreta (mòbil): el mes, un dia per fila, perquè s'hi llegeixi tot */
-@media (max-width:720px){.ag-mes{grid-template-columns:minmax(0,1fr)}.ag-mes .cap{display:none}.ag-mes .cel{min-height:0;padding:7px 9px}.ag-mes .dn{font-size:.95rem}.ag-mes .dset{display:inline}.ag-mes .lluna{font-size:1.5rem}.ag-mes .sant,.ag-mes .marca,.ag-mes .festa-m,.ag-mes .efem-m{font-size:.88rem;line-height:1.4}.ag-mes .xip{font-size:.82rem;height:auto;white-space:normal;padding:2px 6px;margin-top:3px}.ag-mes textarea{font-size:.9rem}.ag-mes .cel.obj{border-bottom:3px solid #e3cf9f}.ag-blocs{overflow-x:auto}.ag-setmana .ag-blocs table{min-width:760px}}
+@media (max-width:720px){.ag-mes{grid-template-columns:minmax(0,1fr)}.ag-mes .cap{display:none}.ag-mes .cel{min-height:0;padding:7px 9px}.ag-mes .dn{font-size:.95rem}.ag-mes .dset{display:inline}.ag-mes .lluna{font-size:1.5rem}.ag-mes .lluna-h small{font-size:.88rem}.ag-mes .sant,.ag-mes .marca,.ag-mes .festa-m,.ag-mes .efem-m{font-size:.88rem;line-height:1.4}.ag-mes .xip{font-size:.82rem;height:auto;white-space:normal;padding:2px 6px;margin-top:3px}.ag-mes textarea{font-size:.9rem}.ag-mes .cel.obj{border-bottom:3px solid #e3cf9f}.ag-blocs{overflow-x:auto}.ag-setmana .ag-blocs table{min-width:760px}}
 .ag-setmana{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:860px){.ag-setmana{grid-template-columns:minmax(0,1fr)}}
 .ag-lateral h4{margin:10px 0 4px;font-size:.85rem;text-transform:uppercase;color:#6b4e1e}
@@ -2103,6 +2107,8 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       (caps.length ? '<p class="comarca">🧺 <b>Mercats del cap de setmana:</b> ' + caps.map(iso => NOMS_DIA[dsem(iso)] + ", " + esc(enllista(PG.mercats(iso)))).join(" · ") + "</p>" : "");
   };
   const llunaHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna" role="img" aria-label="' + f.n + '" title="' + f.n + " (" + f.hora + ')">' + f.i + "</span>" : ""; };
+  // Amb l'hora escrita al costat (mes i setmana): al mòbil no es pot passar el ratolí per sobre
+  const llunaHoraHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna-h" title="' + f.n + " (" + f.hora + ')"><small>' + f.hora + "</small>" + llunaHTML(iso) + "</span>" : ""; };
   function agendaHTML(agVista) {
     const agFocus = focus;
     const avui = avuiISO(), a = AG();
@@ -2138,7 +2144,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         for (let i = 0; i < 5; i++) {
           const iso = suma(dl, i), fora = iso.slice(5, 7) !== z(m);
           const llista = mapa[iso] || [], marca = marquesDia(iso)[0];
-          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 || esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia"><span class="dset">' + majus(NOMS_DIA[dsem(iso)]) + " </span>" + Number(iso.slice(8)) + "</span>" + llunaHTML(iso) + santHTML(iso) + efemHTML(iso) + festesHTML(iso) +
+          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 || esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia"><span class="dset">' + majus(NOMS_DIA[dsem(iso)]) + " </span>" + Number(iso.slice(8)) + "</span>" + llunaHoraHTML(iso) + santHTML(iso) + efemHTML(iso) + festesHTML(iso) +
             (marca && !fora ? '<span class="marca">' + esc(marca) + "</span>" : "") +
             llista.map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc((e.hora ? e.hora + (e.horaFi ? "–" + e.horaFi : "") + " " : "") + e.titol + (e.lloc ? " · " + e.lloc : "")) + '">' + esc((e.hora ? e.hora + " " : "") + e.titol) + "</span>").join("") +
             // 21.11.2026: també es pot escriure als dies del mes del costat que surten a la graella (p. ex. de l'01.12 al 04.12 a la vista de novembre)
@@ -2161,7 +2167,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         '<div class="ag-afegir"><input type="text" id="agNouHabit" maxlength="40" placeholder="Nou hàbit (p. ex. llegir)"><button type="button" class="boto clar" data-agb="nouhabit">+</button></div>' +
         '<h4>📝 Notes</h4><textarea rows="4" data-agc="notes" placeholder="Notes de la setmana…">' + esc(s.notes) + "</textarea></div>";
       // Blocs horaris
-      h += '<div class="ag-blocs"><table><thead><tr><th></th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); return '<th class="' + (iso === avui ? "avui" : "") + (esNoLectiu(iso) ? " nolectiu" : "") + '" data-dia="' + iso + '" title="Obre el dia" style="cursor:pointer">' + inicialDia(i) + " " + Number(iso.slice(8)) + llunaHTML(iso) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      h += '<div class="ag-blocs"><table><thead><tr><th></th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); return '<th class="' + (iso === avui ? "avui" : "") + (esNoLectiu(iso) ? " nolectiu" : "") + '" data-dia="' + iso + '" title="Obre el dia" style="cursor:pointer">' + inicialDia(i) + " " + Number(iso.slice(8)) + llunaHoraHTML(iso) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         '<tr><th class="hora" title="Tot el dia">Dia</th>' + [0, 1, 2, 3, 4].map(i => { const iso = suma(dl, i); const marca = marquesDia(iso); return '<td class="' + (esNoLectiu(iso) ? "nolectiu" : "") + '">' + santHTML(iso) + efemHTML(iso) + festesHTML(iso) + mercatsHTML(iso) + marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("") + (mapa[iso] || []).filter(e => !e.hora).map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc(e.titol) + '">' + esc(e.titol) + "</span>").join("") + "</td>"; }).join("") + "</tr>";
       HORES.forEach(hh => {
         h += '<tr><th class="hora">' + hh + ":00</th>";
