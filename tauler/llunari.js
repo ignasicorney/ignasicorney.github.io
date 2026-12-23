@@ -1,7 +1,7 @@
 // =============================================================================
 // LLUNARI: LA LLUNA SEGONS LA TRADICIÓ I LA BIODINÀMICA — Bitàcola · 23.12.2026
 // La posició de la Lluna es calcula aquí mateix (Meeus, cap. 47, abreujat); no surt de cap almanac ni web.
-// Les regles són un resum propi, contrastat (23.12.2026) amb el Lunario 2025 de Michel Gros i el calendari biodinàmic
+// Les regles són un resum propi, contrastat (23.12.2026) amb els Lunario 2013 i 2025 de Michel Gros i el calendari biodinàmic
 // 2023 de Maria Thun: hi quadren els signes, les constel·lacions, l'ascendent/descendent, el perigeu i els nodes.
 // Es carrega després de sants.js.
 // =============================================================================
@@ -72,10 +72,14 @@
   const NOTA = '<p class="font">Tradició popular i biodinàmica, no consell mèdic. La gran majoria d\'estudis, alguns amb milers de pacients, no han trobat que la Lluna influeixi en el resultat de les operacions: la data l\'ha de decidir el metge o el dentista, i no s\'ha d\'ajornar res per la Lluna. Regles resumides del Lunario de Michel Gros i del calendari biodinàmic de Maria Thun, amb la Lluna calculada per a cada any; els almanacs hi afegeixen els aspectes dels planetes, que aquí no hi són.</p>';
   const P = (t, x) => '<p><span class="hort-t">' + t + "</span>" + x + "</p>";
 
+  // Dents (deduït del quadre del Lunario 2013: depèn del signe, no de la fase) · ungles, durícies i operacions (text del mateix llibre)
+  const EXTR = [5, 6, 9, 10], IMPL = [4, 5, 6, 8], DENT_NO = [7, 11], UNGLA = [1, 2, 5, 6, 9, 10];
+  // Dies que el Lunario evita per operar: la lluna plena i els dies del costat, i la lluna nova i els tres dies d'abans
+  const evitaOp = iso => [-1, 0, 1].some(n => creix(sum(iso, n)) === "plena") || [0, 1, 2, 3].some(n => creix(sum(iso, n)) === "nova");
   function diaHTML(iso) {
     const d = dia(iso), c = creix(iso), T = k => TIPUS[CONST[k][2]];
     const mateix = d.cc && CONST[d.cc.a][2] === CONST[d.con][2];
-    const org = T(d.con).i + " Dia de sembrar i treballar plantes de <b>" + T(d.con).n + "</b> (" + T(d.con).q + "), Lluna a la constel·lació de " + CONST[d.con][1] +
+    const org = T(d.con).i + " Dia de sembrar i treballar plantes " + (T(d.con).n === "arrel" ? "d'" : "de ") + "<b>" + T(d.con).n + "</b> (" + T(d.con).q + "), Lluna a la constel·lació de " + CONST[d.con][1] +
       (d.cc && !mateix ? ", fins a les " + local(d.cc.t).h + "; després, " + T(d.cc.a).i + " <b>" + T(d.cc.a).n + "</b> (" + T(d.cc.a).q + "), a " + CONST[d.cc.a][1] : "") + ".";
     const nomA = x => x ? "ascendent" : "descendent", fer = x => x ? "empeltar i collir fruita i verdura de fulla" : "plantar, trasplantar, podar, adobar i collir arrels";
     const asc = "Lluna <b>" + nomA(d.asc) + "</b>: bona per " + fer(d.asc) + (d.ca ? ". A partir de les " + local(d.ca.t).h + ", <b>" + nomA(d.ca.a) + "</b>: " + fer(d.ca.a) : "") + ".";
@@ -89,33 +93,50 @@
     if (c === "minvant") cab.push(up ? "bon dia per fer-se la <b>permanent</b>" : "també per fer-se la <b>permanent</b>");
     if (!up && tp === 0) cab.push("bon dia per <b>enfortir-los</b> (Maria Thun)");
     const cabT = (cab.length ? cab.join("; ") : "cap indicació especial") + (d.evita.length ? ". Aquest dia, però, hi ha hores que val més evitar (perigeu o node)" : "");
-    const dep = !up && tp === 1 ? "<b>Depilació:</b> bon dia (flor i descendent)." : "<b>Depilació:</b> no és dels dies indicats (flor i descendent).";
-    const ung = "<b>Ungles:</b> " + (c === "minvant" ? "bon moment (minvant)." : "la tradició prefereix la minvant.");
+    const S2 = signe(M), min = c === "minvant";
+    const dep = "<b>Depilació:</b> " + (up ? "millor esperar la lluna descendent." : min ? "molt bon dia (descendent i minvant): el pèl triga més a sortir." : "bon dia (descendent).");
+    const ung = "<b>Ungles:</b> " + (min && UNGLA.includes(S2) && !d.evita.length ? "bon dia per tallar-les i que quedin fortes." : "no és dels dies indicats (minvant, amb la Lluna en signe de terra o d'aire).") +
+      (min && [1, 9].includes(S2) ? "<br><b>Durícies i ulls de poll:</b> bon dia." : "");
+    const pell = "<b>Neteja de la pell:</b> " + (up ? "millor amb la descendent." : "bon dia (descendent).") + "<br><b>Massatge:</b> " + (c === "creixent" && up ? "ideal si és vigoritzant." : min && !up ? "ideal si és relaxant." : "sense cap indicació especial.");
+    const den = [];
+    if (EXTR.includes(S2)) den.push("bon dia per <b>treure una dent o matar el nervi</b>");
+    if (S2 === 1) den.push("bon dia per treure una dent o matar el nervi <b>només a dalt</b>; res a la mandíbula de baix");
+    if (IMPL.includes(S2)) den.push((S2 === 5 || S2 === 6 ? "molt bon dia" : "bon dia") + " per a <b>implants i corones</b>");
+    if (S2 === 0) den.push("s'evita tocar la mandíbula de dalt");
+    if (DENT_NO.includes(S2)) den.push("dia que més val evitar");
+    const denT = (den.join("; ") || "dia neutre") + (d.evita.length ? ". Hi ha hores a evitar (perigeu o node)" : "") + ". " + zod;
+    const op = [];
+    if (evitaOp(iso)) op.push("dia que el Lunari evita (a tocar de la lluna plena o de la nova)");
+    else op.push(min ? (up ? "minvant i ascendent, el que el Lunari prefereix" : "minvant, que el Lunari prefereix") : "creixent; el Lunari prefereix la minvant");
+    if (d.evita.length) op.push("hi ha hores a evitar (perigeu o node)");
     return '<div class="hort-g">' +
       P("🌱 Hort i jardí", org + "<br>" + asc + (d.evita.length ? "<br>⚠️ Millor no treballar l'hort unes hores abans i després: " + d.evita.join(" i ") + "." : "")) +
       P("✂️ Cabells", "Lluna <b>" + c + "</b> i <b>" + nomA(up) + "</b>: " + cabT + ".") +
       P("💅 Ungles i depilació", dep + "<br>" + ung) +
-      P("🦷 Dentista", "S'eviten Àries i Taure, els signes de les mandíbules; la tradició popular prefereix la minvant. " + fase + " " + zod + ".") +
-      P("🏥 Operacions", "No s'opera la part del cos del signe on és la Lluna; la tradició popular prefereix la minvant. " + fase + " " + zod + ".") +
+      P("🧴 Pell i massatges", pell) +
+      P("🦷 Dentista", denT[0].toUpperCase() + denT.slice(1) + ".") +
+      P("🏥 Operacions", (x => x[0].toUpperCase() + x.slice(1))(op.join("; ")) + ". No s'opera la part del cos del signe on és la Lluna. " + zod + ".") +
       "</div>" + NOTA;
   }
   function mesHTML(primer) {
     const dies = []; for (let d = primer; d.slice(0, 7) === primer.slice(0, 7); d = sum(d, 1)) dies.push(d);
-    const mi = trams(dies, d => creix(d) === "minvant");
+    
     // A migdia, perquè cada dia compti un sol cop
     const mig = d => inici(d) + 12 * H, tip = k => trams(dies, d => CONST[constel(mig(d))][2] === k);
     const ev = dies.filter(d => dia(d).evita.length).map(d => ap(dm(d)));
-    const dent = trams(dies, d => creix(d) === "minvant" && ![0, 1].includes(signe(mig(d))));
+    const sg = (l, f) => trams(dies, d => l.includes(signe(mig(d))) && (!f || creix(d) === f));
     const T2 = d => CONST[constel(mig(d))][2], qui = (f, u, k) => trams(dies, d => (!f || creix(d) === f) && puja(mig(d)) === u && (k === undefined || T2(d) === k));
     return '<div class="hort-g">' +
       P("🌱 Hort: feines", "<b>Empeltar i collir fruita i verdura de fulla</b> (ascendent): " + trams(dies, d => puja(mig(d))) + ".<br><b>Plantar, trasplantar, podar i adobar</b> (descendent): " + trams(dies, d => !puja(mig(d))) + "." +
         (ev.length ? "<br><b>Dies amb hores a evitar</b> (nodes i perigeu): " + llista(ev) + "." : "")) +
       P("🌿 Hort: què sembrar", TIPUS.map((t, k) => t.i + " <b>" + t.n[0].toUpperCase() + t.n.slice(1) + ":</b> " + tip(k) + ".").join("<br>")) +
       P("✂️ Cabells", "<b>Creixement ràpid i tenyir</b> (creixent i ascendent): " + qui("creixent", true) + ".<br><b>Creixement lent i puntes obertes</b> (minvant i descendent): " + qui("minvant", false) +
-        ".<br><b>Fàcils de pentinar</b> (creixent i descendent): " + qui("creixent", false) + ".<br><b>Permanent</b> (minvant): " + mi + ".<br><b>Enfortir-los</b> (arrel i descendent): " + qui("", false, 0) + ".") +
-      P("💅 Ungles i depilació", "<b>Depilació</b> (flor i descendent): " + qui("", false, 1) + ".<br><b>Ungles</b> (minvant): " + mi + ".") +
-      P("🦷 Dentista", "<b>Minvant, sense Àries ni Taure:</b> " + dent + ".") +
-      P("🏥 Operacions", "No s'opera la part del cos del signe on és la Lluna (surt a la vista del dia); la tradició popular prefereix la minvant.") +
+        ".<br><b>Fàcils de pentinar</b> (creixent i descendent): " + qui("creixent", false) + ".<br><b>Permanent, els millors dies</b> (minvant, en Taure o Verge): " + sg([1, 5], "minvant") + ".<br><b>Enfortir-los</b> (arrel i descendent): " + qui("", false, 0) + ".") +
+      P("💅 Ungles i depilació", "<b>Depilació, els millors dies</b> (minvant i descendent): " + qui("minvant", false) + ".<br><b>Depilació, dies bons</b> (creixent i descendent): " + qui("creixent", false) +
+        ".<br><b>Ungles fortes</b> (minvant, signes de terra o d'aire): " + trams(dies, d => creix(d) === "minvant" && UNGLA.includes(signe(mig(d))) && !dia(d).evita.length) + ".<br><b>Durícies i ulls de poll</b> (minvant, Taure o Capricorn): " + sg([1, 9], "minvant") + ".") +
+      P("🦷 Dentista", "<b>Treure dents o matar el nervi:</b> " + sg(EXTR) + ".<br><b>Només a dalt:</b> " + sg([1]) + ".<br><b>Implants i corones:</b> " + sg(IMPL) + "; els millors, " + sg([5, 6]) + ".<br><b>Més val evitar:</b> " + sg(DENT_NO) + ".") +
+      P("🧴 Pell i massatges", "<b>Neteja de la pell</b> (descendent): " + trams(dies, d => !puja(mig(d))) + ".<br><b>Massatge vigoritzant</b> (creixent i ascendent): " + qui("creixent", true) + ".<br><b>Massatge relaxant</b> (minvant i descendent): " + qui("minvant", false) + ".") +
+      P("🏥 Operacions", "El Lunari prefereix la minvant i ascendent, i evita la lluna plena i els dies del costat, la nova i els tres dies d'abans, el perigeu i els nodes. No s'opera la part del cos del signe on és la Lluna. El detall surt a la vista del dia.") +
       "</div>" + NOTA;
   }
   window.Llunari = { diaHTML, mesHTML, dia, pos, constel, puja };
