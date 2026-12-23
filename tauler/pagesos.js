@@ -11,18 +11,19 @@
   ];
   // Quan: "7" (dia fix) · "dg1" (primer diumenge), "ds2" (segon dissabte) · "~25" (diumenge més proper al 25)
   //       "ult" (última setmana) · "P+7" (dies després de Pasqua, sense mes)
+  //       "=2027-07-10" (només aquell any: Fonteta, Vulpellac i Corçà van amb la festa local que ha passat l'Ignasi, no amb la data del llibre)
   const FESTES = [
     [1, "7", "Verges"], [1, "22", "Regencós"], [1, "22", "Rupià"],
     [5, "dg2", "Cruïlles"],
     [6, "24", "Foixà"], [6, "24", "Palamós"], [6, "29", "Begur"], [6, "29", "Calella de Palafrugell"],
-    [7, "17", "Fonteta"], [7, "20", "Palafrugell"], [7, "20", "Rupià"], [7, "22", "Ullà"], [7, "24", "Santa Cristina d'Aro"],
+    [7, "=2027-07-10", "Fonteta"], [7, "20", "Palafrugell"], [7, "20", "Rupià"], [7, "22", "Ullà"], [7, "24", "Santa Cristina d'Aro"],
     [7, "26", "L'Estartit"], [7, "30", "Gualta"], [7, "ds1", "Fontanilles"], [7, "dg1", "Ultramort"], [7, "ds2", "Calonge"],
     [8, "1", "Parlavà"], [8, "1", "Sant Feliu de Guíxols"], [8, "6", "Peratallada"], [8, "10", "Ullastret"],
     [8, "15", "La Bisbal d'Empordà"], [8, "15", "Platja d'Aro"], [8, "15", "La Tallada d'Empordà"], [8, "15", "Tamariu"],
-    [8, "20", "Vulpellac"], [8, "25", "Torroella de Montgrí"], [8, "dg1", "Pals"], [8, "~25", "Monells"], [8, "ult", "Llafranc"],
+    [8, "=2027-08-19", "Vulpellac"], [8, "25", "Torroella de Montgrí"], [8, "dg1", "Pals"], [8, "~25", "Monells"], [8, "ult", "Llafranc"],
     [9, "1", "Sant Antoni de Calonge"], [9, "1", "Torrent"], [9, "8", "Castell d'Aro"], [9, "12", "Colomers"],
     [9, "dg2", "Verges"], [9, "dg3", "Begur"], [9, "dg3", "Palamós (barri de Sant Joan)"], [9, "~21", "Vall-llobrega"],
-    [10, "dg1", "Corçà"],
+    [9, "=2027-09-27", "Corçà"],
     [11, "11", "Calonge"], [11, "~11", "Jafre"],
     [12, "10", "Ultramort"],
     [0, "P+7", "Castell d'Aro"], [0, "P+49", "Palafrugell (Festes de Primavera)"], [0, "P+56", "La Pera"]
@@ -40,6 +41,7 @@
   }
   function dies(y, m, q) {
     let r;
+    if (q[0] === "=") return q.slice(1, 5) === String(y) ? [Date.parse(q.slice(1) + "T00:00:00Z")] : [];
     if (/^\d+$/.test(q)) return [Date.UTC(y, m - 1, +q)];
     if ((r = /^P\+(\d+)$/.exec(q))) return [pasqua(y) + r[1] * DIA];
     if ((r = /^(ds|dg)(\d)$/.exec(q))) { const t = Date.UTC(y, m - 1, 1); return [t + (((r[1] === "ds" ? 5 : 6) - setm(t) + 7) % 7 + 7 * (r[2] - 1)) * DIA]; }
