@@ -103,6 +103,8 @@ body.pissarra .paraula-gran{font-size:3.2rem}
 <script src="../torns.js"></script>
 <script src="dades-1.js"></script>
 <script src="dades-2.js"></script>
+<script src="dades-3.js"></script>
+<script src="../dades/mapas.js"></script>
 <script src="../dades/dictados.js"></script>
 </head>
 <body>
@@ -118,6 +120,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
     <button type="button" class="pastilla" data-v="prova">🎯 Prueba de nivel</button>
     <button type="button" class="pastilla" data-v="errors">🔁 Mis errores</button>
     <button type="button" class="pastilla" data-v="progres">📈 Mi progreso</button>
+    <a class="pastilla" href="../repaso/" style="text-decoration:none">🗺️ Mapas y fichas</a>
     <button type="button" class="pastilla" data-v="seg" id="navSeg" hidden>👩‍🏫 Seguimiento</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa y letra grande" style="margin-left:auto">⛶ Pizarra</button>
   </div>
@@ -129,7 +132,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
 "use strict";
 const { $, esc, barreja, tria } = E;
 const UNIDADES = ORTO.unidades.slice();
-const TXT = { id: "txt", ic: "📝", t: "Textos para corregir (Tristes armas)", reales: [], items: [], reglas: [], textos: ORTO.textos,
+const TXT = { id: "txt", ic: "📝", t: "Textos para corregir (Tristes armas y repaso)", reales: [], items: [], reglas: [], textos: ORTO.textos,
   teoria: "<p>Respuestas de reflexión sobre <i>Tristes armas</i> con las mismas faltas que habéis hecho vosotros. Cada texto tiene varias. Toca cada palabra incorrecta, escríbela bien y comprueba.</p><p>Es el ejercicio más parecido a lo que te pasará en un examen: aquí nadie te dice qué tipo de falta buscar.</p>" };
 UNIDADES.push(TXT);
 const uDe = (id) => UNIDADES.find((u) => u.id === id);
@@ -149,6 +152,13 @@ const PISTA = {
   encl: "Pronombres pegados sin guion; tilde si la palabra queda esdrújula: explicándoles.",
   verb: "haber impersonal en singular (había, hubo); tú fuiste; haya; sentaos; pusiese, elegiría.",
   hom: "Mira el significado: rebelarse/revelar, tuvo/tubo, vaya/valla, cayó/calló, haya/halla.",
+  hia: "Vocal cerrada tónica junto a abierta: tilde siempre (baúl, reúne). ui, iu: diptongo, sin tilde (ruido).",
+  comp: "Una sola palabra: reglas generales. Con guion, cada parte la suya. -mente: como el adjetivo.",
+  lly: "-illo, -illa con ll. Pasados de verbos sin ll ni y, con y: oyó, cayó, leyó, huyó.",
+  dzc: "Haz el plural: redes → red, peces → pez. -cción si hay -ct- en la familia (director → dirección).",
+  mnx: "m ante p, b; n ante v, f. No existe mm. Con s: espontáneo, estricto, estructura.",
+  par: "Las dos palabras existen: piensa en el significado de la frase.",
+  punt: "Nunca coma entre sujeto y verbo. Siempre coma para llamar a alguien.",
   txt: "Revisa tildes, b/v, h, letras catalanas y mayúsculas."
 };
 const TIPUS = {
@@ -332,8 +342,9 @@ function pintaInici(v) {
     '<button type="button" class="gran-b" data-a="mezcla"><b>🎲 Mezcla de todo</b><span>' + V.n + " preguntas de todas las unidades y de todos los tipos.</span></button></div>";
   h += '<h3 style="margin:6px 0 8px">Unidades <span class="petit">· cada una con teoría y siete tipos de ejercicios</span></h3><div class="unitats">';
   UNIDADES.forEach((u, i) => {
+    if (u.rep && !UNIDADES[i - 1].rep) h += '</div><h3 style="margin:16px 0 8px">Repaso de 4.º <span class="petit">· no cuenta en la prueba de nivel</span></h3><div class="unitats">';
     const d = domini(u.id);
-    const mida = u.id === "txt" ? u.textos.length + " textos con " + u.textos.reduce((s, t) => s + (t.match(/\{/g) || []).length, 0) + " faltas" : u.items.length + " palabras · " + u.reglas.length + " preguntas de teoría";
+    const mida = !u.items.length && u.id !== "txt" ? u.reglas.length + " preguntas" : u.id === "txt" ? u.textos.length + " textos con " + u.textos.reduce((s, t) => s + (t.match(/\{/g) || []).length, 0) + " faltas" : u.items.length + " palabras · " + u.reglas.length + " preguntas de teoría";
     h += '<button type="button" class="unitat" data-u="' + u.id + '"><span class="ic">' + u.ic + '</span><span class="tt">' + (i + 1) + ". " + esc(u.t) + '</span><span class="mini">' + mida + (d && d.fets ? " · dominas el " + d.pc + " %" : "") + "</span>" +
       (d ? '<span class="barra"><i style="width:' + d.pc + '%"></i></span>' : "<span></span>") + "</button>";
   });
@@ -352,6 +363,7 @@ function pintaUnitat(v) {
   const u = uDe(V.u), d = domini(u.id), te = !!VEU;
   let h = '<div class="fila-q"><button type="button" class="boto clar" id="bTorna">← Unidades</button><span class="petit">' + (d ? "Dominas " + d.pc + " % · has practicado " + d.fets + " de " + d.n + " palabras" : "") + "</span></div>";
   h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
+  Mapas.per("4", u.id).forEach((m) => { h += '<details open style="margin-top:8px"><summary><b>🗺️ Mapa mental: ' + esc(m.t) + "</b></summary>" + Mapas.html(m) + '<a class="petit" href="../repaso/#' + m.id + '">Verlo en grande o imprimirlo</a></details>'; });
   if (u.reales.length) h += '<h4>✏️ Errores reales de la clase</h4><div class="reals">' + u.reales.map((r) => '<span class="real"><s>' + esc(r[0]) + "</s> → <b>" + esc(r[1]) + "</b></span>").join("") + "</div>";
   const dics = ((window.DICTADOS || {}).textos || []).filter((x) => x.n !== "taller1" && x.u.includes(u.id));
   if (dics.length) h += '<h4>✒️ Dictados con estas palabras</h4><div class="reals">' + dics.map((x) => '<a class="real" href="../dictados/#d-' + x.id + '">' + esc(x.titulo) + " · " + esc((DICTADOS.niveles.find((n) => n.id === x.n) || {}).nom || "") + "</a>").join("") + "</div>";
@@ -359,7 +371,7 @@ function pintaUnitat(v) {
   h += '<div class="carta" style="margin-top:12px"><div class="fila-q"><h3 style="margin:0">Practica</h3>' + selN() + "</div><div class=\"tipus\">";
   const tps = u.id === "txt" ? ["text"] : ["tria", "forat", "escriu", "caza", "dictat", "frase", "regla", "mezcla"];
   tps.forEach((k) => {
-    const off = (ESCOLTA.includes(k) && !te) || (k === "regla" && !u.reglas.length);
+    const off = (ESCOLTA.includes(k) && !te) || (k === "regla" && !u.reglas.length) || (k !== "regla" && k !== "text" && !u.items.length);
     h += '<button type="button" data-k="' + k + '"' + (off ? " disabled" : "") + "><b>" + TIPUS[k].nom + "</b><span>" + (off && ESCOLTA.includes(k) ? "Este navegador no tiene voz en castellano." : TIPUS[k].desc) + "</span></button>";
   });
   h += "</div></div>";
@@ -437,7 +449,7 @@ function pintaSessio(v) {
     });
     h += "</p>" + (fet ? "" : '<div class="peu"><span class="petit">Si te equivocas de palabra, vuelve a dejarla como estaba.</span><button class="boto" id="bOk" type="button">Comprobar</button></div>');
   }
-  if (fet) h += '<div class="retro ' + (S.resp.ok ? "ok" : "mal") + '">' + S.resp.msg + '<span class="pista">💡 ' + esc(q.e || PISTA[q.u] || "") + '</span></div><div class="peu"><span></span><button class="boto" id="bSeg" type="button">' + (S.i + 1 < S.qs.length ? "Siguiente →" : "Ver resultado") + "</button></div>";
+  if (fet) h += '<div class="retro ' + (S.resp.ok ? "ok" : "mal") + '">' + S.resp.msg + '<span class="pista">💡 ' + esc(q.e || PISTA[q.u] || "") + '</span>' + (!S.resp.ok && !S.cfg.prova && !S.cfg.directe ? Mapas.per("4", q.u).map((m) => '<details style="margin-top:6px"><summary>🗺️ Ver el mapa: ' + esc(m.t) + "</summary>" + Mapas.html(m) + "</details>").join("") : "") + '</div><div class="peu"><span></span><button class="boto" id="bSeg" type="button">' + (S.i + 1 < S.qs.length ? "Siguiente →" : "Ver resultado") + "</button></div>";
   h += "</div>";
   v.innerHTML = h;
   $("bSurt").addEventListener("click", () => { if (!S.fi && S.i > 0 && !confirm("¿Salir de la tanda? Se perderá lo que llevas.")) return; V.S = null; V.vista = S.cfg.tornaA || (S.cfg.ids && S.cfg.ids.length === 1 ? "unitat" : "inici"); pinta(); });
@@ -546,7 +558,7 @@ function pintaFinal(v) {
 // ------------------------------------------------------------------- prova de nivell
 function comencaProva() {
   const qs = [];
-  UNIDADES.filter((u) => u.items.length).forEach((u) => {
+  UNIDADES.filter((u) => u.items.length && !u.rep).forEach((u) => {   // les unitats de repàs (rep) no hi entren: la nota es pot comparar amb les anteriors
     const its = barreja(triaItems(ITEMS[u.id], 6)).slice(0, 2);
     its.forEach((it, i) => qs.push(fesPregunta(it, i === 0 ? "escriu" : tria(["tria", "forat", "caza"]))));
   });
@@ -601,7 +613,7 @@ function lligaTreball(v) {
 }
 function pintaProva(v) {
   const P = EST.prova;
-  let h = '<div class="carta"><h2 style="margin-top:0">🎯 Prueba de nivel</h2><p>28 preguntas: dos de cada unidad, casi todas de escribir. Sirve para medir cómo mejoras: hazla ahora y repítela cada semana. Las preguntas cambian cada vez.</p><button type="button" class="boto" id="bProva">Empezar la prueba</button></div>';
+  let h = '<div class="carta"><h2 style="margin-top:0">🎯 Prueba de nivel</h2><p>28 preguntas: dos de cada una de las 14 primeras unidades, casi todas de escribir. Sirve para medir cómo mejoras: hazla ahora y repítela cada semana. Las preguntas cambian cada vez.</p><button type="button" class="boto" id="bProva">Empezar la prueba</button></div>';
   h += blocTreball();
   if (P.length) h += '<div class="carta" style="margin-top:12px"><h3 style="margin-top:0">Tus pruebas</h3>' + grafic(P) + '<table class="seg-t" style="margin-top:8px"><tr><th>Fecha</th><th>Nota</th></tr>' + P.slice().reverse().map((p) => "<tr><td>" + data(p.d) + '</td><td class="' + clN(p.nota) + '">' + coma(p.nota) + "</td></tr>").join("") + "</table></div>";
   v.innerHTML = h; lligaTreball(v);

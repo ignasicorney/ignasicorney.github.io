@@ -102,6 +102,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
 <script src="../directe.js"></script>
 <script src="../torns.js"></script>
 <script src="dades.js"></script>
+<script src="../dades/mapas.js"></script>
 <script src="../dades/dictados.js"></script>
 </head>
 <body>
@@ -117,6 +118,7 @@ body.pissarra .paraula-gran{font-size:3.2rem}
     <button type="button" class="pastilla" data-v="prova">🎯 Prueba de nivel</button>
     <button type="button" class="pastilla" data-v="errors">🔁 Mis errores</button>
     <button type="button" class="pastilla" data-v="progres">📈 Mi progreso</button>
+    <a class="pastilla" href="../repaso/" style="text-decoration:none">🗺️ Mapas y fichas</a>
     <button type="button" class="pastilla" data-v="seg" id="navSeg" hidden>👩‍🏫 Seguimiento</button>
     <button class="boto clar bPissarra" id="bPissarra" type="button" title="Pantalla completa y letra grande" style="margin-left:auto">⛶ Pizarra</button>
   </div>
@@ -349,6 +351,7 @@ function pintaUnitat(v) {
   const u = uDe(V.u), d = domini(u.id), te = !!VEU;
   let h = '<div class="fila-q"><button type="button" class="boto clar" id="bTorna">← Unidades</button><span class="petit">' + (d ? "Dominas " + d.pc + " % · has practicado " + d.fets + " de " + d.n + " palabras" : "") + "</span></div>";
   h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
+  Mapas.per("1", u.id).forEach((m) => { h += '<details open style="margin-top:8px"><summary><b>🗺️ Mapa mental: ' + esc(m.t) + "</b></summary>" + Mapas.html(m) + '<a class="petit" href="../repaso/#' + m.id + '">Verlo en grande o imprimirlo</a></details>'; });
   if (u.reales.length) h += '<h4>✏️ Errores reales de la clase</h4><div class="reals">' + u.reales.map((r) => '<span class="real"><s>' + esc(r[0]) + "</s> → <b>" + esc(r[1]) + "</b></span>").join("") + "</div>";
   const dics = ((window.DICTADOS || {}).textos || []).filter((x) => (x.n === "taller1" || x.n === "1eso") && x.u.includes(u.id));
   if (dics.length) h += '<h4>✒️ Dictados con estas palabras</h4><div class="reals">' + dics.map((x) => '<a class="real" href="../dictados/#d-' + x.id + '">' + esc(x.titulo) + " · " + esc((DICTADOS.niveles.find((n) => n.id === x.n) || {}).nom || "") + "</a>").join("") + "</div>";
@@ -434,7 +437,7 @@ function pintaSessio(v) {
     });
     h += "</p>" + (fet ? "" : '<div class="peu"><span class="petit">Si te equivocas de palabra, vuelve a dejarla como estaba.</span><button class="boto" id="bOk" type="button">Comprobar</button></div>');
   }
-  if (fet) h += '<div class="retro ' + (S.resp.ok ? "ok" : "mal") + '">' + S.resp.msg + '<span class="pista">💡 ' + esc(q.e || PISTA[q.u] || "") + '</span></div><div class="peu"><span></span><button class="boto" id="bSeg" type="button">' + (S.i + 1 < S.qs.length ? "Siguiente →" : "Ver resultado") + "</button></div>";
+  if (fet) h += '<div class="retro ' + (S.resp.ok ? "ok" : "mal") + '">' + S.resp.msg + '<span class="pista">💡 ' + esc(q.e || PISTA[q.u] || "") + '</span>' + (!S.resp.ok && !S.cfg.prova && !S.cfg.directe ? Mapas.per("1", q.u).map((m) => '<details style="margin-top:6px"><summary>🗺️ Ver el mapa: ' + esc(m.t) + "</summary>" + Mapas.html(m) + "</details>").join("") : "") + '</div><div class="peu"><span></span><button class="boto" id="bSeg" type="button">' + (S.i + 1 < S.qs.length ? "Siguiente →" : "Ver resultado") + "</button></div>";
   h += "</div>";
   v.innerHTML = h;
   $("bSurt").addEventListener("click", () => { if (!S.fi && S.i > 0 && !confirm("¿Salir de la tanda? Se perderá lo que llevas.")) return; V.S = null; V.vista = S.cfg.tornaA || (S.cfg.ids && S.cfg.ids.length === 1 ? "unitat" : "inici"); pinta(); });

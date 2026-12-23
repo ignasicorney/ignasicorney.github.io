@@ -265,7 +265,7 @@ async function carregaJSON(nom) { if (!DADES[nom]) DADES[nom] = await (await fet
 async function carregaTemes() {
   const bancs = await carregaJSON("bancs.json");
   // Un nivell pot dur grup (curs) i id antic: [nom, preguntes, grup, idAntic]. Els grups es mostren com a subapartats dins del bloc.
-  TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, nivells: b.nivells.map((n) => (n[2] ? n[2] + " · " : "") + n[0]), curts: b.nivells.map((n) => n[0]), grups: b.nivells.map((n) => n[2] || ""), fes: (niv, n) => preguntesBanc(b, niv, n) }));
+  TEMES = bancs.map((b) => ({ id: b.id, ll: b.ll, titol: b.titol, ic: b.ic, eines: b.eines, nivells: b.nivells.map((n) => (n[2] ? n[2] + " · " : "") + n[0]), curts: b.nivells.map((n) => n[0]), grups: b.nivells.map((n) => n[2] || ""), fes: (niv, n) => preguntesBanc(b, niv, n) }));
   // Àlies amagats per als ids antics (tasques ja assignades amb «es-orto4», enllaços ?tema=…)
   bancs.forEach((b) => {
     const antics = {};
@@ -277,7 +277,7 @@ async function carregaTemes() {
   TEMES.push({ id: "es-oracion", ll: "es", titol: "Análisis de la oración simple", ic: "🔎", eines: [["🌳 Analiza tú la oración", "../sintaxi/"]], nivells: ["Nivel 1: sujeto, CD, CI, atributo y CC", "Nivel 2: régimen, predicativo y agente", "Nivel 3: impersonales y valores de «se»", "Nivel 4: clasificación de oraciones", "Repaso: todo mezclado"], fes: preguntesSintaxi });
   TEMES.push({ id: "es-literatura", ll: "es", titol: "Literatura: autores y obras", ic: "📚", nivells: ["Autores y obras", "Épocas y movimientos"], fes: (niv, n) => preguntesLit("es", niv, n) });
   TEMES.push({ id: "ca-literatura", ll: "ca", titol: "Literatura: autors i obres", ic: "📚", nivells: ["Autors i obres", "Èpoques i moviments"], fes: (niv, n) => preguntesLit("ca", niv, n) });
-  const ordre = ["es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-conectores", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-verbs", "ca-accentuacio", "ca-ortografia", "ca-connectors", "ca-dialectes", "ca-literatura"];
+  const ordre = ["es-repaso4", "es-verbos", "es-acentuacion", "es-ortografia", "es-categorias", "es-oracion", "es-sintaxis", "es-conectores", "es-lenguas", "es-figuras", "es-generos", "es-literatura", "ca-verbs", "ca-accentuacio", "ca-ortografia", "ca-connectors", "ca-dialectes", "ca-literatura"];
   TEMES.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
   // Cap pregunta repetida dins d'una partida, sigui quin sigui el tema
   TEMES.forEach((t) => { const fes = t.fes; t.fes = async (niv, n) => { const vistes = new Set(); return (await fes(niv, n * 2)).filter((q) => { const k = q.p + "|" + q.o[q.c]; return !vistes.has(k) && vistes.add(k); }).slice(0, n); }; });
