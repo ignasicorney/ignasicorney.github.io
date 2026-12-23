@@ -362,8 +362,10 @@ function lligaN() { const s = $("selN"); if (s) s.addEventListener("change", () 
 
 function pintaUnitat(v) {
   const u = uDe(V.u), d = domini(u.id), te = !!VEU;
+  // 23.12.2026: la teoria s'obre sola si és un tema que encara ha de treballar segons la prova de nivell (abans quedava plegada)
+  const est = estatAra(), fluixa = !!(est && est.u.some((x) => x.k === u.id && araU(x) < 80));
   let h = '<div class="fila-q"><button type="button" class="boto clar" id="bTorna">← Unidades</button><span class="petit">' + (d ? "Dominas " + d.pc + " % · has practicado " + d.fets + " de " + d.n + " palabras" : "") + "</span></div>";
-  h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
+  h += '<div class="carta"><h2 style="margin:0 0 6px">' + u.ic + " " + esc(u.t) + '</h2><div class="teoria"><details' + (d && d.fets && !fluixa ? "" : " open") + '><summary><b>📘 Teoría</b> (léela antes de practicar)</summary><div class="taula-ample">' + u.teoria + "</div></details>";
   Mapas.per("4", u.id).forEach((m) => { h += '<details open style="margin-top:8px"><summary><b>🗺️ Mapa mental: ' + esc(m.t) + "</b></summary>" + Mapas.html(m) + '<a class="petit" href="../repaso/#' + m.id + '">Verlo en grande o imprimirlo</a></details>'; });
   if (u.reales.length) h += '<h4>✏️ Errores reales de la clase</h4><div class="reals">' + u.reales.map((r) => '<span class="real"><s>' + esc(r[0]) + "</s> → <b>" + esc(r[1]) + "</b></span>").join("") + "</div>";
   const dics = ((window.DICTADOS || {}).textos || []).filter((x) => x.n !== "taller1" && x.u.includes(u.id));
