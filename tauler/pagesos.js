@@ -13,7 +13,7 @@
   //       "ult" (última setmana) · "P+7" (dies després de Pasqua, sense mes)
   //       "=2027-07-10" (només aquell any: Fonteta, Vulpellac i Corçà van amb la festa local que ha passat l'Ignasi, no amb la data del llibre)
   const FESTES = [
-    [1, "22", "Regencós"], [1, "22", "Rupià"],
+    [1, "7", "Verges (festa petita)"], [1, "22", "Regencós"], [1, "22", "Rupià"],
     [5, "dg2", "Cruïlles"],
     [6, "24", "Foixà"], [6, "24", "Palamós"], [6, "29", "Begur"], [6, "29", "Calella de Palafrugell"],
     [7, "=2027-07-10", "Fonteta"], [7, "20", "Palafrugell"], [7, "20", "Rupià"], [7, "22", "Ullà"], [7, "24", "Santa Cristina d'Aro"],
