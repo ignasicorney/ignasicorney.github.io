@@ -798,7 +798,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     </div>
     <div id="calCos"></div>
     <div class="llegenda" id="calLlegenda"></div>
-    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027 (de gener a juny, el calendari nou del centre), amb les festes locals de 2027. Els dies de lliure disposició es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius. Santoral: Arquebisbat de Tarragona i Calendari dels pagesos 2027, d'on surten també les sembres, els mercats, les fires i les festes majors del Baix Empordà (dates tradicionals: el programa de cada any pot variar). Fases de la lluna en hora d'aquí.</p>
+    <p class="font">Calendari escolar de l'INS la Bisbal, curs 2026-2027 (de gener a juny, el calendari nou del centre), amb les festes locals de 2027. Els dies de lliure disposició es poden editar si canvien. Les classes setmanals se salten soles els dies no lectius. Del Calendari dels pagesos 2027 surten el santoral, les sembres, els mercats, les fires i les festes majors del Baix Empordà (dates tradicionals: el programa de cada any pot variar). Fases de la lluna en hora d'aquí.</p>
   </div>
     <div class="bloc" id="alumnes">
       <h3 class="bt">🎓 Alumnes i qualificacions</h3>
@@ -950,8 +950,8 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 
 <script src="correu.js?v=12"></script>
 <script src="fitxers.js?v=2"></script>
-<script src="sants.js?v=1"></script>
-<script src="pagesos.js?v=1"></script>
+<script src="sants.js?v=2"></script>
+<script src="pagesos.js?v=2"></script>
 <script src="hort.js?v=1"></script>
 <script>
 (function () {
@@ -2062,11 +2062,11 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 
   // 23.12.2026: santoral i fases de la lluna (sants.js); si no s'ha pogut carregar, el calendari surt igual, sense
   const SL = window.SantsLluna || { sants: () => [], fase: () => null, lluna: () => null };
-  const santHTML = iso => { const l = SL.sants(iso); return l.length ? '<span class="sant" title="' + esc(totsSants(iso).join(" · ")) + '">' + esc(l.join(" · ")) + "</span>" : ""; };
-  // 23.12.2026: mercats, fires i festes majors de la comarca, i més sants (pagesos.js). A les vistes de mes i setmana,
+  const santHTML = iso => { const l = SL.sants(iso); return l.length ? '<span class="sant" title="' + esc(totsSants(iso).join(" · ")) + '">' + esc(l.slice(0, 3).join(" · ") + (l.length > 3 ? "…" : "")) + "</span>" : ""; };
+  // 23.12.2026: mercats, fires i festes majors de la comarca (pagesos.js). A les vistes de mes i setmana,
   // els sants principals; la llista sencera, a la vista del dia i passant-hi el ratolí
-  const PG = window.Pagesos || { mercats: () => [], actes: () => ({ festes: [], fires: [] }), mesSants: () => [], efemerides: () => [] };
-  const totsSants = iso => SL.sants(iso).concat(PG.mesSants(iso));
+  const PG = window.Pagesos || { mercats: () => [], actes: () => ({ festes: [], fires: [] }), efemerides: () => [] };
+  const totsSants = iso => SL.sants(iso);
   const enllista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " i " + l[l.length - 1];
   const actesText = iso => { const x = PG.actes(iso); return [x.festes.length ? "🎉 Festa major: " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean); };
   const festesHTML = iso => { const x = PG.actes(iso), t = actesText(iso); return t.length ? '<span class="festa-m" title="' + esc(t.join(" · ")) + '">' + esc([x.festes.length ? "🎉 " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean).join(" ")) + "</span>" : ""; };
