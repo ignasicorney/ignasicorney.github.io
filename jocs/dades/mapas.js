@@ -30,7 +30,7 @@ const TXT = `
 - Hiato con í, ú tónicas: Tilde *siempre*: *país, baúl, reúne*
 - En los verbos: Imperfecto: *tenía, sabían*; Condicional: *podría, serían*
 - La h no cuenta: *búho, prohíbe, vehículo*
-! ui, iu son siempre diptongo: huida, ruido, construido, sin tilde.
+! ui, iu son siempre diptongo: huida, ruido y construido van sin tilde; cuídate la lleva por ser esdrújula.
 @diacritica|❓|Tilde diacrítica|Ortografía|4:diac|
 - él / el: *Él* vino; *el* coche
 - tú / tu, mí / mi: *Tú* sabes; *tu* casa; para *mí*; *mi* libro
@@ -77,7 +77,7 @@ const TXT = `
 - Sin h: iban, orfanato, óseo, oquedad
 ! huérfano, hueso y hueco llevan h; orfanato, óseo y oquedad, no.
 @gj|🔠|G, J, GU y QU|Ortografía|4:gj 1:gj|
-- -aje, -jero, -jería: Con *j*: viaje, extranjero, conserjería
+- -aje, -jero, -jería: Con *j*: viaje, extranjero, conserjería; menos *ligero*
 - Verbos -ger, -gir: Con *g* ante e, i: coger, elegir; *j* ante a, o: cojo, elija
 - Excepciones: *tejer, crujir* y sus derivados
 - Pasados con J: dije, trajeron, condujo
@@ -118,10 +118,10 @@ const TXT = `
 - ny → ñ: ensenyar → *enseñar*; Catalunya → *Cataluña*
 - ss → s: passar → *pasar*; possible → *posible*
 - tx → ch: mutxas → *muchas*; lutxar → *luchar*
-- nv → mb: canviar → *cambiar*
+- canvi → cambio: canviar → *cambiar*; pero *enviar, invierno*, con nv
 - l', d', s': l'amic → *el amigo*; s'escriu → *se escribe*
 - i → y: tú *y* yo
-! Al releer, busca estas letras: si aparecen, hay falta segura.
+! Al releer, busca ç, ny, ss y tx: en castellano no existen.
 @mayus|🔝|Mayúsculas y minúsculas|Ortografía|4:may|
 - Mayúscula: Tras punto; nombres propios; *España, Marta*
 - Hechos históricos: *Guerra Civil, Segunda República*
