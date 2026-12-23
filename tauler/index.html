@@ -961,6 +961,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
 <script src="sants.js?v=2"></script>
 <script src="pagesos.js?v=6"></script>
 <script src="hort.js?v=1"></script>
+<script src="llunari.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -2089,7 +2090,9 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       bloc("🥬 Horta", H.horta) + bloc("🌾 Camp", H.camp) + bloc("🍎 Fruiters", H.fruiters) + bloc("🌼 Jardí i aromàtiques", H.jardi) + "</div>" +
       '<p><span class="hort-t">🧺 De temporada</span><b>Verdura:</b> ' + esc(H.v) + ". <b>Tot l'any:</b> " + esc(window.Hort.totAny) + ".<br><b>Fruita:</b> " + esc(H.fr) + '.</p><p class="font">Orientatiu per a tot Catalunya: pot variar segons la zona i el temps que faci.</p></details>';
   };
-  $("calCos").addEventListener("toggle", ev => { if (ev.target.classList.contains("hort")) lsEscriu("tauler.hort", ev.target.open ? "1" : "0"); }, true);
+  // 23.12.2026: la Lluna segons la tradició (llunari.js): hort, cabells, ungles, dentista i operacions
+  const llunariHTML = (iso, mes) => window.Llunari ? '<details class="hort llunari"' + (lsLlegeix("tauler.llunari") === "1" ? " open" : "") + "><summary>🌙 La Lluna segons la tradició: hort, cabells i salut</summary>" + (mes ? window.Llunari.mesHTML(iso) : window.Llunari.diaHTML(iso)) + "</details>" : "";
+  $("calCos").addEventListener("toggle", ev => { if (ev.target.classList.contains("hort")) lsEscriu(ev.target.classList.contains("llunari") ? "tauler.llunari" : "tauler.hort", ev.target.open ? "1" : "0"); }, true);
   const mercatsHTML = iso => { const l = PG.mercats(iso); return l.length ? '<span class="mercat-m" title="Mercat setmanal">🧺 ' + esc(enllista(l)) + "</span>" : ""; };
   const llunaHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna" role="img" aria-label="' + f.n + '" title="' + f.n + " (" + f.hora + ')">' + f.i + "</span>" : ""; };
   // Amb l'hora escrita al costat (mes i setmana): al mòbil no es pot passar el ratolí per sobre
@@ -2123,7 +2126,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       const darrer = deUTC(Date.UTC(y, m, 0)), fi = suma(darrer, 6 - dsem(darrer));
       const mapa = esdeveniments(ini, fi);
       $("calTitol").textContent = majus(NOMS_MES[m - 1]) + " " + y;
-      h = hortHTML(primer) + '<div class="ag-mes"><div class="cap">Dl</div><div class="cap">Dt</div><div class="cap">Dc</div><div class="cap">Dj</div><div class="cap">Dv</div><div class="cap">Ds</div><div class="cap">Dg</div>';
+      h = hortHTML(primer) + llunariHTML(primer, true) + '<div class="ag-mes"><div class="cap">Dl</div><div class="cap">Dt</div><div class="cap">Dc</div><div class="cap">Dj</div><div class="cap">Dv</div><div class="cap">Ds</div><div class="cap">Dg</div>';
       for (let dl = ini; dl <= fi; dl = suma(dl, 7)) {
         for (let i = 0; i < 7; i++) {   // 23.12.2026: també dissabte i diumenge
           const iso = suma(dl, i), fora = iso.slice(5, 7) !== z(m);
@@ -7358,7 +7361,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       $("calTitol").textContent = majus(NOMS_DIA[dsem(focus)]) + ", " + dma(focus);
       const marca = marquesDia(focus);
       const sts = totsSants(focus), com = actesText(focus).concat(PG.mercats(focus).length ? ["🧺 Mercat: " + enllista(PG.mercats(focus))] : []), ll = SL.lluna(focus);
-      cos.innerHTML = hortHTML(focus) + '<div class="diavista">' +
+      cos.innerHTML = hortHTML(focus) + llunariHTML(focus) + '<div class="diavista">' +
         (sts.length ? '<p class="dia-sants">😇 <b>' + esc(sts[0]) + "</b>" + (sts.length > 1 ? " · " + esc(sts.slice(1).join(" · ")) : "") + "</p>" : "") +
         (ll ? '<p class="dia-lluna"><span class="lluna-g">' + ll.i + "</span> " + ll.n + (ll.hora ? " (" + ll.hora + ")" : "") + (ll.seg ? " · Pròxima fase: " + ll.seg.i + " " + ll.seg.n.toLowerCase() + ", " + dma(ll.seg.iso) : "") + "</p>" : "") +
         PG.efemerides(focus).map(t => '<p class="dia-com">' + esc(ambIcona(t)) + "</p>").join("") +
