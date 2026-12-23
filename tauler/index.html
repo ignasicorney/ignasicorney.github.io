@@ -2073,7 +2073,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   const totsSants = iso => SL.sants(iso);
   const enllista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " i " + l[l.length - 1];
   const actesText = iso => { const x = PG.actes(iso); return [x.festes.length ? "🎉 Festa major: " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean); };
-  const festesHTML = iso => { const x = PG.actes(iso), t = actesText(iso); return t.length ? '<span class="festa-m" title="' + esc(t.join(" · ")) + '">' + esc([x.festes.length ? "🎉 " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean).join(" ")) + "</span>" : ""; };
+  const festesHTML = iso => { const x = PG.actes(iso), t = actesText(iso); return t.length ? '<span class="festa-m" title="' + esc(t.join(" · ")) + '">' + esc([x.festes.length ? "🎉 Festa major: " + enllista(x.festes) : "", x.fires.length ? "🎪 Fira: " + enllista(x.fires) : ""].filter(Boolean).join(" ")) + "</span>" : ""; };
   const efemHTML = iso => { const l = PG.efemerides(iso); return l.length ? '<span class="efem-m" title="' + esc(l.join(" · ")) + '">✨ ' + esc(l.map(t => t.split(/:| \(/)[0]).join(" · ")) + "</span>" : ""; };
   // Què sembrar i plantar aquell mes, i què és de temporada (hort.js). Recorda si està obert o plegat
   const hortHTML = iso => {
@@ -2088,13 +2088,17 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   const mercatsHTML = iso => { const l = PG.mercats(iso); return l.length ? '<span class="mercat-m" title="Mercat setmanal">🧺 ' + esc(enllista(l)) + "</span>" : ""; };
   // Resum de sota: festes del període (també les de cap de setmana, que a la graella no hi surten)
   const comarcaHTML = (de, fins, ambMercats) => {
-    const f = [], vist = {};
+    const f = [], fi = [];   // festes majors i fires, cadascuna a la seva línia
     for (let iso = de; iso <= fins; iso = suma(iso, 1)) {
       const x = PG.actes(iso);
-      x.festes.map(n => [n, "🎉 "]).concat(x.fires.map(n => [n + " (fira)", "🎪 "])).forEach(([n]) => { if (vist[n]) vist[n].fi = iso; else f.push(vist[n] = { n, de: iso, fi: iso }); });
+[[x.festes, f], [x.fires, fi]].forEach(([noms, l]) => noms.forEach(n => {
+        const v = l.find(e => e.n === n && e.fi === suma(iso, -1));   // dies seguits: un sol interval
+        if (v) v.fi = iso; else l.push({ n, de: iso, fi: iso });
+      }));
     }
     const caps = ambMercats ? [5, 6].map(i => suma(de, i)).filter(iso => PG.mercats(iso).length) : [];
-    return (f.length ? '<p class="comarca">🎉 <b>Festes majors i fires de la comarca:</b> ' + f.map(x => esc(x.n) + " (" + dm(x.de) + (x.fi > x.de ? " – " + dm(x.fi) : "") + ")").join(" · ") + "</p>" : "") +
+    const linia = (l, ico, un, molts) => l.length ? '<p class="comarca">' + ico + " <b>" + (l.length > 1 ? molts : un) + " de la comarca:</b> " + l.map(x => esc(x.n) + " (" + dm(x.de) + (x.fi > x.de ? " – " + dm(x.fi) : "") + ")").join(" · ") + "</p>" : "";
+    return linia(f, "🎉", "Festa major", "Festes majors") + linia(fi, "🎪", "Fira", "Fires") +
       (caps.length ? '<p class="comarca">🧺 <b>Mercats del cap de setmana:</b> ' + caps.map(iso => NOMS_DIA[dsem(iso)] + ", " + esc(enllista(PG.mercats(iso)))).join(" · ") + "</p>" : "");
   };
   const llunaHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna" role="img" aria-label="' + f.n + '" title="' + f.n + " (" + f.hora + ')">' + f.i + "</span>" : ""; };
@@ -2116,7 +2120,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
           const existeix = deUTC(aUTC(iso)) === iso;
           if (!existeix) { h += '<td class="buida"></td>'; continue; }
           const cl = [dsem(iso) >= 5 ? "cap-setmana" : "", esNoLectiu(iso) && dsem(iso) < 5 ? "nolectiu" : "", iso === avui ? "avui" : "", iso < avui ? "passat" : ""].join(" ").trim();
-          h += '<td class="' + cl + '" title="' + esc(actesText(iso).concat(PG.efemerides(iso), totsSants(iso)).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + (actesText(iso).length ? '<span class="festa-i">🎉</span>' : "") + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
+          h += '<td class="' + cl + '" title="' + esc(actesText(iso).concat(PG.efemerides(iso), totsSants(iso)).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + (PG.actes(iso).festes.length ? '<span class="festa-i">🎉</span>' : "") + (PG.actes(iso).fires.length ? '<span class="festa-i">🎪</span>' : "") + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
         }
         h += "</tr>";
       }
