@@ -4,6 +4,7 @@
 (function () {
   const RSS = "https://anchor.fm/s/115b6ee58/podcast/rss";
   const PER_PAGINA = 20;
+  const DIES = 7; // 23.12.2026: sense cerca, la llista només mostra els últims set dies (avui inclòs); la cerca els mira tots
   const CLAU = "latdg-podcast";
   const $ = id => document.getElementById(id);
   const audio = $("podAudio"), llista = $("podLlista"), cerca = $("podCerca"), mes = $("podMes");
@@ -19,6 +20,12 @@
     const p = new Intl.DateTimeFormat("ca-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric" }).formatToParts(d);
     const v = t => (p.find(x => x.type === t) || {}).value;
     return v("day") + "." + v("month") + "." + v("year");
+  };
+  const diaISO = d => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const primerDia = () => {
+    const d = new Date(diaISO(new Date()) + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - (DIES - 1));
+    return d.toISOString().slice(0, 10);
   };
   // 21.12.2026: hora de publicació de l'RSS (pubDate), en hora d'aquí: «8.53 h»
   const horaCat = iso => {
@@ -84,7 +91,8 @@
     const q = sense(cerca.value.trim());
     if (q) carregaSin();
     const sinDe = e => (GUI && e.d && GUI[e.d.slice(0, 10)]) || "";
-    visibles = EP.map((e, i) => i).filter(i => !q || sense(EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).includes(q));
+    const des = primerDia();
+    visibles = EP.map((e, i) => i).filter(i => !q ? EP[i].d && diaISO(new Date(EP[i].d)) >= des : sense(EP[i].t + " " + dataCat(EP[i].d) + " " + EP[i].desc + " " + sinDe(EP[i])).includes(q));
     const tros = visibles.slice(0, mostrats);
     llista.innerHTML = tros.length ? tros.map(i => {
       const e = EP[i];
@@ -92,7 +100,7 @@
         '<span class="ico" aria-hidden="true">' + (i === actual && !audio.paused ? "❚❚" : "▶") + "</span>" +
         '<span class="tx"><span class="t">' + esc(e.t) + '</span><span class="m">' + esc(metaCat(e)) + "</span>" +
         (q && fragment(sinDe(e), q) ? '<span class="ds">' + fragment(sinDe(e), q) + "</span>" : e.desc ? '<span class="ds">' + esc(e.desc) + "</span>" : "") + "</span></button></li>";
-    }).join("") : '<li class="pod-buit">Cap episodi no coincideix amb la cerca.</li>';
+    }).join("") : '<li class="pod-buit">' + (q ? "Cap episodi no coincideix amb la cerca." : "No hi ha cap episodi dels últims set dies. Fes servir la cerca per trobar els anteriors.") + "</li>";
     mes.hidden = visibles.length <= mostrats;
     mes.textContent = "Mostra'n més (" + (visibles.length - mostrats) + ")";
   }
