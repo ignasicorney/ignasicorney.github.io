@@ -124,6 +124,8 @@ let dictat = null, frags = [], iFrag = 0, enMarxa = false, torn = 0, corregit = 
   const m = location.hash.match(/^#([ud])-([\w-]+)$/);
   const t = m && (m[1] === "d" ? D.textos.find((x) => x.id === m[2]) : (D.textos.find((x) => x.n === "taller" && x.u.includes(m[2])) || D.textos.find((x) => x.u.includes(m[2]))));   // el Taller és de 4t: primer els seus dictats
   if (t) { niv = t.n; idDictat = t.id; }
+  const mn = location.hash.match(/^#n-(\w+)$/);   // #n-4eso obre els dictats d'un curs
+  if (mn && D.niveles.some((x) => x.id === mn[1])) { niv = mn[1]; if (!D.textos.some((x) => x.id === idDictat && x.n === niv)) idDictat = (D.textos.find((x) => x.n === niv) || {}).id || ""; }
 }
 
 // ---------- Voz: la voz en castellano del aparato; si no hay, una de reserva ----------
