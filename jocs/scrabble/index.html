@@ -125,6 +125,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
   <header>
     <h1>Paraules encreuades</h1>
     <p class="sub" id="sub">Sol contra l'ordinador o de 2 a 4 jugadors</p>
+    <button class="boto clar" id="bLlengua" type="button" title="Canvia la llengua: comença una partida nova" style="font-size:.85rem;padding:5px 12px" hidden></button>
     <a class="tornar" href="../" target="_top">← Jocs</a>
     <script>(function(){var dins=true;try{dins=window.self!==window.top;}catch(e){}if(dins){var a=document.querySelector("header .tornar");if(a)a.remove();}})();</script>
   </header>
@@ -588,6 +589,7 @@ function pinta() {
   $("bBarreja").disabled = J.fi || !visible || (OL && OL.fase !== "joc") || esMaquina();
   $("bCanvia").disabled = !a || J.bossa.length < 7 || modeCanvi;
   $("bPassa").disabled = !a;
+  $("bLlengua").hidden = false; $("bLlengua").textContent = "🌐 " + JOCS[J.ll].nom + " · Canvia";
   $("bNova").textContent = OL ? "＋ Surt i fes una partida nova" : "＋ Partida nova";
   rellotge();
 }
@@ -1161,6 +1163,7 @@ $("bCanvia").onclick = () => { recull(); modeCanvi = true; canviSel.clear(); sel
 let segurPassa = false;
 $("bPassa").onclick = () => { if (!segurPassa) { segurPassa = true; $("bPassa").textContent = "Segur?"; setTimeout(() => { segurPassa = false; $("bPassa").textContent = "Passa"; }, 3000); return; } segurPassa = false; $("bPassa").textContent = "Passa"; passa(); };
 $("bNova").onclick = () => configuracio();
+$("bLlengua").onclick = () => configuracio();   // la llengua es tria a la partida nova; a dalt, perquè al mòbil es trobi
 $("bPissarra").onclick = () => {
   const on = document.body.classList.toggle("pissarra");
   try {
