@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['_data/videoteca_llistes.yml', '_eines/videoteca.py', '.github/workflows/videoteca.yml']
+    paths: ['_data/videoteca_llistes.yml', '_data/videoteca_tvbe.yml', '_eines/videoteca.py', '.github/workflows/videoteca.yml']
   workflow_run:
     workflows: ["Episodis del pòdcast La Torre de Guaita"]
     types: [completed]

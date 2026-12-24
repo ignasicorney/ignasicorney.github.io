@@ -1,6 +1,8 @@
 /* Videoteca per anys (/videos/) */
 .vteca { max-width: 58rem; margin: 3.5rem auto 0; padding-top: 1.6rem; border-top: 1px solid #444; }
 .vteca h2 { margin-top: 0; }
+.vteca-fons + .vteca-fons { margin-top: 3.5rem; }
+#vtecaEdita { margin-bottom: 1.4rem; }
 .vteca-tria { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1.4rem; }
 .vteca-tria select { font: inherit; color: var(--text); background: var(--fons-2); border: 1px solid #666; border-radius: 0; padding: .5rem .8rem; min-height: 44px; min-width: 11rem; }
 .vteca-any { border-top: 1px solid #333; }

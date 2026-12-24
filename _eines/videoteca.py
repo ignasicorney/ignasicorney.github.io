@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Llegeix les llistes de YouTube de _data/videoteca_llistes.yml (una per any) i en desa
+"""Llegeix les llistes de YouTube de _data/videoteca_llistes.yml (arxiu personal, una per any)
+i de _data/videoteca_tvbe.yml (fons de TVBE) i en desa
 els vídeos a _data/videoteca.json, ordenats per la data que porten al títol (al davant,
 enganxada, com «090228carnaval» = aammdd, o al final), en ordre cronològic (de gener a desembre). La data es treu del títol i es mostra en format dd.mm.aaaa.
 
@@ -9,7 +10,7 @@ Els títols corregits a mà des de la web són a _data/videoteca_titols.json i n
 import json, re, subprocess, sys
 from datetime import date
 
-LLISTES = "_data/videoteca_llistes.yml"
+FONS = {"anys": "_data/videoteca_llistes.yml", "tvbe": "_data/videoteca_tvbe.yml"}
 SORTIDA = "_data/videoteca.json"
 MESOS = {m: i for i, noms in enumerate((
     "gener enero", "febrer febrero", "març marzo", "abril", "maig mayo", "juny junio", "juliol julio",
@@ -47,13 +48,14 @@ def separa_data(titol, any_llista):
             continue
         v = dict(zip(ordre, m.groups()))
         a = int(v["a"])
-        a += 2000 if a < 100 else 0
+        if a < 100:   # 09 → 2009, 93 → 1993
+            a += 2000 if 2000 + a <= date.today().year + 1 else 1900
         mes = MESOS.get(v["m"].lower()) or int(v["m"])
         try:
             trobades.append((date(a, mes, int(v["d"])), t[m.end():] if patro.startswith("^") else t[:m.start()]))
         except ValueError:
             pass
-    trobades = [x for x in trobades if 1990 <= x[0].year <= date.today().year + 1]
+    trobades = [x for x in trobades if 1950 <= x[0].year <= date.today().year + 1]
     if not trobades:
         return neteja(t), None
     d, resta = next((x for x in trobades if x[0].year == any_llista), trobades[0])
@@ -83,18 +85,24 @@ def disponible(e):
         and not re.match(r"^\[.*\]$", e["title"].strip())
 
 
-def main():
+def llegeix_llistes(fitxer):
+    """{carpeta: id de la llista}. La carpeta és un any (número) o un nom."""
     llistes = {}
-    for l in open(LLISTES, encoding="utf-8"):
-        m = re.match(r"""^\s*["']?(\d{4})["']?\s*:\s*["']?(?:\S*[?&]list=)?([\w-]+)""", l)
+    for l in open(fitxer, encoding="utf-8"):
+        m = re.match(r"""^\s*(?:"([^"]+)"|'([^']+)'|([^"'#:]+?))\s*:\s*["']?(?:\S*[?&]list=)?([\w-]+)""", l)
         if m:
-            llistes[int(m.group(1))] = m.group(2)
-    try:
-        abans = {a["any"]: a for a in json.load(open(SORTIDA, encoding="utf-8"))["anys"]}
-    except Exception:
-        abans = {}
-    anys = []
-    for a in sorted(llistes, reverse=True):
+            nom = (m.group(1) or m.group(2) or m.group(3)).strip()
+            llistes[int(nom) if re.fullmatch(r"\d{4}", nom) else nom] = m.group(4)
+    return llistes
+
+
+def llegeix_fons(fitxer, anterior):
+    llistes = llegeix_llistes(fitxer)
+    abans = {a["any"]: a for a in anterior}
+    carpetes = []
+    # Els anys, del més nou al més antic; després, les carpetes amb nom, tal com són al fitxer
+    ordre = sorted((a for a in llistes if isinstance(a, int)), reverse=True) + [a for a in llistes if isinstance(a, str)]
+    for a in ordre:
         antic = abans.get(a)
         if antic and antic["llista"] != llistes[a]:
             antic = None
@@ -102,7 +110,7 @@ def main():
         bons = [e for e in (j or {}).get("entries") or [] if disponible(e)]
         if not bons and antic and antic["videos"]:
             print(f"⚠️ {a}: no se n'ha pogut llegir cap vídeo; es conserva el que hi havia")
-            anys.append(antic)
+            carpetes.append(antic)
             continue
         videos, vistos = [], set()
         for e in bons:
@@ -112,15 +120,24 @@ def main():
             titol, d = separa_data(e["title"], a)
             if not d:
                 print(f"⚠️ {a}: sense data al títol: {e['title']}")
-            elif d.year != a:
+            elif isinstance(a, int) and d.year != a:
                 print(f"⚠️ {a}: la data no és de l'any de la llista: {e['title']}")
             videos.append({"id": e["id"], "titol": titol, "data": d.strftime("%d.%m.%Y") if d else "",
                            "_o": d.isoformat() if d else ""})
         videos.sort(key=lambda v: v.pop("_o") or "9999")   # de gener a desembre; sense data, al final
         print(f"{a}: {len(videos)} vídeos visibles (la llista en té {(j or {}).get('playlist_count')})")
-        anys.append({"any": a, "llista": llistes[a], "videos": videos})
+        carpetes.append({"any": a, "llista": llistes[a], "videos": videos})
+    return carpetes
+
+
+def main():
+    try:
+        abans = json.load(open(SORTIDA, encoding="utf-8"))
+    except Exception:
+        abans = {}
+    dades = {clau: llegeix_fons(fitxer, abans.get(clau, [])) for clau, fitxer in FONS.items()}
     with open(SORTIDA, "w", encoding="utf-8") as f:
-        json.dump({"anys": anys}, f, ensure_ascii=False, indent=1)
+        json.dump(dades, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
 

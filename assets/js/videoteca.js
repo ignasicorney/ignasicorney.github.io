@@ -1,19 +1,24 @@
 // Videoteca per anys: selector, carpetes i reproducció dins de la pàgina
 (function () {
-  var tria = document.getElementById('vtecaAny');
   var anys = Array.prototype.slice.call(document.querySelectorAll('.vteca-any'));
 
-  function mostra(a) {
-    anys.forEach(function (d) {
-      d.hidden = !!a && d.dataset.any !== a;
-      d.open = !!a && d.dataset.any === a;
-    });
-  }
-  tria.addEventListener('change', function () { mostra(tria.value); });
-  // El navegador pot recordar l'any triat en tornar enrere; /videos/#any-2009 obre aquell any
-  var m = location.hash.match(/^#any-(\d{4})$/);
-  if (m && document.getElementById('any-' + m[1])) tria.value = m[1];
-  if (tria.value) mostra(tria.value);
+  // Cada fons (arxiu personal i TVBE) té el seu selector; /videos/#any-2009 o #tvbe-1993 obren aquella carpeta
+  var hash = decodeURIComponent(location.hash.slice(1));
+  document.querySelectorAll('.vteca-fons').forEach(function (fons) {
+    var tria = fons.querySelector('select');
+    var seves = Array.prototype.slice.call(fons.querySelectorAll('.vteca-any'));
+    function mostra(a) {
+      seves.forEach(function (d) {
+        d.hidden = !!a && d.dataset.any !== a;
+        d.open = !!a && d.dataset.any === a;
+      });
+    }
+    tria.addEventListener('change', function () { mostra(tria.value); });
+    var desti = seves.filter(function (d) { return tria.dataset.prefix + '-' + d.dataset.any === hash; })[0];
+    if (desti) tria.value = desti.dataset.any;
+    if (tria.value) mostra(tria.value);
+    if (desti) fons.scrollIntoView();
+  });
 
   function atura(li) {
     var v = li.querySelector('.video');
