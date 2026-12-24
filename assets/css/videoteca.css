@@ -28,3 +28,7 @@
 #vtecaDesa { background: var(--vermell); border-color: var(--vermell); }
 .vteca-any textarea { display: block; width: 100%; font: inherit; color: var(--text); background: var(--fons-2); border: 1px solid #666; padding: .5rem; resize: vertical; }
 .vteca-nota { margin: 0 0 1.4rem; }
+.vteca-oculta { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.vteca-oculta input { width: 1.3rem; height: 1.3rem; accent-color: var(--vermell); }
+.vteca-any li.amagat > a, .vteca-any li.amagat textarea { opacity: .4; }
+.vteca-ocults { margin-bottom: 2rem; border-bottom: 1px solid #333; }

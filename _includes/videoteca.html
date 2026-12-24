@@ -1,30 +1,31 @@
-{%- comment -%} Videoteca: arxiu personal per anys i fons de TVBE. Dades de _data/videoteca.json (les omple _eines/videoteca.py). Una carpeta o un fons sense vídeos visibles no surt. {%- endcomment -%}
+{%- comment -%} Videoteca: arxiu personal per anys i fons de TVBE. Dades de _data/videoteca.json (les omple _eines/videoteca.py). Una carpeta o un fons sense vídeos visibles no surt. Els vídeos ocultats des de la web (clau "_ocults" de _data/videoteca_titols.json) no s'escriuen a la pàgina. {%- endcomment -%}
+{%- assign ocults = site.data.videoteca_titols["_ocults"] -%}
 {%- assign fons = "anys|Arxiu personal per anys|any|Tria l'any|Tots els anys|vídeo|vídeos,tvbe|Fons de TVBE|tvbe|Tria el programa|Tots els programes|episodi|episodis" | split: "," -%}
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=4">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=5">
 <div class="vteca" id="videoteca">
-  <button type="button" id="vtecaEdita" hidden>✏️ Edita els títols</button>
+  <button type="button" id="vtecaEdita" hidden>✏️ Edita els títols o oculta vídeos</button>
   <div class="vteca-barra" id="vtecaBarra" hidden>
     <p id="vtecaEstat" role="status"></p>
     <button type="button" id="vtecaDesa">Desa</button>
     <button type="button" id="vtecaSurt">Surt</button>
   </div>
-  {% for f in fons %}{% assign p = f | split: "|" %}{% assign clau = p[0] %}{% assign plens = 0 %}{% for a in site.data.videoteca[clau] %}{% if a.videos.size > 0 %}{% assign plens = plens | plus: 1 %}{% endif %}{% endfor %}{% if plens > 0 %}
+  {% for f in fons %}{% assign p = f | split: "|" %}{% assign clau = p[0] %}{% assign plens = 0 %}{% for a in site.data.videoteca[clau] %}{% for v in a.videos %}{% unless ocults contains v.id %}{% assign plens = plens | plus: 1 %}{% endunless %}{% endfor %}{% endfor %}{% if plens > 0 %}
   <section class="vteca-fons" aria-labelledby="cap-{{ p[2] }}">
   <h2 id="cap-{{ p[2] }}">{{ p[1] }}</h2>
   {% if clau == "anys" %}<p class="vteca-nota">La gran majoria d'aquests vídeos són de seguiment de l'actualitat a la Bisbal i als pobles veïns. Alguns, però, formen part d'una esfera més personal o particular.</p>{% endif %}
   <p class="vteca-tria"><label for="tria-{{ p[2] }}">{{ p[3] }}</label>
     <select id="tria-{{ p[2] }}" data-prefix="{{ p[2] }}">
       <option value="">{{ p[4] }}</option>
-      {% for a in site.data.videoteca[clau] %}{% if a.videos.size > 0 %}<option value="{{ a.any | escape }}">{{ a.any | escape }}</option>{% endif %}{% endfor %}
+      {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% for v in a.videos %}{% unless ocults contains v.id %}{% assign n = n | plus: 1 %}{% endunless %}{% endfor %}{% if n > 0 %}<option value="{{ a.any | escape }}">{{ a.any | escape }}</option>{% endif %}{% endfor %}
     </select></p>
-  {% for a in site.data.videoteca[clau] %}{% if a.videos.size > 0 %}
+  {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% for v in a.videos %}{% unless ocults contains v.id %}{% assign n = n | plus: 1 %}{% endunless %}{% endfor %}{% if n > 0 %}
   <details class="vteca-any" data-any="{{ a.any | escape }}">
-    <summary><span aria-hidden="true">📁</span> {{ a.any | escape }} <small>{{ a.videos.size }} {% if a.videos.size == 1 %}{{ p[5] }}{% else %}{{ p[6] }}{% endif %}</small></summary>
+    <summary><span aria-hidden="true">📁</span> {{ a.any | escape }} <small>{{ n }} {% if n == 1 %}{{ p[5] }}{% else %}{{ p[6] }}{% endif %}</small></summary>
     <ul>
-      {% for v in a.videos %}{% assign corregit = site.data.videoteca_titols[v.id] %}{% assign t = corregit | default: v.titol %}<li>
+      {% for v in a.videos %}{% if ocults contains v.id %}{% continue %}{% endif %}{% assign corregit = site.data.videoteca_titols[v.id] %}{% assign t = corregit | default: v.titol %}<li>
         <a href="https://www.youtube-nocookie.com/embed/{{ v.id }}" data-video="{{ v.id }}"><img src="https://i.ytimg.com/vi/{{ v.id }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"><span class="ocult">Reprodueix: {{ t | escape }}</span></a>
         <p><span class="vt" data-auto="{{ v.titol | escape }}">{{ t | escape }}</span>{% if v.data != "" %}<span class="data">{{ v.data }}</span>{% endif %}</p>
       </li>
@@ -35,5 +36,5 @@
   </section>
   {% endif %}{% endfor %}
 </div>
-<script src="/assets/js/videoteca.js?v=3" defer></script>
+<script src="/assets/js/videoteca.js?v=4" defer></script>
 {%- endif -%}

@@ -44,19 +44,21 @@
     li.classList.add('obert');
     li.scrollIntoView({ block: 'nearest' });
   });
-  // ---- Edició dels títols (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
+  // ---- Edició dels títols i vídeos ocults (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
   // Els títols corregits es desen a _data/videoteca_titols.json {id: títol} i manen sobre els de YouTube.
-  var API = 'https://api.github.com/repos/ignasicorney/ignasicorney.github.io/contents/_data/videoteca_titols.json';
+  // Els vídeos ocults són al mateix fitxer, a la clau "_ocults" [ids]: la pàgina publicada no els porta.
+  var API = 'https://api.github.com/repos/ignasicorney/ignasicorney.github.io/contents/_data/';
+  var TITOLS = 'videoteca_titols.json', VIDEOS = 'videoteca.json';
   var clau = '';
   try { clau = localStorage.getItem('editorWebClau') || ''; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var barra = $('vtecaBarra'), botoEdita = $('vtecaEdita'), botoDesa = $('vtecaDesa');
   function estat(t) { $('vtecaEstat').textContent = t; }
-  function demana(opcions) {
+  function demana(fitxer, opcions) {
     opcions = opcions || {};
     opcions.cache = 'no-store';
     opcions.headers = { 'Authorization': 'Bearer ' + clau, 'Accept': 'application/vnd.github+json' };
-    return fetch(API + (opcions.method ? '' : '?ref=main'), opcions).then(function (r) {
+    return fetch(API + fitxer + (opcions.method ? '' : '?ref=main'), opcions).then(function (r) {
       if (r.status === 404 && !opcions.method) return null;
       if (r.ok) return r.json();
       var err = new Error(r.status === 401 ? 'La clau ha caducat: torna-la a posar a l\'editor.'
@@ -65,55 +67,136 @@
       throw err;
     });
   }
-  function llegeixTitols() {
-    return demana().then(function (d) {
-      if (!d) return { titols: {}, sha: undefined };
+  function llegeix(fitxer) {
+    return demana(fitxer).then(function (d) {
+      if (!d) return { dades: {}, sha: undefined };
       var b = Uint8Array.from(atob(d.content.replace(/\n/g, '')), function (c) { return c.charCodeAt(0); });
-      return { titols: JSON.parse(new TextDecoder().decode(b)), sha: d.sha };
+      return { dades: JSON.parse(new TextDecoder().decode(b)), sha: d.sha };
     });
   }
-  function camps() { return Array.prototype.slice.call(document.querySelectorAll('.vteca-any textarea')); }
-  function canviats() { return camps().filter(function (c) { return c.value.trim() !== c.dataset.abans; }); }
+  function files() {
+    return Array.prototype.slice.call(document.querySelectorAll('.vteca-any li')).filter(function (li) { return li.querySelector('textarea'); });
+  }
+  function parts(li) {
+    return { id: li.querySelector('a[data-video]').dataset.video, vt: li.querySelector('.vt'), camp: li.querySelector('textarea'), ocult: li.querySelector('input') };
+  }
+  function canviats() {
+    return files().filter(function (li) {
+      var p = parts(li);
+      return p.camp.value.trim() !== p.camp.dataset.abans || p.ocult.checked !== (p.ocult.dataset.abans === '1');
+    });
+  }
   function compta() { var n = canviats().length; botoDesa.disabled = !n; botoDesa.textContent = n ? 'Desa (' + n + ')' : 'Desa'; }
-  function idDe(el) { return el.closest('li').querySelector('a[data-video]').dataset.video; }
+  function crea(etiqueta, classe, text) {
+    var e = document.createElement(etiqueta);
+    if (classe) e.className = classe;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  // Els vídeos ocults no són a la pàgina: mentre s'edita surten en una carpeta a part, per poder-los tornar a mostrar
+  function carpetaOcults(videos) {
+    var d = crea('details', 'vteca-any vteca-ocults'), sum = crea('summary', '', '🙈 Vídeos ocults '), ul = crea('ul');
+    sum.appendChild(crea('small', '', String(videos.length)));
+    videos.forEach(function (v) {
+      var li = crea('li'), a = crea('a'), img = crea('img'), p = crea('p'), vt = crea('span', 'vt', v.titol);
+      a.href = 'https://www.youtube-nocookie.com/embed/' + v.id;
+      a.dataset.video = v.id;
+      img.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
+      img.alt = '';
+      img.loading = 'lazy';
+      a.appendChild(img);
+      a.appendChild(crea('span', 'ocult', 'Reprodueix: ' + v.titol));
+      vt.dataset.auto = v.titol;
+      p.appendChild(vt);
+      p.appendChild(crea('span', 'data', v.data || String(v.carpeta)));
+      li.appendChild(a);
+      li.appendChild(p);
+      ul.appendChild(li);
+    });
+    d.appendChild(sum);
+    d.appendChild(ul);
+    barra.after(d);
+  }
 
   function edita() {
     botoEdita.disabled = true;
-    llegeixTitols().then(function (d) {
-      document.querySelectorAll('.vt').forEach(function (s) {
-        var c = document.createElement('textarea');
-        s.textContent = d.titols[idDe(s)] || s.dataset.auto;
+    var titols, ocults;
+    llegeix(TITOLS).then(function (d) {
+      titols = d.dades;
+      ocults = titols._ocults || [];
+      var aLaPagina = Array.prototype.map.call(document.querySelectorAll('.vteca-any a[data-video]'), function (a) { return a.dataset.video; });
+      var falten = ocults.filter(function (id) { return aLaPagina.indexOf(id) < 0; });
+      if (!falten.length) return;
+      return llegeix(VIDEOS).then(function (v) {
+        var llista = [];
+        ['anys', 'tvbe'].forEach(function (fons) {
+          (v.dades[fons] || []).forEach(function (c) {
+            c.videos.forEach(function (x) {
+              var i = falten.indexOf(x.id);
+              if (i < 0) return;
+              falten.splice(i, 1);
+              x.carpeta = c.any;
+              llista.push(x);
+            });
+          });
+        });
+        if (llista.length) carpetaOcults(llista);
+      });
+    }).then(function () {
+      document.querySelectorAll('.vteca-any li').forEach(function (li) {
+        var s = li.querySelector('.vt'), id = li.querySelector('a[data-video]').dataset.video;
+        var c = crea('textarea'), et = crea('label', 'vteca-oculta'), o = crea('input');
+        s.textContent = titols[id] || s.dataset.auto;
         c.value = c.dataset.abans = s.textContent;
         c.rows = 2;
         c.setAttribute('aria-label', 'Títol del vídeo');
+        o.type = 'checkbox';
+        o.checked = ocults.indexOf(id) >= 0;
+        o.dataset.abans = o.checked ? '1' : '';
+        et.appendChild(o);
+        et.appendChild(document.createTextNode(' Oculta aquest vídeo'));
         s.hidden = true;
         s.after(c);
+        li.hidden = false;
+        li.classList.toggle('amagat', o.checked);
+        li.querySelector('p').appendChild(et);
       });
       barra.hidden = false;
       botoEdita.hidden = true;
-      estat('Canvia els títols que vulguis i desa\'ls tots de cop. Si en deixes un de buit, torna el de YouTube.');
+      estat('Canvia títols o marca els vídeos que vulguis ocultar, i desa-ho tot de cop. Un títol buit torna a ser el de YouTube.');
       compta();
       if (!anys.some(function (x) { return x.open; }) && anys[0]) anys[0].open = true;
     }).catch(function (e) { barra.hidden = false; estat('⚠️ ' + e.message); }).then(function () { botoEdita.disabled = false; });
   }
   function desa(intent) {
-    var canvis = canviats();
+    var canvis = canviats().map(function (li) {
+      var p = parts(li);
+      p.li = li;
+      p.titol = p.camp.value.replace(/\s+/g, ' ').trim() || p.vt.dataset.auto;
+      p.amaga = p.ocult.checked;
+      return p;
+    });
     if (!canvis.length) return;
     botoDesa.disabled = true;
     estat('Desant…');
-    llegeixTitols().then(function (d) {
-      canvis.forEach(function (c) {
-        var t = c.value.replace(/\s+/g, ' ').trim(), auto = c.parentNode.querySelector('.vt').dataset.auto;
-        if (!t || t === auto) delete d.titols[idDe(c)]; else d.titols[idDe(c)] = t;
+    llegeix(TITOLS).then(function (d) {
+      var titols = d.dades, ocults = titols._ocults || [];
+      canvis.forEach(function (p) {
+        if (p.titol === p.vt.dataset.auto) delete titols[p.id]; else titols[p.id] = p.titol;
+        ocults = ocults.filter(function (id) { return id !== p.id; });
+        if (p.amaga) ocults.push(p.id);
       });
-      var bytes = new TextEncoder().encode(JSON.stringify(d.titols, null, 1) + '\n'), s = '';
+      delete titols._ocults;
+      if (ocults.length) titols._ocults = ocults;
+      var bytes = new TextEncoder().encode(JSON.stringify(titols, null, 1) + '\n'), s = '';
       bytes.forEach(function (b) { s += String.fromCharCode(b); });
-      return demana({ method: 'PUT', body: JSON.stringify({ message: 'Videoteca: títols corregits', content: btoa(s), sha: d.sha, branch: 'main' }) });
+      return demana(TITOLS, { method: 'PUT', body: JSON.stringify({ message: 'Videoteca: títols i vídeos ocults', content: btoa(s), sha: d.sha, branch: 'main' }) });
     }).then(function () {
-      canvis.forEach(function (c) {
-        var s = c.parentNode.querySelector('.vt'), t = c.value.replace(/\s+/g, ' ').trim() || s.dataset.auto;
-        s.textContent = c.value = c.dataset.abans = t;
-        c.closest('li').querySelector('a .ocult').textContent = 'Reprodueix: ' + t;
+      canvis.forEach(function (p) {
+        p.vt.textContent = p.camp.value = p.camp.dataset.abans = p.titol;
+        p.ocult.dataset.abans = p.amaga ? '1' : '';
+        p.li.querySelector('a .ocult').textContent = 'Reprodueix: ' + p.titol;
       });
       estat('✅ Desat. Tothom ho veurà d\'aquí a un parell de minuts.');
       compta();
@@ -124,8 +207,17 @@
     });
   }
   function surt() {
-    if (canviats().length && !confirm('Hi ha títols sense desar. Vols sortir igualment?')) return;
-    camps().forEach(function (c) { c.parentNode.querySelector('.vt').hidden = false; c.remove(); });
+    if (canviats().length && !confirm('Hi ha canvis sense desar. Vols sortir igualment?')) return;
+    var carpeta = document.querySelector('.vteca-ocults');
+    if (carpeta) carpeta.remove();
+    files().forEach(function (li) {
+      var p = parts(li);
+      if (p.ocult.dataset.abans === '1') { atura(li); li.hidden = true; }
+      li.classList.remove('amagat');
+      p.vt.hidden = false;
+      p.camp.remove();
+      p.ocult.parentNode.remove();
+    });
     barra.hidden = true;
     botoEdita.hidden = false;
   }
@@ -134,7 +226,10 @@
     botoEdita.addEventListener('click', edita);
     botoDesa.addEventListener('click', function () { desa(0); });
     $('vtecaSurt').addEventListener('click', surt);
-    document.querySelector('.vteca').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') compta(); });
+    document.querySelector('.vteca').addEventListener('input', function (e) {
+      if (e.target.type === 'checkbox') e.target.closest('li').classList.toggle('amagat', e.target.checked);
+      if (e.target.tagName !== 'SELECT') compta();
+    });
     window.addEventListener('beforeunload', function (e) { if (canviats().length) e.preventDefault(); });
   }
 
