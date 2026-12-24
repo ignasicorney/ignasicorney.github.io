@@ -27,3 +27,4 @@
 .vteca-barra[hidden], .vteca button[hidden], .vt[hidden] { display: none; }
 #vtecaDesa { background: var(--vermell); border-color: var(--vermell); }
 .vteca-any textarea { display: block; width: 100%; font: inherit; color: var(--text); background: var(--fons-2); border: 1px solid #666; padding: .5rem; resize: vertical; }
+.vteca-nota { margin: 0 0 1.4rem; }

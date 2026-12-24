@@ -3,7 +3,7 @@
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=3">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=4">
 <div class="vteca" id="videoteca">
   <button type="button" id="vtecaEdita" hidden>✏️ Edita els títols</button>
   <div class="vteca-barra" id="vtecaBarra" hidden>
@@ -14,6 +14,7 @@
   {% for f in fons %}{% assign p = f | split: "|" %}{% assign clau = p[0] %}{% assign plens = 0 %}{% for a in site.data.videoteca[clau] %}{% if a.videos.size > 0 %}{% assign plens = plens | plus: 1 %}{% endif %}{% endfor %}{% if plens > 0 %}
   <section class="vteca-fons" aria-labelledby="cap-{{ p[2] }}">
   <h2 id="cap-{{ p[2] }}">{{ p[1] }}</h2>
+  {% if clau == "anys" %}<p class="vteca-nota">La gran majoria d'aquests vídeos són de seguiment de l'actualitat a la Bisbal i als pobles veïns. Alguns, però, formen part d'una esfera més personal o particular.</p>{% endif %}
   <p class="vteca-tria"><label for="tria-{{ p[2] }}">{{ p[3] }}</label>
     <select id="tria-{{ p[2] }}" data-prefix="{{ p[2] }}">
       <option value="">{{ p[4] }}</option>
