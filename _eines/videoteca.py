@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Llegeix les llistes de YouTube de _data/videoteca_llistes.yml (una per any) i en desa
 els vídeos a _data/videoteca.json, ordenats per la data que porten al títol (al davant,
-enganxada, com «090228carnaval» = aammdd, o al final), del més nou al més antic. La data es treu del títol i es mostra en format dd.mm.aaaa.
+enganxada, com «090228carnaval» = aammdd, o al final), en ordre cronològic (de gener a desembre). La data es treu del títol i es mostra en format dd.mm.aaaa.
 
 Només hi surten els vídeos públics o ocults («no llistats»): els privats no es poden
 reproduir fora de YouTube. Si una llista no es pot llegir, es conserva el que ja hi havia.
@@ -116,7 +116,7 @@ def main():
                 print(f"⚠️ {a}: la data no és de l'any de la llista: {e['title']}")
             videos.append({"id": e["id"], "titol": titol, "data": d.strftime("%d.%m.%Y") if d else "",
                            "_o": d.isoformat() if d else ""})
-        videos.sort(key=lambda v: v.pop("_o"), reverse=True)   # sense data, al final
+        videos.sort(key=lambda v: v.pop("_o") or "9999")   # de gener a desembre; sense data, al final
         print(f"{a}: {len(videos)} vídeos visibles (la llista en té {(j or {}).get('playlist_count')})")
         anys.append({"any": a, "llista": llistes[a], "videos": videos})
     with open(SORTIDA, "w", encoding="utf-8") as f:
