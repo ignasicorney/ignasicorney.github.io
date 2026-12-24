@@ -1,0 +1,38 @@
+name: Videoteca (llistes de YouTube per anys)
+# L'horari de GitHub falla sovint: per això també s'engega cada cop que acaba el bucle
+# del pòdcast (unes quatre vegades al dia), sense tocar-lo.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['_data/videoteca_llistes.yml', '_eines/videoteca.py', '.github/workflows/videoteca.yml']
+  workflow_run:
+    workflows: ["Episodis del pòdcast La Torre de Guaita"]
+    types: [completed]
+  schedule:
+    - cron: '41 */2 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: videoteca
+  cancel-in-progress: false
+jobs:
+  llistes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: pip install -q -U yt-dlp
+      - name: Llegir les llistes
+        run: python3 _eines/videoteca.py
+      - name: Desar al repositori
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add _data/videoteca.json
+          if git diff --cached --quiet; then echo "Sense canvis"; exit 0; fi
+          git commit -qm "Videoteca: vídeos actualitzats"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

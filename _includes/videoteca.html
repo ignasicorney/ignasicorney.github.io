@@ -1,0 +1,27 @@
+{%- comment -%} Videoteca per anys: dades de _data/videoteca.json (les omple _eines/videoteca.py). Un any sense vídeos visibles no surt. {%- endcomment -%}
+{%- assign plens = 0 -%}
+{%- for a in site.data.videoteca.anys -%}{%- if a.videos.size > 0 -%}{%- assign plens = plens | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if plens > 0 -%}
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=1">
+<section class="vteca" id="videoteca" aria-labelledby="vtecaCap">
+  <h2 id="vtecaCap">Arxiu per anys</h2>
+  <p class="vteca-tria"><label for="vtecaAny">Tria l'any</label>
+    <select id="vtecaAny">
+      <option value="">Tots els anys</option>
+      {% for a in site.data.videoteca.anys %}{% if a.videos.size > 0 %}<option value="{{ a.any }}">{{ a.any }}</option>{% endif %}{% endfor %}
+    </select></p>
+  {% for a in site.data.videoteca.anys %}{% if a.videos.size > 0 %}
+  <details class="vteca-any" id="any-{{ a.any }}" data-any="{{ a.any }}">
+    <summary><span aria-hidden="true">📁</span> {{ a.any }} <small>{{ a.videos.size }} {% if a.videos.size == 1 %}vídeo{% else %}vídeos{% endif %}</small></summary>
+    <ul>
+      {% for v in a.videos %}<li>
+        <a href="https://www.youtube-nocookie.com/embed/{{ v.id }}" data-video="{{ v.id }}"><img src="https://i.ytimg.com/vi/{{ v.id }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"><span class="ocult">Reprodueix: {{ v.titol | escape }}</span></a>
+        <p>{{ v.titol | escape }}{% if v.data != "" %}<span class="data">{{ v.data }}</span>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}{% endfor %}
+</section>
+<script src="/assets/js/videoteca.js?v=1" defer></script>
+{%- endif -%}

@@ -1,0 +1,19 @@
+/* Videoteca per anys (/videos/) */
+.vteca { max-width: 58rem; margin: 3.5rem auto 0; padding-top: 1.6rem; border-top: 1px solid #444; }
+.vteca h2 { margin-top: 0; }
+.vteca-tria { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1.4rem; }
+.vteca-tria select { font: inherit; color: var(--text); background: var(--fons-2); border: 1px solid #666; border-radius: 0; padding: .5rem .8rem; min-height: 44px; min-width: 11rem; }
+.vteca-any { border-top: 1px solid #333; }
+.vteca-any:last-of-type { border-bottom: 1px solid #333; }
+.vteca-any[hidden] { display: none; }
+.vteca-any summary { cursor: pointer; padding: .8rem .2rem; font-weight: 700; font-size: 1.15rem; }
+.vteca-any summary:hover { color: #fff; background: var(--fons-2); }
+.vteca-any summary small { font-weight: 400; font-size: .9rem; color: var(--suau); margin-left: .5rem; }
+.vteca-any ul { list-style: none; margin: 0; padding: .6rem 0 1.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.6rem 1.2rem; }
+.vteca-any li.obert { grid-column: 1 / -1; }
+.vteca-any li a { display: block; position: relative; background: var(--fons-2); }
+.vteca-any li img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.vteca-any li a::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--vermell); color: #fff; width: 3.4rem; height: 2.4rem; display: grid; place-items: center; font-size: 1.1rem; }
+.vteca-any li p { margin: .5rem 0 0; line-height: 1.35; }
+.vteca-any li .data { display: block; margin-top: .15rem; }
+.vteca-any li .video { margin: 0; max-width: none; }

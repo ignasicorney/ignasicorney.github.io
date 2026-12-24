@@ -1,0 +1,4 @@
+# Videoteca (https://ignasicorney.github.io/videos/): una llista de YouTube per any.
+# Per afegir un any, posa-hi una línia nova amb l'any i l'enllaç de la llista.
+# En desar aquest fitxer, la web s'actualitza sola en uns minuts.
+"2009": https://www.youtube.com/playlist?list=PLLLGebAXzJCs
