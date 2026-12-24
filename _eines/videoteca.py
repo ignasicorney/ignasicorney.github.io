@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Llegeix les llistes de YouTube de _data/videoteca_llistes.yml (una per any) i en desa
-els vídeos a _data/videoteca.json, ordenats per la data que porten al final del títol
-(del més nou al més antic). La data es treu del títol i es mostra en format dd.mm.aaaa.
+els vídeos a _data/videoteca.json, ordenats per la data que porten al títol (al davant,
+enganxada, com «090228carnaval» = aammdd, o al final), del més nou al més antic. La data es treu del títol i es mostra en format dd.mm.aaaa.
 
 Només hi surten els vídeos públics o ocults («no llistats»): els privats no es poden
-reproduir fora de YouTube. Si una llista no es pot llegir, es conserva el que ja hi havia."""
+reproduir fora de YouTube. Si una llista no es pot llegir, es conserva el que ja hi havia.
+Els títols corregits a mà des de la web són a _data/videoteca_titols.json i no es toquen aquí."""
 import json, re, subprocess, sys
 from datetime import date
 
@@ -28,12 +29,19 @@ FORMATS = [  # (patró, ordre dels grups)
     (INI + r"(\d{2})(\d{2})(\d{2})" + FI, "amd"),
 ]
 
+DAVANT = [  # data al començament del títol, enganxada o no
+    (r"^\s*(\d{4})[-./_ ]?(\d{2})[-./_ ]?(\d{2})(?!\d)", "amd"),
+    (r"^\s*(\d{2})[-./_ ]?(\d{2})[-./_ ]?(\d{2})(?!\d)", "amd"),
+    (r"^\s*(\d{1,2})[-./_ ](\d{1,2})[-./_ ](\d{4})(?!\d)", "dma"),
+    (r"^\s*(\d{2})(\d{2})(\d{4})(?!\d)", "dma"),
+]
+
 
 def separa_data(titol, any_llista):
     """Torna (títol sense la data, data o None). Mana la lectura que cau dins l'any de la llista."""
     t = re.sub(r"\.(mp4|mov|avi|mpe?g|m4v|mkv|wmv)$", "", titol.strip(), flags=re.I)
     trobades = []
-    for patro, ordre in FORMATS:
+    for patro, ordre in FORMATS + DAVANT:
         m = re.search(patro, t, flags=re.I)
         if not m:
             continue
@@ -42,7 +50,7 @@ def separa_data(titol, any_llista):
         a += 2000 if a < 100 else 0
         mes = MESOS.get(v["m"].lower()) or int(v["m"])
         try:
-            trobades.append((date(a, mes, int(v["d"])), t[:m.start()]))
+            trobades.append((date(a, mes, int(v["d"])), t[m.end():] if patro.startswith("^") else t[:m.start()]))
         except ValueError:
             pass
     trobades = [x for x in trobades if 1990 <= x[0].year <= date.today().year + 1]
@@ -57,7 +65,8 @@ def neteja(t):
         t = t.replace("_", " ")
     t = re.sub(r"[\s\-–—_.,:;|/(\[]+$", "", t)
     t = re.sub(r"(\s+(de|del|el|dia))+$", "", t, flags=re.I)
-    return re.sub(r"\s+", " ", t).strip(" -–—_,:;|")
+    t = re.sub(r"\s+", " ", t).strip(" -–—_.,:;|")
+    return t[:1].upper() + t[1:]
 
 
 def baixa(llista):
@@ -102,7 +111,7 @@ def main():
             vistos.add(e["id"])
             titol, d = separa_data(e["title"], a)
             if not d:
-                print(f"⚠️ {a}: sense data al final del títol: {e['title']}")
+                print(f"⚠️ {a}: sense data al títol: {e['title']}")
             elif d.year != a:
                 print(f"⚠️ {a}: la data no és de l'any de la llista: {e['title']}")
             videos.append({"id": e["id"], "titol": titol, "data": d.strftime("%d.%m.%Y") if d else "",
