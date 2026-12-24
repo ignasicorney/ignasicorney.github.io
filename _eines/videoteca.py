@@ -96,6 +96,21 @@ def llegeix_llistes(fitxer):
     return llistes
 
 
+def episodi(titol):
+    """Número d'episodi: «Capítol 3», «ep. 3», «programa 3», «E03», «#3» o un número al davant («03 …»)."""
+    m = re.search(r"\b(?:cap[ií]tol|cap|episodi|programa|ep|e|n[uú]m)\.?\s*(\d{1,3})(?!\d)|#\s*(\d{1,3})(?!\d)|^(\d{1,3})(?!\d)",
+                  titol, flags=re.I)
+    return int(next(g for g in m.groups() if g)) if m else None
+
+
+def ordena_episodis(videos):
+    numeros = [episodi(v["titol"]) for v in videos]
+    if all(n is not None for n in numeros):
+        videos[:] = [v for _, v in sorted(zip(numeros, videos), key=lambda x: x[0])]
+    elif all(v["_o"] for v in videos):
+        videos.sort(key=lambda v: v["_o"])
+
+
 def llegeix_fons(fitxer, anterior):
     llistes = llegeix_llistes(fitxer)
     abans = {a["any"]: a for a in anterior}
@@ -124,7 +139,12 @@ def llegeix_fons(fitxer, anterior):
                 print(f"⚠️ {a}: la data no és de l'any de la llista: {e['title']}")
             videos.append({"id": e["id"], "titol": titol, "data": d.strftime("%d.%m.%Y") if d else "",
                            "_o": d.isoformat() if d else ""})
-        videos.sort(key=lambda v: v.pop("_o") or "9999")   # de gener a desembre; sense data, al final
+        if isinstance(a, int):
+            videos.sort(key=lambda v: v["_o"] or "9999")   # de gener a desembre; sense data, al final
+        else:
+            ordena_episodis(videos)
+        for v in videos:
+            del v["_o"]
         print(f"{a}: {len(videos)} vídeos visibles (la llista en té {(j or {}).get('playlist_count')})")
         carpetes.append({"any": a, "llista": llistes[a], "videos": videos})
     return carpetes

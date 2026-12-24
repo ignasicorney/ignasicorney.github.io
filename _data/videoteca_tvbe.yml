@@ -1,3 +1,4 @@
 # Fons de TVBE (https://ignasicorney.github.io/videos/, a sota de l'arxiu personal).
-# Una llista de YouTube per carpeta. La carpeta pot ser un any o un nom. Exemple:
-# "1993": https://www.youtube.com/playlist?list=XXXX
+# Una llista de YouTube per programa; les carpetes surten en l'ordre d'aquest fitxer. Exemple:
+# "Nom del programa": https://www.youtube.com/playlist?list=XXXX
+# Episodis: per número si tots en porten; si no, per data si tots en porten; si no, en l'ordre de la llista de YouTube.
