@@ -36,7 +36,10 @@
     const [h, m, s] = p;
     return h ? h + " h " + String(m).padStart(2, "0") + " min" : m + " min " + String(s).padStart(2, "0") + " s";
   };
-  const metaCat = e => dataCat(e.d) + (e.d ? " · " + horaCat(e.d) : "") + (e.dur && duradaCat(e.dur) ? " · " + duradaCat(e.dur) : "");
+  // 25.12.2026: el dia de la setmana davant de la data (noms escrits aquí: no tots els mòbils tenen el català instal·lat)
+  const SETMANA = { Mon: "Dilluns", Tue: "Dimarts", Wed: "Dimecres", Thu: "Dijous", Fri: "Divendres", Sat: "Dissabte", Sun: "Diumenge" };
+  const diaCat = iso => iso ? SETMANA[new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", weekday: "short" }).format(new Date(iso))] + " " : "";
+  const metaCat = e => diaCat(e.d) + dataCat(e.d) + (e.d ? " · " + horaCat(e.d) : "") + (e.dur && duradaCat(e.dur) ? " · " + duradaCat(e.dur) : "");
   const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify({ a: EP[actual] && EP[actual].a, t: Math.floor(audio.currentTime || 0), v: vel })); } catch (e) {} };
   const llegeix = () => { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } };
