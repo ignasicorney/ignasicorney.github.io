@@ -34,3 +34,4 @@
   .pod-titol { font-size: 1.05rem; }
 }
 .pod-ep .ds mark { background: #b0141c; color: #fff; padding: 0 .15em; border-radius: 2px; }
+.pod-mes[hidden]{display:none}
