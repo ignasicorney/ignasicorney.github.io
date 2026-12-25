@@ -2,6 +2,6 @@
 - { nom: Salutació, url: /salutacio/ }
 - { nom: Publicacions, url: /publicacions/ }
 - { nom: Llibres, url: /llibres/ }
-- { nom: LaTdG, url: /latdg/ }
+- { nom: La TdG, url: /latdg/ }
 - { nom: Vídeos, url: /videos/ }
 - { nom: Blog, url: /blog/ }

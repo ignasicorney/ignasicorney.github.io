@@ -54,7 +54,7 @@ P['llibres/index.html'] = pagina('Llibres', "Llibertat truncada, el llibre d'Ign
 <p>El següent audiovisual acompanya el llibre:</p>'''),
  video('N19krb1zOOg', "Imatges d'una Llibertat truncada")])
 
-P['latdg/index.html'] = pagina('LaTdG', "De la revista El Drac i Ràdio Bisbal a totbisbal i La Torre de Guaita, el pòdcast d'informació local d'Ignasi Corney Oller.", [
+P['latdg/index.html'] = pagina('La TdG', "De la revista El Drac i Ràdio Bisbal a totbisbal i La Torre de Guaita, el pòdcast d'informació local d'Ignasi Corney Oller.", [
  text('''<h2>La Torre de Guaita</h2>
 <p>Els meus orígens en la Comunicació se situen en la revista <i>El Drac</i>, amb en Marià Sais Ribas, la Susanna Parals Expòsit, la M. Dolors Figueras Bruguera, en Jordi Frigola Arpa i altres persones que no recordo, i els amics que hi vam entrar plegats, l'Albert Barceló Boada i en Toni Hermoso Pulido. A <i>Ràdio Bisbal</i> ens va mancar algú amb experiència que pogués ensenyar-nos. Aquests dos mitjans locals eren els que hi havia i van ser la meva primera escola de formació, inspiració i creixement com a persona -en vindrien altres, amb el temps-, amb totes les experiències i errades que un, quan comença a fer alguna cosa amb 16 i 17 anys, i fins i tot més, comet.</p>
 <p>M'agradava més parlar que guionitzar, i la ràdio tenia l'atractiu de les músiques i de les sintonies. A Ràdio Bisbal hi vaig passar ben bé nou anys. Després vaig estar poc temps a <i>Ràdio Costa Brava</i>, emissora mítica pertanyent llavors a la cadena <i>Ona Catalana</i>, on vaig fer de tècnic i de redactor d'informatius per a les redaccions de Girona i de Barcelona.</p>

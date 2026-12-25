@@ -14,7 +14,7 @@ const PAGINES = [
   ["salutacio/index.html", "Salutació", "/salutacio/"],
   ["publicacions/index.html", "Publicacions", "/publicacions/"],
   ["llibres/index.html", "Llibres", "/llibres/"],
-  ["latdg/index.html", "LaTdG", "/latdg/"],
+  ["latdg/index.html", "La TdG", "/latdg/"],
   ["videos/index.html", "Vídeos", "/videos/"],
 ];
 const GALERIES = "_data/galeries.yml";
