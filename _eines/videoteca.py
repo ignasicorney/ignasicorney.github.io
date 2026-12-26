@@ -12,6 +12,10 @@ from datetime import date
 
 FONS = {"anys": "_data/videoteca_llistes.yml", "tvbe": "_data/videoteca_tvbe.yml"}
 SORTIDA = "_data/videoteca.json"
+try:   # dates posades a mà: {"_dates": {"id del vídeo": "dd.mm.aaaa"}}
+    DATES = json.load(open("_data/videoteca_titols.json", encoding="utf-8")).get("_dates", {})
+except Exception:
+    DATES = {}
 MESOS = {m: i for i, noms in enumerate((
     "gener enero", "febrer febrero", "març marzo", "abril", "maig mayo", "juny junio", "juliol julio",
     "agost agosto", "setembre septiembre", "octubre", "novembre noviembre", "desembre diciembre"), 1)
@@ -133,6 +137,8 @@ def llegeix_fons(fitxer, anterior):
                 continue
             vistos.add(e["id"])
             titol, d = separa_data(e["title"], a)
+            if e["id"] in DATES:   # data posada a mà, mana sobre la del títol
+                d = date(*map(int, reversed(DATES[e["id"]].split("."))))
             if not d:
                 print(f"⚠️ {a}: sense data al títol: {e['title']}")
             elif isinstance(a, int) and d.year != a:
