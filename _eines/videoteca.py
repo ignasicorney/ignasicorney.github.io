@@ -147,6 +147,27 @@ def llegeix_fons(fitxer, anterior):
             del v["_o"]
         print(f"{a}: {len(videos)} vídeos visibles (la llista en té {(j or {}).get('playlist_count')})")
         carpetes.append({"any": a, "llista": llistes[a], "videos": videos})
+    return recol_loca(carpetes)
+
+
+def recol_loca(carpetes):
+    """Cada vídeo va a la carpeta de l'any que porta al títol, sigui quina sigui la llista de YouTube
+    on és (si aquell any té carpeta). Sense data, es queda a l'any de la seva llista. Cap de repetit."""
+    per_any = {c["any"]: c for c in carpetes if isinstance(c["any"], int)}
+    desti, vistos = {a: [] for a in per_any}, set()
+    for c in per_any.values():
+        for v in c["videos"]:
+            if v["id"] in vistos:
+                continue
+            vistos.add(v["id"])
+            a = int(v["data"][-4:]) if v["data"] else c["any"]
+            if a != c["any"] and a in per_any:
+                print(f"➡️ {v['titol']} ({v['data']}): és a la llista de {c['any']} i va a la carpeta de {a}")
+            desti[a if a in per_any else c["any"]].append(v)
+    for a, videos in desti.items():
+        videos.sort(key=lambda v: v["data"].split(".")[::-1] if v["data"] else ["9999"])
+        per_any[a]["videos"] = videos
+        print(f"Carpeta {a}: {len(videos)} vídeos")
     return carpetes
 
 
