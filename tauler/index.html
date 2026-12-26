@@ -223,6 +223,17 @@ ul.tasques button{background:none;border:0;color:var(--suau);padding:0 2px}
 /* 23.12.2026: mercats, fires i festes majors del Baix Empordà (pagesos.js) */
 .festa-m{display:block;font-size:.78rem;line-height:1.3;color:#6a2379;font-weight:600;overflow-wrap:break-word;margin-top:2px}
 .mercat-m{display:block;font-size:.76rem;line-height:1.3;color:#22562d;overflow-wrap:break-word;margin-top:2px}
+/* 26.12.2026: aniversaris */
+.aniv-m{display:block;font-size:.78rem;line-height:1.3;color:#a3215b;font-weight:600;overflow-wrap:break-word;margin-top:2px;cursor:pointer}
+.ag-any .dn .aniv-i{font-size:.7rem;margin-left:1px;cursor:pointer}
+.diavista .dia-aniv{margin:0 0 4px;color:#a3215b;font-weight:600;cursor:pointer}
+.aniv-llista{list-style:none;margin:0;padding:0}
+.aniv-llista li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--linia)}
+.aniv-llista li>div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.aniv-llista small{display:block;color:var(--suau)}
+.aniv-llista li.avui b{color:#a3215b}
+.aniv-llista .boto{flex:none}
+#dlgAniv .fila>label.curt{flex:0 1 84px}
 .ag-any .dn .festa-i{font-size:.65rem;margin-left:1px}
 .efem-m{display:block;font-size:.76rem;line-height:1.3;color:#174f76;overflow-wrap:break-word;margin-top:2px}
 .ag-mes .dset{display:none}
@@ -801,6 +812,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
           <button type="button" data-vista="dia">Dia</button>
           <button type="button" data-vista="repassos">Repassos</button>
         </div>
+        <button type="button" class="boto clar" id="calAniv">🎂 Aniversaris</button>
         <button type="button" class="boto" id="calNou">+ Activitat</button>
       </div>
     </div>
@@ -913,6 +925,27 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       <button type="button" class="boto clar" id="actCancela">Cancel·la</button>
       <button type="button" class="boto" id="actDesa">Desa</button>
     </div>
+  </form>
+</dialog>
+
+<!-- Aniversaris (26.12.2026) -->
+<dialog id="dlgAniv">
+  <form method="dialog" id="formAniv">
+    <div class="fila" style="align-items:center;justify-content:space-between"><h2>🎂 Aniversaris</h2><button type="button" class="boto clar" id="anivTanca">Tanca</button></div>
+    <label>Nom<input type="text" id="anivNom" maxlength="80" autocomplete="off"></label>
+    <div class="fila">
+      <label class="curt">Dia<select id="anivDia"></select></label>
+      <label>Mes<select id="anivMes"></select></label>
+      <label>Any de naixement (opcional)<input type="text" id="anivAny" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    </div>
+    <label>Notes (opcional)<input type="text" id="anivNotes" maxlength="200" autocomplete="off"></label>
+    <p class="avis" id="anivAvis" hidden></p>
+    <div class="botons">
+      <div class="esq"><button type="button" class="boto perill" id="anivEsborra" hidden>Esborra</button></div>
+      <button type="button" class="boto clar" id="anivNou" hidden>Cancel·la el canvi</button>
+      <button type="submit" class="boto" id="anivDesa">Afegeix</button>
+    </div>
+    <ul class="aniv-llista" id="anivLlista"></ul>
   </form>
 </dialog>
 
@@ -1363,6 +1396,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       if (d.rubriquesInicials) r.rubriquesInicials = true;
       if (d.orgCorreus && typeof d.orgCorreus === "object") r.orgCorreus = d.orgCorreus;   // 16.11.2026: correus de l'organigrama
       if (d.agenda && typeof d.agenda === "object") r.agenda = d.agenda;
+      if (Array.isArray(d.aniversaris)) r.aniversaris = d.aniversaris.filter(x => x && x.id && /^\d\d-\d\d$/.test(x.dia));   // 26.12.2026
       if (Array.isArray(d.tasques)) r.tasques = d.tasques.filter(t => t && typeof t.text === "string");
       if (d.correu && Array.isArray(d.correu.comptes)) r.correu = { comptes: d.correu.comptes.filter(c => c && c.url) };
       if (d.qualificacions && Array.isArray(d.qualificacions.grups)) {
@@ -1401,7 +1435,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     return r;
   }
   // 03.12.2026: si un aparell té la pàgina oberta amb una versió antiga del codi, no pot desar (desaria dades velles a sobre)
-  const CODI = 20261213;   // 13.12.2026: dades repartides en fitxers per trimestres (abans 20261209: fusió nota per nota)
+  const CODI = 20261226;   // 26.12.2026: aniversaris (una pàgina antiga oberta els esborraria en desar). 13.12.2026: dades repartides en fitxers per trimestres (abans 20261209: fusió nota per nota)
   let codiVell = false;
   function miraCodi(d) {
     if (d && Number(d.codiMin) > CODI) {
@@ -1501,6 +1535,8 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       if (hl === hr) v = local[k];
       // 03.12.2026: les correccions dels dos aparells se sumen (alumne per alumne), mai no se substitueixen
       else if (k === "materials") { v = fusionaMaterials(local[k], remot[k]); if (hr !== empremta(String(JSON.stringify(v)))) dRemot.push(k); }
+      // 26.12.2026: els aniversaris dels dos aparells se sumen, un per un
+      else if (k === "aniversaris") { v = fusionaAniv(local[k], remot[k]); if (hr !== empremta(String(JSON.stringify(v)))) dRemot.push(k); }
       // 09.12.2026: les qualificacions, nota per nota (cal la base sencera d'aquest aparell)
       else if (k === "qualificacions" && baseQ && local[k] && remot[k]) {
         const xoc = { si: false };
@@ -1524,6 +1560,12 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     ["corr", "esb"].forEach(c => { const o = Object.assign({}, x[c] || {}); Object.keys(y[c] || {}).forEach(k => { o[k] = nova(o[k], y[c][k]); }); if (Object.keys(o).length) x[c] = o; });
     return x;
   }
+  // Aniversaris dels dos aparells: de cada un, la versió més recent (els esborrats hi queden marcats amb «esb» perquè no tornin)
+  function fusionaAniv(a, b) {
+    const m = new Map((Array.isArray(a) ? a : []).map(x => [x.id, x]));
+    (Array.isArray(b) ? b : []).forEach(y => { const x = m.get(y.id); if (!x || (Number(y.quan) || 0) > (Number(x.quan) || 0)) m.set(y.id, y); });
+    return [...m.values()];
+  }
   // Materials en correcció dels dos aparells: s'ajunten per id i, dins de cada un, les correccions de cada alumne (la més recent)
   function fusionaMaterials(a, b) {
     a = Array.isArray(a) ? a : []; b = Array.isArray(b) ? b : [];
@@ -1536,7 +1578,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     });
     return r;
   }
-  const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis", materials: "correccions" };
+  const NOMS_APARTATS = { tasques: "tasques", activitats: "calendari", aniversaris: "aniversaris", reunions: "reunions", notes: "notes de feina", notesHtml: "notes de feina", qualificacions: "qualificacions", agenda: "agenda", genealogia: "genealogia", rubriques: "rúbriques", videos: "vídeos", transcripcions: "transcripcions", eines: "eines de l'Assistent", cb: "competències bàsiques", correu: "correu", formularis: "formularis", materials: "correccions" };
   const nomsXoc = ks => [...new Set(ks.map(k => NOMS_APARTATS[k] || k))].join(", ");
   // ================= Còpies de seguretat (28.11.2026) =================
   // A cada aparell: una còpia automàtica per dia (les dels darrers 30 dies) i les versions apartades en un xoc.
@@ -2094,6 +2136,14 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   const llunariHTML = (iso, mes) => window.Llunari ? '<details class="hort llunari"' + (lsLlegeix("tauler.llunari") === "1" ? " open" : "") + "><summary>🌙 La Lluna segons la tradició: hort, cabells i salut</summary>" + (mes ? window.Llunari.mesHTML(iso) : window.Llunari.diaHTML(iso)) + "</details>" : "";
   $("calCos").addEventListener("toggle", ev => { if (ev.target.classList.contains("hort")) lsEscriu(ev.target.classList.contains("llunari") ? "tauler.llunari" : "tauler.hort", ev.target.open ? "1" : "0"); }, true);
   const mercatsHTML = iso => { const l = PG.mercats(iso); return l.length ? '<span class="mercat-m" title="Mercat setmanal">🧺 ' + esc(enllista(l)) + "</span>" : ""; };
+  // 26.12.2026: aniversaris (cada any, sols). Els del 29.02, l'any que no és de traspàs, surten el 28.02
+  const anivVius = () => (dades.aniversaris || []).filter(x => !x.esb);
+  const traspas = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const anivISO = (x, y) => y + "-" + (x.dia === "02-29" && !traspas(y) ? "02-28" : x.dia);
+  const anivDe = iso => { const y = Number(iso.slice(0, 4)); return anivVius().filter(x => anivISO(x, y) === iso && !(x.any > y)); };
+  const anivText = (x, y) => { const n = x.any ? y - x.any : 0; return x.nom + (n > 0 ? " (" + n + (n === 1 ? " any)" : " anys)") : ""); };
+  const anivAtr = x => ' data-ref="n" data-id="' + esc(x.id) + '"';
+  const anivHTML = iso => anivDe(iso).map(x => '<span class="aniv-m"' + anivAtr(x) + ' title="Aniversari' + (x.notes ? " · " + esc(x.notes) : "") + '">🎂 ' + esc(anivText(x, Number(iso.slice(0, 4)))) + "</span>").join("");
   const llunaHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna" role="img" aria-label="' + f.n + '" title="' + f.n + " (" + f.hora + ')">' + f.i + "</span>" : ""; };
   // Amb l'hora escrita al costat (mes i setmana): al mòbil no es pot passar el ratolí per sobre
   const llunaHoraHTML = iso => { const f = SL.fase(iso); return f ? '<span class="lluna-h" title="' + f.n + " (" + f.hora + ')"><small>' + f.hora + "</small>" + llunaHTML(iso) + "</span>" : ""; };
@@ -2115,7 +2165,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
           const existeix = deUTC(aUTC(iso)) === iso;
           if (!existeix) { h += '<td class="buida"></td>'; continue; }
           const cl = [dsem(iso) >= 5 ? "cap-setmana" : "", esNoLectiu(iso) && dsem(iso) < 5 ? "nolectiu" : "", iso === avui ? "avui" : "", iso < avui ? "passat" : ""].join(" ").trim();
-          h += '<td class="' + cl + '" title="' + esc(actesText(iso).concat(PG.efemerides(iso), totsSants(iso)).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + (PG.actes(iso).festes.length ? '<span class="festa-i">🎉</span>' : "") + (PG.actes(iso).fires.length ? '<span class="festa-i">🎪</span>' : "") + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
+          h += '<td class="' + cl + '" title="' + esc(anivDe(iso).map(x => "🎂 " + anivText(x, yy)).concat(actesText(iso), PG.efemerides(iso), totsSants(iso)).join(" · ")) + '"><span class="dn">' + d + " " + inicialDia(dsem(iso)) + llunaHTML(iso) + (PG.actes(iso).festes.length ? '<span class="festa-i">🎉</span>' : "") + (PG.actes(iso).fires.length ? '<span class="festa-i">🎪</span>' : "") + (anivDe(iso).length ? '<span class="aniv-i"' + anivAtr(anivDe(iso)[0]) + '>🎂</span>' : "") + '</span><input type="text" maxlength="24" data-agc="macro" data-k="' + iso + '" value="' + esc(a.macro[iso] || "") + '" aria-label="' + dma(iso) + '"></td>';
         }
         h += "</tr>";
       }
@@ -2131,7 +2181,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         for (let i = 0; i < 7; i++) {   // 23.12.2026: també dissabte i diumenge
           const iso = suma(dl, i), fora = iso.slice(5, 7) !== z(m);
           const llista = mapa[iso] || [], marca = marquesDia(iso);
-          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 ? " capset" : esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia"><span class="dset">' + majus(NOMS_DIA[dsem(iso)]) + " </span>" + Number(iso.slice(8)) + "</span>" + llunaHoraHTML(iso) + santHTML(iso) + efemHTML(iso) + festesHTML(iso) +
+          h += '<div class="cel' + (fora ? " fora" : "") + (iso === avui ? " avui" : "") + (dsem(iso) >= 5 ? " capset" : esNoLectiu(iso) ? " nolectiu" : "") + '"><span class="dn" data-dia="' + iso + '" title="Obre el dia"><span class="dset">' + majus(NOMS_DIA[dsem(iso)]) + " </span>" + Number(iso.slice(8)) + "</span>" + llunaHoraHTML(iso) + santHTML(iso) + anivHTML(iso) + efemHTML(iso) + festesHTML(iso) +
             (fora ? "" : marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("")) +
             llista.map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc((e.hora ? e.hora + (e.horaFi ? "–" + e.horaFi : "") + " " : "") + e.titol + (e.lloc ? " · " + e.lloc : "")) + '">' + esc((e.hora ? e.hora + " " : "") + e.titol) + "</span>").join("") +
             // 21.11.2026: també es pot escriure als dies del mes del costat que surten a la graella (p. ex. de l'01.12 al 04.12 a la vista de novembre)
@@ -2156,7 +2206,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
         '<h4>📝 Notes</h4><textarea rows="4" data-agc="notes" placeholder="Notes de la setmana…">' + esc(s.notes) + "</textarea></div>";
       // Blocs horaris
       h += '<div class="ag-blocs"><table><thead><tr><th></th>' + [0, 1, 2, 3, 4, 5, 6].map(i => { const iso = suma(dl, i); return '<th class="' + (iso === avui ? "avui" : "") + (esNoLectiu(iso) ? " nolectiu" : "") + '" data-dia="' + iso + '" title="Obre el dia" style="cursor:pointer">' + inicialDia(i) + " " + Number(iso.slice(8)) + llunaHoraHTML(iso) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        '<tr><th class="hora" title="Tot el dia">Dia</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => { const iso = suma(dl, i); const marca = marquesDia(iso); return '<td class="' + (i >= 5 ? "capset" : esNoLectiu(iso) ? "nolectiu" : "") + '">' + santHTML(iso) + efemHTML(iso) + festesHTML(iso) + mercatsHTML(iso) + marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("") + (mapa[iso] || []).filter(e => !e.hora).map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc(e.titol) + '">' + esc(e.titol) + "</span>").join("") + "</td>"; }).join("") + "</tr>";
+        '<tr><th class="hora" title="Tot el dia">Dia</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => { const iso = suma(dl, i); const marca = marquesDia(iso); return '<td class="' + (i >= 5 ? "capset" : esNoLectiu(iso) ? "nolectiu" : "") + '">' + santHTML(iso) + anivHTML(iso) + efemHTML(iso) + festesHTML(iso) + mercatsHTML(iso) + marca.map(t => '<span class="marca">' + esc(t) + "</span>").join("") + (mapa[iso] || []).filter(e => !e.hora).map(e => '<span class="xip" style="background:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ' title="' + esc(e.titol) + '">' + esc(e.titol) + "</span>").join("") + "</td>"; }).join("") + "</tr>";
       HORES.forEach(hh => {
         h += '<tr><th class="hora">' + hh + ":00</th>";
         for (let i = 0; i < 7; i++) {
@@ -7364,11 +7414,12 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
       cos.innerHTML = hortHTML(focus) + llunariHTML(focus) + '<div class="diavista">' +
         (sts.length ? '<p class="dia-sants">😇 <b>' + esc(sts[0]) + "</b>" + (sts.length > 1 ? " · " + esc(sts.slice(1).join(" · ")) : "") + "</p>" : "") +
         (ll ? '<p class="dia-lluna"><span class="lluna-g">' + ll.i + "</span> " + ll.n + (ll.hora ? " (" + ll.hora + ")" : "") + (ll.seg ? " · Pròxima fase: " + ll.seg.i + " " + ll.seg.n.toLowerCase() + ", " + dma(ll.seg.iso) : "") + "</p>" : "") +
+        anivDe(focus).map(x => '<p class="dia-aniv"' + anivAtr(x) + ">🎂 " + esc(anivText(x, Number(focus.slice(0, 4))) + (x.notes ? " · " + x.notes : "")) + "</p>").join("") +
         PG.efemerides(focus).map(t => '<p class="dia-com">' + esc(ambIcona(t)) + "</p>").join("") +
         com.map((t, i) => '<p class="dia-com' + (i === com.length - 1 ? " ult" : "") + '">' + esc(t) + "</p>").join("") +
         (marca.length ? '<p class="marca-dia">' + esc(marca.join(" · ")) + "</p>" : "") +
         ((mapa[focus] || []).map(e => filaEsdev(e, true)).join("") || '<p class="buit">No hi ha res previst aquest dia.</p>') +
-        '<p style="margin-top:12px"><button type="button" class="boto clar" id="calNouDia">+ Activitat aquest dia</button> <button type="button" class="boto clar" id="calReuDia">+ Reunió aquest dia</button></p></div>';
+        '<p style="margin-top:12px"><button type="button" class="boto clar" id="calNouDia">+ Activitat aquest dia</button> <button type="button" class="boto clar" id="calReuDia">+ Reunió aquest dia</button> <button type="button" class="boto clar" id="calAnivDia">+ Aniversari aquest dia</button></p></div>';
     }
   }
   function filaEsdev(e, amplia) {
@@ -7392,8 +7443,9 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   $("calNou").addEventListener("click", () => obreActivitat(null, vista === "dia" ? focus : avuiISO()));
   $("calCos").addEventListener("click", ev => {
     const e = ev.target.closest("[data-ref]");
-    if (e) { ev.stopPropagation(); if (e.dataset.ref === "r") obreReunio(e.dataset.id); else obreActivitat(e.dataset.id, e.dataset.dia); return; }
+    if (e) { ev.stopPropagation(); if (e.dataset.ref === "n") obreAniv(e.dataset.id); else if (e.dataset.ref === "r") obreReunio(e.dataset.id); else obreActivitat(e.dataset.id, e.dataset.dia); return; }
     if (ev.target.closest("#calNouDia")) { obreActivitat(null, focus); return; }
+    if (ev.target.closest("#calAnivDia")) { obreAniv(null, focus); return; }
     if (ev.target.closest("#calReuDia")) { obreReunio(null, focus); return; }
     if (ev.target.closest("input, textarea, button, label")) return;
     const d = ev.target.closest("[data-dia]");
@@ -7458,6 +7510,52 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     desa(); $("dlgAct").close(); pintaTot();
   });
   $("actCancela").addEventListener("click", () => $("dlgAct").close());
+
+  // ================= Aniversaris (26.12.2026) =================
+  // dades.aniversaris: { id, nom, dia: "MM-DD", any (de naixement, opcional), notes, quan (darrer canvi), esb (esborrat) }
+  let anivId = null;
+  $("anivDia").innerHTML = Array.from({ length: 31 }, (_, i) => '<option value="' + z(i + 1) + '">' + (i + 1) + "</option>").join("");
+  $("anivMes").innerHTML = NOMS_MES.map((n, i) => '<option value="' + z(i + 1) + '">' + majus(n) + "</option>").join("");
+  function anivFitxa(id, dia) {
+    const x = id ? anivVius().find(y => y.id === id) : null, md = x ? x.dia : (dia || avuiISO()).slice(5);
+    anivId = x ? x.id : null;
+    $("anivNom").value = x ? x.nom : ""; $("anivAny").value = x && x.any ? x.any : ""; $("anivNotes").value = x ? (x.notes || "") : "";
+    $("anivMes").value = md.slice(0, 2); $("anivDia").value = md.slice(3);
+    $("anivDesa").textContent = x ? "Desa" : "Afegeix";
+    $("anivEsborra").hidden = $("anivNou").hidden = !x;
+    $("anivAvis").hidden = true;
+  }
+  function pintaAniv() {
+    const avui = avuiISO(), y = Number(avui.slice(0, 4));
+    const l = anivVius().map(x => { const a = anivISO(x, y); return { x: x, iso: a >= avui ? a : anivISO(x, y + 1) }; })
+      .sort((a, b) => a.iso.localeCompare(b.iso) || a.x.nom.localeCompare(b.x.nom, "ca"));
+    $("anivLlista").innerHTML = l.map(({ x, iso }) => {
+      const n = Math.round((aUTC(iso) - aUTC(avui)) / 864e5);
+      return '<li class="' + (n ? "" : "avui") + '"><div><b>' + esc(anivText(x, Number(iso.slice(0, 4)))) + "</b><small>" + dma(iso) + " · " + (n === 0 ? "avui" : n === 1 ? "demà" : "d'aquí a " + n + " dies") + (x.notes ? " · " + esc(x.notes) : "") + '</small></div><button type="button" class="boto clar" data-aniv="' + esc(x.id) + '">Edita</button></li>';
+    }).join("") || '<li class="buit">Encara no n\'hi ha cap.</li>';
+  }
+  function obreAniv(id, dia) { anivFitxa(id, dia); pintaAniv(); $("dlgAniv").showModal(); $("dlgAniv").scrollTop = 0; }
+  function desaAniv(x) {
+    dades.aniversaris = (dades.aniversaris || []).filter(y => y.id !== x.id).concat(x);
+    desa(); anivFitxa(null); pintaAniv(); pintaCalendari();
+  }
+  $("formAniv").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const nom = $("anivNom").value.trim(), dia = $("anivMes").value + "-" + $("anivDia").value, any = $("anivAny").value.trim();
+    if (!nom) return avis("anivAvis", "Cal posar-hi un nom.");
+    if (deUTC(aUTC("2024-" + dia)) !== "2024-" + dia) return avis("anivAvis", "Aquest mes no té dia " + Number(dia.slice(3)) + ".");
+    if (any && !(/^\d{4}$/.test(any) && Number(any) >= 1850 && Number(any) <= Number(avuiISO().slice(0, 4)))) return avis("anivAvis", "L'any de naixement ha de tenir quatre xifres i no pot ser futur.");
+    if (any && dia === "02-29" && !traspas(Number(any))) return avis("anivAvis", "L'any " + any + " no va tenir 29 de febrer.");
+    desaAniv({ id: anivId || nouId(), nom: nom, dia: dia, any: any ? Number(any) : 0, notes: $("anivNotes").value.trim(), quan: Date.now() });
+  });
+  $("anivEsborra").addEventListener("click", () => {
+    const x = anivVius().find(y => y.id === anivId);
+    if (x && confirm("Vols esborrar l'aniversari de «" + x.nom + "»?")) desaAniv({ id: x.id, nom: "", dia: x.dia, quan: Date.now(), esb: true });
+  });
+  $("anivNou").addEventListener("click", () => anivFitxa(null));
+  $("anivTanca").addEventListener("click", () => $("dlgAniv").close());
+  $("anivLlista").addEventListener("click", ev => { const b = ev.target.closest("[data-aniv]"); if (b) { anivFitxa(b.dataset.aniv); $("dlgAniv").scrollTop = 0; } });
+  $("calAniv").addEventListener("click", () => obreAniv(null, vista === "dia" ? focus : null));
 
   // ================= Reunions =================
   let reuId = null;
