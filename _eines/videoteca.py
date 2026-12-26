@@ -156,15 +156,16 @@ def llegeix_fons(fitxer, anterior):
     return recol_loca(carpetes)
 
 
-# Vídeos que van a part dins de la carpeta d'un any, amb títol propi: (any, títol del grup, patró del títol, títol nou)
-GRUPS = [(2015, "Debat electoral", r"^(?:debat\s*electoral\W*)?bloc\s*0?(\d+)$", "Bloc {}")]
+# Vídeos que van a part dins de la carpeta d'un any, amb títol propi: (any, títol del grup, patró del títol, títol nou, data)
+GRUPS = [(2015, "Debat electoral", r"^(?:debat\s*electoral\W*)?bloc\s*0?(\d+)$", "Bloc {}", "16.05.2015")]
 
 
 def agrupa(v):
-    for a, grup, patro, nou in GRUPS:
+    for a, grup, patro, nou, data in GRUPS:
         m = re.match(patro, v["titol"], flags=re.I)
         if m or v.get("grup") == grup:
             v["grup"] = grup
+            v["data"] = v["data"] or data
             if m:
                 v["titol"] = nou.format(int(m.group(1)))
             return a
