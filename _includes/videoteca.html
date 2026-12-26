@@ -5,7 +5,7 @@
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=6">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=7">
 <div class="vteca" id="videoteca">
   <button type="button" id="vtecaEdita" hidden>✏️ Edita els títols, canvia d'apartat o oculta vídeos</button>
   <div class="vteca-barra" id="vtecaBarra" hidden>
@@ -21,11 +21,13 @@
       <option value="">{{ p[4] }}</option>
       {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% for v in a.videos %}{% if seus contains v.id %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% if n > 0 %}<option value="{{ a.any | escape }}">{{ a.any | escape }}</option>{% endif %}{% endfor %}
     </select></p>
-  {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% for v in a.videos %}{% if seus contains v.id %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% if n > 0 %}
+  {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% assign ng = 0 %}{% for v in a.videos %}{% if seus contains v.id %}{% assign n = n | plus: 1 %}{% if v.grup %}{% assign ng = ng | plus: 1 %}{% assign ultim = v.grup %}{% endif %}{% endif %}{% endfor %}{% if n > 0 %}{% assign n = n | minus: ng %}
   <details class="vteca-any" data-any="{{ a.any | escape }}">
-    <summary><span aria-hidden="true">📁</span> {{ a.any | escape }} <small>{{ n }} {% if n == 1 %}{{ p[5] }}{% else %}{{ p[6] }}{% endif %}</small></summary>
-    <ul>
-      {% for v in a.videos %}{% unless seus contains v.id %}{% continue %}{% endunless %}{% assign corregit = site.data.videoteca_titols[v.id] %}{% assign t = corregit | default: v.titol %}<li{% if clau == "anys" %} data-apartat="{{ p[7] }}"{% endif %}>
+    <summary><span aria-hidden="true">📁</span> {{ a.any | escape }} <small>{% if n > 0 %}{{ n }} {% if n == 1 %}{{ p[5] }}{% else %}{{ p[6] }}{% endif %}{% endif %}{% if ng > 0 %}{% if n > 0 %} · {% endif %}{{ ultim }}{% endif %}</small></summary>
+    {% assign grup = "" %}<ul>
+      {% for v in a.videos %}{% unless seus contains v.id %}{% continue %}{% endunless %}{% if v.grup and v.grup != grup %}{% assign grup = v.grup %}</ul>
+    <h3 class="vteca-grup">{{ grup }}</h3>
+    <ul>{% endif %}{% assign corregit = site.data.videoteca_titols[v.id] %}{% assign t = corregit | default: v.titol %}<li{% if clau == "anys" %} data-apartat="{{ p[7] }}"{% endif %}>
         <a href="https://www.youtube-nocookie.com/embed/{{ v.id }}" data-video="{{ v.id }}"><img src="https://i.ytimg.com/vi/{{ v.id }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"><span class="ocult">Reprodueix: {{ t | escape }}</span></a>
         <p><span class="vt" data-auto="{{ v.titol | escape }}">{{ t | escape }}</span>{% if v.data != "" %}<span class="data">{{ v.data }}</span>{% endif %}</p>
       </li>

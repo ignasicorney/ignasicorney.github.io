@@ -156,6 +156,21 @@ def llegeix_fons(fitxer, anterior):
     return recol_loca(carpetes)
 
 
+# Vídeos que van a part dins de la carpeta d'un any, amb títol propi: (any, títol del grup, patró del títol, títol nou)
+GRUPS = [(2015, "Debat electoral", r"^(?:debat\s*electoral\W*)?bloc\s*0?(\d+)$", "Bloc {}")]
+
+
+def agrupa(v):
+    for a, grup, patro, nou in GRUPS:
+        m = re.match(patro, v["titol"], flags=re.I)
+        if m or v.get("grup") == grup:
+            v["grup"] = grup
+            if m:
+                v["titol"] = nou.format(int(m.group(1)))
+            return a
+    return None
+
+
 def recol_loca(carpetes):
     """Cada vídeo va a la carpeta de l'any que porta al títol, sigui quina sigui la llista de YouTube
     on és (si aquell any té carpeta). Sense data, es queda a l'any de la seva llista. Cap de repetit."""
@@ -166,12 +181,13 @@ def recol_loca(carpetes):
             if v["id"] in vistos:
                 continue
             vistos.add(v["id"])
-            a = int(v["data"][-4:]) if v["data"] else c["any"]
+            a = agrupa(v) or (int(v["data"][-4:]) if v["data"] else c["any"])
             if a != c["any"] and a in per_any:
                 print(f"➡️ {v['titol']} ({v['data']}): és a la llista de {c['any']} i va a la carpeta de {a}")
             desti[a if a in per_any else c["any"]].append(v)
     for a, videos in desti.items():
-        videos.sort(key=lambda v: v["data"].split(".")[::-1] if v["data"] else ["9999"])
+        videos.sort(key=lambda v: (v.get("grup", ""), v["titol"] if v.get("grup") else "",
+                                   v["data"].split(".")[::-1] if v["data"] else ["9999"]))   # els grups, al final
         per_any[a]["videos"] = videos
         print(f"Carpeta {a}: {len(videos)} vídeos")
     return carpetes
