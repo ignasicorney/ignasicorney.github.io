@@ -7,6 +7,20 @@
   // /videos/#any-2009, #personal-2010, #docent-2011 o #tvbe-1993 obren aquella carpeta
   var hash = decodeURIComponent(location.hash.slice(1));
   var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // La portada de cada any canvia a cada visita. Els Reis (sempre el primer vídeo de l'any) no hi surten si hi ha res més,
+  // i dins d'una mateixa tira es procura no repetir tema.
+  var TEMES = [/\breis\b|cavalcada/i, /carnaval|\brua/i, /foc/i, /11\s?s\b|diada/i, /fira/i, /incendi/i, /caminada|marxa|trail|btt/i, /cercavila|gegant|bestiari/i, /sardan|aplec/i];
+  function tema(t) { for (var i = 0; i < TEMES.length; i++) if (TEMES[i].test(t)) return i; return -1; }
+  function portada(d, usats) {
+    var temes = Array.prototype.map.call(d.querySelectorAll('li .vt'), function (x) { return tema(x.textContent); });
+    var tots = temes.map(function (t, i) { return i; });
+    var senseReis = tots.filter(function (i) { return temes[i] !== 0; });
+    var nous = senseReis.filter(function (i) { return temes[i] < 0 || usats.indexOf(temes[i]) < 0; });
+    var tria = nous.length ? nous : senseReis.length ? senseReis : tots;
+    var i = tria[Math.floor(Math.random() * tria.length)];
+    usats.push(temes[i]);
+    return i;
+  }
   function fletxa(text, nom) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -21,6 +35,7 @@
     var enrere = fletxa('‹', 'Anys anteriors de la tira'), endavant = fletxa('›', 'Anys següents de la tira');
     caixa.className = 'vteca-caixa';
     tira.className = 'vteca-tira';
+    var usats = [];
     seves.forEach(function (d) {
       var fitxa = document.createElement('div'), b = document.createElement('button'), img = document.createElement('img');
       var nom = document.createElement('strong'), quants = document.createElement('small');
@@ -31,19 +46,20 @@
       b.setAttribute('aria-expanded', 'false');
       img.alt = '';
       img.loading = 'lazy';
-      img.src = fotos[0];
+      var cara = portada(d, usats);
+      img.src = fotos[cara];
       nom.textContent = d.dataset.any;
       quants.textContent = d.querySelector('summary small').textContent;
       b.append(img, nom, ' ', quants);
       b.addEventListener('click', function () { d.open = !d.open; });
       // Amb el ratolí a sobre, el fotograma va passant els vídeos d'aquell any
-      var rellotge, pas = Math.max(1, Math.floor(fotos.length / 8)), n = 0;
+      var rellotge, pas = Math.max(1, Math.floor(fotos.length / 8)), n = cara;
       b.addEventListener('pointerenter', function (e) {
         if (quiet || e.pointerType !== 'mouse' || fotos.length < 2) return;
         clearInterval(rellotge);
         rellotge = setInterval(function () { n = (n + pas) % fotos.length; img.src = fotos[n]; }, 800);
       });
-      b.addEventListener('pointerleave', function () { clearInterval(rellotge); n = 0; if (img.src !== fotos[0]) img.src = fotos[0]; });
+      b.addEventListener('pointerleave', function () { clearInterval(rellotge); n = cara; if (img.src !== fotos[cara]) img.src = fotos[cara]; });
       fitxa.appendChild(b);
       tira.appendChild(fitxa);
       d.fitxa = fitxa;
