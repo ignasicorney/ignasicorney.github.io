@@ -5,9 +5,9 @@
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=7">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=8">
 <div class="vteca" id="videoteca">
-  <button type="button" id="vtecaEdita" hidden>✏️ Edita els títols, canvia d'apartat o oculta vídeos</button>
+  <button type="button" id="vtecaEdita" hidden>🙈 Vídeos ocults</button>
   <div class="vteca-barra" id="vtecaBarra" hidden>
     <p id="vtecaEstat" role="status"></p>
     <button type="button" id="vtecaDesa">Desa</button>
@@ -38,5 +38,5 @@
   </section>
   {% endif %}{% endfor %}
 </div>
-<script src="/assets/js/videoteca.js?v=5" defer></script>
+<script src="/assets/js/videoteca.js?v=6" defer></script>
 {%- endif -%}

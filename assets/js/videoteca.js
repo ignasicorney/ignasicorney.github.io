@@ -44,7 +44,7 @@
     li.classList.add('obert');
     li.scrollIntoView({ block: 'nearest' });
   });
-  // ---- Edició dels títols i vídeos ocults (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
+  // ---- Edició per carpetes: cada any té el seu botó, i un altre per als vídeos ocults (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
   // Els títols corregits es desen a _data/videoteca_titols.json {id: títol} i manen sobre els de YouTube.
   // Els vídeos ocults són al mateix fitxer, a la clau "_ocults" [ids]: la pàgina publicada no els porta.
   // L'apartat de cada vídeo de l'arxiu per anys és a la clau "_apartats" {id: apartat}; els que no hi són van a actualitat.
@@ -120,19 +120,33 @@
     });
     d.appendChild(sum);
     d.appendChild(ul);
-    barra.after(d);
+    d.open = true;
+    botoEdita.after(d);
+    return d;
   }
 
-  function edita() {
-    botoEdita.disabled = true;
+  var botons = [];   // els «Edita» de cada carpeta
+  function bloqueja(si) { botoEdita.disabled = si; botons.forEach(function (b) { b.disabled = si; }); }
+
+  // carpeta: la de l'any que s'edita; sense carpeta, els vídeos ocults
+  function edita(carpeta) {
+    if (!surt()) return;
+    bloqueja(true);
+    if (carpeta) {
+      carpeta.open = true;
+      carpeta.querySelector('summary').after(barra);
+      carpeta.querySelector('.vteca-edita').hidden = true;
+    } else botoEdita.hidden = true;
+    barra.hidden = false;
+    botoDesa.disabled = true;
+    estat('Carregant…');
     var titols, ocults, apartats;
     llegeix(TITOLS).then(function (d) {
       titols = d.dades;
       ocults = titols._ocults || [];
       apartats = titols._apartats || {};
-      var aLaPagina = Array.prototype.map.call(document.querySelectorAll('.vteca-any a[data-video]'), function (a) { return a.dataset.video; });
-      var falten = ocults.filter(function (id) { return aLaPagina.indexOf(id) < 0; });
-      if (!falten.length) return;
+      if (carpeta || !ocults.length) return;
+      var falten = ocults.slice();
       return llegeix(VIDEOS).then(function (v) {
         var llista = [];
         ['anys', 'tvbe'].forEach(function (fons) {
@@ -147,10 +161,11 @@
             });
           });
         });
-        if (llista.length) carpetaOcults(llista);
+        if (llista.length) { carpeta = carpetaOcults(llista); carpeta.querySelector('summary').after(barra); }
       });
     }).then(function () {
-      document.querySelectorAll('.vteca-any li').forEach(function (li) {
+      if (!carpeta) { estat('No hi ha cap vídeo ocult.'); return; }
+      carpeta.querySelectorAll('li').forEach(function (li) {
         var s = li.querySelector('.vt'), id = li.querySelector('a[data-video]').dataset.video;
         var c = crea('textarea'), et = crea('label', 'vteca-oculta'), o = crea('input');
         s.textContent = titols[id] || s.dataset.auto;
@@ -175,12 +190,9 @@
         }
         li.querySelector('p').appendChild(et);
       });
-      barra.hidden = false;
-      botoEdita.hidden = true;
       estat('Canvia títols, tria l\'apartat de cada vídeo o marca els que vulguis ocultar, i desa-ho tot de cop. Un títol buit torna a ser el de YouTube.');
       compta();
-      if (!anys.some(function (x) { return x.open; }) && anys[0]) anys[0].open = true;
-    }).catch(function (e) { barra.hidden = false; estat('⚠️ ' + e.message); }).then(function () { botoEdita.disabled = false; });
+    }).catch(function (e) { estat('⚠️ ' + e.message); }).then(function () { bloqueja(false); });
   }
   function desa(intent) {
     var canvis = canviats().map(function (li) {
@@ -226,8 +238,11 @@
       compta();
     });
   }
+  // Tanca l'edició; torna false si hi ha canvis sense desar i s'hi vol quedar
   function surt() {
-    if (canviats().length && !confirm('Hi ha canvis sense desar. Vols sortir igualment?')) return;
+    if (canviats().length && !confirm('Hi ha canvis sense desar. Vols sortir igualment?')) return false;
+    barra.hidden = true;
+    botoEdita.after(barra);
     var carpeta = document.querySelector('.vteca-ocults');
     if (carpeta) carpeta.remove();
     files().forEach(function (li) {
@@ -239,12 +254,22 @@
       if (p.apartat) p.apartat.parentNode.remove();
       p.ocult.parentNode.remove();
     });
-    barra.hidden = true;
     botoEdita.hidden = false;
+    botons.forEach(function (b) { b.hidden = false; });
+    return true;
   }
   if (clau) {
     botoEdita.hidden = false;
-    botoEdita.addEventListener('click', edita);
+    botoEdita.addEventListener('click', function () { edita(null); });
+    anys.forEach(function (d) {
+      var b = crea('button', 'vteca-edita', '✏️ Edita');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Edita els vídeos de ' + d.dataset.any);
+      b.addEventListener('click', function (e) { e.preventDefault(); edita(d); });
+      d.querySelector('summary').appendChild(b);
+      d.classList.add('editable');
+      botons.push(b);
+    });
     botoDesa.addEventListener('click', function () { desa(0); });
     $('vtecaSurt').addEventListener('click', surt);
     document.querySelector('.vteca').addEventListener('input', function (e) {
