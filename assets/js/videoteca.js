@@ -89,11 +89,16 @@
         if (esq < tira.scrollLeft || esq + fitxa.offsetWidth > tira.scrollLeft + tira.clientWidth) tira.scrollLeft = esq - 40;
       });
     });
-    var rodet = document.createElement('div'), etiqueta = document.createElement('span');   // el cartutx d'on surt la pel·lícula
+    // El cartutx d'on surt la pel·lícula: com els de debò, diu quantes «exposicions» té (els vídeos) i de quins anys
+    var rodet = document.createElement('div'), total = document.createElement('strong'), que = document.createElement('span'), periode = document.createElement('small');
+    var quants = fons.querySelectorAll('.vteca-any li').length;
+    var dates = seves.map(function (d) { return +d.dataset.any; }).filter(Boolean).sort();
     rodet.className = 'vteca-rodet';
     rodet.setAttribute('aria-hidden', 'true');
-    etiqueta.textContent = fons.dataset.prefix === 'any' ? 'actualitat' : fons.dataset.prefix;
-    rodet.appendChild(etiqueta);
+    total.textContent = quants;
+    que.textContent = quants === 1 ? 'vídeo' : 'vídeos';
+    if (dates.length) periode.textContent = dates[0] === dates[dates.length - 1] ? dates[0] : dates[0] + '–' + dates[dates.length - 1];
+    rodet.append(total, que, periode);
     caixa.append(rodet, enrere, tira, endavant);
     fons.querySelector('h2').after(caixa);
     // Cada 2,5 segons canvia una sola caràtula de les que es veuen, per torns; res si la tira o la pestanya no es veuen
@@ -144,6 +149,66 @@
     li.classList.add('obert');
     li.scrollIntoView({ block: 'nearest' });
   });
+  // ---- Cercador per títol (també val l'any o la data), sense distingir accents ni majúscules ----
+  (function () {
+    var arrel = document.querySelector('.vteca'), fonsTots = Array.prototype.slice.call(arrel.querySelectorAll('.vteca-fons'));
+    var caixa = document.createElement('div'), et = document.createElement('label'), camp = document.createElement('input'), diu = document.createElement('p');
+    var res = document.createElement('div'), ul = document.createElement('ul');
+    caixa.className = 'vteca-cerca';
+    caixa.setAttribute('role', 'search');
+    et.textContent = 'Cerca un vídeo';
+    et.htmlFor = camp.id = 'vtecaCerca';
+    camp.type = 'search';
+    camp.placeholder = 'Títol, any o data';
+    camp.autocomplete = 'off';
+    diu.setAttribute('role', 'status');
+    res.className = 'vteca-any vteca-resultats';
+    res.hidden = true;
+    res.appendChild(ul);
+    caixa.append(et, camp, diu);
+    arrel.prepend(caixa, res);
+    function pla(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'").toLowerCase(); }
+    function cerca() {
+      var mots = pla(camp.value).split(/\s+/).filter(Boolean), n = 0;
+      arrel.querySelectorAll('li.obert').forEach(atura);
+      ul.textContent = '';
+      fonsTots.forEach(function (f) { f.hidden = mots.length > 0; });
+      res.hidden = !mots.length;
+      if (!mots.length) { diu.textContent = ''; return; }
+      fonsTots.forEach(function (f) {
+        var nom = f.dataset.prefix === 'any' ? 'Actualitat' : f.querySelector('h2').textContent;
+        f.querySelectorAll('.vteca-any li').forEach(function (li) {
+          var a = li.querySelector('a[data-video]'), titol = li.querySelector('.vt').textContent.trim(), d = li.querySelector('.data');
+          var any = li.closest('.vteca-any').dataset.any, grup = li.parentNode.previousElementSibling;
+          grup = grup && grup.classList.contains('vteca-grup') ? grup.textContent + ': ' : '';
+          var text = pla(grup + titol + ' ' + (d ? d.textContent : '') + ' ' + any);
+          if (li.hidden || !mots.every(function (m) { return text.indexOf(m) >= 0; })) return;
+          n++;
+          var nou = document.createElement('li'), enllac = document.createElement('a'), img = document.createElement('img');
+          var ocult = document.createElement('span'), p = document.createElement('p'), vt = document.createElement('span'), sota = document.createElement('span');
+          enllac.href = a.href;
+          enllac.dataset.video = a.dataset.video;
+          img.src = 'https://i.ytimg.com/vi/' + a.dataset.video + '/mqdefault.jpg';
+          img.alt = '';
+          img.loading = 'lazy';
+          ocult.className = 'ocult';
+          vt.className = 'vt';
+          vt.textContent = grup + titol;
+          ocult.textContent = 'Reprodueix: ' + vt.textContent;
+          sota.className = 'data';
+          sota.textContent = (d ? d.textContent : any) + ' · ' + nom;
+          enllac.append(img, ocult);
+          p.append(vt, sota);
+          nou.append(enllac, p);
+          ul.appendChild(nou);
+        });
+      });
+      diu.textContent = n ? n + (n === 1 ? ' vídeo trobat' : ' vídeos trobats') : 'No hi ha cap vídeo amb aquestes paraules.';
+    }
+    camp.addEventListener('input', cerca);
+    camp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { camp.value = ''; cerca(); } });
+  })();
+
   // ---- Edició per carpetes: cada any té el seu botó, i un altre per als vídeos ocults (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
   // Els títols corregits es desen a _data/videoteca_titols.json {id: títol} i manen sobre els de YouTube.
   // Els vídeos ocults són al mateix fitxer, a la clau "_ocults" [ids]: la pàgina publicada no els porta.
