@@ -40,8 +40,9 @@
 .vteca-tira { flex: 1; min-width: 0; display: flex; gap: .5rem; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #555 transparent; padding: 1.1rem .5rem; background: repeating-linear-gradient(90deg, transparent 0 .5rem, #555 .5rem 1rem) 0 .35rem / 100% .4rem no-repeat, repeating-linear-gradient(90deg, transparent 0 .5rem, #555 .5rem 1rem) 0 calc(100% - .35rem) / 100% .4rem no-repeat, #161616; }
 .vteca-fitxa { position: relative; flex: 0 0 10.5rem; scroll-snap-align: start; scroll-margin-left: .5rem; }
 .vteca .vteca-fotograma { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; padding: 0; border: 2px solid transparent; text-align: left; background: var(--fons-2); }
-.vteca-fotograma img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .75; }
+.vteca-fotograma img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .75; transition: opacity .4s; }
 .vteca-fotograma:hover img, .triada .vteca-fotograma img { opacity: 1; }
+.vteca .vteca-fotograma img.fos { opacity: 0; }
 .vteca .triada .vteca-fotograma { border-color: var(--vermell); }
 .vteca-fotograma strong { display: block; padding: .35rem .6rem 0; font-size: 1.3rem; line-height: 1.2; }
 .vteca-fotograma small { display: block; padding: 0 .6rem .45rem; font-size: .85rem; color: var(--suau); }

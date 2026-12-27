@@ -35,7 +35,7 @@
     var enrere = fletxa('‹', 'Anys anteriors de la tira'), endavant = fletxa('›', 'Anys següents de la tira');
     caixa.className = 'vteca-caixa';
     tira.className = 'vteca-tira';
-    var usats = [];
+    var usats = [], vius = [];
     seves.forEach(function (d) {
       var fitxa = document.createElement('div'), b = document.createElement('button'), img = document.createElement('img');
       var nom = document.createElement('strong'), quants = document.createElement('small');
@@ -52,14 +52,26 @@
       quants.textContent = d.querySelector('summary small').textContent;
       b.append(img, nom, ' ', quants);
       b.addEventListener('click', function () { d.open = !d.open; });
-      // Amb el ratolí a sobre, el fotograma va passant els vídeos d'aquell any
-      var rellotge, pas = Math.max(1, Math.floor(fotos.length / 8)), n = cara;
+      // La caràtula va canviant sola en els anys amb més d'un vídeo; amb el ratolí a sobre, més de pressa
+      var rellotge, n = cara, pas = Math.max(1, Math.floor(fotos.length / 8));
+      while (pas > 1 && fotos.length % pas === 0) pas--;
+      function passa(fos) {
+        n = (n + pas) % fotos.length;
+        var nova = new Image(), src = fotos[n];
+        nova.onload = function () {
+          if (!fos) { img.src = src; return; }
+          img.classList.add('fos');
+          setTimeout(function () { img.src = src; img.classList.remove('fos'); }, 450);
+        };
+        nova.src = src;
+      }
       b.addEventListener('pointerenter', function (e) {
         if (quiet || e.pointerType !== 'mouse' || fotos.length < 2) return;
         clearInterval(rellotge);
-        rellotge = setInterval(function () { n = (n + pas) % fotos.length; img.src = fotos[n]; }, 800);
+        rellotge = setInterval(passa, 800);
       });
-      b.addEventListener('pointerleave', function () { clearInterval(rellotge); n = cara; if (img.src !== fotos[cara]) img.src = fotos[cara]; });
+      b.addEventListener('pointerleave', function () { clearInterval(rellotge); rellotge = 0; });
+      if (fotos.length > 1) vius.push({ el: fitxa, passa: function () { if (!rellotge) passa(true); } });
       fitxa.appendChild(b);
       tira.appendChild(fitxa);
       d.fitxa = fitxa;
@@ -76,6 +88,14 @@
     });
     caixa.append(enrere, tira, endavant);
     fons.querySelector('h2').after(caixa);
+    // Cada 2,5 segons canvia una sola caràtula de les que es veuen, per torns; res si la tira o la pestanya no es veuen
+    var torn = 0;
+    if (!quiet && vius.length) setInterval(function () {
+      var r = tira.getBoundingClientRect();
+      if (document.hidden || r.bottom < 0 || r.top > window.innerHeight) return;
+      var visibles = vius.filter(function (v) { var q = v.el.getBoundingClientRect(); return q.right > r.left + 30 && q.left < r.right - 30; });
+      if (visibles.length) visibles[torn++ % visibles.length].passa();
+    }, 2500);
     function fletxes() {
       enrere.hidden = endavant.hidden = tira.scrollWidth <= tira.clientWidth + 2;
       enrere.disabled = tira.scrollLeft < 4;
