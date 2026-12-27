@@ -152,21 +152,27 @@
   // ---- Cercador per títol (també val l'any o la data), sense distingir accents ni majúscules ----
   (function () {
     var arrel = document.querySelector('.vteca'), fonsTots = Array.prototype.slice.call(arrel.querySelectorAll('.vteca-fons'));
+    // Va a la dreta del títol del primer apartat; mentre es cerca, el nombre de resultats ocupa el lloc del títol
+    var cap = document.createElement('div'), titolCap = fonsTots[0].querySelector('h2');
     var caixa = document.createElement('div'), et = document.createElement('label'), camp = document.createElement('input'), diu = document.createElement('p');
     var res = document.createElement('div'), ul = document.createElement('ul');
     caixa.className = 'vteca-cerca';
     caixa.setAttribute('role', 'search');
-    et.textContent = 'Cerca un vídeo';
+    et.textContent = 'Cerca un vídeo per títol, any o data';
+    et.className = 'ocult';
     et.htmlFor = camp.id = 'vtecaCerca';
     camp.type = 'search';
-    camp.placeholder = 'Títol, any o data';
+    camp.placeholder = 'Cerca per títol, any o data';
     camp.autocomplete = 'off';
     diu.setAttribute('role', 'status');
+    diu.className = 'vteca-trobats';
+    cap.className = 'vteca-cap';
     res.className = 'vteca-any vteca-resultats';
     res.hidden = true;
     res.appendChild(ul);
-    caixa.append(et, camp, diu);
-    arrel.prepend(caixa, res);
+    caixa.append(et, camp);
+    cap.append(titolCap, diu, caixa);
+    arrel.prepend(cap, res);
     function pla(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'").toLowerCase(); }
     function cerca() {
       var mots = pla(camp.value).split(/\s+/).filter(Boolean), n = 0;
@@ -174,9 +180,10 @@
       ul.textContent = '';
       fonsTots.forEach(function (f) { f.hidden = mots.length > 0; });
       res.hidden = !mots.length;
+      titolCap.hidden = mots.length > 0;
       if (!mots.length) { diu.textContent = ''; return; }
       fonsTots.forEach(function (f) {
-        var nom = f.dataset.prefix === 'any' ? 'Actualitat' : f.querySelector('h2').textContent;
+        var nom = f.dataset.prefix === 'any' ? 'Actualitat' : document.getElementById(f.getAttribute('aria-labelledby')).textContent;
         f.querySelectorAll('.vteca-any li').forEach(function (li) {
           var a = li.querySelector('a[data-video]'), titol = li.querySelector('.vt').textContent.trim(), d = li.querySelector('.data');
           var any = li.closest('.vteca-any').dataset.any, grup = li.parentNode.previousElementSibling;
@@ -306,6 +313,9 @@
   }
 
   var botons = [];   // els «Edita» de cada carpeta
+  // El botó dels ocults només hi és quan n'hi ha cap
+  var quantsOcults = parseInt(botoEdita.dataset.ocults, 10) || 0;
+  function mostraOcults() { botoEdita.hidden = !quantsOcults; botoEdita.textContent = '🙈 Vídeos ocults (' + quantsOcults + ')'; }
   function bloqueja(si) { botoEdita.disabled = si; botons.forEach(function (b) { b.disabled = si; }); }
 
   // carpeta: la de l'any que s'edita; sense carpeta, els vídeos ocults
@@ -324,6 +334,7 @@
     llegeix(TITOLS).then(function (d) {
       titols = d.dades;
       ocults = titols._ocults || [];
+      quantsOcults = ocults.length;
       apartats = titols._apartats || {};
       if (carpeta || !ocults.length) return;
       var falten = ocults.slice();
@@ -384,6 +395,7 @@
       return p;
     });
     if (!canvis.length) return;
+    var nOcults = 0;
     botoDesa.disabled = true;
     estat('Desant…');
     llegeix(TITOLS).then(function (d) {
@@ -397,6 +409,7 @@
         }
       });
       delete titols._ocults;
+      nOcults = ocults.length;
       if (ocults.length) titols._ocults = ocults;
       delete titols._apartats;
       if (Object.keys(apartats).length) titols._apartats = apartats;
@@ -404,6 +417,7 @@
       bytes.forEach(function (b) { s += String.fromCharCode(b); });
       return demana(TITOLS, { method: 'PUT', body: JSON.stringify({ message: 'Videoteca: títols, apartats i vídeos ocults', content: btoa(s), sha: d.sha, branch: 'main' }) });
     }).then(function () {
+      quantsOcults = nOcults;
       canvis.forEach(function (p) {
         p.vt.textContent = p.camp.value = p.camp.dataset.abans = p.titol;
         p.ocult.dataset.abans = p.amaga ? '1' : '';
@@ -434,12 +448,12 @@
       if (p.apartat) p.apartat.parentNode.remove();
       p.ocult.parentNode.remove();
     });
-    botoEdita.hidden = false;
+    mostraOcults();
     botons.forEach(function (b) { b.hidden = false; });
     return true;
   }
   if (clau) {
-    botoEdita.hidden = false;
+    mostraOcults();
     botoEdita.addEventListener('click', function () { edita(null); });
     anys.forEach(function (d) {
       var b = crea('button', 'vteca-edita', '✏️ Edita');
