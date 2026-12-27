@@ -10040,15 +10040,11 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     if (genFet) return;
     genFet = true;
     $("genCos").innerHTML = '<p class="buit">Carregant l\'arbre…</p>';
-    try {
-      const r = await fetch("genealogia/arbre.json", { cache: "no-cache" });
-      if (!r.ok) throw new Error(r.status);
-      GEN = await r.json();
-    } catch (e) {
-      genFet = false;
-      $("genCos").innerHTML = '<p class="buit">No s\'ha pogut carregar l\'arbre. Torna-ho a provar d\'aquí a una estona.</p>';
-      return;
-    }
+    // 27.12.2026: els fitxers de l'arbre (genealogia/*.ged i arbre.json) ja no són en aquest repositori, que és públic.
+    genFet = false;
+    $("genCos").innerHTML = '<p><a href="https://claude.ai/artifact/P5gffBMxA29fFdSkP1L7v1" target="_blank" rel="noopener">🌳 Obre l\'Arbre dels Corney</a></p>' +
+      '<p class="buit">L\'arbre ja no es desa aquí, perquè aquest repositori és públic. S\'obre amb el teu compte de Claude, fins que passi a la Raspberry Pi.</p>';
+    return;
     let priv = null, estatPriv = "clau";
     if (window.TaulerPrivat) { try { const r = await window.TaulerPrivat.genealogia(); estatPriv = r.estat; priv = r.dades; } catch (e) { estatPriv = "xarxa"; } }
     const nVives = fusionaVives(priv);
