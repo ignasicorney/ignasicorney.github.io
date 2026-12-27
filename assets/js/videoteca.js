@@ -189,7 +189,7 @@
           var any = li.closest('.vteca-any').dataset.any, grup = li.parentNode.previousElementSibling;
           grup = grup && grup.classList.contains('vteca-grup') ? grup.textContent + ': ' : '';
           var text = pla(grup + titol + ' ' + (d ? d.textContent : '') + ' ' + any);
-          if (li.hidden || !mots.every(function (m) { return text.indexOf(m) >= 0; })) return;
+          if (li.hidden || li.closest('.vteca-ocults') || !mots.every(function (m) { return text.indexOf(m) >= 0; })) return;
           n++;
           var nou = document.createElement('li'), enllac = document.createElement('a'), img = document.createElement('img');
           var ocult = document.createElement('span'), p = document.createElement('p'), vt = document.createElement('span'), sota = document.createElement('span');
@@ -216,7 +216,7 @@
     camp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { camp.value = ''; cerca(); } });
   })();
 
-  // ---- Edició per carpetes: cada any té el seu botó, i un altre per als vídeos ocults (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
+  // ---- Edició per carpetes: cada any té el seu botó (només en els navegadors on l'Ignasi té desada la clau de /editor/) ----
   // Els títols corregits es desen a _data/videoteca_titols.json {id: títol} i manen sobre els de YouTube.
   // Els vídeos ocults són al mateix fitxer, a la clau "_ocults" [ids]: la pàgina publicada no els porta.
   // L'apartat de cada vídeo de l'arxiu per anys és a la clau "_apartats" {id: apartat}; els que no hi són van a actualitat.
@@ -226,7 +226,7 @@
   var clau = '';
   try { clau = localStorage.getItem('editorWebClau') || ''; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
-  var barra = $('vtecaBarra'), botoEdita = $('vtecaEdita'), botoDesa = $('vtecaDesa');
+  var barra = $('vtecaBarra'), botoDesa = $('vtecaDesa');
   function estat(t) { $('vtecaEstat').textContent = t; }
   // Si GitHub falla per una avaria seva (errors 5xx) o es talla la connexió, es torna a provar sol tres vegades
   function demana(fitxer, opcions, intent) {
@@ -284,10 +284,10 @@
     return e;
   }
 
-  // Els vídeos ocults no són a la pàgina: mentre s'edita surten en una carpeta a part, per poder-los tornar a mostrar
-  function carpetaOcults(videos) {
-    var d = crea('details', 'vteca-any vteca-ocults'), sum = crea('summary', '', '🙈 Vídeos ocults '), ul = crea('ul');
-    sum.appendChild(crea('small', '', String(videos.length)));
+  // Els vídeos ocults no són a la pàgina: quan s'edita qualsevol any surten (tots) a sota dels seus vídeos, per poder-los tornar a mostrar
+  function afegeixOcults(carpeta, videos) {
+    var d = crea('div', 'vteca-ocults'), ul = crea('ul');
+    d.appendChild(crea('h3', 'vteca-grup', '🙈 ' + (videos.length === 1 ? 'Vídeo ocult' : 'Vídeos ocults (' + videos.length + ')')));
     videos.forEach(function (v) {
       var li = crea('li'), a = crea('a'), img = crea('img'), p = crea('p'), vt = crea('span', 'vt', v.titol);
       a.href = 'https://www.youtube-nocookie.com/embed/' + v.id;
@@ -305,28 +305,19 @@
       li.appendChild(p);
       ul.appendChild(li);
     });
-    d.appendChild(sum);
     d.appendChild(ul);
-    d.open = true;
-    botoEdita.after(d);
-    return d;
+    carpeta.appendChild(d);
   }
 
   var botons = [];   // els «Edita» de cada carpeta
-  // El botó dels ocults només hi és quan n'hi ha cap
-  var quantsOcults = parseInt(botoEdita.dataset.ocults, 10) || 0;
-  function mostraOcults() { botoEdita.hidden = !quantsOcults; botoEdita.textContent = '🙈 Vídeos ocults (' + quantsOcults + ')'; }
-  function bloqueja(si) { botoEdita.disabled = si; botons.forEach(function (b) { b.disabled = si; }); }
+  function bloqueja(si) { botons.forEach(function (b) { b.disabled = si; }); }
 
-  // carpeta: la de l'any que s'edita; sense carpeta, els vídeos ocults
   function edita(carpeta) {
     if (!surt()) return;
     bloqueja(true);
-    if (carpeta) {
-      carpeta.open = true;
-      carpeta.querySelector('summary').after(barra);
-      carpeta.querySelector('.vteca-edita').hidden = true;
-    } else botoEdita.hidden = true;
+    carpeta.open = true;
+    carpeta.querySelector('summary').after(barra);
+    carpeta.querySelector('.vteca-edita').hidden = true;
     barra.hidden = false;
     botoDesa.disabled = true;
     estat('Carregant…');
@@ -334,10 +325,10 @@
     llegeix(TITOLS).then(function (d) {
       titols = d.dades;
       ocults = titols._ocults || [];
-      quantsOcults = ocults.length;
       apartats = titols._apartats || {};
-      if (carpeta || !ocults.length) return;
-      var falten = ocults.slice();
+      var hiSon = Array.prototype.map.call(carpeta.querySelectorAll('a[data-video]'), function (a) { return a.dataset.video; });
+      var falten = ocults.filter(function (id) { return hiSon.indexOf(id) < 0; });
+      if (!falten.length) return;
       return llegeix(VIDEOS).then(function (v) {
         var llista = [];
         ['anys', 'tvbe'].forEach(function (fons) {
@@ -352,10 +343,9 @@
             });
           });
         });
-        if (llista.length) { carpeta = carpetaOcults(llista); carpeta.querySelector('summary').after(barra); }
+        if (llista.length) afegeixOcults(carpeta, llista);
       });
     }).then(function () {
-      if (!carpeta) { estat('No hi ha cap vídeo ocult.'); return; }
       carpeta.querySelectorAll('li').forEach(function (li) {
         var s = li.querySelector('.vt'), id = li.querySelector('a[data-video]').dataset.video;
         var c = crea('textarea'), et = crea('label', 'vteca-oculta'), o = crea('input');
@@ -395,7 +385,6 @@
       return p;
     });
     if (!canvis.length) return;
-    var nOcults = 0;
     botoDesa.disabled = true;
     estat('Desant…');
     llegeix(TITOLS).then(function (d) {
@@ -409,7 +398,6 @@
         }
       });
       delete titols._ocults;
-      nOcults = ocults.length;
       if (ocults.length) titols._ocults = ocults;
       delete titols._apartats;
       if (Object.keys(apartats).length) titols._apartats = apartats;
@@ -417,7 +405,6 @@
       bytes.forEach(function (b) { s += String.fromCharCode(b); });
       return demana(TITOLS, { method: 'PUT', body: JSON.stringify({ message: 'Videoteca: títols, apartats i vídeos ocults', content: btoa(s), sha: d.sha, branch: 'main' }) });
     }).then(function () {
-      quantsOcults = nOcults;
       canvis.forEach(function (p) {
         p.vt.textContent = p.camp.value = p.camp.dataset.abans = p.titol;
         p.ocult.dataset.abans = p.amaga ? '1' : '';
@@ -436,7 +423,7 @@
   function surt() {
     if (canviats().length && !confirm('Hi ha canvis sense desar. Vols sortir igualment?')) return false;
     barra.hidden = true;
-    botoEdita.after(barra);
+    document.querySelector('.vteca').appendChild(barra);
     var carpeta = document.querySelector('.vteca-ocults');
     if (carpeta) carpeta.remove();
     files().forEach(function (li) {
@@ -448,13 +435,10 @@
       if (p.apartat) p.apartat.parentNode.remove();
       p.ocult.parentNode.remove();
     });
-    mostraOcults();
     botons.forEach(function (b) { b.hidden = false; });
     return true;
   }
   if (clau) {
-    mostraOcults();
-    botoEdita.addEventListener('click', function () { edita(null); });
     anys.forEach(function (d) {
       var b = crea('button', 'vteca-edita', '✏️ Edita');
       b.type = 'button';
