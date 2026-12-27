@@ -50,7 +50,10 @@
       img.src = fotos[cara];
       nom.textContent = d.dataset.any;
       quants.textContent = d.querySelector('summary small').textContent;
-      b.append(img, nom, ' ', quants);
+      var peu = document.createElement('span');
+      peu.className = 'vteca-peu';
+      peu.append(nom, ' ', quants);
+      b.append(img, peu);
       b.addEventListener('click', function () { d.open = !d.open; });
       // La caràtula va canviant sola en els anys amb més d'un vídeo; amb el ratolí a sobre, més de pressa
       var rellotge, n = cara, pas = Math.max(1, Math.floor(fotos.length / 8));
@@ -86,7 +89,12 @@
         if (esq < tira.scrollLeft || esq + fitxa.offsetWidth > tira.scrollLeft + tira.clientWidth) tira.scrollLeft = esq - 40;
       });
     });
-    caixa.append(enrere, tira, endavant);
+    var rodet = document.createElement('div'), etiqueta = document.createElement('span');   // el cartutx d'on surt la pel·lícula
+    rodet.className = 'vteca-rodet';
+    rodet.setAttribute('aria-hidden', 'true');
+    etiqueta.textContent = fons.dataset.prefix === 'any' ? 'actualitat' : fons.dataset.prefix;
+    rodet.appendChild(etiqueta);
+    caixa.append(rodet, enrere, tira, endavant);
     fons.querySelector('h2').after(caixa);
     // Cada 2,5 segons canvia una sola caràtula de les que es veuen, per torns; res si la tira o la pestanya no es veuen
     var torn = 0;
@@ -100,6 +108,8 @@
       enrere.hidden = endavant.hidden = tira.scrollWidth <= tira.clientWidth + 2;
       enrere.disabled = tira.scrollLeft < 4;
       endavant.disabled = tira.scrollLeft + tira.clientWidth > tira.scrollWidth - 4;
+      caixa.classList.toggle('mes-esquerra', !enrere.disabled);
+      caixa.classList.toggle('mes-dreta', !endavant.disabled);
     }
     enrere.addEventListener('click', function () { tira.scrollLeft -= tira.clientWidth * .8; });
     endavant.addEventListener('click', function () { tira.scrollLeft += tira.clientWidth * .8; });
@@ -146,7 +156,22 @@
   var $ = function (id) { return document.getElementById(id); };
   var barra = $('vtecaBarra'), botoEdita = $('vtecaEdita'), botoDesa = $('vtecaDesa');
   function estat(t) { $('vtecaEstat').textContent = t; }
-  function demana(fitxer, opcions) {
+  // Si GitHub falla per una avaria seva (errors 5xx) o es talla la connexió, es torna a provar sol tres vegades
+  function demana(fitxer, opcions, intent) {
+    intent = intent || 0;
+    return demanaUnCop(fitxer, opcions).catch(function (e) {
+      if (e.codi && e.codi < 500) throw e;
+      if (intent >= 3) {
+        var err = new Error('GitHub no respon ara mateix. No tanquis la pàgina i torna-ho a provar d\'aquí a uns minuts.');
+        err.codi = e.codi;
+        throw err;
+      }
+      estat('GitHub no ha respost bé: es torna a provar sol (' + (intent + 1) + ' de 3)…');
+      return new Promise(function (fet) { setTimeout(fet, 1500 * Math.pow(2, intent)); })
+        .then(function () { return demana(fitxer, opcions, intent + 1); });
+    });
+  }
+  function demanaUnCop(fitxer, opcions) {
     opcions = opcions || {};
     opcions.cache = 'no-store';
     opcions.headers = { 'Authorization': 'Bearer ' + clau, 'Accept': 'application/vnd.github+json' };

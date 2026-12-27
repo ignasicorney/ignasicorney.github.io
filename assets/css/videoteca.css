@@ -35,19 +35,38 @@
 .vteca-any.editable { position: relative; }
 .vteca-any.editable summary { padding-right: 7.5rem; }
 .vteca .vteca-edita { position: absolute; right: 0; top: .35rem; font-size: 1rem; font-weight: 400; }
-/* Tira de fotogrames: un per any, de costat */
-.vteca-caixa { display: flex; align-items: stretch; gap: .4rem; margin: 0 0 1rem; }
-.vteca-tira { flex: 1; min-width: 0; display: flex; gap: .5rem; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #555 transparent; padding: 1.1rem .5rem; background: repeating-linear-gradient(90deg, transparent 0 .5rem, #555 .5rem 1rem) 0 .35rem / 100% .4rem no-repeat, repeating-linear-gradient(90deg, transparent 0 .5rem, #555 .5rem 1rem) 0 calc(100% - .35rem) / 100% .4rem no-repeat, #161616; }
-.vteca-fitxa { position: relative; flex: 0 0 10.5rem; scroll-snap-align: start; scroll-margin-left: .5rem; }
-.vteca .vteca-fotograma { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; padding: 0; border: 2px solid transparent; text-align: left; background: var(--fons-2); }
-.vteca-fotograma img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .75; transition: opacity .4s; }
+/* Tira de fotogrames: un rodet amb un fotograma per any, més ample que el text; les perforacions corren amb la pel·lícula */
+.vteca-caixa { --meitat: min(48vw, 46rem); --rodet: 5.6rem; position: relative; display: flex; align-items: center; width: calc(2 * var(--meitat)); margin: 1.8rem 0 2rem calc(50% - var(--meitat)); }
+.vteca-tira { flex: 1; min-width: 0; margin-left: -.5rem; display: flex; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x proximity; scrollbar-width: none; }
+.vteca-tira::-webkit-scrollbar { display: none; }
+.mes-dreta .vteca-tira { -webkit-mask-image: linear-gradient(270deg, transparent, #000 var(--fos, 5rem)); mask-image: linear-gradient(270deg, transparent, #000 var(--fos, 5rem)); }
+.vteca-fitxa { position: relative; flex: 0 0 14.4rem; padding: 1.15rem .2rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Crect x='4' y='2' width='10' height='10' rx='2.5' fill='%23000'/%3E%3C/svg%3E") 0 .13rem / .9rem .8rem repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Crect x='4' y='2' width='10' height='10' rx='2.5' fill='%23000'/%3E%3C/svg%3E") 0 calc(100% - .13rem) / .9rem .8rem repeat-x, #2b2725; scroll-snap-align: center; }
+.vteca-rodet { position: relative; z-index: 1; flex: none; align-self: stretch; width: var(--rodet); margin: -.55rem 0; display: grid; place-items: center; border-radius: 5px; box-shadow: 6px 0 9px -2px rgba(0, 0, 0, .85); background: linear-gradient(90deg, rgba(0, 0, 0, .65), rgba(255, 255, 255, .28) 28%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, .7)), linear-gradient(#161616 0 .8rem, #c9c9c9 .8rem .95rem, #b80f0f .95rem calc(100% - 2.1rem), #f2f2f2 calc(100% - 2.1rem) calc(100% - 1.7rem), #161616 calc(100% - 1.7rem) calc(100% - .95rem), #c9c9c9 calc(100% - .95rem) calc(100% - .8rem), #161616 calc(100% - .8rem)); }
+.vteca-rodet::before, .vteca-rodet::after { content: ""; position: absolute; left: 30%; width: 40%; height: .6rem; background: linear-gradient(90deg, #111, #777 35%, #222); }
+.vteca-rodet::before { bottom: 100%; border-radius: 3px 3px 0 0; }
+.vteca-rodet::after { top: 100%; border-radius: 0 0 3px 3px; }
+.vteca-rodet span { writing-mode: vertical-rl; transform: rotate(180deg); margin-bottom: 1.1rem; font-size: 1.05rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.vteca-fitxa:last-child { border-radius: 0 4px 4px 0; }
+.vteca .vteca-fotograma { display: block; position: relative; width: 100%; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: #111; text-align: left; }
+.vteca-fotograma img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; opacity: .8; transition: opacity .4s, transform .6s; }
 .vteca-fotograma:hover img, .triada .vteca-fotograma img { opacity: 1; }
+.vteca-fotograma:hover img { transform: scale(1.05); }
 .vteca .vteca-fotograma img.fos { opacity: 0; }
-.vteca .triada .vteca-fotograma { border-color: var(--vermell); }
-.vteca-fotograma strong { display: block; padding: .35rem .6rem 0; font-size: 1.3rem; line-height: 1.2; }
-.vteca-fotograma small { display: block; padding: 0 .6rem .45rem; font-size: .85rem; color: var(--suau); }
-.vteca .vteca-fletxa { flex: none; width: 44px; padding: 0; font-size: 1.8rem; line-height: 1; }
-.vteca .vteca-fletxa:disabled { opacity: .25; }
-.vteca .vteca-llapis { position: absolute; right: .3rem; top: .3rem; width: 44px; padding: 0; background: rgba(0, 0, 0, .7); }
-@media (max-width: 700px) { .vteca .vteca-fletxa { display: none; } .vteca-fitxa { flex-basis: 9rem; } }
-@media (prefers-reduced-motion: reduce) { .vteca-tira { scroll-behavior: auto; } }
+.vteca-peu { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem .8rem .55rem; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); text-shadow: 0 1px 3px #000; }
+.vteca-peu strong { display: block; font-size: 1.7rem; line-height: 1.1; }
+.vteca-peu small { display: block; font-size: .85rem; color: #e6e6e6; }
+.vteca .triada .vteca-fotograma { box-shadow: 0 0 0 3px #d81a1a; }
+.vteca .vteca-fotograma:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.vteca .vteca-fletxa { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; padding: 0 0 .2rem; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .75); font-size: 2rem; line-height: 1; transition: background .2s; }
+.vteca .vteca-fletxa:hover { background: var(--vermell); }
+.vteca-rodet + .vteca-fletxa { left: calc(var(--rodet) + .4rem); }
+.vteca-fletxa:last-child { right: .5rem; }
+.vteca .vteca-fletxa:disabled { visibility: hidden; }
+.vteca .vteca-llapis { position: absolute; right: .5rem; top: 1.45rem; width: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); }
+@media (max-width: 700px) {
+  .vteca .vteca-fletxa { display: none; }
+  .vteca-fitxa { flex-basis: 11.7rem; }
+  .vteca-caixa { --fos: 2rem; --rodet: 3.1rem; }
+  .vteca-rodet span { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vteca-tira { scroll-behavior: auto; } .vteca-fotograma:hover img { transform: none; } }
