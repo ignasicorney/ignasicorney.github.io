@@ -2,22 +2,76 @@
 (function () {
   var anys = Array.prototype.slice.call(document.querySelectorAll('.vteca-any'));
 
-  // Cada fons (actualitat, personal, docent i TVBE) té el seu selector; /videos/#any-2009, #personal-2010, #docent-2011 o #tvbe-1993 obren aquella carpeta
+  // Cada fons (actualitat, personal, docent i TVBE) té una tira de fotogrames, un per any, que es passa de costat:
+  // l'any triat s'obre a sota i els altres queden amagats. Sense JavaScript, les carpetes surten una sota l'altra.
+  // /videos/#any-2009, #personal-2010, #docent-2011 o #tvbe-1993 obren aquella carpeta
   var hash = decodeURIComponent(location.hash.slice(1));
+  var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fletxa(text, nom) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vteca-fletxa';
+    b.textContent = text;
+    b.setAttribute('aria-label', nom);
+    return b;
+  }
   document.querySelectorAll('.vteca-fons').forEach(function (fons) {
-    var tria = fons.querySelector('select');
     var seves = Array.prototype.slice.call(fons.querySelectorAll('.vteca-any'));
-    function mostra(a) {
-      seves.forEach(function (d) {
-        d.hidden = !!a && d.dataset.any !== a;
-        d.open = !!a && d.dataset.any === a;
+    var caixa = document.createElement('div'), tira = document.createElement('div');
+    var enrere = fletxa('‹', 'Anys anteriors de la tira'), endavant = fletxa('›', 'Anys següents de la tira');
+    caixa.className = 'vteca-caixa';
+    tira.className = 'vteca-tira';
+    seves.forEach(function (d) {
+      var fitxa = document.createElement('div'), b = document.createElement('button'), img = document.createElement('img');
+      var nom = document.createElement('strong'), quants = document.createElement('small');
+      var fotos = Array.prototype.map.call(d.querySelectorAll('li img'), function (x) { return x.src; });
+      fitxa.className = 'vteca-fitxa';
+      b.type = 'button';
+      b.className = 'vteca-fotograma';
+      b.setAttribute('aria-expanded', 'false');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = fotos[0];
+      nom.textContent = d.dataset.any;
+      quants.textContent = d.querySelector('summary small').textContent;
+      b.append(img, nom, ' ', quants);
+      b.addEventListener('click', function () { d.open = !d.open; });
+      // Amb el ratolí a sobre, el fotograma va passant els vídeos d'aquell any
+      var rellotge, pas = Math.max(1, Math.floor(fotos.length / 8)), n = 0;
+      b.addEventListener('pointerenter', function (e) {
+        if (quiet || e.pointerType !== 'mouse' || fotos.length < 2) return;
+        clearInterval(rellotge);
+        rellotge = setInterval(function () { n = (n + pas) % fotos.length; img.src = fotos[n]; }, 800);
       });
+      b.addEventListener('pointerleave', function () { clearInterval(rellotge); n = 0; if (img.src !== fotos[0]) img.src = fotos[0]; });
+      fitxa.appendChild(b);
+      tira.appendChild(fitxa);
+      d.fitxa = fitxa;
+      d.hidden = true;
+      d.addEventListener('toggle', function () {
+        d.hidden = !d.open;
+        fitxa.classList.toggle('triada', d.open);
+        b.setAttribute('aria-expanded', String(d.open));
+        if (!d.open) return;
+        seves.forEach(function (x) { if (x !== d) x.open = false; });
+        var esq = fitxa.offsetLeft - tira.offsetLeft;
+        if (esq < tira.scrollLeft || esq + fitxa.offsetWidth > tira.scrollLeft + tira.clientWidth) tira.scrollLeft = esq - 40;
+      });
+    });
+    caixa.append(enrere, tira, endavant);
+    fons.querySelector('h2').after(caixa);
+    function fletxes() {
+      enrere.hidden = endavant.hidden = tira.scrollWidth <= tira.clientWidth + 2;
+      enrere.disabled = tira.scrollLeft < 4;
+      endavant.disabled = tira.scrollLeft + tira.clientWidth > tira.scrollWidth - 4;
     }
-    tria.addEventListener('change', function () { mostra(tria.value); });
-    var desti = seves.filter(function (d) { return tria.dataset.prefix + '-' + d.dataset.any === hash; })[0];
-    if (desti) tria.value = desti.dataset.any;
-    if (tria.value) mostra(tria.value);
-    if (desti) fons.scrollIntoView();
+    enrere.addEventListener('click', function () { tira.scrollLeft -= tira.clientWidth * .8; });
+    endavant.addEventListener('click', function () { tira.scrollLeft += tira.clientWidth * .8; });
+    tira.addEventListener('scroll', fletxes, { passive: true });
+    window.addEventListener('resize', fletxes);
+    fletxes();
+    var desti = seves.filter(function (d) { return fons.dataset.prefix + '-' + d.dataset.any === hash; })[0];
+    if (desti) { desti.open = true; fons.scrollIntoView(); }
   });
 
   function atura(li) {
@@ -268,13 +322,18 @@
       b.addEventListener('click', function (e) { e.preventDefault(); edita(d); });
       d.querySelector('summary').appendChild(b);
       d.classList.add('editable');
-      botons.push(b);
+      var llapis = crea('button', 'vteca-llapis', '✏️');   // el mateix, damunt del fotograma de l'any
+      llapis.type = 'button';
+      llapis.setAttribute('aria-label', 'Edita els vídeos de ' + d.dataset.any);
+      llapis.addEventListener('click', function () { if (barra.hidden || !d.contains(barra)) edita(d); else d.open = true; });
+      d.fitxa.appendChild(llapis);
+      botons.push(b, llapis);
     });
     botoDesa.addEventListener('click', function () { desa(0); });
     $('vtecaSurt').addEventListener('click', surt);
     document.querySelector('.vteca').addEventListener('input', function (e) {
       if (e.target.type === 'checkbox') e.target.closest('li').classList.toggle('amagat', e.target.checked);
-      if (!e.target.closest('.vteca-tria')) compta();
+      compta();
     });
     window.addEventListener('beforeunload', function (e) { if (canviats().length) e.preventDefault(); });
   }

@@ -5,7 +5,7 @@
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=8">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=9">
 <div class="vteca" id="videoteca">
   <button type="button" id="vtecaEdita" hidden>🙈 Vídeos ocults</button>
   <div class="vteca-barra" id="vtecaBarra" hidden>
@@ -14,13 +14,8 @@
     <button type="button" id="vtecaSurt">Surt</button>
   </div>
   {% for f in fons %}{% assign p = f | split: "|" %}{% assign clau = p[0] %}{% assign seus = "" %}{% for a in site.data.videoteca[clau] %}{% for v in a.videos %}{% if ocults contains v.id %}{% continue %}{% endif %}{% assign ap = "tvbe" %}{% if clau == "anys" %}{% assign ap = apartats[v.id] | default: "actualitat" %}{% endif %}{% if ap == p[7] %}{% assign seus = seus | append: " " | append: v.id %}{% endif %}{% endfor %}{% endfor %}{% if seus != "" %}
-  <section class="vteca-fons" aria-labelledby="cap-{{ p[2] }}">
+  <section class="vteca-fons" data-prefix="{{ p[2] }}" aria-labelledby="cap-{{ p[2] }}">
   <h2 id="cap-{{ p[2] }}">{{ p[1] }}</h2>
-  <p class="vteca-tria"><label for="tria-{{ p[2] }}">{{ p[3] }}</label>
-    <select id="tria-{{ p[2] }}" data-prefix="{{ p[2] }}">
-      <option value="">{{ p[4] }}</option>
-      {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% for v in a.videos %}{% if seus contains v.id %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% if n > 0 %}<option value="{{ a.any | escape }}">{{ a.any | escape }}</option>{% endif %}{% endfor %}
-    </select></p>
   {% for a in site.data.videoteca[clau] %}{% assign n = 0 %}{% assign ng = 0 %}{% for v in a.videos %}{% if seus contains v.id %}{% assign n = n | plus: 1 %}{% if v.grup %}{% assign ng = ng | plus: 1 %}{% assign ultim = v.grup %}{% endif %}{% endif %}{% endfor %}{% if n > 0 %}{% assign n = n | minus: ng %}
   <details class="vteca-any" data-any="{{ a.any | escape }}">
     <summary><span aria-hidden="true">📁</span> {{ a.any | escape }} <small>{% if n > 0 %}{{ n }} {% if n == 1 %}{{ p[5] }}{% else %}{{ p[6] }}{% endif %}{% endif %}{% if ng > 0 %}{% if n > 0 %} · {% endif %}{{ ultim }}{% endif %}</small></summary>
@@ -38,5 +33,5 @@
   </section>
   {% endif %}{% endfor %}
 </div>
-<script src="/assets/js/videoteca.js?v=6" defer></script>
+<script src="/assets/js/videoteca.js?v=7" defer></script>
 {%- endif -%}
