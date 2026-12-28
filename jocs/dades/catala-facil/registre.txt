@@ -1,2 +1,13 @@
-21.12.2026 13:08
-yt-dlp tv_simply https://www.youtube.com/watch?v=t5V9URwCeVQ: ERROR: [youtube] t5V9URwCeVQ: Inicia la sessió per confirmar que no ets un bot. Això ajuda a protegir la nostra comunitat
+28.12.2026 14:29
+yt-dlp tv_simply https://www.youtube.com/watch?v=A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+yt-dlp web_embedded https://www.youtube.com/watch?v=A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+yt-dlp mweb https://www.youtube.com/watch?v=A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+yt-dlp default https://www.youtube.com/watch?v=A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols manual tv_simply A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols manual web_embedded A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols manual mweb A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols manual default A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols automàtic tv_simply A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols automàtic web_embedded A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols automàtic mweb A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.
+subtítols automàtic default A_EDphvfkgc: ERROR: [youtube] A_EDphvfkgc: Aquest vídeo és privat. Si el propietari d'aquest vídeo t'ha donat permís per accedir-hi, inicia la sessió.

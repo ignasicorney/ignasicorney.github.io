@@ -1,5 +1,5 @@
 {
- "actualitzat": "2026-12-21",
+ "actualitzat": "2026-12-28",
  "llistes": [
   {
    "id": "PLZu9eHS60HKg",
@@ -1265,16 +1265,32 @@
    "titol": "L'últim repàs abans de l'examen | Català Fàcil | 3CatCampus",
    "durada": 1353,
    "llistes": [],
+   "descripcio": "L'últim repàs abans de l'examen: en aquest capítol, que té forma de concurs, posem a prova uns quants alumnes del nivell A1 de català i repassem tots els temes del curs.",
+   "data": null,
    "es_cf": true,
    "subtitols": "3Cat",
    "num": 58,
    "nivell": "Base",
    "id3cat": "6423026",
    "titol3cat": "T3xC34 - Repàs general",
-   "descripcio": "L'últim repàs abans de l'examen: en aquest capítol, que té forma de concurs, posem a prova uns quants alumnes del nivell A1 de català i repassem tots els temes del curs.",
    "temporada": 3,
    "capitol": 34,
    "titolCurt": "Repàs general"
+  },
+  {
+   "id": "A_EDphvfkgc",
+   "titol": null,
+   "durada": null,
+   "llistes": [
+    {
+     "titol": "Català fàcil, entorn A1",
+     "pos": 29
+    }
+   ],
+   "es_cf": true,
+   "subtitols": "",
+   "num": 59,
+   "nivell": "Altres"
   }
  ]
 }
