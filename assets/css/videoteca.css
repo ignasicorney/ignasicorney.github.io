@@ -82,6 +82,6 @@
 .vteca-cerca input:focus { outline: 2px solid var(--vermell); outline-offset: 1px; border-color: #fff; }
 .vteca-fons[hidden] { display: none; }
 .vteca-any.vteca-resultats { border: 0; }
-@media (max-width: 700px) { .vteca-cerca { flex: 1 1 100%; } }
+@media (max-width: 700px) { .vteca-cerca { flex: 1 1 100%; order: -1; margin-bottom: .8rem; } }
 .vteca-resultats { margin-top: .8rem; }
 .vteca-fons { scroll-margin-top: 5rem; }

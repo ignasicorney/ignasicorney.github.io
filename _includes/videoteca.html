@@ -5,7 +5,7 @@
 {%- assign n_total = 0 -%}
 {%- for f in fons -%}{%- assign p = f | split: "|" -%}{%- assign clau = p[0] -%}{%- for a in site.data.videoteca[clau] -%}{%- assign n_total = n_total | plus: a.videos.size -%}{%- endfor -%}{%- endfor -%}
 {%- if n_total > 0 -%}
-<link rel="stylesheet" href="/assets/css/videoteca.css?v=14">
+<link rel="stylesheet" href="/assets/css/videoteca.css?v=15">
 <div class="vteca" id="videoteca">
   {% for f in fons %}{% assign p = f | split: "|" %}{% assign clau = p[0] %}{% assign seus = "" %}{% for a in site.data.videoteca[clau] %}{% for v in a.videos %}{% if ocults contains v.id %}{% continue %}{% endif %}{% assign ap = "tvbe" %}{% if clau == "anys" %}{% assign ap = apartats[v.id] | default: "actualitat" %}{% endif %}{% if ap == p[7] %}{% assign seus = seus | append: " " | append: v.id %}{% endif %}{% endfor %}{% endfor %}{% if seus != "" %}
   <section class="vteca-fons" data-prefix="{{ p[2] }}" aria-labelledby="cap-{{ p[2] }}">
