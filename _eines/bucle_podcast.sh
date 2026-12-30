@@ -36,7 +36,7 @@ mira() {
   git add latdg/episodis.json latdg/guions.json
   git diff --cached --quiet && return 0
   git commit -qm "Pòdcast La TdG: episodis actualitzats"
-  for i in 1 2 3; do git pull -q --rebase && git push -q && { echo "🎙️ Episodi nou desat."; return 0; }; sleep 5; done
+  for i in 1 2 3; do git pull -q --rebase && git push -q && { echo "🎙️ Episodi nou desat."; gh workflow run ones-podcast.yml -R "${GITHUB_REPOSITORY:-}" || true; return 0; }; sleep 5; done
 }
 
 # 21.12.2026: el text de cada episodi per a la cerca és el guió definitiu del disc dur

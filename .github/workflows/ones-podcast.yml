@@ -1,0 +1,40 @@
+name: Ones de so del pòdcast
+# 30.12.2026: calcula l'ona dels episodis que encara no en tenen (latdg/ones). El bucle del pòdcast
+# el llança quan hi ha episodi nou; l'horari és només una reserva.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['_eines/ones_podcast.py', '.github/workflows/ones-podcast.yml']
+  workflow_run:
+    workflows: ["Episodis del pòdcast La Torre de Guaita"]
+    types: [completed]
+  schedule:
+    - cron: '17 8-11 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: ones-podcast
+  cancel-in-progress: false
+jobs:
+  ones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Eines
+        run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          python3 -c "import numpy" || pip install -q numpy
+      - name: Calcular les ones que falten
+        run: python3 _eines/ones_podcast.py latdg/episodis.json latdg/ones
+      - name: Desar al repositori
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add latdg/ones
+          if git diff --cached --quiet; then echo "Sense canvis"; exit 0; fi
+          git commit -qm "Pòdcast La TdG: ones de so"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

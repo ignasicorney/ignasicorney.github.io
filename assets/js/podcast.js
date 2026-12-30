@@ -124,8 +124,86 @@
     if (temps) audio.addEventListener("loadedmetadata", () => { audio.currentTime = temps; }, { once: true });
     if (temps && !sona) audio.preload = "metadata";
     capcal(); pinta(); desa();
+    if (temps) ona.carrega();
     if (sona) audio.play().catch(() => {});
   }
+
+  // 30.12.2026: el so en moviment, com a la sala de control de La TdG (punts o ona; es canvia tocant-lo i es recorda).
+  // Anchor no deixa llegir el so des de la pàgina: l'ona de cada episodi la calcula abans l'acció ones-podcast.yml
+  // (latdg/ones/<nom de l'mp3>.bin; 20 mostres per segon) i aquí només se segueix el temps de l'àudio. El so no es toca.
+  // Si un episodi acabat de publicar encara no la té, el moviment és orientatiu (i ho diu en passar-hi per sobre).
+  const ona = (function () {
+    const cv = $("podOna"), bt = $("podSo"), x = cv.getContext("2d");
+    const VERMELL = "#ef5a64", CLAR = "#f2f2f0", APAGAT = "#33332f", FPS = 20, MIDA = 9, BANDES = 16;
+    let mode = "punts", dades = null, url = "", provat = 0, nivells = [], ultim = 0, viu = 0, marxa = false;
+    try { if (localStorage.getItem(CLAU + "-ona") === "ona") mode = "ona"; } catch (e) {}
+    const titol = () => { bt.title = (dades || audio.paused ? "" : "Moviment orientatiu: l'ona d'aquest episodi encara s'està preparant. ") + "Toca-ho per canviar entre punts i ona"; };
+    const volum = m => {
+      if (m < 0) return 0;
+      if (dades) return m * MIDA < dades.length ? dades[m * MIDA] / 255 : 0;
+      const t = m * 50; return .3 + .22 * Math.sin(t / 210) * Math.sin(t / 330) + .12 * Math.sin(t / 90);
+    };
+    const banda = (m, b) => {
+      const v = dades[m * MIDA + 1 + (b >> 1)]; return v === undefined ? 0 : (b & 1 ? v & 15 : v >> 4) / 15;
+    };
+    const nivell = (t, p) => { // p: 0 (greus) - 1 (aguts)
+      if (!dades) return Math.max(0, .42 + .3 * Math.sin(t / .31 + p * 30) * Math.sin(t / .47 + p * 12) - p * .3);
+      const m = Math.floor(t * FPS), b = p * (BANDES - 1), b0 = Math.floor(b), b1 = Math.min(BANDES - 1, b0 + 1);
+      return banda(m, b0) * (1 - b + b0) + banda(m, b1) * (b - b0);
+    };
+    function dibuixa(ara) {
+      marxa = false;
+      if (!audio.paused) viu = ara + 900; // en posar pausa, els punts s'apaguen a poc a poc
+      if (ara < viu && !document.hidden) { marxa = true; requestAnimationFrame(dibuixa); }
+      if (marxa && ara - ultim < 30) return;
+      const dt = Math.min(100, ara - ultim); ultim = ara;
+      const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(2, window.devicePixelRatio || 1);
+      if (!W) return;
+      if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+      x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
+      const t = audio.currentTime || 0;
+      if (mode === "punts") {
+        const d = 10, n = Math.floor((H - 12) / d), files = n % 2 ? n : n - 1, mig = (files - 1) / 2, meitat = Math.floor((W / 2 - 8) / d);
+        for (let i = 0; i <= meitat; i++) {
+          const v = nivells[i] = Math.max(audio.paused ? 0 : nivell(t, i / meitat), (nivells[i] || 0) - dt / 500), alt = Math.round(v * mig);
+          for (const s of i ? [-1, 1] : [1]) for (let f = 0; f < files; f++) {
+            const ences = v > .02 && Math.abs(f - mig) <= alt;
+            x.fillStyle = ences ? (i ? CLAR : VERMELL) : APAGAT;
+            x.beginPath(); x.arc(W / 2 + s * i * d, H / 2 + (f - mig) * d, ences ? 3.2 : 1.4, 0, 7); x.fill();
+          }
+        }
+      } else {
+        const d = 5, cap = W - 14, m = Math.floor(t * FPS), frac = t * FPS - m;
+        x.fillStyle = APAGAT; x.fillRect(0, H / 2 - .5, W, 1);
+        for (let k = 1; k * d < W && m - k >= 0; k++) {
+          const px = cap + 1 - (k + frac) * d, h = Math.max(2, volum(m - k) * (H - 20));
+          x.globalAlpha = Math.min(1, .35 + .65 * Math.max(0, px / cap)); x.fillStyle = CLAR; x.fillRect(px, (H - h) / 2, 2.5, h);
+        }
+        x.globalAlpha = 1; x.fillStyle = VERMELL; x.fillRect(cap, 8, 2, H - 16);
+      }
+    }
+    const engega = () => { if (!marxa) { marxa = true; requestAnimationFrame(dibuixa); } };
+    function carregaOna() {
+      const e = EP[actual]; if (!e) return;
+      if (e.a !== url) { url = e.a; dades = null; provat = 0; nivells = []; }
+      if (dades || Date.now() - provat < 120000) return;
+      provat = Date.now();
+      const u = url, nom = decodeURIComponent(u).split("?")[0].split("/").pop().replace(/\.[^.]*$/, "");
+      fetch("/latdg/ones/" + encodeURIComponent(nom) + ".bin").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+        .then(b => { if (b && b.byteLength > MIDA * FPS && u === url) dades = new Uint8Array(b); titol(); engega(); });
+    }
+    bt.addEventListener("click", () => {
+      mode = mode === "punts" ? "ona" : "punts"; nivells = [];
+      try { localStorage.setItem(CLAU + "-ona", mode); } catch (e) {}
+      engega();
+    });
+    audio.addEventListener("play", () => { carregaOna(); titol(); engega(); });
+    ["playing", "pause", "seeked", "emptied", "loadedmetadata"].forEach(n => audio.addEventListener(n, engega));
+    document.addEventListener("visibilitychange", engega);
+    window.addEventListener("resize", engega);
+    engega();
+    return { carrega: carregaOna };
+  })();
 
   llista.addEventListener("click", ev => {
     const li = ev.target.closest("li[data-i]");

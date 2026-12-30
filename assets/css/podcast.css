@@ -35,3 +35,7 @@
 }
 .pod-ep .ds mark { background: #b0141c; color: #fff; padding: 0 .15em; border-radius: 2px; }
 .pod-mes[hidden]{display:none}
+.pod .pod-so { display: block; width: 100%; height: 120px; padding: 0; border: 0; background: #0b0b0b; margin: .6rem 0 0; overflow: hidden; }
+.pod .pod-so:hover:not(:disabled) { background: #0b0b0b; }
+.pod-so canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 480px) { .pod .pod-so { height: 96px; } }

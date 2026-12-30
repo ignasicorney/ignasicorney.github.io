@@ -41,6 +41,7 @@ jobs:
         env:
           MEDIA_SERVER_USER: ${{ secrets.MEDIA_SERVER_USER }}
           MEDIA_SERVER_PASSWORD: ${{ secrets.MEDIA_SERVER_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: ./_eines/bucle_podcast.sh
       - name: Tornar-se a llançar
         if: always() && !inputs.prova
