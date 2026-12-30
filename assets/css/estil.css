@@ -121,6 +121,7 @@ main::after { content: ""; display: block; clear: both; }
 .carrussel.diapos .sobre p { margin: 0; }
 .carrussel.diapos .sobre .t { display: block; font-size: 1rem; }
 .carrussel.diapos .sobre .d { display: block; font-size: .85rem; opacity: .9; }
+.carrussel.diapos .sobre a.font { display: inline; color: #fff; text-decoration: underline; pointer-events: auto; }
 .carrussel.diapos .compta { font-size: .8rem; white-space: nowrap; }
 @media (hover: hover) {
   .carrussel.diapos .sobre, .carrussel.diapos .fletxa { opacity: 0; transition: opacity .2s; }
@@ -173,6 +174,7 @@ main::after { content: ""; display: block; clear: both; }
 .visor figure { margin: 0; padding: 0 1rem; display: flex; flex-direction: column; align-items: center; max-height: calc(100vh - 7rem); }
 .visor img { max-height: calc(100vh - 9.5rem); width: auto; max-width: min(100%, 1400px); object-fit: contain; }
 .visor figcaption { color: #e8e8e8; text-align: center; margin-top: .5rem; font-size: .95rem; }
+.visor figcaption a { color: #fff; }
 .visor-nav { display: flex; gap: 1.5rem; align-items: center; margin-top: .8rem; }
 .visor-nav button, .visor .tanca { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.4); padding: .4rem .9rem; cursor: pointer; }
 .visor-nav button:hover, .visor .tanca:hover { border-color: #fff; }

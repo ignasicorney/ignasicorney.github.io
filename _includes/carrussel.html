@@ -3,11 +3,11 @@
   <ul class="pistes" tabindex="0">
   {% for i in g %}
     <li aria-roledescription="diapositiva" aria-label="{{ forloop.index }} de {{ g.size }}">
-      <a href="/assets/img/web/{{ i.f }}.jpg" data-original="/assets/img/originals/{{ i.f }}.{{ i.ext }}" data-peu="{{ i.peu | escape }}{% if i.desc %}. {{ i.desc | escape }}{% endif %}">
+      <a href="/assets/img/web/{{ i.f }}.jpg" data-original="/assets/img/originals/{{ i.f }}.{{ i.ext }}" data-peu="{{ i.peu | escape }}{% if i.desc %}. {{ i.desc | escape }}{% endif %}"{% if i.font %} data-font="{{ i.font | escape }}" data-font-url="{{ i.font_url | escape }}"{% endif %}>
         <img src="/assets/img/{% if tipus == 'tira' %}mini{% else %}web{% endif %}/{{ i.f }}.jpg" alt="{{ i.peu | escape }}"{% unless forloop.first %} loading="lazy"{% endunless %} decoding="async">
       </a>
       {% if tipus == "diapos" %}
-      <div class="sobre"><p><span class="t">{{ i.peu }}</span>{% if i.desc %}<span class="d">{{ i.desc }}</span>{% endif %}</p><span class="compta">{{ forloop.index }}/{{ g.size }}</span></div>
+      <div class="sobre"><p><span class="t">{{ i.peu }}</span>{% if i.desc %}<span class="d">{{ i.desc }}</span>{% endif %}{% if i.font %}<span class="d">Font: <a class="font" href="{{ i.font_url | escape }}" target="_blank" rel="noopener">{{ i.font }}</a></span>{% endif %}</p><span class="compta">{{ forloop.index }}/{{ g.size }}</span></div>
       {% endif %}
     </li>
   {% endfor %}

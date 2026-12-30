@@ -13,6 +13,12 @@
       img.src = a.getAttribute('href');
       img.alt = a.dataset.peu || '';
       peu.textContent = (a.dataset.peu || '') + (grup.length > 1 ? '  (' + (idx + 1) + '/' + grup.length + ')' : '');
+      if (a.dataset.font) {
+        var font = document.createElement(a.dataset.fontUrl ? 'a' : 'span');
+        if (a.dataset.fontUrl) { font.href = a.dataset.fontUrl; font.target = '_blank'; font.rel = 'noopener'; }
+        font.textContent = a.dataset.font;
+        peu.append(document.createElement('br'), 'Font: ', font);
+      }
       orig.href = a.dataset.original || a.getAttribute('href');
     }
 
