@@ -11,7 +11,7 @@ a{display:block;text-align:center;padding:.8rem;border-radius:6px;background:#6b
 @media(prefers-color-scheme:dark){body{background:#1c1712;color:#ecdfc8}}</style></head>
 <body><main><h1>Arbre dels Corney</h1><p id="t" role="status">Obrint l’arbre…</p><a id="a" href="https://lapi.tail04f317.ts.net/">Entra a l’arbre</a></main>
 <script>
-(function(){var u='https://lapi.tail04f317.ts.net/',d=u+location.hash,a=document.getElementById('a');a.href=d;
+(function(){var u='https://lapi.tail04f317.ts.net/',p=/[?&]p=([\w-]{1,20})(?:&|$)/.exec(location.search),d=u+(p?'?p='+p[1]:'')+location.hash,a=document.getElementById('a');a.href=d;
 var c=new AbortController(),r=setTimeout(function(){c.abort()},12000);
 fetch(u+'robots.txt',{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){clearTimeout(r);location.replace(d)})
 .catch(function(){document.getElementById('t').textContent='Ara mateix l’arbre no respon: potser l’ordinador de casa que el guarda està apagat o sense internet. Torna-ho a provar d’aquí a una estona.';a.textContent='Torna-ho a provar'})})();
