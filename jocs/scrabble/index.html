@@ -137,9 +137,6 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
     <div class="costat">
       <div class="marcador" id="marcador"></div>
       <div class="faristol-cont"><div id="faristol"></div></div>
-      <div class="comprova-p"><form id="fParaula" class="fparaula"><input type="text" id="iParaula" placeholder="Comprova una paraula" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paraula per comprovar"><button class="boto clar" type="submit">🔍</button></form>
-        <p class="petit" id="rParaula" aria-live="polite"></p><div id="defP" class="defs" aria-live="polite"></div><div id="defJ" class="defs" aria-live="polite"></div><div id="pista" class="pista" aria-live="polite"></div></div>
-      <div id="avis" aria-live="polite"></div>
       <div class="botons" id="botons">
         <button class="boto" id="bJuga" type="button">✔ Juga</button>
         <button class="boto clar" id="bProva" type="button" title="Comprova si les paraules són bones i quants punts valdrien, sense jugar">🔍 Comprova</button>
@@ -149,6 +146,10 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
         <button class="boto clar" id="bCanvia" type="button">⇄ Canvia fitxes</button>
         <button class="boto clar" id="bPassa" type="button">Passa</button>
       </div>
+      <div id="avis" aria-live="polite"></div>
+      <div id="pista" class="pista" aria-live="polite"></div>
+      <div class="comprova-p"><form id="fParaula" class="fparaula"><input type="text" id="iParaula" placeholder="Comprova una paraula" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paraula per comprovar"><button class="boto clar" type="submit">🔍</button></form>
+        <p class="petit" id="rParaula" aria-live="polite"></p><div id="defP" class="defs" aria-live="polite"></div><div id="defJ" class="defs" aria-live="polite"></div></div>
       <div class="targeta">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Jugades</b><span class="petit" id="bossa"></span></div>
         <ul class="hist" id="hist"></ul>
@@ -160,7 +161,7 @@ body.pissarra .joc{grid-template-columns:minmax(0,min(90vh,900px)) 1fr}
       <details class="targeta"><summary>Com es juga</summary>
         <ul>
           <li>«💡 Pista» (si en crear la partida s'han triat pistes; el número entre parèntesis és les que et queden) busca les millors jugades amb les teves fitxes i les del taulell. Primer et diu quants punts val i per quina lletra comença; si demanes més pista, on va i quina paraula és, i al final te la pot posar al taulell.</li>
-          <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota de les teves fitxes pots comprovar qualsevol paraula, també mentre juga l'altre, i en veuràs la definició (DLE de la RAE en castellà, Viccionari i enllaç al DIEC en català).</li>
+          <li>Abans de jugar, «🔍 Comprova» et diu si les paraules que has format són al diccionari i quants punts valdrien. Just a sota dels botons pots comprovar qualsevol paraula, també mentre juga l'altre, i en veuràs la definició (DLE de la RAE en castellà, Viccionari i enllaç al DIEC en català).</li>
           <li>📖 A sota també surt la definició de les paraules de la darrera jugada. Si toques una jugada de la llista «Jugades», hi veuràs les seves.</li>
           <li>Toca una fitxa del teu faristol i després una casella del taulell. També pots tocar una casella i escriure amb el teclat (torna-la a tocar per canviar entre horitzontal i vertical).</li>
           <li>Totes les fitxes d'una jugada han d'anar en una sola fila o columna, sense forats, i tocar alguna fitxa ja posada. La primera jugada passa per l'estrella del centre.</li>
