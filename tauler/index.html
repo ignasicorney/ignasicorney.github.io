@@ -1003,6 +1003,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   // ================= Configuració =================
   const BISBAL = { lat: 41.9600, lon: 3.0386 };
   const WORKER = "https://latdg-agenda.ignasicorney.workers.dev";
+  const CASA = ["https://lapi.tail04f317.ts.net:8443", "https://lapi.tail04f317.ts.net:8444"];
   const TZ = "Europe/Madrid";
   // Calendari escolar de l'INS la Bisbal, curs 2026-2027 (fix)
   const INICI_CURS = "2026-09-08", FI_CURS = "2027-06-21";
@@ -7331,6 +7332,10 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     if (dsem(iso) >= 5 || noLectiuOficial(iso)) return true;
     return dades.activitats.some(a => a.tipus === "nolectiu" && iso >= a.data && iso <= (a.fins || a.data));
   }
+  // 02.01.2027: pagaments i tasques de Casa (Raspberry Pi). Només es veuen quan el calendari és dins de Casa:
+  // arriben per missatge, no formen part de «dades» i no es desen enlloc.
+  const EXTERNS = { pagament: { n: "Pagament de casa", c: "#8a5a00" }, casa: { n: "Tasca de casa", c: "#5b6b2f" }, caduca: { n: "Caducitat", c: "#a02c5a" } };
+  let externs = [];
   // Retorna un mapa iso -> llista d'esdeveniments entre de i fins (inclosos)
   function esdeveniments(de, fins) {
     const mapa = {};
@@ -7353,10 +7358,11 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     dades.reunions.forEach(r => {
       if (r.data >= de && r.data <= fins) posa(r.data, { tipus: "reunio", titol: r.titol, hora: r.hora, ref: "r", id: r.id, dia: r.data });
     });
+    externs.forEach(e => { if (e.data >= de && e.data <= fins) posa(e.data, { tipus: e.tipus, titol: e.titol, ref: "x", id: e.id, dia: e.data }); });
     Object.values(mapa).forEach(l => l.sort((x, y) => (x.hora || "99").localeCompare(y.hora || "99")));
     return mapa;
   }
-  const colorDe = t => (TIPUS[t] || TIPUS.altres).c;
+  const colorDe = t => (TIPUS[t] || EXTERNS[t] || TIPUS.altres).c;
   const atrEsdev = e => ' data-ref="' + e.ref + '" data-id="' + esc(e.id) + '" data-dia="' + e.dia + '"';
 
   // ================= Calendari: vistes =================
@@ -7429,7 +7435,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     return '<div class="esdev" style="border-color:' + colorDe(e.tipus) + '"' + atrEsdev(e) + ">" +
       (h ? '<span class="h">' + h + "</span>" : "") + "<span><b>" + esc(e.titol) + "</b>" +
       (e.lloc ? ' <span class="l">· ' + esc(e.lloc) + "</span>" : "") +
-      (amplia ? ' <span class="l">· ' + esc((TIPUS[e.tipus] || TIPUS.altres).n) + "</span>" : "") + "</span></div>";
+      (amplia ? ' <span class="l">· ' + esc((TIPUS[e.tipus] || EXTERNS[e.tipus] || TIPUS.altres).n) + "</span>" : "") + "</span></div>";
   }
   function mou(n) {
     if (vista === "repassos") return;
@@ -7445,7 +7451,7 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   $("calNou").addEventListener("click", () => obreActivitat(null, vista === "dia" ? focus : avuiISO()));
   $("calCos").addEventListener("click", ev => {
     const e = ev.target.closest("[data-ref]");
-    if (e) { ev.stopPropagation(); if (e.dataset.ref === "n") obreAniv(e.dataset.id); else if (e.dataset.ref === "r") obreReunio(e.dataset.id); else obreActivitat(e.dataset.id, e.dataset.dia); return; }
+    if (e) { ev.stopPropagation(); if (e.dataset.ref === "x") { CASA.forEach(o => window.parent.postMessage({ tipus: "casa-obre", id: e.dataset.id }, o)); return; } if (e.dataset.ref === "n") obreAniv(e.dataset.id); else if (e.dataset.ref === "r") obreReunio(e.dataset.id); else obreActivitat(e.dataset.id, e.dataset.dia); return; }
     if (ev.target.closest("#calNouDia")) { obreActivitat(null, focus); return; }
     if (ev.target.closest("#calAnivDia")) { obreAniv(null, focus); return; }
     if (ev.target.closest("#calReuDia")) { obreReunio(null, focus); return; }
@@ -9748,18 +9754,25 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
   // 19.12.2026: mode «només calendari» (?nomes=calendari): el calendari de l'Institut sol, dins de Notícies del guió
   // de La TdG redacció. És la mateixa Bitàcola (mateixes vistes, mateixes dades i mateixa sincronització).
   // La clau la passa Notícies del guió (latdg.github.io), que és la mateixa de La TdG.
+  // 02.01.2027: també s'incrusta a Casa (Raspberry Pi), que hi afegeix els pagaments a sobre.
   const NOMES_CAL = new URLSearchParams(location.search).get("nomes") === "calendari";
   if (NOMES_CAL) {
     document.body.classList.add("nomes-cal");
     window.addEventListener("message", ev => {
-      if (ev.origin !== "https://latdg.github.io" || ev.source !== window.parent) return;
+      if (!["https://latdg.github.io", ...CASA].includes(ev.origin) || ev.source !== window.parent) return;
       const m = ev.data || {};
+      if (m.tipus === "casa-externs" && CASA.includes(ev.origin) && Array.isArray(m.llista)) {
+        externs = m.llista.filter(e => e && esISO(e.data) && EXTERNS[e.tipus]).slice(0, 1000).map(e => ({ data: e.data, tipus: e.tipus, titol: String(e.titol || "").slice(0, 200), id: String(e.id || "") }));
+        if (!$("calLlegenda").querySelector(".ext")) $("calLlegenda").insertAdjacentHTML("beforeend", Object.values(EXTERNS).map(t => '<span class="ext"><i style="background:' + t.c + '"></i>' + t.n + "</span>").join(""));
+        if (obert) pintaCalendari();
+        return;
+      }
       if (m.tipus !== "latdg-clau" || typeof m.clau !== "string" || !m.clau) return;
       if (obert && m.clau === clau) return;
       clau = m.clau; lsEscriu("tauler.clau", clau);
-      if (!obert) obre();
+      if (!obert) obre().then(() => { if (!clau) CASA.forEach(o => window.parent.postMessage({ tipus: "bitacola-clau-dolenta" }, o)); });
     });
-    if (window.parent !== window) window.parent.postMessage({ tipus: "bitacola-preparada" }, "https://latdg.github.io");
+    if (window.parent !== window) ["https://latdg.github.io", ...CASA].forEach(o => window.parent.postMessage({ tipus: "bitacola-preparada" }, o));
     pintaAra(); estatSinc("", "Tancat");
     if (clau) obre();
   } else {

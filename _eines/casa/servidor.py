@@ -142,7 +142,7 @@ class Casa(BaseHTTPRequestHandler):
         if p in ("/", "/index.html"):
             with open(os.path.join(AQUI, "index.html"), "rb") as f:
                 return self.respon(200, f.read(), "text/html; charset=utf-8", [("Content-Security-Policy",
-                    "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")])
+                    "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src https://ignasicorney.github.io; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")])
         if p == "/jspdf.umd.min.js":
             with open(os.path.join(AQUI, "jspdf.umd.min.js"), "rb") as f:
                 return self.respon(200, f.read(), "text/javascript; charset=utf-8")
