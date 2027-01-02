@@ -8,6 +8,7 @@ pot llegir res, tampoc traient la targeta de la Pi.
 
 Ús:  servidor.py            engega el servidor
      servidor.py codi       posa el codi per primer cop (o el canvia)
+     servidor.py prova      comprova un codi sense canviar res
 """
 import base64, getpass, hashlib, http.cookies, json, os, re, secrets, shutil, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -83,6 +84,8 @@ def posa_codi():
         a = getpass.getpass("Codi nou, de 12 caràcters o més (no es veu mentre l'escrius): ")
         if len(a) < MINIM:
             print("És massa curt."); continue
+        if a != a.strip() or not a.isascii() or not a.isprintable():
+            print("Fes servir només lletres sense accent, números, guions o punts, i cap espai al començament ni al final."); continue
         if a == getpass.getpass("Torna'l a escriure: "):
             break
         print("No coincideixen.")
@@ -250,8 +253,15 @@ class Casa(BaseHTTPRequestHandler):
         self.respon(200, {"rev": ara + 1})
 
 
+def prova_codi():
+    """Diu si el codi que arriba per l'entrada obre Casa, sense canviar res."""
+    sys.exit(0 if obre_clau(sys.stdin.readline().rstrip("\r\n")) else 1)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
+    if sys.argv[1:] == ["prova"]:
+        prova_codi()
     if sys.argv[1:] == ["codi"]:
         posa_codi()
     else:
