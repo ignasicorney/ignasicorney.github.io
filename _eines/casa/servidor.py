@@ -109,11 +109,11 @@ class Casa(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def respon(self, codi, cos=b"", tipus="application/json; charset=utf-8", extra=()):
+    def respon(self, codi, cos=b"", tipus="application/json; charset=utf-8", extra=(), cau="no-store"):
         if not isinstance(cos, bytes):
             cos = json.dumps(cos, ensure_ascii=False).encode()
         self.send_response(codi)
-        for a, b in (("Content-Type", tipus), ("Content-Length", str(len(cos))), ("Cache-Control", "no-store"),
+        for a, b in (("Content-Type", tipus), ("Content-Length", str(len(cos))), ("Cache-Control", cau),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
                      ("X-Robots-Tag", "noindex"), ("Strict-Transport-Security", "max-age=31536000"), *extra):
             self.send_header(a, b)
@@ -147,10 +147,10 @@ class Casa(BaseHTTPRequestHandler):
         if p in ("/", "/index.html"):
             with open(os.path.join(AQUI, "index.html"), "rb") as f:
                 return self.respon(200, f.read(), "text/html; charset=utf-8", [("Content-Security-Policy",
-                    "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src https://ignasicorney.github.io; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")])
-        if p == "/jspdf.umd.min.js":
-            with open(os.path.join(AQUI, "jspdf.umd.min.js"), "rb") as f:
-                return self.respon(200, f.read(), "text/javascript; charset=utf-8")
+                    "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src https://ignasicorney.github.io; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")])
+        if p[1:] in ("jspdf.umd.min.js", "pdf.min.mjs", "pdf.worker.min.mjs"):
+            with open(os.path.join(AQUI, p[1:]), "rb") as f:
+                return self.respon(200, f.read(), "text/javascript; charset=utf-8", cau="private, max-age=604800")
         k = self.clau()
         if p == "/api/estat":
             return self.respon(200, {"dins": bool(k)})

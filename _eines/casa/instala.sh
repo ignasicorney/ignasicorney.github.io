@@ -18,9 +18,9 @@ sudo install -d -m 700 -o casa -g casa /var/lib/casa /var/lib/casa/dades /var/li
 
 echo "▸ Baixant Casa…"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-for f in servidor.py index.html jspdf.umd.min.js; do curl -fsSL "$ORIGEN/$f" -o "$TMP/$f" || err "No s'ha pogut baixar $f."; done
+for f in servidor.py index.html jspdf.umd.min.js pdf.min.mjs pdf.worker.min.mjs; do curl -fsSL "$ORIGEN/$f" -o "$TMP/$f" || err "No s'ha pogut baixar $f."; done
 python3 -m py_compile "$TMP/servidor.py" || err "El programa s'ha baixat malament."
-sudo install -m 644 "$TMP/servidor.py" "$TMP/index.html" "$TMP/jspdf.umd.min.js" /opt/casa/
+sudo install -m 644 "$TMP/servidor.py" "$TMP/index.html" "$TMP/jspdf.umd.min.js" "$TMP/pdf.min.mjs" "$TMP/pdf.worker.min.mjs" /opt/casa/
 
 if ! sudo test -f /var/lib/casa/dades/claus.json; then
   echo; echo "▸ Ara tria el codi d'accés a Casa."
