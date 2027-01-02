@@ -1,0 +1,16 @@
+---
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Casa</title>
+<!-- 02.01.2027: només és la porta. Les dades són xifrades a la Raspberry Pi i demanen un codi. Aquí no n'hi ha cap. -->
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.5 system-ui,sans-serif;background:#f5f3ee;color:#222}
+main{width:min(24rem,88vw)}h1{font-size:1.6rem;margin:0 0 .6rem}p{margin:0 0 1rem}
+a{display:block;text-align:center;padding:.8rem;border-radius:8px;background:#b4462c;color:#fff;text-decoration:none}</style></head>
+<body><main><h1>🏠 Casa</h1><p id="t" role="status">Obrint Casa…</p><a id="a" href="https://lapi.tail04f317.ts.net:8443/">Entra a Casa</a></main>
+<script>
+(async function(){for(const u of ['https://lapi.tail04f317.ts.net:8443/','https://lapi.tail04f317.ts.net:8444/']){const c=new AbortController(),r=setTimeout(()=>c.abort(),9000);
+try{await fetch(u+'api/estat',{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(r);location.replace(u);return}catch(e){clearTimeout(r)}}
+document.getElementById('t').textContent='La Raspberry Pi no respon. Comprova que estigui engegada i torna-ho a provar.'})()
+</script></body></html>

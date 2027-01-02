@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Casa — servidor per a la Raspberry Pi (01.01.2027).
 
-Només escolta a 127.0.0.1; hi entra Tailscale («tailscale serve»). Totes les dades i els
+Només escolta a 127.0.0.1; hi entra Tailscale («tailscale serve» i, si s'obre a internet, «tailscale funnel»). Totes les dades i els
 fitxers es guarden xifrats (AES-256-GCM). La clau mestra és a l'atzar i es desa embolcallada
 dues vegades: amb el codi d'accés i amb el codi de recuperació. Sense cap dels dos no es
 pot llegir res, tampoc traient la targeta de la Pi.
@@ -24,7 +24,11 @@ TIPUS = {"pdf": "application/pdf", "jpg": "image/jpeg", "jpeg": "image/jpeg", "p
          "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 PANY = threading.Lock()
 SESSIONS = {}                # testimoni → (clau mestra, caducitat); només a la memòria
-INTENTS = {"n": 0, "fins": 0}
+PROVA = threading.Lock()     # els codis es comproven d'un en un, sense aturar la resta
+INTENTS = {}                 # adreça → (errors, bloquejada fins a)
+ERRORS = []                  # hora de cada error, de tothom
+CONEGUDES = set()            # adreces des d'on ja s'ha entrat bé: el límit general no les tanca fora
+MINIM = 12
 
 
 def escriu(cami, b):
@@ -74,8 +78,8 @@ def posa_codi():
     else:
         mestra = os.urandom(32)
     while True:
-        a = getpass.getpass("Codi nou, de 8 caràcters o més (no es veu mentre l'escrius): ")
-        if len(a) < 8:
+        a = getpass.getpass("Codi nou, de 12 caràcters o més (no es veu mentre l'escrius): ")
+        if len(a) < MINIM:
             print("És massa curt."); continue
         if a == getpass.getpass("Torna'l a escriure: "):
             break
@@ -106,7 +110,7 @@ class Casa(BaseHTTPRequestHandler):
         self.send_response(codi)
         for a, b in (("Content-Type", tipus), ("Content-Length", str(len(cos))), ("Cache-Control", "no-store"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
-                     ("X-Robots-Tag", "noindex"), *extra):
+                     ("X-Robots-Tag", "noindex"), ("Strict-Transport-Security", "max-age=31536000"), *extra):
             self.send_header(a, b)
         self.end_headers()
         self.wfile.write(cos)
@@ -121,6 +125,10 @@ class Casa(BaseHTTPRequestHandler):
             if s and s[1] < time.time():
                 del SESSIONS[t]; s = None
         return s[0] if s else None
+
+    def adreca(self):
+        # Només Tailscale parla amb aquest port, i l'última adreça de la capçalera és la que hi posa ell
+        return self.headers.get("X-Forwarded-For", "").split(",")[-1].strip() or "local"
 
     def cos(self, maxim):
         n = int(self.headers.get("Content-Length") or -1)
@@ -169,27 +177,38 @@ class Casa(BaseHTTPRequestHandler):
             return
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/entra":
-            b = self.cos(2000)
-            with PANY:
-                if time.time() < INTENTS["fins"]:
+            b, qui = self.cos(2000), self.adreca()
+            with PROVA:
+                ara = time.time()
+                ERRORS[:] = [x for x in ERRORS if x > ara - 3600]
+                n, fins = INTENTS.get(qui, (0, 0))
+                if ara < fins or (len(ERRORS) >= 60 and qui not in CONEGUDES):
                     return self.respon(429, {})
                 try:
-                    k = obre_clau(str(json.loads(b)["codi"]))
+                    codi = str(json.loads(b)["codi"])
+                    k = obre_clau(codi) if len(codi) <= 200 else None
                 except Exception:
                     k = None
                 if not k:
-                    INTENTS["n"] += 1
-                    if INTENTS["n"] >= 5:
-                        INTENTS["fins"] = time.time() + min(3600, 60 * 2 ** (INTENTS["n"] - 5))
+                    n += 1
+                    if len(INTENTS) > 5000:
+                        INTENTS.clear()
+                    INTENTS[qui] = (n, ara + min(86400, 60 * 2 ** (n - 5)) if n >= 5 else 0)
+                    ERRORS.append(ara)
                     return self.respon(403, {})
-                INTENTS.update(n=0, fins=0)
-                t = secrets.token_urlsafe(32)
+                INTENTS.pop(qui, None); CONEGUDES.add(qui)
+            t = secrets.token_urlsafe(32)
+            with PANY:
                 SESSIONS[t] = (k, time.time() + DURADA)
             return self.respon(200, {}, extra=[("Set-Cookie", f"casa={t}; Path=/; Max-Age={DURADA}; HttpOnly; Secure; SameSite=Strict")])
         k = self.clau()
         if not k:
             self.close_connection = True
             return self.respon(401, {})
+        if u.path == "/api/surt":
+            with PANY:
+                SESSIONS.pop(http.cookies.SimpleCookie(self.headers.get("Cookie", ""))["casa"].value, None)
+            return self.respon(200, {}, extra=[("Set-Cookie", "casa=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict")])
         if u.path == "/api/fitxers":
             nom = os.path.basename(urllib.parse.parse_qs(u.query).get("nom", [""])[0]).replace("\r", "").replace("\n", "")[:180]
             if nom.rsplit(".", 1)[-1].lower() not in TIPUS:
