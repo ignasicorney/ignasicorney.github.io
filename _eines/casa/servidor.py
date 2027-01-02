@@ -21,7 +21,9 @@ FITXERS, ABANS = os.path.join(DADES, "fitxers"), os.path.join(DADES, "anteriors"
 DURADA = 30 * 86400          # una sessió dura 30 dies o fins que la Pi es reinicia
 TIPUS = {"pdf": "application/pdf", "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp",
          "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-         "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+         "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+         "pfx": "application/x-pkcs12", "p12": "application/x-pkcs12", "cer": "application/pkix-cert", "crt": "application/pkix-cert",
+         "txt": "text/plain; charset=utf-8"}
 PANY = threading.Lock()
 SESSIONS = {}                # testimoni → (clau mestra, caducitat); només a la memòria
 PROVA = threading.Lock()     # els codis es comproven d'un en un, sense aturar la resta
@@ -160,7 +162,7 @@ class Casa(BaseHTTPRequestHandler):
                 b = desxifra(k, f.read(), m[1])
             n = int.from_bytes(b[:2], "big"); nom = b[2:2 + n].decode()
             ext = nom.rsplit(".", 1)[-1].lower()
-            mode = "attachment" if ext in ("docx", "xlsx") else "inline"
+            mode = "attachment" if ext in ("docx", "xlsx", "pfx", "p12", "cer", "crt") else "inline"
             return self.respon(200, b[2 + n:], TIPUS.get(ext, "application/octet-stream"),
                                [("Content-Disposition", mode + "; filename*=UTF-8''" + urllib.parse.quote(nom, safe=""))])
         self.respon(404, {})
