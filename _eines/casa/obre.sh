@@ -20,8 +20,8 @@ echo
 echo "Ara Casa s'obrirà a internet. Qualsevol podrà arribar a la pantalla del codi,"
 echo "i el codi serà l'única cosa que protegirà els DNI, els informes mèdics i els rebuts."
 echo "Per això primer l'has de canviar: fes-lo llarg (12 caràcters o més) i que no l'usis enlloc més."
-read -rp "Escriu SI per continuar: " R </dev/tty
-[ "${R^^}" = SI ] || { echo "D'acord, continua tancada."; exit 0; }
+read -rp "Vols continuar? Escriu sí o no: " R </dev/tty
+case "$R" in [sS]*) ;; *) echo "D'acord, continua tancada."; exit 0;; esac
 sudo -u casa python3 /opt/casa/servidor.py codi </dev/tty || err "No s'ha canviat el codi, i per això no l'he oberta."
 read -rp "Quan hagis apuntat el codi de recuperació NOU, prem Retorn. " _ </dev/tty
 clear || true
