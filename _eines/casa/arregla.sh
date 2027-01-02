@@ -10,7 +10,7 @@ llegeix() { RES=""; until read -rp "$1" RES </dev/tty; do :; done; }   # no va d
 obre() { printf '%s\n' "$1" | sudo -u casa python3 "$PROG" prova; }
 
 echo "Això arregla el codi de Casa. En començar es tancarà la sessió que tens oberta."
-llegeix "Ja tens la còpia sencera (casa-copia-sencera.json) a Baixades? Escriu sí o no: "; R=$RES
+llegeix "Ja tens la còpia sencera (casa-copia-bona.json) a Baixades? Escriu sí o no: "; R=$RES
 case "$R" in [sS]*) ;; *) echo "D'acord, no he tocat res. Baixa-la primer."; exit 0;; esac
 
 bash <(curl -fsSL "$BASE/instala.sh") || err "No s'ha pogut actualitzar Casa. Les dades són com estaven."
@@ -53,4 +53,4 @@ sudo systemctl restart casa.service
 ok=""; for _ in $(seq 20); do curl -fsS http://127.0.0.1:8790/api/estat >/dev/null 2>&1 && { ok=1; break; }; sleep 0.5; done
 [ -n "$ok" ] || err "El servei no respon. Passa'm el que surti amb: sudo journalctl -u casa -n 30"
 echo "✔ Codi nou a punt. Entra a Casa: https://ignasicorney.github.io/casa"
-[ -z "$NOU" ] || echo "  Prem «Recupera una còpia» i tria casa-copia-sencera.json, a Baixades. No tanquis la pàgina fins que digui «Tot afegit»."
+[ -z "$NOU" ] || echo "  Prem «Recupera una còpia» i tria casa-copia-bona.json, a Baixades. No tanquis la pàgina fins que digui «Tot afegit»."
