@@ -7,28 +7,40 @@ LLOC=/var/lib/casa; PROG=/opt/casa/servidor.py
 err() { echo "✖ $*" >&2; exit 1; }
 trap 'echo; echo "(Ctrl+C aquí s'\''ignora, perquè no quedi res a mitges.)"' INT
 llegeix() { RES=""; until read -rp "$1" RES </dev/tty; do :; done; }   # no va dins de $(…): allà Ctrl+C ho pararia tot
-obre() { printf '%s\n' "$1" | sudo -u casa python3 "$PROG" prova; }
+obre() { printf '%s\n' "$1" | sudo -u casa python3 "$PROG" prova "${VELLS[@]}"; }
+VELLS=()
 
-echo "Això arregla el codi de Casa. En començar es tancarà la sessió que tens oberta."
-llegeix "Ja tens la còpia sencera (casa-copia-bona.json) a Baixades? Escriu sí o no: "; R=$RES
-case "$R" in [sS]*) ;; *) echo "D'acord, no he tocat res. Baixa-la primer."; exit 0;; esac
-
+echo "Això arregla el codi de Casa."
 bash <(curl -fsSL "$BASE/instala.sh") || err "No s'ha pogut actualitzar Casa. Les dades són com estaven."
 
-echo; echo "▸ Provem els codis que tens. Aquí veuràs el que escrius, i no es bloqueja."
+# Cada nit es fa una còpia de les dades, amb el codi que hi havia aquell dia
+TMPC=$LLOC/codis-antics; sudo rm -rf "$TMPC"; sudo install -d -m 700 -o casa -g casa "$TMPC"
+while read -r T; do
+  N="$TMPC/$(basename "$T" .tar).json"
+  if sudo tar -xOf "$T" dades/claus.json 2>/dev/null | sudo -u casa tee "$N" >/dev/null && sudo test -s "$N"; then VELLS+=("$N"); fi
+done < <(sudo find "$LLOC/copies" -name 'casa-*.tar' 2>/dev/null)
+echo; echo "▸ Provem els codis que tens, també els d'abans (còpies antigues trobades: ${#VELLS[@]})."
+echo "  Comença pel primer codi que vas posar, el del dia que vas instal·lar Casa. Aquí veuràs el que escrius."
 BO=""
 while :; do
   llegeix "Escriu el teu codi o el de recuperació (o prem Retorn si no en tens cap més): "; C=$RES
   [ -n "$C" ] || break
-  if obre "$C"; then BO=1; echo "✔ Aquest és bo."; break; else echo "  Aquest no obre Casa."; fi
+  if QUIN=$(obre "$C"); then BO=1; echo "✔ Aquest és bo."; break; else echo "  Aquest no obre Casa."; fi
 done
 
+if [ -n "$BO" ] && [ "$QUIN" != "$LLOC/dades/claus.json" ]; then
+  echo "  És un codi d'abans: el torno a fer servir."
+  sudo cp -p "$LLOC/dades/claus.json" "$LLOC/dades/claus-apartat.json"
+  sudo install -m 600 -o casa -g casa "$QUIN" "$LLOC/dades/claus.json"
+fi
+VELLS=(); sudo rm -rf "$TMPC"
 if [ -n "$BO" ]; then
   echo "Les dades es queden com estan. Ara pots posar un codi nou, si vols."
   llegeix "Vols canviar-lo? Escriu sí o no: "; R=$RES
   case "$R" in [sS]*) NOU="";; *) clear || true; echo "✔ Fet. Entra a Casa amb aquest mateix codi: https://ignasicorney.github.io/casa"; exit 0;; esac
 else
-  echo; echo "Cap codi no és bo. Apartaré les dades d'ara sense esborrar-les i tornarem a posar la còpia."
+  echo; echo "Cap codi no és bo. Apartaria les dades d'ara sense esborrar-les i tornaríem a posar la còpia."
+  echo "Abans cal que tinguis casa-copia-bona.json (o casa-copia-sencera.json) a Baixades."
   llegeix "Continuo? Escriu sí o no: "; R=$RES
   case "$R" in [sS]*) NOU=1;; *) echo "D'acord, les dades són com estaven."; exit 0;; esac
   VELL="$LLOC/dades-$(date +%Y%m%d-%H%M%S)"

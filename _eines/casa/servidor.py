@@ -59,9 +59,9 @@ def embolcalla(codi, mestra):
     return {"sal": base64.b64encode(sal).decode(), "clau": base64.b64encode(xifra(deriva(codi, sal), mestra, "clau")).decode()}
 
 
-def obre_clau(codi):
+def obre_clau(codi, fitxer=None):
     """Clau mestra si el codi (o el de recuperació) és bo; si no, None."""
-    with open(CLAUS, encoding="utf-8") as f:
+    with open(fitxer or CLAUS, encoding="utf-8") as f:
         c = json.load(f)
     for nom, prova in (("codi", codi), ("recuperacio", re.sub(r"[\s-]", "", codi).upper())):
         try:
@@ -254,13 +254,23 @@ class Casa(BaseHTTPRequestHandler):
 
 
 def prova_codi():
-    """Diu si el codi que arriba per l'entrada obre Casa, sense canviar res."""
-    sys.exit(0 if obre_clau(sys.stdin.readline().rstrip("\r\n")) else 1)
+    """Diu si el codi que arriba per l'entrada obre les dades d'ara, sense canviar res. També el prova amb els claus.json antics
+    que se li passin: en canviar el codi la clau mestra no canvia, i un codi anterior amb el seu claus.json encara serveix."""
+    codi = sys.stdin.readline().rstrip("\r\n")
+    for f in [CLAUS, *sys.argv[2:]]:
+        try:
+            k = obre_clau(codi, f)
+            if k:
+                llegeix(k)
+                print(f); sys.exit(0)
+        except Exception:
+            pass
+    sys.exit(1)
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["prova"]:
+    if sys.argv[1:2] == ["prova"]:
         prova_codi()
     if sys.argv[1:] == ["codi"]:
         posa_codi()
