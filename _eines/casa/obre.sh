@@ -23,7 +23,10 @@ echo "Per això primer l'has de canviar: fes-lo llarg (12 caràcters o més) i q
 read -rp "Vols continuar? Escriu sí o no: " R </dev/tty
 case "$R" in [sS]*) ;; *) echo "D'acord, continua tancada."; exit 0;; esac
 sudo -u casa python3 /opt/casa/servidor.py codi </dev/tty || err "No s'ha canviat el codi, i per això no l'he oberta."
-read -rp "Quan hagis apuntat el codi de recuperació NOU, prem Retorn. " _ </dev/tty
+trap 'echo; echo "(Ctrl+C no copia: aquí s'\''ignora. Apunta el codi en paper i prem Retorn.)"' INT
+echo "Apunta el codi de recuperació EN PAPER. No el copiïs amb Ctrl+C ni en facis cap captura."
+until read -rp "Quan el tinguis apuntat, prem Retorn. " _ </dev/tty; do :; done
+trap - INT
 clear || true
 sudo systemctl restart casa.service
 sudo tailscale funnel --bg --https=$PORT http://127.0.0.1:8790 || err "Tailscale no l'ha pogut obrir. Passa'm aquest missatge."
