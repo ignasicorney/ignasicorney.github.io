@@ -1950,6 +1950,22 @@ body.nomes-cal #institut,body.nomes-cal #calendari{border:0;border-radius:0;padd
     if (!v) return;
     clau = v; lsEscriu("tauler.clau", v); $("sincClau").value = ""; obre();
   });
+  // 02.01.2027: Casa (Raspberry Pi) pot demanar la clau desada en aquest navegador. Només s'envia si es prem el botó i només a Casa.
+  if (window.opener && window.parent === window && new URLSearchParams(location.search).get("casa") === "clau") {
+    const d = document.createElement("div");
+    d.id = "casaClau";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f6f4ef;color:#222;display:flex;align-items:center;justify-content:center;padding:20px";
+    d.innerHTML = '<div style="max-width:380px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:22px;font-size:16px;line-height:1.5"><b style="font-size:19px">Calendari a Casa</b><p style="margin:10px 0 16px">' +
+      (clau ? "En aquest navegador hi ha desada la clau de l'Institut. Vols que Casa la faci servir per obrir el calendari?" : "En aquest navegador no hi ha desada la clau de l'Institut. Prova-ho des de l'ordinador o el navegador on obres l'Institut sense que te la demani.") +
+      '</p><button type="button" class="boto" data-si="' + (clau ? 1 : "") + '">' + (clau ? "Sí, obre'l a Casa" : "Tanca") + "</button></div>";
+    d.querySelector("button").addEventListener("click", ev => {
+      if (ev.currentTarget.dataset.si) CASA.forEach(o => { try { window.opener.postMessage({ tipus: "bitacola-clau", clau }, o); } catch (e) {} });
+      d.querySelector("p").textContent = "Fet. Ja pots tancar aquesta pestanya i tornar a Casa.";
+      ev.currentTarget.remove();
+      window.close();
+    });
+    document.body.appendChild(d);
+  }
   $("sincClau").addEventListener("keydown", e => { if (e.key === "Enter") $("sincConnecta").click(); });
   $("sincDesconnecta").addEventListener("click", () => {
     clau = ""; sha = null; multi = false; shas = {}; enviatsF = {}; incomplet = false; dades = BUIDES(); correuCarregat = false; if (gestorCorreu) { $("correuCos").replaceWith(Object.assign(document.createElement("div"), { id: "correuCos" })); gestorCorreu = null; } if ($("correuNum")) { $("correuNum").hidden = true; $("correuNum").textContent = ""; }
